@@ -3,7 +3,8 @@ import { Copy, Pencil, PiggyBank, Trash2 } from 'lucide-react'
 import { formatCurrency } from '../utils/formatters'
 import { getProgressColor } from '../utils/progressColor'
 import { paginateLIFO } from '../utils/pagination'
-import { calculateTotalSpent } from '../utils/expenseCalculations'
+import { calculateTotalSpent, getBillsSummary } from '../utils/expenseCalculations'
+import { todayISO } from '../utils/dates'
 import EmptyState from './EmptyState'
 import PaginationControls from './PaginationControls'
 import { Button } from './ui/button'
@@ -26,6 +27,7 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
     }
 
     const { pageItems, totalPages, safePage } = paginateLIFO(budgets, currentPage, 6)
+    const today = todayISO()
 
     return (
         <div>
@@ -35,6 +37,7 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                     const totalExpenses = allExpenses.length
                     const totalSpent = calculateTotalSpent(allExpenses)
                     const percentSpent = budget.value > 0 ? (totalSpent / budget.value) * 100 : 0
+                    const { vencidas, proximas } = getBillsSummary(budget, today)
 
                     return (
                         <Card key={budget.id} className="flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
@@ -58,6 +61,16 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                         className={`mt-1 ${getProgressColor(percentSpent)}`}
                                     />
                                 </div>
+                                {vencidas.length > 0 && (
+                                    <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
+                                        {vencidas.length} conta{vencidas.length !== 1 ? 's' : ''} vencida{vencidas.length !== 1 ? 's' : ''}
+                                    </p>
+                                )}
+                                {proximas.length > 0 && (
+                                    <p className="mt-1 text-xs font-medium text-yellow-600 dark:text-yellow-400">
+                                        {proximas.length} conta{proximas.length !== 1 ? 's' : ''} vence{proximas.length !== 1 ? 'm' : ''} em até 7 dias
+                                    </p>
+                                )}
                             </CardHeader>
                             <CardFooter className="flex flex-col gap-2 pt-4 border-t">
                                 <Button className="w-full" onClick={() => onSelect(budget)}>

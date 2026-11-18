@@ -93,7 +93,7 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                         <Input id="valor" type="text" inputMode="numeric" value={valor} onChange={(e) => setValor(maskCurrency(e.target.value))} />
                     </div>
                     <div>
-                        <Label className="mb-2" htmlFor="data">Data</Label>
+                        <Label className="mb-2" htmlFor="data">Data (ou vencimento)</Label>
                         <Input id="data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
                     </div>
                     <div className="flex items-start gap-2">

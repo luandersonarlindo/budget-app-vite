@@ -1,6 +1,7 @@
 import { Button } from '../ui/button'
 import ErrorAlert from '../ui/error-alert'
 import ExpenseList from '../ExpenseList'
+import BillsPanel from './BillsPanel'
 
 /**
  * BudgetDetailView - Tela de despesas de um orçamento
@@ -65,6 +66,8 @@ function BudgetDetailView({
                     Voltar
                 </Button>
             </div>
+
+            <BillsPanel budget={budget} />
 
             <ExpenseList
                 budget={budget}
