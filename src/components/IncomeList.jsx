@@ -1,5 +1,6 @@
 import { Button } from './ui/button'
 import { formatCurrency } from '../utils/formatters'
+import { formatDate } from '../utils/dates'
 import EmptyState from './EmptyState'
 import { TrendingUp, Pencil, Trash2 } from 'lucide-react'
 
@@ -22,7 +23,10 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew }) {
                 <div key={income.id} className="flex items-center justify-between gap-3">
                     <div>
                         <div className="font-medium">{income.description}</div>
-                        <div className="text-sm text-muted-foreground">{formatCurrency(Number(income.value) || 0)}</div>
+                        <div className="text-sm text-muted-foreground">
+                            {formatCurrency(Number(income.value) || 0)}
+                            {income.date && ` · ${formatDate(income.date)}`}
+                        </div>
                     </div>
                     <div className="flex gap-2">
                         <Button

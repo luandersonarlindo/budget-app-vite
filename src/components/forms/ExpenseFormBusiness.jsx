@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { maskCurrency, parseUserValue } from '../../utils/formatters'
+import { todayISO } from '../../utils/dates'
 import { Info } from 'lucide-react'
 import {
     Tooltip,
@@ -15,6 +16,7 @@ import {
 export default function ExpenseFormBusiness({ expense, onSave, onCancel }) {
     const [description, setDescription] = useState(() => expense?.description || '')
     const [valueStr, setValueStr] = useState(() => (expense ? String(expense.value ?? '') : ''))
+    const [date, setDate] = useState(() => expense?.date || todayISO())
 
     return (
         <Card className="max-w-xl">
@@ -63,12 +65,22 @@ export default function ExpenseFormBusiness({ expense, onSave, onCancel }) {
                     />
                 </div>
 
+                <div>
+                    <Label className="mb-2" htmlFor="expenseDate">Data</Label>
+                    <Input
+                        id="expenseDate"
+                        type="date"
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                    />
+                </div>
+
                 <div className="flex gap-2">
                     <Button
                         onClick={() => {
                             const val = parseUserValue(valueStr)
                             if (!description.trim()) return
-                            onSave({ description: description.trim(), value: Number.isNaN(val) ? 0 : val })
+                            onSave({ description: description.trim(), value: Number.isNaN(val) ? 0 : val, date: date || null })
                         }}
                     >
                         Salvar

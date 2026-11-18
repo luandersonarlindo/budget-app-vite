@@ -369,9 +369,9 @@ function BusinessModule() {
             {tela === 'formularioReceita' && selectedPeriod && (
                 <IncomeForm
                     income={incomeToEdit}
-                    onSave={({ description, value }) => {
-                        if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, { description, value })
-                        else addIncome(selectedPeriod.id, { description, value })
+                    onSave={({ description, value, date }) => {
+                        if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, { description, value, date })
+                        else addIncome(selectedPeriod.id, { description, value, date })
                         setIncomeToEdit(null)
                         setTela('detalhePeriodo')
                     }}
@@ -385,9 +385,9 @@ function BusinessModule() {
             {tela === 'formularioDespesa' && selectedPeriod && (
                 <ExpenseFormBusiness
                     expense={expenseToEdit}
-                    onSave={({ description, value }) => {
-                        if (expenseToEdit) updateExpense(selectedPeriod.id, expenseToEdit.id, { description, value })
-                        else addExpense(selectedPeriod.id, { description, value })
+                    onSave={({ description, value, date }) => {
+                        if (expenseToEdit) updateExpense(selectedPeriod.id, expenseToEdit.id, { description, value, date })
+                        else addExpense(selectedPeriod.id, { description, value, date })
                         setExpenseToEdit(null)
                         setTela('detalhePeriodo')
                     }}

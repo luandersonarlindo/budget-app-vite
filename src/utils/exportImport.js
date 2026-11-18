@@ -10,13 +10,13 @@ export function exportJSON(data, filename) {
 
 export function exportCSVBudgets(budgets, filename) {
     const rows = [
-        ['orcamento', 'valor_orcamento', 'categoria', 'percentual_categoria', 'despesa', 'valor_despesa', 'status']
+        ['orcamento', 'valor_orcamento', 'categoria', 'percentual_categoria', 'despesa', 'valor_despesa', 'data', 'status']
     ]
 
     budgets.forEach(budget => {
         (budget.categories || []).forEach(category => {
             if ((category.expenses || []).length === 0) {
-                rows.push([budget.name, budget.value, category.name, category.percent, '', '', ''])
+                rows.push([budget.name, budget.value, category.name, category.percent, '', '', '', ''])
             } else {
                 category.expenses.forEach(expense => {
                     rows.push([
@@ -26,6 +26,7 @@ export function exportCSVBudgets(budgets, filename) {
                         category.percent,
                         expense.description,
                         expense.value,
+                        expense.date || '',
                         expense.status || 'pendente'
                     ])
                 })
@@ -38,15 +39,15 @@ export function exportCSVBudgets(budgets, filename) {
 
 export function exportCSVBusiness(periods, filename) {
     const rows = [
-        ['periodo', 'tipo', 'descricao', 'valor']
+        ['periodo', 'tipo', 'descricao', 'valor', 'data']
     ]
 
     periods.forEach(period => {
         (period.incomes || []).forEach(income => {
-            rows.push([period.name, 'receita', income.description, income.value])
+            rows.push([period.name, 'receita', income.description, income.value, income.date || ''])
         })
             ; (period.expenses || []).forEach(expense => {
-                rows.push([period.name, 'despesa', expense.description, expense.value])
+                rows.push([period.name, 'despesa', expense.description, expense.value, expense.date || ''])
             })
     })
 

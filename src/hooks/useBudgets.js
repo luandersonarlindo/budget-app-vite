@@ -78,6 +78,7 @@ function useBudgets() {
             id: expense?.id || crypto.randomUUID(),
             description: expense?.description ?? '',
             value: Number(expense?.value) || 0,
+            date: expense?.date ?? null,
             status: expense?.status ?? 'pendente'
         }
 

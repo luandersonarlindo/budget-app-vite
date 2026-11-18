@@ -5,6 +5,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { maskCurrency, parseUserValue } from '../utils/formatters';
+import { todayISO } from '../utils/dates';
 import { Info } from 'lucide-react'
 import {
     Tooltip,
@@ -17,6 +18,7 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
     const [categoryId, setCategoryId] = useState(expenseToEdit?.categoryId || budget?.categories?.[0]?.id || '')
     const [descricao, setDescricao] = useState(expenseToEdit ? expenseToEdit.description : '')
     const [valor, setValor] = useState(expenseToEdit ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(expenseToEdit.value) : '0,00')
+    const [data, setData] = useState(expenseToEdit?.date || todayISO())
 
     function handleSalvar() {
         if (descricao.trim() === '' || valor === '') return
@@ -26,6 +28,7 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
             expense: {
                 description: descricao,
                 value: parseUserValue(valor),
+                date: data || null,
                 status: expenseToEdit?.status || 'pendente'
             }
         })
@@ -85,6 +88,10 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                     <div>
                         <Label className="mb-2" htmlFor="valor">Valor</Label>
                         <Input id="valor" type="text" inputMode="numeric" value={valor} onChange={(e) => setValor(maskCurrency(e.target.value))} />
+                    </div>
+                    <div>
+                        <Label className="mb-2" htmlFor="data">Data</Label>
+                        <Input id="data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
                     </div>
 
                     <div className="flex gap-2">

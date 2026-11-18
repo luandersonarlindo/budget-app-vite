@@ -51,7 +51,8 @@ function useBusiness() {
         const newIncome = {
             id: crypto.randomUUID(),
             description: income?.description ?? '',
-            value: income?.value ?? 0
+            value: income?.value ?? 0,
+            date: income?.date ?? null
         }
         setPeriods(periods.map(period =>
             period.id === periodId
@@ -87,7 +88,8 @@ function useBusiness() {
         const newExpense = {
             id: crypto.randomUUID(),
             description: expense?.description ?? '',
-            value: expense?.value ?? 0
+            value: expense?.value ?? 0,
+            date: expense?.date ?? null
         }
         setPeriods(periods.map(period =>
             period.id === periodId

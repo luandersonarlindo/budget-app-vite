@@ -6,6 +6,7 @@ import {
     SelectItem, SelectTrigger, SelectValue
 } from '../components/ui/select'
 import { formatCurrency } from '../utils/formatters'
+import { formatDate } from '../utils/dates'
 import { getProgressColor } from '../utils/progressColor'
 import { calculateTotalSpent } from '../utils/expenseCalculations'
 import EmptyState from './EmptyState'
@@ -71,7 +72,10 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                 <Card key={expense.id}>
                                     <CardHeader>
                                         <CardTitle>{expense.description}</CardTitle>
-                                        <CardDescription>{formatCurrency(expense.value)}</CardDescription>
+                                        <CardDescription>
+                                            {formatCurrency(expense.value)}
+                                            {expense.date && ` · ${formatDate(expense.date)}`}
+                                        </CardDescription>
                                     </CardHeader>
                                     <CardContent className="flex flex-wrap gap-2">
                                         <Button
