@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
 import { renameLegacyCategory } from '../utils/defaultCategories'
+import { addMonthsISO } from '../utils/dates'
+
+export function hasRecurringExpenses(budget) {
+    return (budget?.categories || []).some((category) =>
+        (category.expenses || []).some((expense) => expense.recurring)
+    )
+}
 
 function normalizeBudgets(rawBudgets) {
     if (!Array.isArray(rawBudgets)) return []
@@ -56,6 +63,10 @@ function useBudgets() {
         const original = budgets.find((b) => b.id === budgetId)
         if (!original) return
 
+        // Com contas fixas: a cópia vira o mês seguinte (só fixas, pendentes, data +1 mês).
+        // Sem contas fixas (orçamentos antigos): copia tudo como antes.
+        const fixedOnly = hasRecurringExpenses(original)
+
         const copy = {
             ...original,
             id: crypto.randomUUID(),
@@ -63,10 +74,11 @@ function useBudgets() {
             value: newValue ?? original.value,
             categories: (original.categories || []).map((category) => ({
                 ...category,
-                expenses: (category.expenses || []).map((expense) => ({
-                    ...expense,
-                    id: crypto.randomUUID()
-                }))
+                expenses: (category.expenses || [])
+                    .filter((expense) => !fixedOnly || expense.recurring)
+                    .map((expense) => (fixedOnly
+                        ? { ...expense, id: crypto.randomUUID(), status: 'pendente', date: addMonthsISO(expense.date, 1) }
+                        : { ...expense, id: crypto.randomUUID() }))
             }))
         }
 
@@ -79,6 +91,7 @@ function useBudgets() {
             description: expense?.description ?? '',
             value: Number(expense?.value) || 0,
             date: expense?.date ?? null,
+            recurring: Boolean(expense?.recurring),
             status: expense?.status ?? 'pendente'
         }
 

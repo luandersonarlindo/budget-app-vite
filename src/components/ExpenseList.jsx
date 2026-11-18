@@ -7,6 +7,7 @@ import {
 } from '../components/ui/select'
 import { formatCurrency } from '../utils/formatters'
 import { formatDate } from '../utils/dates'
+import { Badge } from './ui/badge'
 import { getProgressColor } from '../utils/progressColor'
 import { calculateTotalSpent } from '../utils/expenseCalculations'
 import EmptyState from './EmptyState'
@@ -71,7 +72,10 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                             ) : (category.expenses.map((expense) => (
                                 <Card key={expense.id}>
                                     <CardHeader>
-                                        <CardTitle>{expense.description}</CardTitle>
+                                        <CardTitle className="flex items-center gap-2">
+                                            {expense.description}
+                                            {expense.recurring && <Badge variant="secondary">Fixa</Badge>}
+                                        </CardTitle>
                                         <CardDescription>
                                             {formatCurrency(expense.value)}
                                             {expense.date && ` · ${formatDate(expense.date)}`}

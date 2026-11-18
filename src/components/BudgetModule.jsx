@@ -7,7 +7,7 @@ import CopyDialog from './ui/copy-dialog'
 import BudgetListView from './budget/BudgetListView'
 import BudgetDetailView from './budget/BudgetDetailView'
 import CategoryManagerView from './budget/CategoryManagerView'
-import useBudgets from '../hooks/useBudgets'
+import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
 import { exportJSON, exportCSVBudgets, importJSON } from '../utils/exportImport'
 
@@ -296,8 +296,10 @@ function BudgetModule() {
             {copyTarget && (
                 <CopyDialog
                     open={true}
-                    title="Copiar orçamento"
-                    description="Digite um novo nome para a cópia do orçamento"
+                    title={hasRecurringExpenses(copyTarget) ? 'Criar o mês seguinte' : 'Copiar orçamento'}
+                    description={hasRecurringExpenses(copyTarget)
+                        ? 'As contas fixas vêm junto, como Pendente e com a data no mês seguinte. Gastos avulsos ficam de fora.'
+                        : 'Digite um novo nome para a cópia do orçamento. Dica: marque despesas como "Conta fixa" para que só elas sejam levadas ao mês seguinte.'}
                     initialName={`${copyTarget.name} (cópia)`}
                     initialValue={copyTarget.value ?? ''}
                     showValueField={true}
