@@ -1,6 +1,7 @@
 import { Info, LayoutDashboard, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import AboutPage from './components/AboutPage'
+import BackupBanner from './components/BackupBanner'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
 import ThemeToggle from './components/ThemeToggle'
@@ -83,6 +84,8 @@ function App() {
           <SidebarTrigger />
           <ThemeToggle />
         </div>
+
+        <BackupBanner />
 
         <div className="px-4 pb-6 pt-4">
           {activeModule === 'budget' && <BudgetModule />}

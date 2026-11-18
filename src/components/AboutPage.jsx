@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import BackupActions from './BackupActions'
 
 const AUTHOR_NAME = 'Luanderson Arlindo'
 const REPO_URL = 'https://github.com/luandersonarlindo/budget-app-vite'
@@ -38,9 +39,11 @@ function AboutPage() {
                     </p>
                     <p>
                         Por isso, se você limpar os dados do navegador, usar aba anônima ou trocar de
-                        celular, os lançamentos somem. Para não perder, use <strong>Exportar / Importar</strong>{' '}
-                        e guarde a cópia (por exemplo, mandando o arquivo para o seu WhatsApp).
+                        celular, os lançamentos somem. Para não perder, salve uma cópia de tudo e guarde o
+                        arquivo (no celular dá para mandar direto para o seu WhatsApp ou Drive). Em outro
+                        aparelho, use "Restaurar cópia" para trazer tudo de volta.
                     </p>
+                    <BackupActions />
                 </CardContent>
             </Card>
 
