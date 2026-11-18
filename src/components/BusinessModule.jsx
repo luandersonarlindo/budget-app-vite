@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Download, PiggyBank } from 'lucide-react'
+import { ChevronDown, Download, FileText, PiggyBank } from 'lucide-react'
+import AnnualReport from './AnnualReport'
 import useBusiness from '../hooks/useBusiness'
 import { ButtonGroup } from '../components/ui/button-group'
 import {
@@ -183,6 +184,11 @@ function BusinessModule() {
                             <div className="flex flex-wrap gap-2 mb-4">
                                 <Button onClick={() => { setPeriodToEdit(null); setTela('formularioPeriodo') }}>
                                     Adicionar Período
+                                </Button>
+
+                                <Button variant="outline" onClick={() => setTela('relatorioAnual')}>
+                                    <FileText className="h-4 w-4" />
+                                    Relatório do ano
                                 </Button>
 
                                 <DropdownMenu>
@@ -373,6 +379,10 @@ function BusinessModule() {
                         </Card>
                     </div>
                 </div>
+            )}
+
+            {tela === 'relatorioAnual' && (
+                <AnnualReport periods={periods} onBack={() => setTela('listaPeriodos')} />
             )}
 
             {tela === 'formularioReceita' && selectedPeriod && (

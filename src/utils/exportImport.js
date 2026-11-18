@@ -54,7 +54,7 @@ export function exportCSVBusiness(periods, filename) {
     downloadCSV(rows, filename)
 }
 
-function downloadCSV(rows, filename) {
+export function downloadCSV(rows, filename) {
     const csv = rows.map(row =>
         row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
     ).join('\n')
