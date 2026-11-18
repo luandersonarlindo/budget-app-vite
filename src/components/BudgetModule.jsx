@@ -7,6 +7,7 @@ import CopyDialog from './ui/copy-dialog'
 import BudgetListView from './budget/BudgetListView'
 import BudgetDetailView from './budget/BudgetDetailView'
 import StatementImport from './budget/StatementImport'
+import { todayISO } from '../utils/dates'
 import CategoryManagerView from './budget/CategoryManagerView'
 import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
@@ -146,6 +147,9 @@ function BudgetModule() {
                 <BudgetDetailView
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onImportStatement={() => setTela('importarExtrato')}
+                    onQuickAdd={(categoryId, { description, value }) => {
+                        addExpenses(selectedBudgetId, categoryId, [{ description, value, date: todayISO(), status: 'pago' }])
+                    }}
                     expenseError={expenseError}
                     onBack={() => setTela('lista')}
                     onAddExpense={() => setTela('formularioDespesa')}

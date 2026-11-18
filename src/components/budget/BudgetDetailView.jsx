@@ -2,6 +2,7 @@ import { Button } from '../ui/button'
 import ErrorAlert from '../ui/error-alert'
 import ExpenseList from '../ExpenseList'
 import BillsPanel from './BillsPanel'
+import QuickAdd from '../QuickAdd'
 
 /**
  * BudgetDetailView - Tela de despesas de um orçamento
@@ -49,7 +50,8 @@ function BudgetDetailView({
     onMoveExpense,
     onUpdateStatus,
     onClearError,
-    onImportStatement
+    onImportStatement,
+    onQuickAdd
 }) {
     return (
         <div>
@@ -71,6 +73,11 @@ function BudgetDetailView({
                     Voltar
                 </Button>
             </div>
+
+            <QuickAdd
+                options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
+                onAdd={({ description, value, option }) => onQuickAdd(option, { description, value })}
+            />
 
             <BillsPanel budget={budget} />
 

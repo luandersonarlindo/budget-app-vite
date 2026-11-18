@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, Download, FileText, PiggyBank } from 'lucide-react'
 import AnnualReport from './AnnualReport'
+import QuickAdd from './QuickAdd'
+import { todayISO } from '../utils/dates'
 import useBusiness from '../hooks/useBusiness'
 import { ButtonGroup } from '../components/ui/button-group'
 import {
@@ -317,6 +319,16 @@ function BusinessModule() {
                             </Button>
                         </div>
                     </div>
+
+                    <QuickAdd
+                        placeholder="Ex.: bolo de pote 15"
+                        options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }]}
+                        onAdd={({ description, value, option }) => {
+                            const entry = { description, value, date: todayISO() }
+                            if (option === 'gasto') addExpense(selectedPeriod.id, entry)
+                            else addIncome(selectedPeriod.id, entry)
+                        }}
+                    />
 
                     <PeriodSummary totals={totals} />
 
