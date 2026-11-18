@@ -6,6 +6,7 @@ import ConfirmDialog from './ui/confirm-dialog'
 import CopyDialog from './ui/copy-dialog'
 import BudgetListView from './budget/BudgetListView'
 import BudgetDetailView from './budget/BudgetDetailView'
+import StatementImport from './budget/StatementImport'
 import CategoryManagerView from './budget/CategoryManagerView'
 import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
@@ -19,6 +20,7 @@ function BudgetModule() {
         removeBudget,
         copyBudget,
         addExpense,
+        addExpenses,
         updateExpense,
         removeExpense,
         moveExpense,
@@ -129,9 +131,21 @@ function BudgetModule() {
                 />
             )}
 
+            {tela === 'importarExtrato' && selectedBudget && (
+                <StatementImport
+                    budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
+                    onCancel={() => setTela('despesas')}
+                    onImport={(categoryId, expenses) => {
+                        addExpenses(selectedBudgetId, categoryId, expenses)
+                        setTela('despesas')
+                    }}
+                />
+            )}
+
             {tela === 'despesas' && selectedBudget && (
                 <BudgetDetailView
-                    budget={selectedBudget}
+                    budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
+                    onImportStatement={() => setTela('importarExtrato')}
                     expenseError={expenseError}
                     onBack={() => setTela('lista')}
                     onAddExpense={() => setTela('formularioDespesa')}

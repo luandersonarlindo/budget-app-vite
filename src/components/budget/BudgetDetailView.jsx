@@ -48,7 +48,8 @@ function BudgetDetailView({
     onDeleteExpense,
     onMoveExpense,
     onUpdateStatus,
-    onClearError
+    onClearError,
+    onImportStatement
 }) {
     return (
         <div>
@@ -60,6 +61,10 @@ function BudgetDetailView({
             <div className="flex flex-wrap gap-2 mt-2 mb-6">
                 <Button variant="default" onClick={onAddExpense}>
                     Adicionar Despesa
+                </Button>
+
+                <Button variant="outline" onClick={onImportStatement}>
+                    Importar extrato (CSV)
                 </Button>
 
                 <Button variant="ghost" onClick={onBack}>

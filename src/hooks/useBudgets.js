@@ -121,6 +121,30 @@ function useBudgets() {
         return updatedBudget
     }
 
+    // Várias despesas de uma vez (importação de extrato), numa única atualização de estado.
+    const addExpenses = (budgetId, categoryId, expenses) => {
+        const toAdd = expenses.map((expense) => ({
+            id: crypto.randomUUID(),
+            description: expense.description ?? '',
+            value: Number(expense.value) || 0,
+            date: expense.date ?? null,
+            recurring: false,
+            status: expense.status ?? 'pago'
+        }))
+
+        setBudgets((prev) => prev.map((budget) => {
+            if (budget.id !== budgetId) return budget
+            return {
+                ...budget,
+                categories: (budget.categories || []).map((category) => (
+                    category.id === categoryId
+                        ? { ...category, expenses: [...(category.expenses || []), ...toAdd] }
+                        : category
+                ))
+            }
+        }))
+    }
+
     const updateExpense = (budgetId, categoryId, expenseId, expense) => {
         let updatedBudget = null
         setBudgets((prev) => {
@@ -314,6 +338,7 @@ function useBudgets() {
         removeBudget,
         copyBudget,
         addExpense,
+        addExpenses,
         updateExpense,
         removeExpense,
         moveExpense,
