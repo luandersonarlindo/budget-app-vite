@@ -1,0 +1,16 @@
+01|4|Sem despesa recorrente, meta de poupança, e dados presos a um aparelho.|talvez
+02|2|Sem lembrete de vencimento nem parcela recorrente; dados podem sumir do celular.|não
+03|2|Tudo digitado à mão, sem Uber/Inter automático nem data por semana.|não
+04|1|Dados podem sumir sem backup; caderno já resolve; app do banco basta.|não
+05|1|Celular cheio, sem sinal, digitação pesada; anotar não rende o dinheiro.|não
+06|1|Não consegue ler/digitar, sem voz, inglês, autoria desconhecida, desconfia de golpe.|não
+07|1|Sem login nem compartilhamento: casal não edita junto nem divide por renda.|não
+08|4|Tudo digitado à mão, sem fiado nem lembrete da DAS; medo de perder dados.|talvez
+09|1|Não controla fiado nem cobra clientes; digitar depois do trabalho, muita palavra difícil.|não
+10|1|Sem fiado, sem importar Excel, sem acesso da esposa; planilha dele faz mais.|não
+11|1|Digitar à mão o que a maquininha já mostra; desconfia, não conhece o autor.|não
+12|1|Não importa CSV do banco nem histórico; sem datas; número não auditável.|não
+13|1|Tudo digitado à mão; sem importar do Nubank, igual ao Mobills largado.|não
+14|2|Sem data nos lançamentos nem relatório de faturamento; dados somem do aparelho.|não
+15|3|Dados só no aparelho; seguidor limpa navegador e perde tudo, sem backup automático|talvez
+16|1|Não divide com o filho, e o problema dela é falta de dinheiro|não
