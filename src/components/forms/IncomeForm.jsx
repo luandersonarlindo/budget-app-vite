@@ -5,6 +5,7 @@ import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { maskCurrency, parseUserValue } from '../../utils/formatters'
 import { todayISO } from '../../utils/dates'
+import { Checkbox } from '../ui/checkbox'
 import { Info } from 'lucide-react'
 import {
     Tooltip,
@@ -17,6 +18,9 @@ export default function IncomeForm({ income, onSave, onCancel }) {
     const [description, setDescription] = useState(() => income?.description || '')
     const [valueStr, setValueStr] = useState(() => (income ? String(income.value ?? '') : ''))
     const [date, setDate] = useState(() => income?.date || todayISO())
+    const [fiado, setFiado] = useState(() => income?.status === 'a_receber')
+    const [customer, setCustomer] = useState(() => income?.customer || '')
+    const [phone, setPhone] = useState(() => income?.phone || '')
 
     return (
         <Card className="max-w-xl">
@@ -75,12 +79,49 @@ export default function IncomeForm({ income, onSave, onCancel }) {
                     />
                 </div>
 
+                <div className="flex items-start gap-2">
+                    <Checkbox id="incomeFiado" checked={fiado} onCheckedChange={(value) => setFiado(value === true)} />
+                    <div className="grid gap-1">
+                        <Label htmlFor="incomeFiado">Ainda não recebi (fiado)</Label>
+                        <p className="text-xs text-muted-foreground">
+                            Fica na lista "Quem me deve" até você marcar como recebido.
+                        </p>
+                    </div>
+                </div>
+
+                {fiado && (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <Label className="mb-2" htmlFor="incomeCustomer">Nome do cliente</Label>
+                            <Input id="incomeCustomer" type="text" value={customer} onChange={(e) => setCustomer(e.target.value)} />
+                        </div>
+                        <div>
+                            <Label className="mb-2" htmlFor="incomePhone">WhatsApp do cliente (opcional)</Label>
+                            <Input
+                                id="incomePhone"
+                                type="tel"
+                                inputMode="tel"
+                                placeholder="(81) 99999-9999"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                )}
+
                 <div className="flex gap-2">
                     <Button
                         onClick={() => {
                             const val = parseUserValue(valueStr)
                             if (!description.trim()) return
-                            onSave({ description: description.trim(), value: Number.isNaN(val) ? 0 : val, date: date || null })
+                            onSave({
+                                description: description.trim(),
+                                value: Number.isNaN(val) ? 0 : val,
+                                date: date || null,
+                                status: fiado ? 'a_receber' : 'recebido',
+                                customer: fiado ? customer.trim() : '',
+                                phone: fiado ? phone.trim() : ''
+                            })
                         }}
                     >
                         Salvar

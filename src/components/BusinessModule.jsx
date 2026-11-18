@@ -17,6 +17,8 @@ import IncomeForm from './forms/IncomeForm'
 import PeriodForm from './forms/PeriodForm'
 import IncomeList from './IncomeList'
 import ParetoChart from './ParetoChart'
+import ReceivablesPanel from './ReceivablesPanel'
+import { isReceivable, sumValues } from '../utils/receivables'
 import PeriodCharts from './PeriodCharts'
 import PeriodList from './PeriodList'
 import PeriodSummary from './PeriodSummary'
@@ -67,7 +69,8 @@ function BusinessModule() {
         const totalExpense = selectedPeriod.expenses.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
         const result = totalIncome - totalExpense
         const margin = totalIncome > 0 ? (result / totalIncome) * 100 : 0
-        return { income: totalIncome, expense: totalExpense, result, margin }
+        const receivable = sumValues(selectedPeriod.incomes.filter(isReceivable))
+        return { income: totalIncome, expense: totalExpense, result, margin, receivable }
     }, [selectedPeriod])
 
     const chartData = useMemo(() => {
@@ -232,6 +235,11 @@ function BusinessModule() {
                                 />
                             </div>
 
+                            <ReceivablesPanel
+                                periods={periods}
+                                onMarkReceived={(periodId, incomeId) => updateIncome(periodId, incomeId, { status: 'recebido' })}
+                            />
+
                             <PeriodCharts chartData={chartData} />
 
                             <PeriodList
@@ -339,6 +347,7 @@ function BusinessModule() {
                                         setTela('formularioReceita')
                                     }}
                                     onRemove={(income) => setIncomeToRemove({ periodId: selectedPeriod.id, income })}
+                                    onMarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'recebido' })}
                                 />
                             </CardContent>
                         </Card>
@@ -369,9 +378,9 @@ function BusinessModule() {
             {tela === 'formularioReceita' && selectedPeriod && (
                 <IncomeForm
                     income={incomeToEdit}
-                    onSave={({ description, value, date }) => {
-                        if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, { description, value, date })
-                        else addIncome(selectedPeriod.id, { description, value, date })
+                    onSave={(income) => {
+                        if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, income)
+                        else addIncome(selectedPeriod.id, income)
                         setIncomeToEdit(null)
                         setTela('detalhePeriodo')
                     }}

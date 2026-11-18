@@ -52,7 +52,10 @@ function useBusiness() {
             id: crypto.randomUUID(),
             description: income?.description ?? '',
             value: income?.value ?? 0,
-            date: income?.date ?? null
+            date: income?.date ?? null,
+            status: income?.status ?? 'recebido',
+            customer: income?.customer ?? '',
+            phone: income?.phone ?? ''
         }
         setPeriods(periods.map(period =>
             period.id === periodId

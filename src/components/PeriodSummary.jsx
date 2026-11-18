@@ -40,6 +40,14 @@ function PeriodSummary({ totals }) {
                                 {formatCurrency(totals.expense)}
                             </span>
                         </div>
+                        {totals.receivable > 0 && (
+                            <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Ainda a receber (fiado)</span>
+                                <span className="font-medium text-yellow-600 dark:text-yellow-400">
+                                    {formatCurrency(totals.receivable)}
+                                </span>
+                            </div>
+                        )}
                     </div>
                 </div>
 

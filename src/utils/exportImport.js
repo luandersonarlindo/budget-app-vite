@@ -39,15 +39,15 @@ export function exportCSVBudgets(budgets, filename) {
 
 export function exportCSVBusiness(periods, filename) {
     const rows = [
-        ['periodo', 'tipo', 'descricao', 'valor', 'data']
+        ['periodo', 'tipo', 'descricao', 'valor', 'data', 'situacao', 'cliente']
     ]
 
     periods.forEach(period => {
         (period.incomes || []).forEach(income => {
-            rows.push([period.name, 'receita', income.description, income.value, income.date || ''])
+            rows.push([period.name, 'receita', income.description, income.value, income.date || '', income.status === 'a_receber' ? 'a receber' : 'recebido', income.customer || ''])
         })
             ; (period.expenses || []).forEach(expense => {
-                rows.push([period.name, 'despesa', expense.description, expense.value, expense.date || ''])
+                rows.push([period.name, 'despesa', expense.description, expense.value, expense.date || '', '', ''])
             })
     })
 
