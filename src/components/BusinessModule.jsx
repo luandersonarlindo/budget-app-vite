@@ -13,6 +13,8 @@ import {
     DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu'
 import { exportCSVBusiness, exportJSON, importJSON } from '../utils/exportImport'
+import { importSummary, mergeImported } from '../utils/importMerge'
+import ImportMessage from './ImportMessage'
 import EmptyState from './EmptyState'
 import ExpenseListBusiness from './ExpenseListBusiness'
 import ExpenseFormBusiness from './forms/ExpenseFormBusiness'
@@ -57,6 +59,7 @@ function BusinessModule() {
     const [incomeToRemove, setIncomeToRemove] = useState(null)
     const [expenseToRemove, setExpenseToRemove] = useState(null)
     const [copyTarget, setCopyTarget] = useState(null)
+    const [importMessage, setImportMessage] = useState(null)
 
 
 
@@ -169,6 +172,9 @@ function BusinessModule() {
         <div>
             {tela === 'listaPeriodos' && (
                 <div className="space-y-4">
+                    {importMessage && (
+                        <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
+                    )}
                     {periods.length === 0 ? (
                         <EmptyState
                             icon={PiggyBank}
@@ -223,20 +229,11 @@ function BusinessModule() {
                                         const file = e.target.files?.[0]
                                         if (!file) return
                                         try {
-                                            const data = await importJSON(file)
-                                            if (Array.isArray(data)) {
-                                                data.forEach(p => {
-                                                    const newPeriod = {
-                                                        ...p,
-                                                        id: crypto.randomUUID(),
-                                                        incomes: (p.incomes || []).map(i => ({ ...i, id: crypto.randomUUID() })),
-                                                        expenses: (p.expenses || []).map(e => ({ ...e, id: crypto.randomUUID() }))
-                                                    }
-                                                    setPeriods(prev => [...prev, newPeriod])
-                                                })
-                                            }
+                                            const result = mergeImported(periods, await importJSON(file), 'periods')
+                                            if (result.toAdd.length > 0) setPeriods(prev => [...prev, ...result.toAdd])
+                                            setImportMessage({ ok: true, text: importSummary(result, 'período', 'períodos') })
                                         } catch (err) {
-                                            alert(err.message)
+                                            setImportMessage({ ok: false, text: err.message })
                                         }
                                         e.target.value = ''
                                     }}

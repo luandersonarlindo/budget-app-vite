@@ -12,6 +12,8 @@ import CategoryManagerView from './budget/CategoryManagerView'
 import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
 import { exportJSON, exportCSVBudgets, importJSON } from '../utils/exportImport'
+import { importSummary, mergeImported } from '../utils/importMerge'
+import ImportMessage from './ImportMessage'
 
 function BudgetModule() {
     const {
@@ -57,9 +59,14 @@ function BudgetModule() {
 
     const [expenseError, setExpenseError] = useState(null)
     const [categoryError, setCategoryError] = useState(null)
+    const [importMessage, setImportMessage] = useState(null)
 
     return (
         <div>
+            {tela === 'lista' && importMessage && (
+                <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
+            )}
+
             {tela === 'lista' && (
                 <BudgetListView
                     budgets={budgets}
@@ -69,23 +76,11 @@ function BudgetModule() {
                     onExportCSV={() => exportCSVBudgets(budgets, 'orcamentos.csv')}
                     onImportJSON={async (file) => {
                         try {
-                            const data = await importJSON(file)
-                            if (Array.isArray(data)) {
-                                data.forEach(b => addBudget({
-                                    ...b,
-                                    id: crypto.randomUUID(),
-                                    categories: (b.categories || []).map(cat => ({
-                                        ...cat,
-                                        id: crypto.randomUUID(),
-                                        expenses: (cat.expenses || []).map(exp => ({
-                                            ...exp,
-                                            id: crypto.randomUUID()
-                                        }))
-                                    }))
-                                }))
-                            }
+                            const result = mergeImported(budgets, await importJSON(file), 'budgets')
+                            result.toAdd.forEach(addBudget)
+                            setImportMessage({ ok: true, text: importSummary(result, 'orçamento', 'orçamentos') })
                         } catch (e) {
-                            alert(e.message)
+                            setImportMessage({ ok: false, text: e.message })
                         }
                     }}
                     onSelectBudget={(budget) => {
