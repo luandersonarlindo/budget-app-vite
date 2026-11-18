@@ -2,6 +2,7 @@ import { Info, LayoutDashboard, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import AboutPage from './components/AboutPage'
 import BackupBanner from './components/BackupBanner'
+import FontSizeToggle from './components/FontSizeToggle'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
 import ThemeToggle from './components/ThemeToggle'
@@ -82,7 +83,10 @@ function App() {
       <SidebarInset>
         <div className="flex items-center justify-between gap-2 p-4 border-b">
           <SidebarTrigger />
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <FontSizeToggle />
+            <ThemeToggle />
+          </div>
         </div>
 
         <BackupBanner />
