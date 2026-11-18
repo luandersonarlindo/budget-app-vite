@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { renameLegacyCategory } from '../utils/defaultCategories'
 
 function normalizeBudgets(rawBudgets) {
     if (!Array.isArray(rawBudgets)) return []
@@ -10,11 +11,11 @@ function normalizeBudgets(rawBudgets) {
                 id: expense?.id || crypto.randomUUID()
             }))
 
-            return {
+            return renameLegacyCategory({
                 ...category,
                 id: category?.id || crypto.randomUUID(),
                 expenses: normalizedExpenses
-            }
+            })
         })
 
         return {

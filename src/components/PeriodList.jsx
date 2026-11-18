@@ -43,8 +43,8 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                                     <span className="font-medium text-red-500">{formatCurrency(totalExpense)}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Margem</span>
-                                    <span className="font-medium">{margin.toFixed(1)}%</span>
+                                    <span className="text-muted-foreground">Sobra a cada R$ 100</span>
+                                    <span className="font-medium">{formatCurrency(margin)}</span>
                                 </div>
                             </CardContent>
                             <CardFooter className="flex items-center gap-2 pt-4 border-t">

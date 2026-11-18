@@ -23,7 +23,7 @@ function PeriodSummary({ totals }) {
                             {formatCurrency(totals.result)}
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
-                            Margem: {totals.margin.toFixed(1)}%
+                            De cada R$ 100 que entraram, {totals.margin >= 0 ? 'sobraram' : 'faltaram'} {formatCurrency(Math.abs(totals.margin))}
                         </p>
                     </div>
 

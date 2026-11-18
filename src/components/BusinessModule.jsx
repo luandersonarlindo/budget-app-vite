@@ -309,15 +309,15 @@ function BusinessModule() {
                     <div className="grid gap-4 lg:grid-cols-2">
                         <ParetoChart
                             paretoData={paretoDataReceitas}
-                            title="Diagrama de Pareto - Receitas"
-                            subtitle="Mostra quais fontes de receita concentram a maior parte do faturamento e ajudam a direcionar crescimento."
+                            title="De onde vem mais dinheiro"
+                            subtitle="As vendas que mais trazem dinheiro aparecem primeiro. Poucas costumam somar quase tudo."
                             emptyMessage="Nenhuma receita registrada para este período."
                         />
 
                         <ParetoChart
                             paretoData={paretoData}
-                            title="Diagrama de Pareto - Despesas"
-                            subtitle="Mostra quais custos concentram a maior parte do gasto e ajudam a direcionar contenção."
+                            title="Para onde vai mais dinheiro"
+                            subtitle="Os gastos que mais pesam aparecem primeiro. Cortar neles faz mais diferença."
                             emptyMessage="Nenhuma despesa registrada para este período."
                         />
                     </div>

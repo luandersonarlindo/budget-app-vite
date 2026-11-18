@@ -29,7 +29,7 @@ export default function PeriodForm({ period, onSave, onCancel }) {
                                     <ol className="text-sm space-y-1 list-decimal list-inside">
                                         <li>Informe um nome identificador, como "Maio-2026"</li>
                                         <li>Depois registre receitas e despesas dentro do período</li>
-                                        <li>Resultado e margem são calculados automaticamente</li>
+                                        <li>O app calcula sozinho quanto sobrou no período</li>
                                     </ol>
                                 </TooltipContent>
                             </Tooltip>

@@ -103,7 +103,7 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                                         <ol className="text-sm space-y-1 list-decimal list-inside">
                                             <li>Informe um nome identificador, como "Jan-2026"</li>
                                             <li>Informe o valor total do orçamento do período</li>
-                                            <li>Por padrão as categorias seguem a regra 50/20/30</li>
+                                            <li>Sugestão inicial: 50% Essencial, 20% Reserva e 30% Lazer (mude como quiser)</li>
                                             <li>Ative "Personalizar categorias" para escolher quais usar</li>
                                             <li>A soma dos percentuais deve ser 100%</li>
                                         </ol>

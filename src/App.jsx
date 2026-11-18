@@ -1,5 +1,6 @@
-import { LayoutDashboard, TrendingUp, Wallet } from 'lucide-react'
+import { Info, LayoutDashboard, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
+import AboutPage from './components/AboutPage'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
 import ThemeToggle from './components/ThemeToggle'
@@ -33,7 +34,7 @@ function App() {
               </div>
               <div className="group-data-[collapsible=icon]:hidden">
                 <div className="text-sm font-semibold leading-tight">Budget App</div>
-                <div className="text-xs text-muted-foreground">Finance Workspace</div>
+                <div className="text-xs text-muted-foreground">Controle financeiro</div>
               </div>
             </div>
           </div>
@@ -60,6 +61,15 @@ function App() {
                   Negócio
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={activeModule === 'about'}
+                  onClick={() => setActiveModule('about')}
+                >
+                  <Info className="h-4 w-4" />
+                  Sobre e privacidade
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
@@ -77,6 +87,7 @@ function App() {
         <div className="px-4 pb-6 pt-4">
           {activeModule === 'budget' && <BudgetModule />}
           {activeModule === 'business' && <BusinessModule />}
+          {activeModule === 'about' && <AboutPage />}
         </div>
       </SidebarInset>
     </SidebarProvider>

@@ -172,7 +172,8 @@ Atualizações usam `map`, `filter` e spread (`...`) — nunca mutação direta.
 
 ### Categorias
 
-- categorias padrão: `Gastos Essenciais` (50%), `Prioridades Financeiras` (20%), `Estilo de Vida` (30%).
+- categorias padrão: `Essencial` (50%), `Reserva` (20%), `Lazer` (30%). Nomes antigos salvos no navegador são renomeados ao carregar (`src/utils/defaultCategories.js`).
+- página "Sobre e privacidade" (`AboutPage.jsx`): autor, onde ficam os dados, contato.
 - criar e editar categorias personalizadas.
 - impedir remoção de categoria em uso por orçamentos.
 

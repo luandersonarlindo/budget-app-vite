@@ -1,0 +1,70 @@
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+
+const AUTHOR_NAME = 'Luanderson Arlindo'
+const REPO_URL = 'https://github.com/luandersonarlindo/budget-app-vite'
+// Deixe vazio para não mostrar e-mail na página.
+const CONTACT_EMAIL = 'companysexteto@gmail.com'
+
+function AboutPage() {
+    return (
+        <div className="mx-auto max-w-2xl space-y-4">
+            <h1 className="text-2xl font-semibold">Sobre o Budget App</h1>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Quem fez</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                    <p>
+                        Feito por <strong>{AUTHOR_NAME}</strong>, como projeto pessoal de estudo.
+                        É gratuito, não tem propaganda e não oferece empréstimo nem crédito.
+                    </p>
+                    <p>
+                        O código é aberto e pode ser conferido por qualquer pessoa no{' '}
+                        <a className="underline" href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>.
+                    </p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Seus dados</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                    <p>
+                        Não pedimos cadastro, CPF, senha nem dados do banco.
+                        Tudo o que você lança fica guardado <strong>só neste navegador, neste aparelho</strong>.
+                        Nada é enviado para nenhum servidor.
+                    </p>
+                    <p>
+                        Por isso, se você limpar os dados do navegador, usar aba anônima ou trocar de
+                        celular, os lançamentos somem. Para não perder, use <strong>Exportar / Importar</strong>{' '}
+                        e guarde a cópia (por exemplo, mandando o arquivo para o seu WhatsApp).
+                    </p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Contato</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                    <p>
+                        Achou um erro ou tem uma sugestão? Abra um pedido em{' '}
+                        <a className="underline" href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer">
+                            {REPO_URL.replace('https://', '')}/issues
+                        </a>.
+                    </p>
+                    {CONTACT_EMAIL && (
+                        <p>
+                            Ou escreva para{' '}
+                            <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+                        </p>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
+    )
+}
+
+export default AboutPage
