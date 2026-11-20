@@ -1,0 +1,16 @@
+01|7|Criador vê os dados, sem auditoria; projeto de uma pessoa só|sim|sim|e-mail|não|talvez|Exportar tudo em CSV e apagar a conta; falta auditoria/criptografia
+02|7|Perder o número do chip e não conseguir recuperar a conta|sim|sim|celular|não|talvez|Falta recuperação simples se trocar de número; pesa exportar/apagar e aviso de 60 dias
+03|6|Lançar rápido no celular durante a corrida; categorias mensais não casam com aluguel semanal|talvez|sim|e-mail|não|talvez|Backup que impeça perda de dados; falta confiança em e-mail/código seguro
+04|4|Número de celular pedido por site de uma pessoa só; dono vê tudo.|talvez|não|não criaria|não|talvez|Falta auditoria externa e empresa real; apagar tudo pesa.
+05|2|Não dá número a ninguém; código por SMS parece golpe; sem e-mail.|talvez|não|não criaria|não|não|Falta banco ou filho indicando; pesa não vender dados, apagar tudo.
+06|4|Código por SMS lembra o golpe que sofreu; criador desconhecido vê dados|talvez|não|não criaria|não|talvez|Falta pessoa real com endereço, e entrar sem código SMS
+07|8|Criador vê os dados sem auditoria; Camila perde e-mail e senha facilmente|sim|sim|e-mail|não|sim|Exportar tudo e apagar conta; falta criptografia que nem criador leia
+08|7|Criador único pode sumir; medo de golpe com falso código, perda de dados.|sim|sim|e-mail|não|sim|Exportar tudo e aviso de 60 dias; falta quem responda.
+09|6|Só uso se for rápido na obra; sem CNPJ e sinal ruim pesam.|talvez|sim|e-mail|não|talvez|Backup diário e exportar tudo pesam; falta CNPJ/endereço de empresa.
+10|7|Separar o que o funcionário vê do que a dona vê.|sim|sim|e-mail|não|sim|Exportar tudo e apagar a conta; falta auditoria externa.
+11|4|Servidor de um criador sozinho, sem empresa nem gerente; desconfia de golpe e SMS.|talvez|não|não criaria|não|talvez|Falta empresa de verdade, app na loja ou gerente/contador indicando.
+12|3|Planilha na nuvem já resolve; criador vê dados, sem auditoria nem criptografia|talvez|não|não criaria|não|talvez|Falta criptografia de ponta a ponta e auditoria externa; pesa exportar
+13|5|Larga fácil; precisa ser mais simples que bloco de notas, sem plano pago.|talvez|sim|e-mail|não|talvez|Exportar tudo e apagar conta pesam; falta terceiro conferindo/criador vê dados.
+14|4|Criador pode ver dados; sem CNPJ, auditoria, criptografia nem responsável legal (LGPD).|talvez|não|não criaria|não|talvez|Falta criptografia que impeça o criador de ler, e auditoria independente.
+15|6|Criador vê todos os dados e ninguém audita; projeto de uma pessoa só.|talvez|sim|e-mail|não|talvez|Pesa exportar e apagar tudo; falta auditoria externa ou criptografia.
+16|5|Medo de golpe do código SMS; depende do filho Bruno para criar.|talvez|sim|celular|não|talvez|Gratuito, sem CPF e exportação; falta indicação de lotérica ou banco.
