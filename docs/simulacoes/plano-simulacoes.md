@@ -9,12 +9,12 @@ Meta: cerca de 10 simulações com a skill `simular-usuarios` e, no fim, um leva
 | 1 | 2026-11-17 | `2026-11-17/` | App inteiro | antes das recomendações (`2603bd2`) | REPROVADO | 1,69 → 1,44 | digitar tudo à mão (5); dados presos no aparelho (6) |
 | 2 | 2026-11-17 | `2026-11-17-2/` | App inteiro (mesmas personas) | depois das 12 recomendações (`5b5707e`) | REPROVADO | 2,62 → 2,69 | dados presos no aparelho (6) |
 | 3 | 2026-11-19 | `2026-11-19/` | Orçamento pessoal (16 personas novas, 10 PF) | igual à sim. 2 | REPROVADO | 2,50 → 2,44 | 5 de 10 pessoas físicas disseram "não" (limite exato) |
+| 4 | 2026-11-19 | `2026-11-19-2/` | Negócio / MEI (16 personas novas, 10 donos) | igual à sim. 2 | **APROVADO** | 2,75 → 2,63 | não disparou: 3 de 10 donos "não" (aprovação só do fiado; 0 "sim") |
 
 ## A fazer
 
 | # | Tema | Pergunta que responde | Peso nos segmentos |
 |---|---|---|---|
-| 4 | Negócio / MEI | O módulo Negócio substitui o caderno e a maquininha? | MEIs e contador |
 | 5 | Confiança e dados | O que faz alguém confiar dados financeiros a um site? | céticos, idosos, recomendadores |
 | 6 | Primeiro uso | A pessoa entende e lança algo sozinha nos primeiros 5 minutos? | baixa escolaridade, indiferentes |
 | 7 | Hábito e retenção | O que faz a pessoa voltar ao app depois de 3 meses (avisos, lembretes)? | todos |
