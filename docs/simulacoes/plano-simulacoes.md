@@ -14,12 +14,12 @@ Meta: cerca de 10 simulações com a skill `simular-usuarios` e, no fim, um leva
 | 6 | 2026-11-20 | `2026-11-20-2/` | Primeiro uso (16 personas novas, 8 de leitura lenta) | igual à sim. 2 | **APROVADO** (viés de roteiro) | 3,12 → 3,50 | não disparou: 3 de 16 não conseguiram (limite 8); o roteiro revelou o caminho; "orçamento" confundiu 14 |
 | 7 | 2026-11-20 | `2026-11-20-3/` | Hábito e retenção (16 personas novas, 4 com iPhone; revelação semana a semana) | igual à sim. 2 | **REPROVADO** | 2,00 → 2,81 | 14 de 16 pararam antes do mês 1 (limite 8); "o site não avisa nada" (14); só o desafio de domingo no grupo trouxe gente de volta |
 | 8 | 2026-11-20 | `2026-11-20-4/` | Acessibilidade e inclusão (16 personas novas: idosos, baixa visão, pouca leitura, sem sinal, celular simples) | igual à sim. 2 | **APROVADO** (pela regra, com ressalva) | 3,00 → 3,44 | não disparou: 5 de 16 não conseguiram (limite 8), mas nenhum dos 4 idosos conseguiu e 0 de 16 "usaria: sim"; sem internet bloqueia o uso diário (6 pedem como a única mudança) |
+| 9 | 2026-11-20 | `2026-11-20-5/` | Família, casal e sócios (16 personas novas: casais, famílias, república, sócios, funcionário) | igual à sim. 2 | **REPROVADO** | 1,69 → 1,62 | 15 de 16 não dividiriam (limite 8); três forças: não junta (7), expõe demais (8), a outra pessoa não usa app (5); com uma proposta de conta compartilhada + parte "só minha", 7 de 16 dividiriam (nota hipotética 4,69) |
 
 ## A fazer
 
 | # | Tema | Pergunta que responde | Peso nos segmentos |
 |---|---|---|---|
-| 9 | Família, casal e sócios | Como dividir orçamento e negócio entre várias pessoas? | casais, famílias, comércio com funcionário |
 | 10 | Conta e sincronização | Proposta da `deploy-server` testada antes de construir: as pessoas criariam conta? | todos (decide se vale ter servidor) |
 
 ## Ao final
