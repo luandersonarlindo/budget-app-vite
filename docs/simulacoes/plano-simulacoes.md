@@ -12,12 +12,12 @@ Meta: cerca de 10 simulações com a skill `simular-usuarios` e, no fim, um leva
 | 4 | 2026-11-19 | `2026-11-19-2/` | Negócio / MEI (16 personas novas, 10 donos) | igual à sim. 2 | **APROVADO** | 2,75 → 2,63 | não disparou: 3 de 10 donos "não" (aprovação só do fiado; 0 "sim") |
 | 5 | 2026-11-20 | `2026-11-20/` | Confiança e dados (16 personas novas, peso em céticos e recomendadores) | igual à sim. 2 | **APROVADO** (por 1) | 2,62 → 2,62 | não disparou: 7 de 16 "não confiaria" (limite 8); nenhum dos 3 recomendadores indicaria |
 | 6 | 2026-11-20 | `2026-11-20-2/` | Primeiro uso (16 personas novas, 8 de leitura lenta) | igual à sim. 2 | **APROVADO** (viés de roteiro) | 3,12 → 3,50 | não disparou: 3 de 16 não conseguiram (limite 8); o roteiro revelou o caminho; "orçamento" confundiu 14 |
+| 7 | 2026-11-20 | `2026-11-20-3/` | Hábito e retenção (16 personas novas, 4 com iPhone; revelação semana a semana) | igual à sim. 2 | **REPROVADO** | 2,00 → 2,81 | 14 de 16 pararam antes do mês 1 (limite 8); "o site não avisa nada" (14); só o desafio de domingo no grupo trouxe gente de volta |
 
 ## A fazer
 
 | # | Tema | Pergunta que responde | Peso nos segmentos |
 |---|---|---|---|
-| 7 | Hábito e retenção | O que faz a pessoa voltar ao app depois de 3 meses (avisos, lembretes)? | todos |
 | 8 | Acessibilidade e inclusão | Funciona para baixa visão, pouca leitura, celular simples e sem internet? | idosos, rural, celular simples |
 | 9 | Família, casal e sócios | Como dividir orçamento e negócio entre várias pessoas? | casais, famílias, comércio com funcionário |
 | 10 | Conta e sincronização | Proposta da `deploy-server` testada antes de construir: as pessoas criariam conta? | todos (decide se vale ter servidor) |
