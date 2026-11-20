@@ -1,0 +1,16 @@
+01|1|Não conhece ninguém por trás; só usaria se a neta montasse e garantisse.|não|não
+02|1|Não conhece o autor; sem loja, CNPJ ou alguém de confiança garantindo.|não|não
+03|4|Sem política de privacidade formal/LGPD e apagar dados; planilha já resolve.|talvez|talvez
+04|5|Perder tudo sem aviso de vencimento; não consigo conferir que nada sai.|talvez|talvez
+05|6|Perder tudo ao trocar ou limpar o celular; sem indicação de conhecido.|sim|talvez
+06|2|Sem senha, ninguém auditou, e relatório MEI/Receita assusta; só confiaria com contador.|não|não
+07|1|Projeto de uma pessoa só, sem CNPJ, sem garantia de continuidade, sem senha|não|não
+08|3|Sem sincronizar nem offline; GnuCash já resolve; cópia sem senha incomoda.|talvez|talvez
+09|2|Sem senha; marido desbloqueia o celular e vê tudo, sem sair rápido.|não|não
+10|2|Sem necessidade nem lembrete; esquece, e achou exportar CSV trabalhoso|talvez|sim
+11|2|Complexidade (orçamento, categoria), perder dados sem lembrar de salvar, depender de internet.|não|talvez
+12|2|Dono desconhecido, sem CNPJ, suporte ou garantia de que o site continua no ar|talvez|não
+13|3|Projeto de uma pessoa só, sem garantia de continuidade; dados podem se perder.|talvez|talvez
+14|2|Sem CNPJ nem empresa por trás; cópia sem senha; ninguém responde se falhar|talvez|não
+15|3|Projeto de uma pessoa só, sem CNPJ, loja ou instituição que garanta|talvez|talvez
+16|3|Não preciso; esqueceria de salvar cópia e perderia tudo ao trocar celular.|talvez|sim
