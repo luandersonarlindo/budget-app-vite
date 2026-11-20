@@ -1,0 +1,221 @@
+# Levantamento de requisitos do Budget App [especulação]
+
+2026-11-20 · baseado em 10 simulações de usuários (160 personas sintéticas, 16 por simulação) · relatórios em `docs/simulacoes/`
+
+## Como ler este documento
+
+- **Tudo aqui é especulação.** As personas são simuladas por modelo de linguagem; elas indicam o que provavelmente importa, não provam. A seção "O que validar com pessoas reais" diz o que precisa ser confirmado antes de investir.
+- **Fonte:** cada requisito cita as simulações que o sustentam (S1 a S10) e, entre parênteses, quantas personas o pediram ou foram travadas por ele (contagem aproximada, tirada dos relatórios).
+- **Prioridade:**
+  - **P0**: disparou ou quase disparou uma condição de parada, ou aparece como bloqueio em 3 ou mais simulações.
+  - **P1**: bloqueio forte de um segmento, ou pedido repetido em 2 simulações.
+  - **P2**: melhoria pedida por poucos, ou dependente de outro requisito.
+- **Servidor:** "sim" quando depende de conta e backend (branch `deploy-server`, que ainda não tem backend).
+
+## Resultado das 10 simulações
+
+| # | Tema | Resultado | Nota (F3 → R3) | O que decidiu |
+|---|---|---|---|---|
+| S1 | App inteiro | REPROVADO | 1,69 → 1,44 | digitar tudo à mão (5); dados presos no aparelho (6) |
+| S2 | App inteiro, depois de 12 melhorias | REPROVADO | 2,62 → 2,69 | dados presos no aparelho (6) |
+| S3 | Orçamento pessoal | REPROVADO | 2,50 → 2,44 | 5 de 10 pessoas físicas disseram "não" |
+| S4 | Negócio / MEI | APROVADO | 2,75 → 2,63 | aprovado pelo fiado; 0 "sim" |
+| S5 | Confiança e dados | APROVADO (por 1) | 2,62 → 2,62 | 7 de 16 não confiariam; nenhum recomendador indicaria |
+| S6 | Primeiro uso | APROVADO (com viés) | 3,12 → 3,50 | "orçamento" confundiu 14 |
+| S7 | Hábito e retenção | REPROVADO | 2,00 → 2,81 | 14 de 16 pararam antes do 1º mês; "o site não avisa nada" |
+| S8 | Acessibilidade e inclusão | APROVADO (com ressalva) | 3,00 → 3,44 | nenhum dos 4 idosos conseguiu sozinho; sem internet bloqueia o uso diário |
+| S9 | Família, casal e sócios | REPROVADO | 1,69 → 1,62 | 15 de 16 não dividiriam |
+| S10 | Conta e sincronização | APROVADO | 5,31 → 6,38 | 10 de 16 criariam conta; 12 com a proposta revisada |
+
+**Leitura geral:** o site como é hoje resolve pouco do que as pessoas precisam. A nota média ficou entre 1,6 e 3,5 em todas as simulações sobre o produto atual. A única nota acima de 5 foi para uma proposta que ainda não existe: a conta com sincronização (S10). Os quatro problemas que mais aparecem são:
+
+1. **Perder os dados.** Os dados ficam presos no aparelho (S1, S2, S5, S9, S10).
+2. **Esquecer de usar.** O site não avisa nada, e a pessoa para de abrir (S2, S3, S7).
+3. **Não entender a primeira tela**, especialmente idosos e quem lê pouco (S6, S8).
+4. **Precisar de internet toda vez** que abre o site (S2, S3, S7, S8).
+
+## O que já existe
+
+Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em diante:
+
+| Item | Commit | Avaliação nas simulações |
+|---|---|---|
+| Página "Sobre e privacidade" e rótulos em linguagem simples | `dd89835` | reduziu a desconfiança (S5), mas "orçamento" ainda confunde (S6, S8) |
+| Data em cada lançamento | `ef78e81` | base para vencimento e relatório; sem queixas |
+| Conta fixa que vai para o mês seguinte | `bff79fd` | útil, mas ninguém lembra de criar o mês novo (S7) |
+| Painel "Contas a pagar" e alerta de vencida | `d207f98` | valorizado, mas só aparece com o site aberto (S7) |
+| Cópia de segurança, restauração e lembrete de 7 dias | `716b4a1` | não resolve a perda de dados; arquivo sem senha preocupa (S5) |
+| Fiado com botão "Cobrar" no WhatsApp | `ced6506` | item mais elogiado do Negócio (S4, S7) |
+| Relatório do ano para a declaração do MEI | `41d27ba` | condição do contador para indicar (S4) |
+| Importar extrato CSV (Nubank, Inter) | `f9e303f` | ajuda quem tem banco digital; faltam outros bancos e maquininhas (S3, S4) |
+| Lançamento rápido em uma linha, com voz | `2bb40a6` | ajudou quem tem tremor e dislexia (S8); a voz só aceita frase curta |
+| Botão "Letra grande" | `bdf70fb` | insuficiente: aumenta só 25% e não diz o que faz (S8) |
+| Importar cópia sem duplicar | `5b5707e` | não junta os dados de duas pessoas (S9) |
+
+## Requisitos funcionais
+
+### Primeiro uso e linguagem
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-01 | A primeira tela pergunta "Quanto entra neste mês?", com o mês já preenchido ("Novembro 2026") e o lançamento rápido logo abaixo. A palavra "orçamento" não aparece. | S6 (14), S8 (11), S3 | P0 | não |
+| RF-02 | "Salvar" com campo vazio mostra a mensagem ao lado do campo. Todo lançamento confirma com "Gasto lançado: mercado R$ 52,30", também anunciado ao leitor de tela. | S6 (7), S8 (10) | P0 | não |
+| RF-03 | Depois de criar o mês, o site abre direto nele, sem voltar para a lista. | S6 (5) | P1 | não |
+| RF-04 | Cada campo tem um texto de ajuda visível com exemplo ("Ex.: 1.518,00"). O ícone (i) é removido. | S6 (13) | P1 | não |
+| RF-05 | Na primeira tela há dois cartões grandes: "Meu dinheiro de casa" e "Meu negócio / vendas". O menu tem rótulo escrito. | S6 (4), S8 | P1 | não |
+| RF-06 | "Exportar / Importar" e "Gerenciar categorias" ficam escondidos até haver dados. "Exportar JSON" passa a se chamar "Salvar cópia". | S6 (9), S8 | P1 | não |
+| RF-07 | Modo "testar com exemplo", com dados fictícios e um botão "começar de verdade". | S5 (7), S6 (6) | P1 | não |
+| RF-08 | Um vídeo de 1 minuto mostrando o primeiro gasto, com legenda e Libras. | S6 (6), S8 (3) | P2 | não |
+| RF-09 | As categorias padrão são da vida real ("Contas da casa", "Dívidas e parcelas", "Comida", "Transporte"). A regra 50/20/30 vira sugestão opcional. | S1, S3 (9) | P1 | não |
+| RF-10 | O valor do mês pode ser a soma do que entra (salário, bico, Bolsa Família), para quem tem renda variável. | S3 (4) | P2 | não |
+
+### Lançar gastos e vendas
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-11 | **Mês novo automático:** no primeiro acesso do mês, o site copia sozinho as contas fixas e avisa ("Novembro começou: 4 contas fixas já estão aí"). | S7 (14) | P0 | não |
+| RF-12 | Microfone visível desde a primeira tela, também para o valor do mês. Aceita frase longa ("vendi 3 marmitas de 18 pra Joana fiado"). | S4 (5), S6 (2), S8 (5) | P1 | não |
+| RF-13 | Ler em voz alta o que foi lançado e o saldo, com um botão "Ouvir". | S8 (9) | P1 | não |
+| RF-14 | "Fechar o dia" no Negócio: lançar o total do dia (dinheiro, Pix, cartão) em dois toques. Ao voltar depois de dias sem usar, oferecer "lançar só o total da semana", sem mostrar uma lista de atrasos. | S4 (5), S7 (4) | P1 | não |
+| RF-15 | Compra parcelada ("3 de 12") que se lança sozinha nos meses seguintes. Dívida com saldo devedor. | S3 (6 a 13) | P1 | não |
+| RF-16 | "Quanto posso gastar por dia" até o próximo pagamento. | S3 (3) | P2 | não |
+| RF-17 | Metas de economia e comparação entre meses. | S2 (4), S3 (2 a 7) | P2 | não |
+| RF-18 | "Quem me deve" também no módulo Orçamentos (dinheiro emprestado a parente). | S3 (1 a 3) | P2 | não |
+| RF-19 | "Quem pagou o quê" no mês e acerto ("Rafael deve R$ 80 a Thaís"), com divisão ajustável (50/50, 60/40). Funciona num celular só. | S9 (5) | P2 | não (melhor com servidor) |
+
+### Importar
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-20 | Importar o relatório das maquininhas (Stone, PagBank, InfinitePay, Ton, Mercado Pago) e da Shopee. | S2 (3 a 6), S4 (8), S7 | P1 | não |
+| RF-21 | A tela de importação explica como exportar o CSV em cada banco. Aceitar Itaú e OFX. | S3 (4) | P2 | não |
+
+### Negócio / MEI
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-22 | Lembrete do DAS no dia 20 e aviso de DAS atrasado no painel. | S2 (3), S4 (4) | P1 | não |
+| RF-23 | Categoria ou etiqueta nas receitas e despesas, e "lucro por produto" (preço menos custo informado). | S4 (6) | P1 | não |
+| RF-24 | Comissão por profissional ("quem atendeu" e %), com gorjeta fora do resultado. | S4 (2), S9 (1) | P2 | não |
+| RF-25 | Tipo da venda (comércio ou serviço) e aviso de que o faturamento está chegando ao teto do MEI. | S2 (2) | P2 | não |
+| RF-26 | Venda parcelada no cartão: mostrar quanto cai em cada mês. | S4 (1 a 2) | P2 | não |
+| RF-27 | Visão semanal do resultado. | S2 (2) | P2 | não |
+| RF-28 | Texto junto do relatório do ano: "este site não envia nada à Receita". | S4 (3), S5 (1) | P2 | não |
+
+### Lembretes e hábito
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-29 | **Lembrete na agenda do celular, sem servidor:** um botão "Me lembrar toda semana" gera um evento recorrente (.ics). Cada conta fixa ganha um evento no vencimento. | S7 | P0 | não |
+| RF-30 | **Notificação local** de conta vencendo, DAS e fiado (depende do RNF-01). | S2 (4 a 11), S3 (13), S7 (15) | P0 | não |
+| RF-31 | Aviso pelo WhatsApp (conta vencendo, fiado atrasado, fechar o caixa). | S7 (13) | P1 | sim |
+| RF-32 | Resumo da semana para compartilhar no WhatsApp com um toque, para desafios de grupo e duplas de cobrança. | S7 (11) | P1 | não |
+
+### Cópia, privacidade e aparelho compartilhado
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-33 | No iPhone, avisar no primeiro uso que os dados podem sumir depois de 7 dias sem abrir, e ensinar a "Adicionar à Tela de Início". | S7 (4) | P0 | não |
+| RF-34 | "Restaurar cópia" junta os lançamentos um a um, em vez de criar "Nov-2026 (importado)" ao lado. | S9 (6) | P1 | não |
+| RF-35 | Cópia com senha opcional: o arquivo é criptografado e não abre sem a senha. | S5 (8) | P1 | não |
+| RF-36 | PIN opcional para abrir o site e botão "sair rápido", para celular compartilhado. | S5 (3), S9 (8) | P1 | não |
+| RF-37 | Uma regra única, escrita no site, de onde guardar a cópia. | S5 (6) | P2 | não |
+| RF-38 | Página "Como conferir que nada sai do seu celular" e botão "Apagar todos os meus dados". | S5 (3 a 4) | P2 | não |
+
+### Conta e sincronização (aprovado na S10)
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-39 | **Conta opcional** com cópia automática e o mesmo conteúdo no celular e no computador. Quem não quiser continua sem conta, só no aparelho. | S1, S2 (bloqueio de parada), S10 (10 a 12) | P0 | sim |
+| RF-40 | **Entrar sem SMS:** código por e-mail ou "Entrar com Google", com e-mail de reserva. | S10 (13) | P0 | sim |
+| RF-41 | **Exportar tudo e apagar a conta**, visíveis antes de criar. | S9, S10 (6) | P0 | sim |
+| RF-42 | Ao criar a conta, oferecer subir o que já foi lançado no aparelho. | S10 | P1 | sim |
+| RF-43 | **Conta da família:** um filho ou filha cria e guarda a recuperação para o pai ou a mãe, e pode ver os gastos de longe se a pessoa permitir. | S8 (1), S10 (4) | P1 | sim |
+
+### Uso compartilhado (depende do RF-39)
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-44 | **Parte "só minha"** para cada pessoa, invisível para quem divide e fora de qualquer histórico. É pré-requisito do RF-45. | S9 (11) | P1 | sim |
+| RF-45 | Orçamento ou negócio compartilhado por convite no WhatsApp, com os dois lançando em celulares diferentes. | S2, S3, S4, S9 (15) | P1 | sim |
+| RF-46 | No Negócio, histórico de quem lançou, mudou e apagou, que ninguém consegue apagar e que é igual para todos os sócios. | S9 (6) | P1 | sim |
+| RF-47 | Em casa, "quem lançou" aparece de forma leve, sem destacar exclusões e sem placar de quem gastou mais. | S9 (8) | P1 | sim |
+| RF-48 | Papéis no Negócio: o funcionário só lança vendas e não vê o resultado nem a retirada do dono. | S9 (4), S10 (1) | P1 | sim |
+| RF-49 | Quem não usa o site (marido, avó, ex-marido) recebe um resumo pelo WhatsApp, em texto ou link só de leitura. | S9 (7) | P2 | parcial |
+| RF-50 | Acesso do contador, só de leitura. | S4 (3), S10 (1) | P2 | sim |
+| RF-51 | Registro exportável que sirva de prova (PDF com quem lançou e quando), para pensão e sociedade. | S9 (2) | P2 | sim |
+
+## Requisitos não funcionais
+
+| ID | Requisito | Fontes | Prioridade |
+|---|---|---|---|
+| RNF-01 | **Funcionar sem internet** depois do primeiro acesso e ser instalável na tela inicial (PWA com service worker). Com conta, sincronizar quando o sinal voltar. | S2 (11), S3, S4, S7 (15), S8 (12), S10 | P0 |
+| RNF-02 | **Contraste:** nenhum texto importante em cinza-claro; atender WCAG AA nos dois temas. | S6 (1), S8 (13) | P0 |
+| RNF-03 | **"Letra grande" escrito por extenso** também no celular, com 2 ou 3 tamanhos (125%, 150%, 175%). | S8 (10) | P0 |
+| RNF-04 | **Botões com texto** (Editar, Copiar, Apagar), área de toque de pelo menos 48 px, mais espaço entre eles e confirmação antes de apagar. | S8 (14), S9 | P0 |
+| RNF-05 | **Linguagem do dia a dia:** sem "orçamento", "categoria", "status", "exportar", "CSV" nem "percentual" nas telas principais; nada em inglês. | S1, S6 (14), S8 (11) | P0 |
+| RNF-06 | Tema escuro com nome ("Tela escura"), não só o ícone da lua. | S8 (5) | P1 |
+| RNF-07 | Leitor de tela: confirmações anunciadas (`aria-live`) e todos os botões com nome; testar com TalkBack e VoiceOver. | S8 | P1 |
+| RNF-08 | Leve para celular simples: download inicial de até cerca de 1 MB e uso aceitável com 1 GB de RAM. | S8 (2) | P2 |
+| RNF-09 | **Privacidade por padrão:** sem conta, nada sai do aparelho. A conta nunca é obrigatória nem empurrada. | S5, S10 (4 que não criariam conta em nenhuma versão) | P0 |
+| RNF-10 | **LGPD:** responsável pelos dados com nome, cidade e e-mail; política de privacidade e termos curtos, em linguagem simples. | S5 (3), S9, S10 (6) | P0 (antes do servidor) |
+| RNF-11 | **Segurança do servidor:** criptografia de ponta a ponta com recuperação que não dependa de decorar nada (ver D1); revisão externa publicada **antes** do lançamento; código do servidor aberto. | S10 (8 condicionam a adesão à revisão) | P0 (antes do servidor) |
+| RNF-12 | **Antigolpe:** nunca pedir o código por telefone ou WhatsApp, e dizer isso no e-mail do código e na página Sobre. | S10 (12) | P0 |
+| RNF-13 | **Continuidade:** se o projeto parar, avisar com 60 dias de antecedência e manter a exportação disponível. | S5, S10 | P1 |
+| RNF-14 | Grátis, sem propaganda e sem venda de dados. | S5, S10 | P0 |
+| RNF-15 | Responsável formal (MEI ou CNPJ), canal de suporte e app na loja (PWA instalável ou Play Store). | S5 (8), S10 (6) | P2 |
+
+## Decisões e tensões
+
+**D1. Criptografia versus recuperação (S10).**
+- A criptografia de ponta a ponta trouxe de volta os céticos técnicos.
+- A frase de recuperação de 12 palavras assustou 7 de 16 personas.
+- Para quem tem como maior medo perder os dados, "perdi o celular e a frase, perdi tudo para sempre" piora o problema.
+- **Proposta:** criptografia com recuperação por uma pessoa de confiança ou por um segundo aparelho, ou a frase guardada automaticamente no Google Drive ou iCloud da própria pessoa. A frase de 12 palavras não deve ser o único caminho.
+
+**D2. Rastro versus vigilância (S9).**
+- Sócios, o contador e a mãe que recebe pensão querem um histórico que ninguém consiga apagar.
+- As famílias têm medo de que "vigiar demais vire tribunal".
+- **Proposta:** histórico completo no Negócio (RF-46) e leve em casa (RF-47).
+
+**D3. Parte privada (S9).**
+- Seis personas escondem dívidas de quem divide o dinheiro com elas.
+- A assistente social alertou que um orçamento compartilhado sem parte privada pode virar ferramenta de controle de mulheres que escondem o benefício do companheiro.
+- **Proposta:** a parte "só minha" (RF-44) vem antes de liberar qualquer compartilhamento (RF-45).
+
+**D4. Regra 50/20/30 (S1, S3).** Foi rejeitada como padrão pelo público de baixa renda. Fica como sugestão opcional (RF-09).
+
+**D5. Canal de aviso (S7).** As pessoas pedem WhatsApp, mas isso exige servidor e API paga. Sem servidor, dá para começar pelo lembrete na agenda (RF-29) e pela notificação local (RF-30).
+
+**D6. Conta opcional (S10).** Quatro de 16 personas não criariam conta em nenhuma versão: idosas que dependem dos filhos e quem já caiu em golpe. O caminho sem conta continua sendo um caminho de primeira classe (RNF-09).
+
+## Ordem de entrega sugerida
+
+As fases A a C não dependem de servidor e atacam os problemas medidos nas simulações 6, 7 e 8. As fases D e E dependem da decisão de construir o servidor, que a S10 aprovou com ressalvas.
+
+| Fase | O que entra | Por quê |
+|---|---|---|
+| **A. Ajustes rápidos, sem servidor** | RF-01, RF-02, RF-03, RF-04, RF-05, RF-06, RF-11, RF-29, RF-33, RF-34, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06 | baratos; atacam o primeiro uso (S6, S8) e o abandono no dia 1º (S7) |
+| **B. PWA** | RNF-01, RF-30, instalação na tela inicial | resolve "sem internet" e "não avisa nada" nas 6 simulações em que aparecem |
+| **C. Lançar mais fácil e Negócio** | RF-12, RF-13, RF-14, RF-15, RF-20, RF-22, RF-23, RF-36, RF-35, RF-32 | digitar tudo à mão foi o bloqueio da S1; o Negócio só foi aprovado pelo fiado (S4) |
+| **D. Conta (servidor)** | antes: RNF-10, RNF-11, RNF-12; depois: RF-39, RF-40, RF-41, RF-42, RF-43, RF-31 | aprovado na S10, mas com as garantias como condição |
+| **E. Uso compartilhado e atualização dos documentos** | RF-44, depois RF-45, RF-46, RF-47, RF-48, RF-19, RF-49; por fim, atualizar `README.md`, `Gia do projeto.md`, a página "Sobre e privacidade" (`AboutPage.jsx`) e este documento (marcar cada requisito como feito, adiado ou descartado) | reprovado na S9 do jeito que o site é hoje, então a parte privada vem primeiro; a documentação precisa refletir o que foi entregue nas fases A a E |
+
+## O que validar com pessoas reais
+
+1. **Primeiro uso:** 5 pessoas acima de 60 anos e 5 que leem pouco tentam lançar um gasto sozinhas, antes e depois da fase A. Na S8, nenhum dos 4 idosos conseguiu.
+2. **Retenção:** quantas pessoas continuam usando depois de 30 dias com o lembrete na agenda (RF-29) e com notificação (RF-30). Na S7, 14 de 16 pararam antes de completar o mês.
+3. **Criação de conta:** colocar o botão "Criar conta (opcional)" e medir quantas pessoas criam em 30 dias. A simulação estima de 62% a 75%, e o número real tende a ser bem menor.
+4. **Recuperação da conta:** comparar a frase de 12 palavras com a pessoa de confiança, testando com pessoas acima de 50 anos.
+5. **Casais e sócios:** entrevistar os dois lados, separadamente. A parte "só minha" gera confiança ou briga?
+6. **Violência patrimonial:** conversar com assistentes sociais reais sobre o risco do orçamento compartilhado.
+7. **Maquininhas:** juntar arquivos reais de exportação da Stone, PagBank, InfinitePay, Ton e Mercado Pago antes de construir o importador.
+8. **Leitor de tela e contraste:** testar com TalkBack e VoiceOver, e medir o contraste (WCAG) nos dois temas.
+9. **Custo do servidor:** quanto custa manter o serviço grátis para mil usuários com cópia diária, e quem faria a revisão de segurança.
+
+## Limitações
+
+- As 160 personas foram geradas e interpretadas por um modelo de linguagem. Elas tendem a ser coerentes demais e a aceitar recursos descritos no papel.
+- A S6 teve viés de roteiro, que foi corrigido a partir da S8, revelando uma tela por vez. A S10 avaliou uma proposta que ainda não existe.
+- As barreiras sensoriais da S8 (catarata, TalkBack, tremor, dislexia, Libras) foram imitadas. A direção das queixas é plausível, mas a intensidade não é confiável.
+- A contagem de personas por requisito é aproximada e vem de perguntas diferentes em cada simulação.

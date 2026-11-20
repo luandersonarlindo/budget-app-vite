@@ -23,4 +23,4 @@ Nenhuma. As 10 simulações planejadas foram feitas.
 
 ## Ao final
 
-Juntar os relatórios em um documento de requisitos: requisitos funcionais e não funcionais, quantas simulações e personas sustentam cada um, prioridade, e o que precisa ser validado com usuários reais.
+Feito em 2026-11-20: `docs/requisitos.md` (51 requisitos funcionais, 15 não funcionais, 6 decisões, ordem de entrega em 5 fases e o que validar com pessoas reais).
