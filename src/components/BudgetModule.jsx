@@ -11,6 +11,8 @@ import { todayISO } from '../utils/dates'
 import CategoryManagerView from './budget/CategoryManagerView'
 import FirstMonth from './budget/FirstMonth'
 import { DEFAULT_CATEGORIES } from '../utils/defaultCategories'
+import { addMonthsKey, budgetMonth, monthLabel, monthName } from '../utils/months'
+import { Button } from './ui/button'
 import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
 import { exportJSON, exportCSVBudgets, importJSON } from '../utils/exportImport'
@@ -20,6 +22,7 @@ import ImportMessage from './ImportMessage'
 function BudgetModule() {
     const {
         budgets,
+        autoMonth,
         addBudget,
         updateBudget,
         removeBudget,
@@ -69,9 +72,28 @@ function BudgetModule() {
     const [expenseError, setExpenseError] = useState(null)
     const [categoryError, setCategoryError] = useState(null)
     const [importMessage, setImportMessage] = useState(null)
+    const [autoMonthNotice, setAutoMonthNotice] = useState(autoMonth)
 
     return (
         <div>
+            {tela === 'lista' && autoMonthNotice && (
+                <div role="status" className="mb-4 flex flex-col gap-3 rounded-md border border-emerald-600/40 bg-emerald-600/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="font-medium">
+                        {monthName(autoMonthNotice.budget.month)} começou: {autoMonthNotice.fixedCount} conta{autoMonthNotice.fixedCount !== 1 ? 's' : ''} fixa{autoMonthNotice.fixedCount !== 1 ? 's' : ''} já {autoMonthNotice.fixedCount !== 1 ? 'estão' : 'está'} aí.
+                    </p>
+                    <div className="flex gap-2">
+                        <Button onClick={() => {
+                            const budget = budgets.find((item) => item.id === autoMonthNotice.budget.id)
+                            setAutoMonthNotice(null)
+                            if (budget) openBudget(budget)
+                        }}>
+                            Abrir o mês
+                        </Button>
+                        <Button variant="ghost" onClick={() => setAutoMonthNotice(null)}>Fechar</Button>
+                    </div>
+                </div>
+            )}
+
             {tela === 'lista' && importMessage && (
                 <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
             )}
@@ -340,7 +362,7 @@ function BudgetModule() {
                     description={hasRecurringExpenses(copyTarget)
                         ? 'As contas fixas vêm junto, como Pendente e com a data no mês seguinte. Gastos avulsos ficam de fora.'
                         : 'Escreva o nome da cópia. Dica: marque os gastos como "Conta fixa" para que só eles sejam levados ao mês seguinte.'}
-                    initialName={`${copyTarget.name} (cópia)`}
+                    initialName={budgetMonth(copyTarget) ? monthLabel(addMonthsKey(budgetMonth(copyTarget), 1)) : `${copyTarget.name} (cópia)`}
                     initialValue={copyTarget.value ?? ''}
                     showValueField={true}
                     valueLabel="Quanto entra no mês"

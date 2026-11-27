@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { renameLegacyCategory } from '../utils/defaultCategories'
 import { addMonthsISO } from '../utils/dates'
+import { planAutoMonth } from '../utils/autoMonth'
+import { addMonthsKey, budgetMonth } from '../utils/months'
 
 export function hasRecurringExpenses(budget) {
     return (budget?.categories || []).some((category) =>
@@ -34,10 +36,14 @@ function normalizeBudgets(rawBudgets) {
 }
 
 function useBudgets() {
-    const [budgets, setBudgets] = useState(() => {
+    // Carrega e, se for o primeiro acesso de um mês novo, já cria o mês com as contas fixas (RF-11).
+    const [initial] = useState(() => {
         const data = localStorage.getItem('budgets')
-        return data ? normalizeBudgets(JSON.parse(data)) : []
+        const loaded = data ? normalizeBudgets(JSON.parse(data)) : []
+        const auto = planAutoMonth(loaded)
+        return auto ? { budgets: [...loaded, auto.budget], autoMonth: auto } : { budgets: loaded, autoMonth: null }
     })
+    const [budgets, setBudgets] = useState(initial.budgets)
 
     useEffect(() => {
         const data = localStorage.getItem('budgets')
@@ -66,12 +72,14 @@ function useBudgets() {
         // Com contas fixas: a cópia vira o mês seguinte (só fixas, pendentes, data +1 mês).
         // Sem contas fixas (orçamentos antigos): copia tudo como antes.
         const fixedOnly = hasRecurringExpenses(original)
+        const originalMonth = budgetMonth(original)
 
         const copy = {
             ...original,
             id: crypto.randomUUID(),
             name: newName || `${original.name} (cópia)`,
             value: newValue ?? original.value,
+            month: originalMonth ? addMonthsKey(originalMonth, 1) : undefined,
             categories: (original.categories || []).map((category) => ({
                 ...category,
                 expenses: (category.expenses || [])
@@ -332,6 +340,7 @@ function useBudgets() {
 
     return {
         budgets,
+        autoMonth: initial.autoMonth,
         setBudgets,
         addBudget,
         updateBudget,
