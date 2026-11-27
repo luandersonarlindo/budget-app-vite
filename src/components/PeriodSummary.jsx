@@ -19,7 +19,7 @@ function PeriodSummary({ totals }) {
                 <div className="space-y-4">
                     <div>
                         <p className="text-sm text-muted-foreground">Resultado</p>
-                        <p className={`text-4xl font-bold ${isPositive ? 'text-emerald-600' : 'text-red-500'}`}>
+                        <p className={`text-4xl font-bold ${isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                             {formatCurrency(totals.result)}
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
@@ -30,20 +30,20 @@ function PeriodSummary({ totals }) {
                     <div className="space-y-2 pt-2 border-t">
                         <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">Receitas</span>
-                            <span className="font-medium text-emerald-600">
+                            <span className="font-medium text-emerald-700 dark:text-emerald-400">
                                 {formatCurrency(totals.income)}
                             </span>
                         </div>
                         <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">Despesas</span>
-                            <span className="font-medium text-red-500">
+                            <span className="font-medium text-red-600 dark:text-red-400">
                                 {formatCurrency(totals.expense)}
                             </span>
                         </div>
                         {totals.receivable > 0 && (
                             <div className="flex justify-between text-sm">
                                 <span className="text-muted-foreground">Ainda a receber (fiado)</span>
-                                <span className="font-medium text-yellow-600 dark:text-yellow-400">
+                                <span className="font-medium text-yellow-700 dark:text-yellow-400">
                                     {formatCurrency(totals.receivable)}
                                 </span>
                             </div>

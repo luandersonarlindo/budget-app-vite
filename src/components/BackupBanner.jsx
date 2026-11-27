@@ -23,7 +23,7 @@ function BackupBanner() {
     return (
         <div className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-yellow-500/50 bg-yellow-500/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-yellow-700 dark:text-yellow-400" />
                 <p>
                     {days === null
                         ? 'Você ainda não salvou uma cópia dos seus dados.'

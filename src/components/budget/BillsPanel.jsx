@@ -37,7 +37,7 @@ function BillsPanel({ budget }) {
                     </div>
                     <div>
                         <p className="text-xs text-muted-foreground">Sobra depois de pagar tudo</p>
-                        <p className={`text-xl font-semibold ${sobra < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600'}`}>
+                        <p className={`text-xl font-semibold ${sobra < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                             {formatCurrency(sobra)}
                         </p>
                     </div>
