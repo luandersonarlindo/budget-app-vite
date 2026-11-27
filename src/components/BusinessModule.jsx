@@ -203,20 +203,20 @@ function BusinessModule() {
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="outline">
                                             <Download className="h-4 w-4" />
-                                            Exportar / Importar
+                                            Cópia e planilha
                                             <ChevronDown className="h-4 w-4" />
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent>
                                         <DropdownMenuItem onClick={() => exportJSON(periods, 'negocios.json')}>
-                                            Exportar JSON
+                                            Salvar cópia dos períodos
                                         </DropdownMenuItem>
                                         <DropdownMenuItem onClick={() => exportCSVBusiness(periods, 'negocios.csv')}>
-                                            Exportar CSV
+                                            Baixar planilha (Excel)
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem onClick={() => document.getElementById('import-business').click()}>
-                                            Importar JSON
+                                            Trazer uma cópia de volta
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
