@@ -127,6 +127,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                             className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                         >
                                             <Trash2 className="h-4 w-4" />
+                                            Apagar
                                         </Button>
                                     </CardContent>
                                 </Card>

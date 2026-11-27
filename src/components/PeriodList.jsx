@@ -47,25 +47,27 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                                     <span className="font-medium">{formatCurrency(margin)}</span>
                                 </div>
                             </CardContent>
-                            <CardFooter className="flex items-center gap-2 pt-4 border-t">
-                                <Button className="flex-1" onClick={() => onSelect(period.id)}>
+                            <CardFooter className="flex flex-col gap-2 pt-4 border-t">
+                                <Button className="w-full" onClick={() => onSelect(period.id)}>
                                     Detalhes
                                 </Button>
-                                <div className="flex gap-1 shrink-0">
-                                    <Button variant="outline" size="icon" onClick={() => onEdit(period)} title="Editar">
+                                <div className="flex flex-wrap gap-2 w-full justify-end">
+                                    <Button variant="outline" size="sm" onClick={() => onEdit(period)}>
                                         <Pencil className="h-4 w-4" />
+                                        Editar
                                     </Button>
-                                    <Button variant="outline" size="icon" onClick={() => onCopy && onCopy(period)} title="Copiar">
+                                    <Button variant="outline" size="sm" onClick={() => onCopy && onCopy(period)}>
                                         <Copy className="h-4 w-4" />
+                                        Copiar
                                     </Button>
                                     <Button
                                         variant="ghost"
-                                        size="icon"
+                                        size="sm"
                                         onClick={() => onRemove(period)}
-                                        title="Remover"
                                         className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                     >
                                         <Trash2 className="h-4 w-4" />
+                                        Apagar
                                     </Button>
                                 </div>
                             </CardFooter>

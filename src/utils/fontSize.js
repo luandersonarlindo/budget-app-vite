@@ -1,14 +1,33 @@
-// Letra grande para quem enxerga pouco (simulação 2026-11-17, recomendação #11).
-// O Tailwind usa rem, então mudar o tamanho da fonte da página aumenta textos, botões e espaços juntos.
-const SIZES = { normal: '100%', grande: '125%' }
+// Letra grande para quem enxerga pouco (simulação 2026-11-17, recomendação #11; ampliada na fase A,
+// RNF-03: 25% era pouco para catarata e glaucoma). O Tailwind usa rem, então mudar o tamanho da
+// fonte da página aumenta textos, botões e espaços juntos.
+export const FONT_SIZES = [
+    { id: 'normal', label: 'Normal', value: '100%' },
+    { id: 'grande', label: 'Grande', value: '125%' },
+    { id: 'maior', label: 'Maior', value: '150%' },
+    { id: 'enorme', label: 'Enorme', value: '175%' }
+]
 
-export function applyFontSize(size) {
-    document.documentElement.style.fontSize = SIZES[size] || SIZES.normal
+function findSize(id) {
+    return FONT_SIZES.find((size) => size.id === id) || FONT_SIZES[0]
+}
+
+export function applyFontSize(id) {
+    document.documentElement.style.fontSize = findSize(id).value
+}
+
+export function nextFontSize(id) {
+    const index = FONT_SIZES.findIndex((size) => size.id === id)
+    return FONT_SIZES[(index + 1) % FONT_SIZES.length].id
+}
+
+export function fontSizeLabel(id) {
+    return findSize(id).label
 }
 
 export function getSavedFontSize() {
     try {
-        return localStorage.getItem('fontSize') === 'grande' ? 'grande' : 'normal'
+        return findSize(localStorage.getItem('fontSize')).id
     } catch {
         return 'normal'
     }

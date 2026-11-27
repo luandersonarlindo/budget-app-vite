@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Button } from './ui/button'
 
-import { applyFontSize, getSavedFontSize } from '../utils/fontSize'
+import { applyFontSize, fontSizeLabel, getSavedFontSize, nextFontSize } from '../utils/fontSize'
 
+// Cada toque aumenta a letra (Normal → Grande → Maior → Enorme → Normal).
+// O texto fica sempre visível, também no celular (RNF-03).
 function FontSizeToggle() {
     const [size, setSize] = useState(getSavedFontSize)
 
@@ -15,19 +17,17 @@ function FontSizeToggle() {
         }
     }, [size])
 
-    const big = size === 'grande'
+    const next = nextFontSize(size)
 
     return (
         <Button
             variant="outline"
             size="sm"
-            aria-pressed={big}
-            title={big ? 'Voltar a letra ao normal' : 'Aumentar a letra'}
-            onClick={() => setSize(big ? 'normal' : 'grande')}
+            aria-label={`Tamanho da letra: ${fontSizeLabel(size)}. Tocar muda para ${fontSizeLabel(next)}.`}
+            onClick={() => setSize(next)}
         >
-            <span className="text-xs">A</span>
-            <span className="text-base font-semibold">A</span>
-            <span className="sr-only sm:not-sr-only">{big ? 'Letra normal' : 'Letra grande'}</span>
+            <span aria-hidden="true" className="font-semibold">A+</span>
+            <span aria-hidden="true">Letra: {fontSizeLabel(size)}</span>
         </Button>
     )
 }

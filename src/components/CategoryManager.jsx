@@ -43,20 +43,20 @@ const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
                                 <CardContent className="pt-2 border-t flex justify-end gap-1">
                                     <Button
                                         variant="ghost"
-                                        size="icon"
+                                        size="sm"
                                         onClick={() => onEdit(cat)}
-                                        title="Editar"
                                     >
                                         <Pencil className="h-4 w-4" />
+                                        Editar
                                     </Button>
                                     <Button
                                         variant="ghost"
-                                        size="icon"
+                                        size="sm"
                                         onClick={() => onRemove(cat)}
-                                        title="Remover"
                                         className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                     >
                                         <Trash2 className="h-4 w-4" />
+                                        Apagar
                                     </Button>
                                 </CardContent>
                             )}

@@ -46,9 +46,9 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
                             size="sm"
                             variant="outline"
                             onClick={() => onEdit(income)}
-                            title="Editar"
                         >
                             <Pencil className="h-4 w-4" />
+                            Editar
                         </Button>
                         <Button
                             size="sm"
@@ -57,6 +57,7 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
                             className="text-destructive hover:text-destructive hover:bg-destructive/10"
                         >
                             <Trash2 className="h-4 w-4" />
+                            Apagar
                         </Button>
                     </div>
                 </div>

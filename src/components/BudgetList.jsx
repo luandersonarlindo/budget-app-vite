@@ -76,21 +76,23 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                 <Button className="w-full" onClick={() => onSelect(budget)}>
                                     Ver despesas
                                 </Button>
-                                <div className="flex gap-1 w-full justify-end">
-                                    <Button variant="outline" size="icon" onClick={() => onEdit(budget.id)} title="Editar">
+                                <div className="flex flex-wrap gap-2 w-full justify-end">
+                                    <Button variant="outline" size="sm" onClick={() => onEdit(budget.id)}>
                                         <Pencil className="h-4 w-4" />
+                                        Editar
                                     </Button>
-                                    <Button variant="outline" size="icon" onClick={() => onCopy(budget.id)} title="Copiar">
+                                    <Button variant="outline" size="sm" onClick={() => onCopy(budget.id)}>
                                         <Copy className="h-4 w-4" />
+                                        Copiar
                                     </Button>
                                     <Button
                                         variant="ghost"
-                                        size="icon"
+                                        size="sm"
                                         onClick={() => onDelete(budget.id)}
-                                        title="Deletar"
                                         className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                     >
                                         <Trash2 className="h-4 w-4" />
+                                        Apagar
                                     </Button>
                                 </div>
                             </CardFooter>

@@ -1,4 +1,4 @@
-import { Info, LayoutDashboard, TrendingUp, Wallet } from 'lucide-react'
+import { Info, LayoutDashboard, Menu, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import AboutPage from './components/AboutPage'
 import BackupBanner from './components/BackupBanner'
@@ -19,8 +19,20 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
-  SidebarTrigger
+  useSidebar
 } from './components/ui/sidebar'
+import { Button } from './components/ui/button'
+
+// Botão do menu com a palavra escrita (RF-05): o ícone sozinho não era reconhecido.
+function MenuButton() {
+  const { toggleSidebar } = useSidebar()
+  return (
+    <Button variant="outline" size="sm" onClick={toggleSidebar}>
+      <Menu className="h-4 w-4" />
+      Menu
+    </Button>
+  )
+}
 
 function App() {
   const [activeModule, setActiveModule] = useState('budget')
@@ -81,9 +93,9 @@ function App() {
       </Sidebar>
 
       <SidebarInset>
-        <div className="flex items-center justify-between gap-2 p-4 border-b">
-          <SidebarTrigger />
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b">
+          <MenuButton />
+          <div className="flex flex-wrap items-center gap-2">
             <FontSizeToggle />
             <ThemeToggle />
           </div>

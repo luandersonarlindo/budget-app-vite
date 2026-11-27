@@ -33,9 +33,9 @@ function ExpenseListBusiness({ expenses, onEdit, onRemove, onAddNew }) {
                             size="sm"
                             variant="outline"
                             onClick={() => onEdit(expense)}
-                            title="Editar"
                         >
                             <Pencil className="h-4 w-4" />
+                            Editar
                         </Button>
                         <Button
                             size="sm"
@@ -44,6 +44,7 @@ function ExpenseListBusiness({ expenses, onEdit, onRemove, onAddNew }) {
                             className="text-destructive hover:text-destructive hover:bg-destructive/10"
                         >
                             <Trash2 className="h-4 w-4" />
+                            Apagar
                         </Button>
                     </div>
                 </div>
