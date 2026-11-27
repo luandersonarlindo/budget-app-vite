@@ -18,9 +18,9 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
         return (
             <EmptyState
                 icon={PiggyBank}
-                title="Nenhum orçamento cadastrado"
-                description="Crie seu primeiro orçamento para começar a controlar suas finanças."
-                actionLabel="Adicionar Orçamento"
+                title="Nenhum mês ainda"
+                description="Crie o primeiro mês para começar a anotar seus gastos."
+                actionLabel="Novo mês"
                 onAction={onAddNew}
             />
         )
@@ -43,7 +43,7 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                         <Card key={budget.id} className="flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                             <CardHeader className="pb-2">
                                 <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                                    Orçamento
+                                    Mês
                                 </p>
                                 <CardTitle className="text-lg">{budget.name}</CardTitle>
                                 <p className="text-3xl font-bold text-foreground">
@@ -51,7 +51,7 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                 </p>
                                 <div className="space-y-1 mt-1">
                                     <div className="flex justify-between text-xs text-muted-foreground">
-                                        <span>{totalExpenses} despesa{totalExpenses !== 1 ? 's' : ''}</span>
+                                        <span>{totalExpenses} gasto{totalExpenses !== 1 ? 's' : ''}</span>
                                         <span className={percentSpent > 100 ? 'text-red-500 font-medium' : ''}>
                                             {percentSpent.toFixed(1)}% gasto
                                         </span>
@@ -74,7 +74,7 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                             </CardHeader>
                             <CardFooter className="flex flex-col gap-2 pt-4 border-t">
                                 <Button className="w-full" onClick={() => onSelect(budget)}>
-                                    Ver despesas
+                                    Abrir o mês
                                 </Button>
                                 <div className="flex flex-wrap gap-2 w-full justify-end">
                                     <Button variant="outline" size="sm" onClick={() => onEdit(budget.id)}>

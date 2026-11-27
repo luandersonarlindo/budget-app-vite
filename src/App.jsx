@@ -1,5 +1,7 @@
-import { Info, LayoutDashboard, Menu, TrendingUp, Wallet } from 'lucide-react'
+import { Home as HomeIcon, Info, LayoutDashboard, Menu, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
+import Home from './components/Home'
+import { hasUserData } from './utils/backup'
 import AboutPage from './components/AboutPage'
 import BackupBanner from './components/BackupBanner'
 import FontSizeToggle from './components/FontSizeToggle'
@@ -34,8 +36,31 @@ function MenuButton() {
   )
 }
 
+const MODULES = ['home', 'budget', 'business', 'about']
+
+// Primeira visita sem dados: a tela de início com dois cartões (RF-05).
+// Depois, abre no último módulo usado.
+function readInitialModule() {
+  try {
+    const saved = localStorage.getItem('activeModule')
+    if (MODULES.includes(saved)) return saved
+  } catch {
+    // sem armazenamento
+  }
+  return hasUserData() ? 'budget' : 'home'
+}
+
 function App() {
-  const [activeModule, setActiveModule] = useState('budget')
+  const [activeModule, setActiveModuleState] = useState(readInitialModule)
+
+  function setActiveModule(module) {
+    setActiveModuleState(module)
+    try {
+      localStorage.setItem('activeModule', module)
+    } catch {
+      // sem armazenamento
+    }
+  }
 
   return (
     <SidebarProvider>
@@ -55,15 +80,24 @@ function App() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Módulos</SidebarGroupLabel>
+            <SidebarGroupLabel>Menu</SidebarGroupLabel>
             <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={activeModule === 'home'}
+                  onClick={() => setActiveModule('home')}
+                >
+                  <HomeIcon className="h-4 w-4" />
+                  Início
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={activeModule === 'budget'}
                   onClick={() => setActiveModule('budget')}
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  Orçamentos
+                  Dinheiro de casa
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -72,7 +106,7 @@ function App() {
                   onClick={() => setActiveModule('business')}
                 >
                   <TrendingUp className="h-4 w-4" />
-                  Negócio
+                  Meu negócio
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -104,6 +138,7 @@ function App() {
         <BackupBanner />
 
         <div className="px-4 pb-6 pt-4">
+          {activeModule === 'home' && <Home onChoose={setActiveModule} />}
           {activeModule === 'budget' && <BudgetModule />}
           {activeModule === 'business' && <BusinessModule />}
           {activeModule === 'about' && <AboutPage />}

@@ -7,17 +7,14 @@ import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
-import { Info } from 'lucide-react'
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from './ui/tooltip'
+import FieldError from './ui/field-error';
+import { monthKey, monthLabel } from '../utils/months';
 
 function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
-    const [nome, setNome] = useState(budgetToEdit?.name || '')
-    const [valor, setValor] = useState(budgetToEdit ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(budgetToEdit.value) : '0,00')
+    const [nome, setNome] = useState(budgetToEdit?.name || monthLabel(monthKey()))
+    const [mes, setMes] = useState(budgetToEdit?.month || (budgetToEdit ? '' : monthKey()))
+    const [valor, setValor] = useState(budgetToEdit ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(budgetToEdit.value) : '')
+    const [errors, setErrors] = useState({})
     const [personalizado, setPersonalizado] = useState(false)
     const [categorias, setCategorias] = useState(() => {
         if (budgetToEdit) {
@@ -39,7 +36,11 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
     const CATEGORIAS_PADRAO_IDS = ['essenciais', 'financeiras', 'estilo']
 
     function handleSalvar() {
-        if (nome.trim() === '' || valor === '') return
+        const nextErrors = {}
+        if (nome.trim() === '') nextErrors.nome = 'Escreva o nome do mês. Ex.: Novembro 2026'
+        if (valor === '' || !(parseUserValue(valor) > 0)) nextErrors.valor = 'Escreva quanto dinheiro entra no mês. Ex.: 1.518,00'
+        setErrors(nextErrors)
+        if (Object.keys(nextErrors).length > 0) return
 
         if (personalizado) {
             const soma = categorias
@@ -53,7 +54,8 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
 
         const novoOrcamento = {
             id: budgetToEdit?.id || crypto.randomUUID(),
-            name: nome,
+            name: nome.trim(),
+            ...(mes ? { month: mes } : {}),
             value: parseUserValue(valor),
             categories: personalizado
                 ? categorias.filter(cat => cat.selected).map(cat => ({
@@ -91,38 +93,33 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
         <div>
             <Card>
                 <CardHeader>
-                    <div className="flex items-center gap-2">
-                        <CardTitle>{budgetToEdit ? 'Editar Orçamento' : 'Novo Orçamento'}</CardTitle>
-                        {!budgetToEdit && (
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Info className="h-4 w-4 text-muted-foreground cursor-help" />
-                                    </TooltipTrigger>
-                                    <TooltipContent className="max-w-xs">
-                                        <ol className="text-sm space-y-1 list-decimal list-inside">
-                                            <li>Informe um nome identificador, como "Jan-2026"</li>
-                                            <li>Informe o valor total do orçamento do período</li>
-                                            <li>Sugestão inicial: 50% Essencial, 20% Reserva e 30% Lazer (mude como quiser)</li>
-                                            <li>Ative "Personalizar categorias" para escolher quais usar</li>
-                                            <li>A soma dos percentuais deve ser 100%</li>
-                                        </ol>
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                        )}
-                    </div>
+                    <CardTitle>{budgetToEdit ? 'Editar mês' : 'Novo mês'}</CardTitle>
+                    {!budgetToEdit && (
+                        <p className="text-sm text-muted-foreground">
+                            Os gastos são divididos em Essencial (50%), Reserva (20%) e Lazer (30%). É só uma sugestão: você pode mudar abaixo.
+                        </p>
+                    )}
                 </CardHeader>
 
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <Label className="mb-2" htmlFor="nome">Nome do orçamento</Label>
-                        <Input id="nome" type="text" value={nome} onChange={(e) => setNome(e.target.value)} />
+                        <Label className="mb-2" htmlFor="nome">Nome do mês</Label>
+                        <Input id="nome" type="text" value={nome} aria-invalid={Boolean(errors.nome)} aria-describedby="nome-help nome-error" onChange={(e) => setNome(e.target.value)} />
+                        <p id="nome-help" className="mt-1 text-sm text-muted-foreground">Ex.: Novembro 2026</p>
+                        <FieldError id="nome-error" message={errors.nome} />
                     </div>
 
                     <div>
-                        <Label className="mb-2" htmlFor="valor">Valor</Label>
-                        <Input id="valor" type="text" inputMode="numeric" value={valor} onChange={(e) => setValor(maskCurrency(e.target.value))} />
+                        <Label className="mb-2" htmlFor="valor">Quanto entra no mês (R$)</Label>
+                        <Input id="valor" type="text" inputMode="numeric" placeholder="0,00" value={valor} aria-invalid={Boolean(errors.valor)} aria-describedby="valor-help valor-error" onChange={(e) => setValor(maskCurrency(e.target.value))} />
+                        <p id="valor-help" className="mt-1 text-sm text-muted-foreground">Some salário, bicos e benefícios. Ex.: 1.518,00</p>
+                        <FieldError id="valor-error" message={errors.valor} />
+                    </div>
+
+                    <div>
+                        <Label className="mb-2" htmlFor="mes">Mês</Label>
+                        <Input id="mes" type="month" value={mes} onChange={(e) => setMes(e.target.value)} />
+                        <p className="mt-1 text-sm text-muted-foreground">Usado para criar o mês seguinte sozinho, com as contas fixas.</p>
                     </div>
 
                     <div className="col-span-1 md:col-span-2 lg:col-span-3">
@@ -130,7 +127,7 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                         <div className="mb-4 mt-8">
                             <div className="flex items-center gap-2 mb-4">
                                 <Switch checked={personalizado} onCheckedChange={setPersonalizado} />
-                                <Label>Personalizar categorias</Label>
+                                <Label>Escolher os tipos de gasto e as porcentagens</Label>
                             </div>
                         </div>
 

@@ -27,10 +27,10 @@ function BudgetListView({
             <div className="flex flex-wrap gap-2 mb-4">
                 <ButtonGroup>
                     <Button variant="default" onClick={onNewBudget}>
-                        Adicionar Orçamento
+                        Novo mês
                     </Button>
-                    <Button variant="default" onClick={onManageCategories}>
-                        Gerenciar Categorias
+                    <Button variant="outline" onClick={onManageCategories}>
+                        Tipos de gasto
                     </Button>
                 </ButtonGroup>
 
@@ -38,20 +38,20 @@ function BudgetListView({
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline">
                             <Download className="h-4 w-4" />
-                            Exportar / Importar
+                            Cópia e planilha
                             <ChevronDown className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                         <DropdownMenuItem onClick={onExportJSON}>
-                            Exportar JSON
+                            Salvar cópia dos meses
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={onExportCSV}>
-                            Exportar CSV
+                            Baixar planilha (Excel)
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={() => document.getElementById('import-budget').click()}>
-                            Importar JSON
+                            Trazer uma cópia de volta
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

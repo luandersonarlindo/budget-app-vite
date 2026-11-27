@@ -76,7 +76,7 @@ function StatementImport({ budget, onImport, onCancel }) {
                         <div className="max-w-xs">
                             <Label className="mb-2">Colocar na categoria</Label>
                             <Select value={categoryId} onValueChange={setCategoryId}>
-                                <SelectTrigger aria-label="Categoria">
+                                <SelectTrigger aria-label="Tipo de gasto">
                                     <SelectValue placeholder="Escolha a categoria" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -90,7 +90,7 @@ function StatementImport({ budget, onImport, onCancel }) {
                         <p className="text-xs text-muted-foreground">
                             {rows.length} gasto{rows.length !== 1 ? 's' : ''} encontrado{rows.length !== 1 ? 's' : ''}
                             {ignored > 0 && ` · ${ignored} entrada${ignored !== 1 ? 's' : ''} de dinheiro ignorada${ignored !== 1 ? 's' : ''}`}.
-                            {' '}Os que já estão no orçamento vêm desmarcados.
+                            {' '}Os que já estão no mês vêm desmarcados.
                         </p>
 
                         <ul className="max-h-96 divide-y overflow-y-auto rounded-md border">

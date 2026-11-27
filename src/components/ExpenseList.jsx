@@ -64,9 +64,9 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                             {category.expenses.length === 0 ? (
                                 <EmptyState
                                     icon={Receipt}
-                                    title="Nenhuma despesa"
-                                    description="Adicione a primeira despesa nesta categoria."
-                                    actionLabel="Adicionar Despesa"
+                                    title="Nenhum gasto"
+                                    description="Anote o primeiro gasto deste tipo."
+                                    actionLabel="Adicionar gasto"
                                     onAction={onAddNew}
                                 />
                             ) : (category.expenses.map((expense) => (

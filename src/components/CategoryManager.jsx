@@ -69,8 +69,8 @@ const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
                 <EmptyState
                     icon={Tag}
                     title="Nenhuma categoria personalizada"
-                    description="Crie categorias personalizadas para organizar melhor seus orçamentos."
-                    actionLabel="Adicionar Categoria"
+                    description="Crie tipos de gasto seus, como Saúde ou Pets."
+                    actionLabel="Novo tipo de gasto"
                     onAction={onAddNew}
                 />
             )}

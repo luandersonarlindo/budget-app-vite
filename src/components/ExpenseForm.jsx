@@ -7,13 +7,7 @@ import { Label } from './ui/label';
 import { Checkbox } from './ui/checkbox';
 import { maskCurrency, parseUserValue } from '../utils/formatters';
 import { todayISO } from '../utils/dates';
-import { Info } from 'lucide-react'
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from './ui/tooltip'
+import FieldError from './ui/field-error';
 
 function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
     const [categoryId, setCategoryId] = useState(expenseToEdit?.categoryId || budget?.categories?.[0]?.id || '')
@@ -21,9 +15,14 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
     const [valor, setValor] = useState(expenseToEdit ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(expenseToEdit.value) : '0,00')
     const [data, setData] = useState(expenseToEdit?.date || todayISO())
     const [fixa, setFixa] = useState(Boolean(expenseToEdit?.recurring))
+    const [errors, setErrors] = useState({})
 
     function handleSalvar() {
-        if (descricao.trim() === '' || valor === '') return
+        const nextErrors = {}
+        if (descricao.trim() === '') nextErrors.descricao = 'Escreva o que foi. Ex.: Mercado'
+        if (valor === '' || !(parseUserValue(valor) > 0)) nextErrors.valor = 'Escreva o valor. Ex.: 52,30'
+        setErrors(nextErrors)
+        if (Object.keys(nextErrors).length > 0) return
 
         onSave({
             categoryId,
@@ -45,30 +44,14 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
             <Card>
                 <CardHeader>
                     <div className="flex items-center gap-2">
-                        <CardTitle>{expenseToEdit ? 'Editar Despesa' : 'Adicionar Despesa'}</CardTitle>
-                        {!expenseToEdit && (
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Info className="h-4 w-4 text-muted-foreground cursor-help" />
-                                    </TooltipTrigger>
-                                    <TooltipContent className="max-w-xs">
-                                        <ol className="text-sm space-y-1 list-decimal list-inside">
-                                            <li>Informe uma descrição clara, como "Aluguel" ou "Mercado"</li>
-                                            <li>Informe o valor da despesa</li>
-                                            <li>O status padrão é "Pendente" — altere conforme o pagamento</li>
-                                        </ol>
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                        )}
+                        <CardTitle>{expenseToEdit ? 'Editar gasto' : 'Adicionar gasto'}</CardTitle>
                     </div>
                 </CardHeader>
 
 
                 <CardContent className="flex flex-col gap-4">
                     <div>
-                        <Label className="mb-2" htmlFor="categoria">Categoria</Label>
+                        <Label className="mb-2" htmlFor="categoria">Tipo de gasto</Label>
                         <Select
                             value={categoryId}
                             onValueChange={(value) => setCategoryId(value)}
@@ -85,12 +68,16 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                     </div>
 
                     <div>
-                        <Label className="mb-2" htmlFor="descricao">Descrição</Label>
-                        <Input id="descricao" type="text" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+                        <Label className="mb-2" htmlFor="descricao">O que foi</Label>
+                        <Input id="descricao" type="text" value={descricao} aria-invalid={Boolean(errors.descricao)} aria-describedby="descricao-help descricao-error" onChange={(e) => setDescricao(e.target.value)} />
+                        <p id="descricao-help" className="mt-1 text-sm text-muted-foreground">Ex.: Aluguel, Mercado, Luz</p>
+                        <FieldError id="descricao-error" message={errors.descricao} />
                     </div>
                     <div>
-                        <Label className="mb-2" htmlFor="valor">Valor</Label>
-                        <Input id="valor" type="text" inputMode="numeric" value={valor} onChange={(e) => setValor(maskCurrency(e.target.value))} />
+                        <Label className="mb-2" htmlFor="valor">Valor (R$)</Label>
+                        <Input id="valor" type="text" inputMode="numeric" value={valor} aria-invalid={Boolean(errors.valor)} aria-describedby="valor-help valor-error" onChange={(e) => setValor(maskCurrency(e.target.value))} />
+                        <p id="valor-help" className="mt-1 text-sm text-muted-foreground">Ex.: 52,30</p>
+                        <FieldError id="valor-error" message={errors.valor} />
                     </div>
                     <div>
                         <Label className="mb-2" htmlFor="data">Data (ou vencimento)</Label>
@@ -101,7 +88,7 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                         <div className="grid gap-1">
                             <Label htmlFor="fixa">Conta fixa (repete todo mês)</Label>
                             <p className="text-xs text-muted-foreground">
-                                Aluguel, internet, parcela… Ao copiar o orçamento, ela vem sozinha para o mês seguinte.
+                                Aluguel, internet, parcela… Ela vem sozinha para o mês seguinte.
                             </p>
                         </div>
                     </div>

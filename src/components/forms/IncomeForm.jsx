@@ -6,18 +6,13 @@ import { Label } from '../ui/label'
 import { maskCurrency, parseUserValue } from '../../utils/formatters'
 import { todayISO } from '../../utils/dates'
 import { Checkbox } from '../ui/checkbox'
-import { Info } from 'lucide-react'
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '../ui/tooltip'
+import FieldError from '../ui/field-error';
 
 export default function IncomeForm({ income, onSave, onCancel }) {
     const [description, setDescription] = useState(() => income?.description || '')
     const [valueStr, setValueStr] = useState(() => (income ? String(income.value ?? '') : ''))
     const [date, setDate] = useState(() => income?.date || todayISO())
+    const [errors, setErrors] = useState({})
     const [fiado, setFiado] = useState(() => income?.status === 'a_receber')
     const [customer, setCustomer] = useState(() => income?.customer || '')
     const [phone, setPhone] = useState(() => income?.phone || '')
@@ -27,38 +22,24 @@ export default function IncomeForm({ income, onSave, onCancel }) {
             <CardHeader>
                 <div className="flex items-center gap-2">
                     <CardTitle>{income ? 'Editar Receita' : 'Nova Receita'}</CardTitle>
-                    {!income && (
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Info className="h-4 w-4 text-muted-foreground cursor-help" />
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                    <ol className="text-sm space-y-1 list-decimal list-inside">
-                                        <li>Descreva a origem da receita, como "Venda X"</li>
-                                        <li>Informe o valor recebido no período</li>
-                                        <li>O resultado será atualizado automaticamente</li>
-                                    </ol>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    )}
                 </div>
             </CardHeader>
 
             <CardContent className="space-y-4">
 
                 <div>
-                    <Label className="mb-2" htmlFor="incomeDescription">Descrição</Label>
+                    <Label className="mb-2" htmlFor="incomeDescription">O que foi</Label>
                     <Input
                         id="incomeDescription"
                         type="text"
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                     />
+                    <p className="mt-1 text-sm text-muted-foreground">Ex.: Venda de bolo, Corte de cabelo</p>
+                    <FieldError message={errors.description} />
                 </div>
                 <div>
-                    <Label className="mb-2" htmlFor="incomeValue">Valor</Label>
+                    <Label className="mb-2" htmlFor="incomeValue">Valor (R$)</Label>
                     <Input
                         id="incomeValue"
                         type="text"
@@ -67,6 +48,7 @@ export default function IncomeForm({ income, onSave, onCancel }) {
                         placeholder="0,00"
                         onChange={(e) => setValueStr(maskCurrency(e.target.value))}
                     />
+                    <FieldError message={errors.value} />
                 </div>
 
                 <div>
@@ -113,7 +95,11 @@ export default function IncomeForm({ income, onSave, onCancel }) {
                     <Button
                         onClick={() => {
                             const val = parseUserValue(valueStr)
-                            if (!description.trim()) return
+                            const nextErrors = {}
+                            if (!description.trim()) nextErrors.description = 'Escreva o que foi. Ex.: Venda de bolo, Corte de cabelo'
+                            if (Number.isNaN(val) || !(val > 0)) nextErrors.value = 'Escreva o valor. Ex.: 52,30'
+                            setErrors(nextErrors)
+                            if (Object.keys(nextErrors).length > 0) return
                             onSave({
                                 description: description.trim(),
                                 value: Number.isNaN(val) ? 0 : val,

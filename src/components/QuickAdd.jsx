@@ -24,7 +24,7 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
             return
         }
         onAdd({ ...entry, option })
-        setFeedback({ ok: true, text: `Lançado: ${entry.description} · ${formatCurrency(entry.value)}` })
+        setFeedback({ ok: true, text: `✓ Anotado: ${entry.description} · ${formatCurrency(entry.value)}` })
         setText('')
     }
 
@@ -101,9 +101,14 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                         </Button>
                     </div>
                 </form>
-                {feedback && (
-                    <p className={`text-xs ${feedback.ok ? 'text-emerald-600' : 'text-red-600 dark:text-red-400'}`}>{feedback.text}</p>
-                )}
+                {/* Sempre na página, para o leitor de tela anunciar cada lançamento (RF-02). */}
+                <p
+                    role="status"
+                    aria-live="polite"
+                    className={`text-base font-medium ${feedback?.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}
+                >
+                    {feedback?.text}
+                </p>
             </CardContent>
         </Card>
     )

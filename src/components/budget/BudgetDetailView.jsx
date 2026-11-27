@@ -58,11 +58,11 @@ function BudgetDetailView({
             <ErrorAlert message={expenseError} onClose={onClearError} />
 
             <h2 className="text-2xl font-bold">{budget.name}</h2>
-            <p className="text-sm text-muted-foreground">Despesas do orçamento</p>
+            <p className="text-sm text-muted-foreground">Gastos do mês</p>
 
             <div className="flex flex-wrap gap-2 mt-2 mb-6">
                 <Button variant="default" onClick={onAddExpense}>
-                    Adicionar Despesa
+                    Adicionar gasto
                 </Button>
 
                 <Button variant="outline" onClick={onImportStatement}>
@@ -70,7 +70,7 @@ function BudgetDetailView({
                 </Button>
 
                 <Button variant="ghost" onClick={onBack}>
-                    Voltar
+                    Ver todos os meses
                 </Button>
             </div>
 
