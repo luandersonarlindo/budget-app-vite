@@ -230,7 +230,10 @@ function BusinessModule() {
                                         if (!file) return
                                         try {
                                             const result = mergeImported(periods, await importJSON(file), 'periods')
-                                            if (result.toAdd.length > 0) setPeriods(prev => [...prev, ...result.toAdd])
+                                            setPeriods(prev => [
+                                                ...prev.map(period => result.toUpdate.find(entry => entry.id === period.id)?.item || period),
+                                                ...result.toAdd
+                                            ])
                                             setImportMessage({ ok: true, text: importSummary(result, 'período', 'períodos') })
                                         } catch (err) {
                                             setImportMessage({ ok: false, text: err.message })

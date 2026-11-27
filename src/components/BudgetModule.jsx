@@ -130,6 +130,7 @@ function BudgetModule() {
                         try {
                             const result = mergeImported(budgets, await importJSON(file), 'budgets')
                             result.toAdd.forEach(addBudget)
+                            result.toUpdate.forEach(({ id, item }) => updateBudget(id, item))
                             setImportMessage({ ok: true, text: importSummary(result, 'mês', 'meses') })
                         } catch (e) {
                             setImportMessage({ ok: false, text: e.message })
@@ -310,6 +311,7 @@ function BudgetModule() {
                 <ConfirmDialog
                     open={true}
                     title="Apagar mês"
+                    confirmLabel="Apagar"
                     description={`Apagar "${budgetToRemove.name}" e todos os gastos dele? Isso não pode ser desfeito.`}
                     onCancel={() => setBudgetToRemove(null)}
                     onConfirm={() => {
@@ -328,6 +330,7 @@ function BudgetModule() {
                 <ConfirmDialog
                     open={true}
                     title="Apagar gasto"
+                    confirmLabel="Apagar"
                     description={`Apagar "${expenseToRemove.description || 'este gasto'}"?`}
                     onCancel={() => setExpenseToRemove(null)}
                     onConfirm={() => {
@@ -346,6 +349,7 @@ function BudgetModule() {
                 <ConfirmDialog
                     open={true}
                     title="Apagar tipo de gasto"
+                    confirmLabel="Apagar"
                     description={`Apagar o tipo de gasto "${categoryToRemove.name}"?`}
                     onCancel={() => setCategoryToRemove(null)}
                     onConfirm={() => {

@@ -2,6 +2,8 @@
 // Os dados vivem só no localStorage; esta é a única proteção contra limpar o navegador
 // ou trocar de aparelho (simulação 2026-11-17, recomendação #2).
 
+import { mergeBackupData } from './importMerge'
+
 const DATA_KEYS = ['budgets', 'categories', 'businessPeriods']
 const LAST_BACKUP_KEY = 'lastBackupAt'
 const SNOOZE_KEY = 'backupReminderSnoozedUntil'
@@ -82,6 +84,15 @@ export function parseBackup(text) {
 // Substitui tudo pelo conteúdo da cópia. Quem chama recarrega a página depois.
 export function restoreBackup(backup) {
     DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(backup.data[key])))
+}
+
+// Junta a cópia com o que já está no aparelho, lançamento por lançamento (RF-34).
+// Serve para juntar o celular de duas pessoas. Devolve o resumo para mostrar. Quem chama recarrega.
+export function mergeBackup(backup) {
+    const current = Object.fromEntries(DATA_KEYS.map((key) => [key, readJSON(key, [])]))
+    const { data, summary } = mergeBackupData(current, backup.data)
+    DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(data[key])))
+    return summary
 }
 
 export function getLastBackupDate() {

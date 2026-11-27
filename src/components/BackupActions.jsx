@@ -2,12 +2,22 @@ import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { Button } from './ui/button'
 import ConfirmDialog from './ui/confirm-dialog'
-import { getLastBackupDate, parseBackup, restoreBackup, saveBackup } from '../utils/backup'
+import { getLastBackupDate, mergeBackup, parseBackup, restoreBackup, saveBackup } from '../utils/backup'
+
+const MERGE_SUMMARY_KEY = 'lastMergeSummary'
 
 function BackupActions() {
     const fileInput = useRef(null)
     const [pending, setPending] = useState(null)
-    const [message, setMessage] = useState(null)
+    const [message, setMessage] = useState(() => {
+        try {
+            const summary = sessionStorage.getItem(MERGE_SUMMARY_KEY)
+            sessionStorage.removeItem(MERGE_SUMMARY_KEY)
+            return summary ? { ok: true, text: `Cópia juntada. ${summary}` } : null
+        } catch {
+            return null
+        }
+    })
     const [lastBackup, setLastBackup] = useState(() => getLastBackupDate())
 
     return (
@@ -67,11 +77,24 @@ function BackupActions() {
                 <ConfirmDialog
                     open={true}
                     title="Restaurar cópia"
-                    description={`Isso troca TODOS os dados deste aparelho pelos da cópia de ${new Date(pending.createdAt).toLocaleDateString('pt-BR')}. O que você lançou depois disso será perdido.`}
-                    confirmLabel="Restaurar"
+                    description={`Cópia de ${new Date(pending.createdAt).toLocaleDateString('pt-BR')}. "Juntar" acrescenta o que falta aqui e mantém o que você já lançou (bom para juntar o celular de duas pessoas). "Trocar tudo" apaga os dados deste aparelho e põe os da cópia no lugar.`}
+                    confirmLabel="Juntar com o que já tenho"
+                    destructive={false}
+                    extraAction={{
+                        label: 'Trocar tudo pela cópia',
+                        onClick: () => {
+                            restoreBackup(pending)
+                            window.location.reload()
+                        }
+                    }}
                     onCancel={() => setPending(null)}
                     onConfirm={() => {
-                        restoreBackup(pending)
+                        const summary = mergeBackup(pending)
+                        try {
+                            sessionStorage.setItem(MERGE_SUMMARY_KEY, summary.join(' '))
+                        } catch {
+                            // sem armazenamento: recarrega sem o resumo
+                        }
                         window.location.reload()
                     }}
                 />
