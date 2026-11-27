@@ -3,6 +3,7 @@ import ErrorAlert from '../ui/error-alert'
 import ExpenseList from '../ExpenseList'
 import BillsPanel from './BillsPanel'
 import QuickAdd from '../QuickAdd'
+import ReminderActions from './ReminderActions'
 
 /**
  * BudgetDetailView - Tela de despesas de um orçamento
@@ -80,6 +81,8 @@ function BudgetDetailView({
             />
 
             <BillsPanel budget={budget} />
+
+            <ReminderActions budget={budget} />
 
             <ExpenseList
                 budget={budget}

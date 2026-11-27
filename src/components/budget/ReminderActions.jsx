@@ -1,0 +1,65 @@
+import { useState } from 'react'
+import { BellRing, CalendarPlus } from 'lucide-react'
+import { Button } from '../ui/button'
+import { Card, CardContent } from '../ui/card'
+import { billsICS, countFixedBillsWithDate, shareCalendar, weeklyReminderICS } from '../../utils/calendar'
+
+function appUrl() {
+    return `${window.location.origin}${window.location.pathname}`
+}
+
+// Lembretes pela agenda do celular (RF-29): funciona sem servidor e sem permissão de notificação.
+function ReminderActions({ budget }) {
+    const [message, setMessage] = useState(null)
+    const fixedCount = countFixedBillsWithDate(budget)
+
+    async function share(ics, fileName, okText) {
+        setMessage(null)
+        if (await shareCalendar(ics, fileName)) setMessage(okText)
+    }
+
+    return (
+        <Card className="mb-6">
+            <CardContent className="space-y-3 pt-6">
+                <p className="flex items-center gap-2 font-medium">
+                    <BellRing className="h-4 w-4" />
+                    Lembretes na agenda do celular
+                </p>
+                <p className="text-sm text-muted-foreground">
+                    O site não manda aviso sozinho. Estes botões colocam o lembrete na agenda do seu celular.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        variant="outline"
+                        onClick={() => share(
+                            weeklyReminderICS(appUrl()),
+                            'lembrete-semanal.ics',
+                            'Abra o arquivo na agenda e confirme: todo domingo às 19h ela vai lembrar você de anotar a semana.'
+                        )}
+                    >
+                        <CalendarPlus className="h-4 w-4" />
+                        Me lembrar toda semana
+                    </Button>
+                    {fixedCount > 0 && (
+                        <Button
+                            variant="outline"
+                            onClick={() => share(
+                                billsICS(budget, appUrl()),
+                                'contas-fixas.ics',
+                                `Abra o arquivo na agenda e confirme: ${fixedCount} conta${fixedCount !== 1 ? 's' : ''} fixa${fixedCount !== 1 ? 's' : ''} com aviso um dia antes de vencer.`
+                            )}
+                        >
+                            <CalendarPlus className="h-4 w-4" />
+                            Avisar as contas fixas ({fixedCount})
+                        </Button>
+                    )}
+                </div>
+                <p role="status" aria-live="polite" className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                    {message}
+                </p>
+            </CardContent>
+        </Card>
+    )
+}
+
+export default ReminderActions
