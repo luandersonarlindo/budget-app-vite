@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import { randomBytes } from 'node:crypto'
 import { getMigrations } from 'better-auth/db/migration'
 import { createAuth } from './auth.js'
 
@@ -23,7 +24,7 @@ const sql = fs.readFileSync(path.join(dir, 'schema.sql'), 'utf8')
 // 1) Tabelas do Better Auth ("user", session, account, verification, rateLimit), pelo próprio pacote.
 const authPool = new pg.Pool({ connectionString: url, max: 1 })
 try {
-    const { runMigrations, toBeCreated, toBeAdded } = await getMigrations(createAuth({ pool: authPool, secret: process.env.BETTER_AUTH_SECRET || 'so-para-descobrir-as-tabelas' }).options)
+    const { runMigrations, toBeCreated, toBeAdded } = await getMigrations(createAuth({ pool: authPool, secret: process.env.BETTER_AUTH_SECRET || randomBytes(32).toString('base64') }).options)
     await runMigrations()
     const changes = [...toBeCreated, ...toBeAdded].map((item) => item.table)
     console.log(`[migrate] Better Auth: ${changes.length ? `criado ou alterado: ${[...new Set(changes)].join(', ')}` : 'em dia'}.`)
