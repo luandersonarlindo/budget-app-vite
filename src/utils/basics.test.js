@@ -6,7 +6,6 @@ import { calculateTotalSpent, getBillsSummary, isExpenseCounted } from './expens
 import { paginateLIFO } from './pagination'
 import { getProgressColor } from './progressColor'
 import { renameLegacyCategory } from './defaultCategories'
-import { moneyToSpeech, textToSpeech } from './speech'
 
 describe('datas e meses', () => {
     it('soma meses mantendo o dia ou usando o último dia do mês', () => {
@@ -39,14 +38,6 @@ describe('valores em reais', () => {
         expect(parseUserValue('1.518,50')).toBe(1518.5)
     })
 
-    it('fala os valores por extenso (RF-13)', () => {
-        expect(moneyToSpeech(52.3)).toBe('52 reais e 30 centavos')
-        expect(moneyToSpeech(1)).toBe('1 real')
-        expect(moneyToSpeech(0.01)).toBe('1 centavo')
-        expect(moneyToSpeech(1518)).toBe('1.518 reais')
-        expect(textToSpeech(`✓ Anotado: mercado · ${formatCurrency(52.3)}`)).toBe('Anotado: mercado. 52 reais e 30 centavos')
-        expect(textToSpeech(`Sobra ${formatCurrency(-120)}`)).toBe('Sobra menos 120 reais')
-    })
 })
 
 describe('contas do mês', () => {

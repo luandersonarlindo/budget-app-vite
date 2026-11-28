@@ -7,9 +7,6 @@ import { parseQuickEntry } from '../../utils/quickEntry'
 import { extractInstallment } from '../../utils/installments'
 import InstallmentsPanel from './InstallmentsPanel'
 import SplitPanel from './SplitPanel'
-import { getBillsSummary } from '../../utils/expenseCalculations'
-import { formatCurrency } from '../../utils/formatters'
-import { todayISO } from '../../utils/dates'
 import ReminderActions from './ReminderActions'
 
 /**
@@ -95,12 +92,6 @@ function BudgetDetailView({
                 parse={parseBudgetEntry}
                 describe={({ installment }) => (installment ? `parcela ${installment.number} de ${installment.total}` : '')}
                 onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
-                balance={() => {
-                    const sobra = getBillsSummary(budget, todayISO()).sobra
-                    return sobra >= 0
-                        ? `Ainda sobram ${formatCurrency(sobra)} neste mês`
-                        : `Os gastos passaram ${formatCurrency(-sobra)} do que entra no mês`
-                }}
             />
 
             <BillsPanel budget={budget} />

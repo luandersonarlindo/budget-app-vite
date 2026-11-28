@@ -8,7 +8,7 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 
 **Dinheiro de casa**
 - Primeira tela com uma pergunta só: "Quanto entra neste mês?", com microfone para falar o valor.
-- Lançamento rápido numa linha ("mercado 52,30"), digitado ou falado, e botão "Ouvir" que lê o lançamento e o saldo.
+- Lançamento rápido numa linha ("mercado 52,30"), digitado ou falado.
 - Tipos de gasto (Essencial, Reserva, Lazer, ou os seus), contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.
 - Mês novo automático no primeiro acesso do mês, já com as contas fixas e as parcelas.
@@ -60,7 +60,7 @@ Se um desses arquivos não carregar (por exemplo, sem internet na primeira visit
 - **Recharts** para os gráficos.
 - **localStorage** para os dados; **IndexedDB** só para a lista de avisos que o service worker lê.
 - **API (em construção, `docs/plano-deploy.md`):** **Better Auth** (login com Google e e-mail com senha), **Nodemailer** (e-mails por SMTP), **Hono** numa Function da Vercel, **PostgreSQL** (Neon em produção, Docker no desenvolvimento) pelo driver **`pg`**, só com consultas parametrizadas, e **Zod** para validar o que chega.
-- APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento e leitura em voz alta), Web Share.
+- APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento de voz, no microfone), Web Share.
 
 ## Como executar
 
@@ -310,7 +310,6 @@ Alguns arquivos de `src/utils` que valem conhecer:
 | `backup.js`, `backupCrypto.js`, `importMerge.js` | cópia, senha e junção de cópias |
 | `pin.js` | PIN (só o hash PBKDF2 fica salvo) e "Sair rápido" |
 | `pwa.js` | registro do service worker e convite de instalação |
-| `speech.js` | leitura em voz alta, com valores falados por extenso |
 | `id.js` | IDs que funcionam mesmo sem HTTPS |
 
 ## Dados guardados no navegador
@@ -358,7 +357,7 @@ npm test             # roda todos uma vez (Vitest)
 npm run test:watch   # roda de novo a cada mudança
 ```
 
-São 107 testes em 15 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
+São 136 testes em 19 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
 - a frase longa do lançamento rápido;
 - parcelas e mês automático;
 - o acerto entre duas pessoas;
@@ -367,7 +366,7 @@ São 107 testes em 15 arquivos, ao lado de cada função em `src/utils` e `serve
 - resumo da semana;
 - cópia com senha, junção de cópias, PIN e IDs sem HTTPS;
 - extrato do banco e agenda (.ics);
-- datas, valores e voz;
+- datas e valores;
 - entrega de arquivos (compartilhar ou baixar);
 - a API: login exigido, validação com Zod, conflito entre aparelhos (409), ETag e isolamento entre pessoas;
 - o login: endereço da prévia, origens confiáveis somadas, Google só em produção, mensagens em português e e-mails com o aviso antigolpe.

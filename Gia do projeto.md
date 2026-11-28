@@ -225,7 +225,7 @@ As novidades vieram das simulações de usuários ([docs/requisitos.md](docs/req
 - **Service worker** ([public/sw.js](public/sw.js)): um script que o navegador roda à parte da página. Ele guarda a página e os arquivos do build no cache para o site abrir sem internet, e mostra os avisos. Uma lição prática: o servidor mandava `Vary: Origin`, e sem `ignoreVary` o arquivo guardado não era encontrado e a tela ficava branca sem internet.
 - **IndexedDB**: o service worker não enxerga o `localStorage`, então a página grava a lista de avisos no IndexedDB ([alerts.js](src/utils/alerts.js)) para ele ler.
 - **Web Crypto**: a cópia com senha usa AES-GCM com chave tirada da senha por PBKDF2 ([backupCrypto.js](src/utils/backupCrypto.js)); o PIN guarda só o hash ([pin.js](src/utils/pin.js)).
-- **Voz**: o microfone usa `SpeechRecognition` ([MicButton.jsx](src/components/MicButton.jsx)) e o botão "Ouvir" usa `speechSynthesis` ([speech.js](src/utils/speech.js)), os dois sem internet extra nem biblioteca.
+- **Voz**: o microfone usa `SpeechRecognition` ([MicButton.jsx](src/components/MicButton.jsx)), sem biblioteca. O botão "Ouvir" (RF-13) existiu e foi retirado por decisão do responsável.
 - **Página segura (HTTPS).** Service worker, avisos, `crypto.subtle` e instalação só existem em HTTPS ou `localhost`. O app confere `window.isSecureContext` e explica o motivo quando o recurso não está disponível, em vez de falhar calado.
 
 ---

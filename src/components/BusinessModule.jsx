@@ -3,7 +3,6 @@ import { ChevronDown, Download, FileText, PiggyBank } from 'lucide-react'
 import AnnualReport from './AnnualReport'
 import QuickAdd from './QuickAdd'
 import { todayISO } from '../utils/dates'
-import { formatCurrency } from '../utils/formatters'
 import { parseBusinessPhrase } from '../utils/quickEntry'
 import useBusiness from '../hooks/useBusiness'
 import { ButtonGroup } from '../components/ui/button-group'
@@ -345,12 +344,6 @@ function BusinessModule() {
                         placeholder="Ex.: vendi 3 marmitas de 18 pra Joana fiado"
                         options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }]}
                         parse={parseBusinessPhrase}
-                        balance={() => {
-                            const parts = [`Neste período entrou ${formatCurrency(totals.income)} e saiu ${formatCurrency(totals.expense)}`]
-                            parts.push(totals.result >= 0 ? `Sobrou ${formatCurrency(totals.result)}` : `Faltou ${formatCurrency(-totals.result)}`)
-                            if (totals.receivable > 0) parts.push(`Ainda falta receber ${formatCurrency(totals.receivable)} de fiado`)
-                            return parts.join('. ')
-                        }}
                         describe={({ option, fiado, customer }) => [
                             option === 'gasto' ? 'gasto' : 'venda',
                             option !== 'gasto' && fiado && 'fiado',
