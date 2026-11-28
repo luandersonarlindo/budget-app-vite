@@ -12,4 +12,9 @@ export default defineConfig(({ command }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  // Vitest: testes das funções puras (src/**/*.test.js), sem navegador.
+  test: {
+    include: ["src/**/*.test.js"],
+    setupFiles: ["./src/test/setup.js"],
+  },
 }))

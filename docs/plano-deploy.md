@@ -1,13 +1,13 @@
 # Plano de deploy: Vite + Vercel + Neon [proposta]
 
-2026-11-28 · cobre as fases D e E de `docs/requisitos.md` (conta opcional, cópia automática, mesmo conteúdo em vários aparelhos) · ainda não implementado
+2026-11-28 · cobre as fases D e E de `docs/requisitos.md` (conta opcional, cópia automática, mesmo conteúdo em vários aparelhos) · etapa 0 feita; o resto ainda não foi implementado · decisões no mesmo modelo do projeto [Formandos](https://github.com/luandersonarlindo/Formandos/blob/main/README.md)
 
 ## Decisões já tomadas
 
 - **Frontend continua em Vite.** Nada de Next.js: o app segue funcionando sem internet (service worker) e com os dados no aparelho.
 - **Backend em Functions da Vercel**, no mesmo domínio do site (sem CORS e com cookie de sessão `httpOnly`).
 - **Banco: PostgreSQL no Neon**, acessado com o driver `pg` e só com SQL parametrizado.
-- **Login: Better Auth**, com Google, código por e-mail e senha como opção. Usuários e sessões ficam no mesmo Postgres.
+- **Login: Better Auth**, com Google e e-mail com senha (confirmação pelo link enviado), como no Formandos. Usuários e sessões ficam no mesmo Postgres.
 - **E-mail: Nodemailer** por SMTP.
 - **Validação: Zod** nas rotas da API e no arquivo de cópia.
 - **Testes: Vitest.**
@@ -33,7 +33,7 @@ celular / computador                         Vercel (mesmo domínio)            
 api/[...route].js        uma Function só, que entrega tudo ao app Hono
 server/
   app.js                 rotas: /api/auth/*, /api/vault, /api/account
-  auth.js                configuração do Better Auth (Pool do pg, Google, código por e-mail)
+  auth.js                configuração do Better Auth (Pool do pg, Google, e-mail com senha, origens confiáveis)
   db.js                  Pool do pg (URL "pooled" do Neon) e consultas parametrizadas
   mail.js                Nodemailer: código, confirmação, boas-vindas
   schemas.js             esquemas Zod das rotas
@@ -92,11 +92,11 @@ await pool.query(
 2. A chave é guardada no servidor só embrulhada:
    - **por aparelho:** uma chave que fica no próprio aparelho (IndexedDB, não exportável);
    - **por código de recuperação:** gerado na criação da conta, para salvar no próprio Drive, imprimir ou mandar para si no WhatsApp;
-   - **por pessoa de confiança** (a decidir, ver abaixo): o filho ou a filha guarda um código (RF-43).
-3. **Aparelho novo:** entra com Google ou com o código do e-mail, e destrava de um destes jeitos: pelo QR code mostrado num aparelho que já está conectado, pelo código de recuperação ou pela pessoa de confiança.
+   - **por pessoa de confiança** (depois da primeira versão, decisão 1): o filho ou a filha guarda um código (RF-43).
+3. **Aparelho novo:** entra com Google ou com e-mail e senha, e destrava de um destes jeitos: pelo QR code mostrado num aparelho que já está conectado ou pelo código de recuperação.
 4. A cifra é a mesma da cópia com senha que já existe (`src/utils/backupCrypto.js`: AES-GCM com chave tirada por PBKDF2).
 
-**Por que o login não destrava os dados:** com Google ou código por e-mail não existe uma senha de onde tirar a chave. Separar "entrar" de "destravar" é o que mantém o servidor sem acesso aos dados.
+**Por que o login não destrava os dados:** quem entra com Google não tem senha, e a senha do e-mail passa pelo servidor no login. Tirar a chave de qualquer um dos dois deixaria o servidor perto de abrir os dados. Separar "entrar" de "destravar" é o que mantém o servidor sem acesso aos dados.
 
 ## Sincronização
 
@@ -111,7 +111,7 @@ await pool.query(
 
 | Rota | Faz | Valida (Zod) |
 |---|---|---|
-| `/api/auth/*` | Better Auth: Google, código por e-mail, senha opcional, sair | o próprio Better Auth |
+| `/api/auth/*` | Better Auth: Google, e-mail com senha, confirmar e-mail, esqueci a senha, sair | o próprio Better Auth |
 | `GET /api/vault` | devolve `{ version, iv, ciphertext }` ou `404` | sessão |
 | `PUT /api/vault` | grava se `version` bater; senão `409` com a atual | `version` inteiro, `iv` e `ciphertext` em base64, tamanho máximo |
 | `GET /api/keys` / `POST /api/keys` / `DELETE /api/keys/:id` | embrulhos da chave (aparelhos, recuperação) | `kind`, `label`, `wrapped_key` |
@@ -122,20 +122,29 @@ Em toda rota: sessão obrigatória, limite de pedidos por pessoa (o Better Auth 
 
 ## Login e e-mails
 
-- **Google:** projeto no Google Cloud com tela de consentimento e as URLs de retorno da Vercel.
-- **Código por e-mail** (plugin de código do Better Auth), que é o caminho principal do RF-40. **Senha** fica como opção para quem prefere.
-- **Nodemailer por SMTP:** código de entrada, confirmação de conta, definir senha e boas-vindas, todos em português simples. Todo e-mail termina com: "O Budget App nunca pede este código por telefone ou WhatsApp" (RNF-12).
-- Provedor SMTP com plano grátis e boa entrega (Brevo, Resend por SMTP ou outro), com domínio próprio verificado (SPF e DKIM), para não cair no spam.
+Mesmo modelo do Formandos:
 
-## Variáveis de ambiente (Vercel e `.env` local, nunca no git)
+- **Google:** ID do cliente OAuth ("Aplicativo da Web"), só com os escopos básicos (`openid`, `email`, `profile`). URI de retorno cadastrada exatamente como `https://<domínio>/api/auth/callback/google`. Sem as credenciais, o botão do Google some e o e-mail com senha continua valendo.
+- **E-mail com senha:** a conta só vale depois de clicar no link de confirmação. O mesmo envio serve para "Esqueci a senha", e é por ele que quem entrou com Google cria uma senha na mesma conta. Um Google já verificado não se junta a uma conta local não verificada.
+- **Google desligado fora de produção** (`VERCEL_ENV !== "production"`): cada preview da Vercel tem um endereço diferente, o Google não aceita `*.vercel.app` e daria `redirect_uri_mismatch`. No preview vale só o e-mail com senha.
+- **Origens confiáveis somadas, nunca substituídas:** a origem do `BETTER_AUTH_URL`, mais `*.vercel.app` só fora de produção, mais `LAN_ORIGIN` e `http://localhost:5173` no desenvolvimento. Substituir a lista é o que derruba o login com "403 Invalid origin".
+- **E-mails com Nodemailer por SMTP no Gmail**, com uma *senha de app* (verificação em duas etapas ligada; nunca a senha normal da conta). Os textos são confirmação de conta, definir senha e boas-vindas, em português simples, e todos terminam com "O Budget App nunca pede código, senha ou PIN por telefone ou WhatsApp" (RNF-12). Sem `SMTP_HOST`, o e-mail não sai e o texto com o link aparece só no terminal do servidor, o que serve para o desenvolvimento.
+- **Cadastro:** aceite obrigatório dos Termos e da Privacidade, com data e hora gravadas (`consentimento_em`). E-mail descartável e erro de digitação são barrados no aparelho e no servidor.
+- **Diferença em relação ao RF-40:** as simulações pediam "código por e-mail" porque o público esquece senha. O modelo do Formandos usa senha mais "Esqueci a senha". O código por e-mail (plugin do Better Auth) fica como melhoria, se os testes com pessoas reais mostrarem o mesmo problema.
 
-```text
-DATABASE_URL           URL "pooled" do Neon (host com -pooler)
-BETTER_AUTH_SECRET     segredo longo e aleatório
-BETTER_AUTH_URL        https://<domínio>
-GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
-SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / MAIL_FROM
-```
+## Variáveis de ambiente (Vercel e `.env.local`, nunca no git)
+
+| Nome | Valor |
+|---|---|
+| `DATABASE_URL` | URL **com pool** do Neon (host com `-pooler`), usada pelo app em execução |
+| `MIGRATION_DATABASE_URL` | URL **direta** do Neon (sem `-pooler`), só para criar e alterar tabelas: o pooler roda em modo transação e não aceita DDL |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`, o mesmo em todos os ambientes (trocar invalida todas as sessões) |
+| `BETTER_AUTH_URL` | `https://budget-app-vite.vercel.app` (sem barra no final) |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | do Google Cloud Console |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `EMAIL_FROM` | `smtp.gmail.com`, `587`, o Gmail que envia, a senha de app, `Budget App <...>` |
+| `LAN_ORIGIN` | só no desenvolvimento (acesso pelo IP da rede); **não** vai para a Vercel |
+
+**A migração roda sozinha na compilação**, como no Formandos: o `prebuild` aplica as tabelas do Better Auth (pelo CLI dele) e o `server/schema.sql`, tudo idempotente (`create ... if not exists`), usando a `MIGRATION_DATABASE_URL`. O script recusa a URL do pooler, para não deixar o banco pela metade.
 
 ## Ambiente local (Docker)
 
@@ -145,14 +154,14 @@ O `docker-compose.yml` ganha dois serviços: `db` (Postgres 16, só em `127.0.0.
 
 | # | Etapa | Entrega | Depende de |
 |---|---|---|---|
-| 0 | **Vitest** | testes de `src/utils` (parcelas, acerto, DAS, frase longa, avisos, cópia com senha, junção de cópias) e `npm test` | nada |
-| 1 | **Site na Vercel** | `base` de `/budget-app-vite/` para `/`, domínio, cabeçalhos de segurança (CSP) no `vercel.json`, HTTPS | etapa 0 |
+| 0 | **Vitest** ✅ | feito em 2026-11-28: 88 testes em 11 arquivos de `src/utils`, `npm test`, e o teste roda antes do build na publicação | nada |
+| 1 | **Site na Vercel** | `base` de `/budget-app-vite/` para `/`, endereço `budget-app-vite.vercel.app`, cabeçalhos de segurança no `vercel.json` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS e CSP com `frame-ancestors 'none'`) | etapa 0 |
 | 2 | **Migração de endereço** | aviso no site antigo (GitHub Pages): "salve uma cópia e restaure no endereço novo" | etapa 1 |
 | 3 | **API e banco** | Neon criado, Hono, `pg`, tabelas, Docker local | etapa 1 |
 | 4 | **Login** | Better Auth (Google, código, senha opcional) e e-mails pelo Nodemailer | etapa 3 |
 | 5 | **Cofre** | chave dos dados, embrulhos, código de recuperação, QR para aparelho novo, sincronização com junção | etapa 4 |
 | 6 | **Minha conta** | subir o que já está no aparelho ao criar (RF-42), exportar e apagar (RF-41), lista de aparelhos | etapa 5 |
-| 7 | **Antes de abrir ao público** | responsável LGPD, política de privacidade e termos curtos (RNF-10), revisão de segurança externa publicada (RNF-11), código do servidor aberto | etapas 4 a 6 |
+| 7 | **Antes de abrir ao público** | `/privacidade` e `/termos`, canal do DPO em "Minha conta", `docs/auditoria-direitos/` (legislação, PSI, SoA, riscos, auditoria) e tabela de auditoria, como no Formandos | etapas 4 a 6 |
 | 8 | **Extra: Anime.js** | só onde ajuda (ex.: número do saldo contando), desligado com "menos movimento" e sem pesar no download (RNF-08) | qualquer momento |
 
 Compartilhar com a família ou com o sócio (RF-44 a RF-48) vem **depois** da etapa 7. Exige cofres compartilhados e a parte "só minha" primeiro (D3), e merece um plano próprio.
@@ -162,12 +171,22 @@ Compartilhar com a família ou com o sócio (RF-44 a RF-48) vem **depois** da et
 - **Os dados não mudam de endereço sozinhos.** O `localStorage` é preso ao domínio. Quem usa o site em `luandersonarlindo.github.io` não verá nada no domínio novo até salvar uma cópia lá e restaurar aqui (etapa 2).
 - **Planos grátis:** o banco do Neon dorme sem uso e demora um pouco a acordar (a primeira sincronização do dia fica mais lenta). O plano Hobby da Vercel é para uso pessoal e não comercial. Conferir os limites atuais antes de lançar.
 - **Esqueceu tudo:** sem aparelho conectado, sem código de recuperação e sem pessoa de confiança, os dados do cofre não voltam. A tela precisa dizer isso com clareza antes de criar a conta.
-- **Instalar dependências:** `better-auth`, `pg`, `hono`, `@hono/node-server`, `zod`, `nodemailer` e `vitest` entram no `package.json`. Nesta sessão o `npm install` precisou de liberação manual.
+- **Instalar dependências:** `better-auth`, `pg`, `hono`, `@hono/node-server`, `zod` e `nodemailer` entram no `package.json` a partir da etapa 3 (o `vitest` já entrou na etapa 0).
 
-## Decisões em aberto (do responsável)
+## Decisões (2026-11-28, no modelo do Formandos)
 
-1. **Recuperação:** além do aparelho e do código de recuperação, entra a pessoa de confiança já na primeira versão (D1, RF-43)?
-2. **Domínio:** usar o endereço grátis da Vercel (`*.vercel.app`) ou comprar um `.com.br`? Domínio próprio ajuda na entrega dos e-mails e na confiança.
-3. **Provedor SMTP:** qual serviço envia os e-mails.
-4. **Responsável LGPD (RNF-10):** nome, cidade e e-mail que vão aparecer na política de privacidade.
-5. **Revisão de segurança (RNF-11):** quem faz e onde a revisão será publicada.
+| # | Decisão | Escolha |
+|---|---|---|
+| 1 | Recuperação dos dados criptografados | Primeira versão: **aparelho já conectado (QR) e código de recuperação**. A pessoa de confiança (RF-43) fica para depois. |
+| 2 | Domínio | Endereço grátis da Vercel: **`budget-app-vite.vercel.app`** (ou o mais próximo disponível), como `formandos.vercel.app`. |
+| 3 | E-mails | **Gmail por SMTP com senha de app**, pelo Nodemailer. |
+| 4 | Responsável LGPD (RNF-10) | **Luanderson Arlindo de Oliveira** (direção e DPO). Canal do titular: o e-mail de contato que já está na página Sobre, divulgado em `/privacidade`, `/termos` e em "Minha conta". **A confirmar:** a cidade, que o RNF-10 pede e o Formandos não publica, e se o canal é mesmo esse e-mail. |
+| 5 | Segurança (RNF-11) | Como no Formandos: **SGSI documentado** em `docs/auditoria-direitos/` (PSI, declaração de aplicabilidade, matriz de riscos, auditoria) e código aberto no GitHub. |
+
+**Atenção na decisão 5:** o RNF-11 pedia uma revisão **externa** publicada antes do lançamento, porque 8 das 16 personas da simulação 10 condicionaram a adesão a ela. A documentação própria não substitui uma revisão feita por outra pessoa. Vale abrir com um grupo pequeno e pedir uma revisão externa antes de divulgar para muita gente.
+
+Outras práticas do Formandos que entram no plano:
+
+- **Diagnóstico rápido no README:** `403 Invalid origin`, `redirect_uri_mismatch`, `prepared statement "s0" already exists` (migração no pooler), `remaining connection slots` (app na conexão direta), coluna que não existe (migração não rodou), e-mail que não chega.
+- **Testes:** `npm test` (Vitest) para as funções puras e um roteiro de fluxos no navegador antes de cada publicação.
+- **Limite de tentativas** nas rotas sensíveis e mensagens de erro sem detalhe interno.

@@ -64,7 +64,7 @@ npm run build
 npx vite preview --base /budget-app-vite/   # o build usa a base /budget-app-vite/ do GitHub Pages
 ```
 
-Lint: `npm run lint`.
+Lint: `npm run lint`. Testes: `npm test`.
 
 ### HTTPS e o celular
 
@@ -131,9 +131,27 @@ O IndexedDB `budget-app-alerts` guarda a lista de avisos e quais já foram mostr
 
 ## Testes
 
-Não há suíte automatizada no projeto (`npm test` não existe e `src/App.test.js` é um modelo antigo do Create React App). As regras novas foram conferidas com scripts de verificação durante o desenvolvimento e no navegador. Escrever testes unitários para `src/utils` continua sendo o próximo passo mais útil.
+```bash
+npm test             # roda todos uma vez (Vitest)
+npm run test:watch   # roda de novo a cada mudança
+```
+
+São 88 testes em 11 arquivos, ao lado de cada função em `src/utils` (`*.test.js`). Eles cobrem:
+- a frase longa do lançamento rápido;
+- parcelas e mês automático;
+- o acerto entre duas pessoas;
+- DAS e avisos;
+- fechar o dia, lucro por produto, fiado e relatório do ano;
+- resumo da semana;
+- cópia com senha, junção de cópias, PIN e IDs sem HTTPS;
+- extrato do banco e agenda (.ics);
+- datas, valores e voz.
+
+O `src/test/setup.js` cria um `localStorage` em memória, zerado a cada teste. Na publicação (GitHub Actions), o `npm test` roda antes do build: se um teste falhar, o site não é atualizado.
+
+Os testes não abrem o navegador. As telas foram conferidas à mão no Chrome.
 
 ## Observações
 
 - `src/index.js` existe, mas não é usado (padrão antigo do CRA).
-- O `npm run lint` acusa 7 erros antigos (6 em `src` e o `__dirname` em `vite.config.js`), em arquivos que não foram mexidos nas últimas fases.
+- O `npm run lint` acusa 5 erros antigos (4 em `src` e o `__dirname` em `vite.config.js`), em arquivos que não foram mexidos nas últimas fases.
