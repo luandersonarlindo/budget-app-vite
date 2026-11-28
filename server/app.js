@@ -4,6 +4,7 @@ import { query } from './db.js'
 import { putVaultSchema } from './schemas.js'
 import { getVault, putVault } from './vault.js'
 import { getAuth, getUserIdFromRequest, googleEnabled } from './auth.js'
+import { checkSmtp } from './mail.js'
 
 // getUserId: devolve o id de quem está logado (ou null).
 // authHandler: as rotas /api/auth/* do Better Auth. Os testes montam o app sem login de verdade.
@@ -36,13 +37,14 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
             GOOGLE: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
             ambiente: env.VERCEL_ENV || 'local'
         }
+        const smtp = c.req.query('smtp') === '1' ? await checkSmtp() : undefined
         try {
             await query('SELECT 1')
-            return c.json({ ok: true, database: 'ok', config })
+            return c.json({ ok: true, database: 'ok', config, smtp })
         } catch (error) {
             const motivo = !env.DATABASE_URL ? 'DATABASE_URL não definida neste ambiente' : `erro de conexão (${error.code || error.name || 'desconhecido'})`
             console.error('[api] health:', motivo, error.message)
-            return c.json({ ok: false, database: 'indisponível', motivo, config }, 503)
+            return c.json({ ok: false, database: 'indisponível', motivo, config, smtp }, 503)
         }
     })
 

@@ -52,7 +52,32 @@ export async function sendMail({ to, subject, ...content }) {
         console.log(`[mail] (sem SMTP_HOST, não enviado) Para: ${to}\nAssunto: ${subject}\n${text}\n`)
         return
     }
-    await smtp.sendMail({ from: process.env.EMAIL_FROM || process.env.SMTP_USER, to, subject, text, html })
+    try {
+        await smtp.sendMail({ from: process.env.EMAIL_FROM || process.env.SMTP_USER, to, subject, text, html })
+    } catch (error) {
+        // O Better Auth só registra "Failed to run background task": aqui fica o motivo, sem segredos.
+        console.error(`[mail] falhou (${error.code || error.name}${error.responseCode ? ` ${error.responseCode}` : ''}): ${error.message}`)
+        throw error
+    }
+}
+
+// Testa a conexão e o login no SMTP (usado por /api/health?smtp=1). Devolve só o código do problema.
+export async function checkSmtp() {
+    const smtp = getTransport()
+    if (!smtp) return { ok: false, motivo: 'SMTP_HOST não definido' }
+    try {
+        await smtp.verify()
+        return { ok: true }
+    } catch (error) {
+        const hints = {
+            EAUTH: 'o Gmail recusou o usuário ou a senha de app (confira SMTP_USER e SMTP_PASS)',
+            ETIMEDOUT: 'sem resposta do servidor SMTP (confira SMTP_HOST e SMTP_PORT)',
+            ECONNECTION: 'não conectou ao servidor SMTP (confira SMTP_HOST e SMTP_PORT)',
+            ESOCKET: 'erro de conexão segura (confira SMTP_PORT: 587)',
+            EDNS: 'endereço do SMTP_HOST não encontrado'
+        }
+        return { ok: false, codigo: error.code || error.name, resposta: error.responseCode || null, motivo: hints[error.code] || 'erro ao conectar no SMTP' }
+    }
 }
 
 export const emails = {
