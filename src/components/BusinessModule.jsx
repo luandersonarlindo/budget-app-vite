@@ -28,6 +28,8 @@ import ReceivablesPanel from './ReceivablesPanel'
 import AlertsToggle from './AlertsToggle'
 import CloseDayCard from './CloseDayCard'
 import DasCard from './DasCard'
+import ProfitByProduct from './ProfitByProduct'
+import { listTags } from '../utils/products'
 import { isReceivable, sumValues } from '../utils/receivables'
 import PeriodCharts from './PeriodCharts'
 import PeriodList from './PeriodList'
@@ -360,6 +362,8 @@ function BusinessModule() {
 
                     <PeriodSummary totals={totals} />
 
+                    <ProfitByProduct period={selectedPeriod} />
+
                     <div className="grid gap-4 lg:grid-cols-2">
                         <ParetoChart
                             paretoData={paretoDataReceitas}
@@ -428,6 +432,7 @@ function BusinessModule() {
             {tela === 'formularioReceita' && selectedPeriod && (
                 <IncomeForm
                     income={incomeToEdit}
+                    tags={listTags(periods)}
                     onSave={(income) => {
                         if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, income)
                         else addIncome(selectedPeriod.id, income)
@@ -444,9 +449,10 @@ function BusinessModule() {
             {tela === 'formularioDespesa' && selectedPeriod && (
                 <ExpenseFormBusiness
                     expense={expenseToEdit}
-                    onSave={({ description, value, date }) => {
-                        if (expenseToEdit) updateExpense(selectedPeriod.id, expenseToEdit.id, { description, value, date })
-                        else addExpense(selectedPeriod.id, { description, value, date })
+                    tags={listTags(periods)}
+                    onSave={(expense) => {
+                        if (expenseToEdit) updateExpense(selectedPeriod.id, expenseToEdit.id, expense)
+                        else addExpense(selectedPeriod.id, expense)
                         setExpenseToEdit(null)
                         setTela('detalhePeriodo')
                     }}

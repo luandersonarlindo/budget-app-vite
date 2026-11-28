@@ -36,6 +36,7 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
                         <div className="text-sm text-muted-foreground">
                             {formatCurrency(Number(income.value) || 0)}
                             {income.date && ` · ${formatDate(income.date)}`}
+                            {income.tag && ` · ${income.tag}`}
                         </div>
                     </div>
                     <div className="flex flex-wrap justify-end gap-2">

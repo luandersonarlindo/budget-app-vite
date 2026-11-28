@@ -8,14 +8,16 @@ import { todayISO } from '../../utils/dates'
 import { Checkbox } from '../ui/checkbox'
 import FieldError from '../ui/field-error';
 
-export default function IncomeForm({ income, onSave, onCancel }) {
+export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
     const [description, setDescription] = useState(() => income?.description || '')
-    const [valueStr, setValueStr] = useState(() => (income ? String(income.value ?? '') : ''))
+    const [valueStr, setValueStr] = useState(() => (Number(income?.value) > 0 ? maskCurrency(Number(income.value).toFixed(2)) : ''))
     const [date, setDate] = useState(() => income?.date || todayISO())
     const [errors, setErrors] = useState({})
     const [fiado, setFiado] = useState(() => income?.status === 'a_receber')
     const [customer, setCustomer] = useState(() => income?.customer || '')
     const [phone, setPhone] = useState(() => income?.phone || '')
+    const [tag, setTag] = useState(() => income?.tag || '')
+    const [costStr, setCostStr] = useState(() => (Number(income?.cost) > 0 ? maskCurrency(Number(income.cost).toFixed(2)) : ''))
 
     return (
         <Card className="max-w-xl">
@@ -59,6 +61,22 @@ export default function IncomeForm({ income, onSave, onCancel }) {
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
                     />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <Label className="mb-2" htmlFor="incomeTag">Produto (opcional)</Label>
+                        <Input id="incomeTag" list="income-tags" value={tag} onChange={(e) => setTag(e.target.value)} />
+                        <datalist id="income-tags">
+                            {tags.map((item) => <option key={item} value={item} />)}
+                        </datalist>
+                        <p className="mt-1 text-sm text-muted-foreground">Junta as vendas do mesmo produto. Ex.: Marmita</p>
+                    </div>
+                    <div>
+                        <Label className="mb-2" htmlFor="incomeCost">Quanto custou fazer (R$, opcional)</Label>
+                        <Input id="incomeCost" inputMode="numeric" placeholder="0,00" value={costStr} onChange={(e) => setCostStr(maskCurrency(e.target.value))} />
+                        <p className="mt-1 text-sm text-muted-foreground">Para ver o lucro de cada produto.</p>
+                    </div>
                 </div>
 
                 <div className="flex items-start gap-2">
@@ -106,7 +124,9 @@ export default function IncomeForm({ income, onSave, onCancel }) {
                                 date: date || null,
                                 status: fiado ? 'a_receber' : 'recebido',
                                 customer: fiado ? customer.trim() : '',
-                                phone: fiado ? phone.trim() : ''
+                                phone: fiado ? phone.trim() : '',
+                                tag: tag.trim(),
+                                cost: parseUserValue(costStr) > 0 ? parseUserValue(costStr) : 0
                             })
                         }}
                     >
