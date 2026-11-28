@@ -41,7 +41,7 @@ function ParetoChart({
                     <p className="font-medium mb-1">{data.description}</p>
                     <p className="text-blue-600 dark:text-blue-400">Valor: {formatCurrency(data.total)}</p>
                     <p className="text-blue-600 dark:text-blue-400">{data.percentual.toFixed(2)}% do total</p>
-                    <p className="text-orange-700 dark:text-orange-400">Somando até aqui: {data.cumulativo.toFixed(2)}%</p>
+                    <p className="text-orange-800 dark:text-orange-400">Somando até aqui: {data.cumulativo.toFixed(2)}%</p>
                 </div>
             )
         }

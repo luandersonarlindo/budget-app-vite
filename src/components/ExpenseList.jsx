@@ -143,8 +143,8 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
 
 function getStatusColor(status) {
     if (status === 'pago') return 'border-green-500 text-green-700 bg-green-50'
-    if (status === 'nao_pago') return 'border-orange-500 text-orange-700 bg-orange-50'
-    return 'border-yellow-500 text-yellow-700 bg-yellow-50'
+    if (status === 'nao_pago') return 'border-orange-500 text-orange-800 bg-orange-50'
+    return 'border-yellow-500 text-yellow-800 bg-yellow-50'
 }
 
 export default ExpenseList

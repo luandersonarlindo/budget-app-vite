@@ -68,6 +68,19 @@ Pares novos do tema escuro, conferidos na Adobe: `blue-400 #51A2FF` sobre `#0909
 - `text-yellow-600` → `text-yellow-700`: "vencem em até 7 dias", "a receber" e o ícone do aviso de cópia (`BudgetList.jsx`, `PeriodSummary.jsx`, `BackupBanner.jsx`).
 - `text-blue-500` → `text-blue-600 dark:text-blue-400` e `text-orange-500` → `text-orange-700 dark:text-orange-400`: dica do gráfico de Pareto (`ParetoChart.jsx`).
 
+## Segunda rodada: mais folga e cores dentro da paleta
+
+Os três tons que passaram perto do limite subiram mais um degrau da escala do Tailwind/shadcn. A cor principal do tema, que tinha a claridade do `emerald-700` mas era mais saturada, passou a ser o `emerald-700` exato. A troca vale para todo o app, no tema claro; o tema escuro não mudou.
+
+| Cor | Antes | Nota | Depois | Nota | Onde aparece |
+|---|---|---|---|---|---|
+| Vermelho | `red-600` #E7000B | 4,77 | **`red-700` #C10007** | 6,42 (cartão) · 6,16 (fundo) | valores negativos, despesas, erros, contas atrasadas, `--destructive` ("Apagar", botão vermelho: 6,42) |
+| Amarelo | `yellow-700` #A65F00 | 4,77–4,93 | **`yellow-800` #894B00** | 6,84 (cartão) · 6,61 (yellow-50) · 6,17 (faixa de aviso) | "vencem em até 7 dias", "a receber", status Pendente, ícone do aviso de cópia |
+| Laranja | `orange-700` #CA3500 | 4,92–5,01 | **`orange-800` #9F2D00** | 7,07 (fundo da dica) · 6,94 (orange-50) | dica do Pareto, status Não pago |
+| Verde principal | `oklch(0.508 0.154 162.169)` #007F49 | 5,08 | **`emerald-700` #007A55** | 5,36 (botão e texto) · 5,14 (fundo) | `--primary`, `--ring`, `--chart-1`, `--sidebar-primary`, `--sidebar-ring` |
+
+As notas desta rodada foram calculadas com a mesma fórmula da WCAG que bateu com a Adobe nos 43 pares da primeira rodada.
+
 ## Fora deste teste
 
 - Cores de gráficos, barras de progresso e ícones são elementos gráficos: a regra é 3:1, não 4,5:1, e não foram medidos aqui.

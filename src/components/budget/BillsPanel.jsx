@@ -7,7 +7,7 @@ import { getBillsSummary } from '../../utils/expenseCalculations'
 function BillLine({ expense, late }) {
     return (
         <li className="flex justify-between gap-2 text-sm">
-            <span className={late ? 'text-red-600 dark:text-red-400' : ''}>
+            <span className={late ? 'text-red-700 dark:text-red-400' : ''}>
                 {formatDate(expense.date)} · {expense.description}
             </span>
             <span className="font-medium shrink-0">{formatCurrency(Number(expense.value) || 0)}</span>
@@ -37,7 +37,7 @@ function BillsPanel({ budget }) {
                     </div>
                     <div>
                         <p className="text-xs text-muted-foreground">Sobra depois de pagar tudo</p>
-                        <p className={`text-xl font-semibold ${sobra < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                        <p className={`text-xl font-semibold ${sobra < 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                             {formatCurrency(sobra)}
                         </p>
                     </div>
@@ -45,7 +45,7 @@ function BillsPanel({ budget }) {
 
                 {vencidas.length > 0 && (
                     <div className="rounded-md border border-red-500/40 bg-red-500/5 p-3">
-                        <p className="mb-2 flex items-center gap-1 text-sm font-medium text-red-600 dark:text-red-400">
+                        <p className="mb-2 flex items-center gap-1 text-sm font-medium text-red-700 dark:text-red-400">
                             <AlertTriangle className="h-4 w-4" />
                             Vencidas ({vencidas.length})
                         </p>

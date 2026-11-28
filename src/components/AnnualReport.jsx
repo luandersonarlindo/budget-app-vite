@@ -83,7 +83,7 @@ function AnnualReport({ periods, onBack }) {
                                             <td className="py-1.5 pr-4 text-right">{formatCurrency(row.vendido)}</td>
                                             <td className="py-1.5 pr-4 text-right">{formatCurrency(row.recebido)}</td>
                                             <td className="py-1.5 pr-4 text-right">{formatCurrency(row.despesas)}</td>
-                                            <td className={`py-1.5 text-right ${row.vendido - row.despesas < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>
+                                            <td className={`py-1.5 text-right ${row.vendido - row.despesas < 0 ? 'text-red-700 dark:text-red-400' : ''}`}>
                                                 {formatCurrency(row.vendido - row.despesas)}
                                             </td>
                                         </tr>

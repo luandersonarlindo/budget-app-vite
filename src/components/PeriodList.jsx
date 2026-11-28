@@ -28,7 +28,7 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                                     Período
                                 </p>
                                 <p className="text-lg font-semibold">{period.name}</p>
-                                <p className={`text-3xl font-bold ${isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                                <p className={`text-3xl font-bold ${isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
                                     {formatCurrency(result)}
                                 </p>
                                 <p className="text-xs text-muted-foreground">Resultado</p>
@@ -40,7 +40,7 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                                 </div>
                                 <div className="flex justify-between text-sm">
                                     <span className="text-muted-foreground">Despesas</span>
-                                    <span className="font-medium text-red-600 dark:text-red-400">{formatCurrency(totalExpense)}</span>
+                                    <span className="font-medium text-red-700 dark:text-red-400">{formatCurrency(totalExpense)}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
                                     <span className="text-muted-foreground">Sobra a cada R$ 100</span>

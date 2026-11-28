@@ -65,7 +65,7 @@ function StatementImport({ budget, onImport, onCancel }) {
                     />
                 </div>
 
-                {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+                {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
 
                 {rows && rows.length === 0 && (
                     <p className="text-sm text-muted-foreground">Nenhum gasto encontrado nesse arquivo.</p>
