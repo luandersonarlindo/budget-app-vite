@@ -9,3 +9,43 @@ services:
       - /app/node_modules
     environment:
       - CHOKIDAR_USEPOLLING=true
+      - API_PROXY_TARGET=http://api:3001
+    depends_on:
+      - api
+
+  # API local (server/dev.js). Cria as tabelas ao subir e reinicia ao salvar um arquivo de server/.
+  api:
+    build: .
+    container_name: budget-app-api
+    command: sh -c "node server/migrate.mjs && node --watch-path=server server/dev.js"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - DATABASE_URL=postgres://budget:budget@db:5432/budget
+      - MIGRATION_DATABASE_URL=postgres://budget:budget@db:5432/budget
+      - API_PORT=3001
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Banco só para desenvolvimento (senha local, não é a do Neon). Porta só na máquina: 127.0.0.1:5435.
+  db:
+    image: postgres:16-alpine
+    container_name: budget-app-db
+    environment:
+      - POSTGRES_USER=budget
+      - POSTGRES_PASSWORD=budget
+      - POSTGRES_DB=budget
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - budget-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U budget -d budget"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  budget-db:

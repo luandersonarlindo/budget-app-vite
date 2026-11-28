@@ -26,4 +26,9 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  // API e scripts de servidor: rodam no Node (process, Buffer, console).
+  {
+    files: ['server/**/*.{js,mjs}', 'api/**/*.js', 'vite.config.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

@@ -5,23 +5,30 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node server/migrate.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "api": "node server/dev.js",
+    "db:migrate": "node server/migrate.mjs"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.11",
     "@tailwindcss/vite": "^4.2.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "hono": "^4.13.23",
     "lucide-react": "^0.575.0",
+    "pg": "^8.23.1",
     "radix-ui": "^1.6.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "recharts": "^3.8.1",
     "tailwind-merge": "^3.5.0",
-    "tailwindcss": "^4.2.1"
+    "tailwindcss": "^4.2.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

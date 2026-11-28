@@ -9,6 +9,12 @@ export default defineConfig(({ command }) => ({
   // (definido no workflow), porque o site fica em luandersonarlindo.github.io/budget-app-vite/.
   base: command === "build" ? process.env.BASE_PATH || "/" : "/",
   plugins: [react(), tailwindcss()],
+  // A API roda à parte (server/dev.js): no Docker é http://api:3001, fora dele http://localhost:3001.
+  server: {
+    proxy: {
+      "/api": process.env.API_PROXY_TARGET || "http://localhost:3001",
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -16,7 +22,7 @@ export default defineConfig(({ command }) => ({
   },
   // Vitest: testes das funções puras (src/**/*.test.js), sem navegador.
   test: {
-    include: ["src/**/*.test.js"],
+    include: ["src/**/*.test.js", "server/**/*.test.js"],
     setupFiles: ["./src/test/setup.js"],
   },
 }))
