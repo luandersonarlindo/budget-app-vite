@@ -136,4 +136,4 @@ Não há suíte automatizada no projeto (`npm test` não existe e `src/App.test.
 ## Observações
 
 - `src/index.js` existe, mas não é usado (padrão antigo do CRA).
-- O `npm run lint` acusa 6 erros antigos em arquivos que não foram mexidos nas últimas fases.
+- O `npm run lint` acusa 7 erros antigos (6 em `src` e o `__dirname` em `vite.config.js`), em arquivos que não foram mexidos nas últimas fases.
