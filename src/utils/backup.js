@@ -3,6 +3,7 @@
 // ou trocar de aparelho (simulação 2026-11-17, recomendação #2).
 
 import { mergeBackupData } from './importMerge'
+import { encryptText } from './backupCrypto'
 
 const DATA_KEYS = ['budgets', 'categories', 'businessPeriods']
 const LAST_BACKUP_KEY = 'lastBackupAt'
@@ -33,17 +34,18 @@ export function buildBackup() {
     }
 }
 
-function backupFileName() {
+function backupFileName(protectedCopy) {
     const now = new Date()
     const pad = (n) => String(n).padStart(2, '0')
-    return `budget-app-copia-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`
+    return `budget-app-copia-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}${protectedCopy ? '-com-senha' : ''}.json`
 }
 
 // No celular abre o menu de compartilhar (WhatsApp, Drive, e-mail). No computador, baixa o arquivo.
-// Retorna false se a pessoa cancelou o compartilhamento.
-export async function saveBackup() {
-    const json = JSON.stringify(buildBackup(), null, 2)
-    const name = backupFileName()
+// Retorna false se a pessoa cancelou o compartilhamento. Com senha, o arquivo vai criptografado (RF-35).
+export async function saveBackup({ password } = {}) {
+    const plain = JSON.stringify(buildBackup(), null, 2)
+    const json = password ? await encryptText(plain, password) : plain
+    const name = backupFileName(Boolean(password))
     const file = new File([json], name, { type: 'application/json' })
 
     if (navigator.canShare?.({ files: [file] })) {

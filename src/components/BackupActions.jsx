@@ -1,6 +1,10 @@
 import { useRef, useState } from 'react'
-import { Download, Upload } from 'lucide-react'
+import { Download, Lock, Upload } from 'lucide-react'
 import { Button } from './ui/button'
+import { Checkbox } from './ui/checkbox'
+import { Input } from './ui/input'
+import { Label } from './ui/label'
+import { canEncrypt, decryptText, isEncryptedBackup } from '../utils/backupCrypto'
 import ConfirmDialog from './ui/confirm-dialog'
 import { getLastBackupDate, mergeBackup, parseBackup, restoreBackup, saveBackup } from '../utils/backup'
 
@@ -19,17 +23,63 @@ function BackupActions() {
         }
     })
     const [lastBackup, setLastBackup] = useState(() => getLastBackupDate())
+    const [protect, setProtect] = useState(false)
+    const [password, setPassword] = useState('')
+    const [locked, setLocked] = useState(null) // texto do arquivo com senha, esperando a senha
+    const [unlockPassword, setUnlockPassword] = useState('')
+    const encryption = canEncrypt()
+
+    async function unlock() {
+        setMessage(null)
+        try {
+            setPending(parseBackup(await decryptText(locked, unlockPassword)))
+            setLocked(null)
+            setUnlockPassword('')
+        } catch (error) {
+            setMessage({ ok: false, text: error.message })
+        }
+    }
 
     return (
         <div className="space-y-2">
+            {encryption && (
+                <div className="space-y-2">
+                    <div className="flex items-start gap-2">
+                        <Checkbox id="backup-protect" checked={protect} onCheckedChange={(value) => setProtect(value === true)} />
+                        <div className="grid gap-1">
+                            <Label htmlFor="backup-protect">Proteger a cópia com senha</Label>
+                            <p className="text-xs text-muted-foreground">
+                                Quem pegar o arquivo não consegue ver nada. Se você esquecer a senha, ninguém consegue abrir, nem nós.
+                            </p>
+                        </div>
+                    </div>
+                    {protect && (
+                        <div className="max-w-xs">
+                            <Label className="mb-2" htmlFor="backup-password">Senha da cópia</Label>
+                            <Input id="backup-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+                            <p className="mt-1 text-xs text-muted-foreground">Pelo menos 6 letras ou números.</p>
+                        </div>
+                    )}
+                </div>
+            )}
+
             <div className="flex flex-wrap gap-2">
                 <Button
                     onClick={async () => {
                         setMessage(null)
+                        if (protect && password.length < 6) {
+                            setMessage({ ok: false, text: 'A senha precisa ter pelo menos 6 letras ou números.' })
+                            return
+                        }
                         try {
-                            if (await saveBackup()) {
+                            if (await saveBackup({ password: protect ? password : undefined })) {
                                 setLastBackup(getLastBackupDate())
-                                setMessage({ ok: true, text: 'Cópia salva. Guarde o arquivo num lugar seguro.' })
+                                setMessage({
+                                    ok: true,
+                                    text: protect
+                                        ? 'Cópia com senha salva. Sem a senha ela não abre: anote a senha num lugar seguro.'
+                                        : 'Cópia salva. Guarde o arquivo num lugar seguro.'
+                                })
                             }
                         } catch {
                             setMessage({ ok: false, text: 'Não foi possível salvar a cópia. Tente de novo.' })
@@ -54,13 +104,42 @@ function BackupActions() {
                         if (!file) return
                         setMessage(null)
                         try {
-                            setPending(parseBackup(await file.text()))
+                            const text = await file.text()
+                            if (isEncryptedBackup(text)) {
+                                if (!encryption) throw new Error('Esta cópia tem senha. Abra o site pelo endereço seguro (https) para usar a senha.')
+                                setLocked(text)
+                                return
+                            }
+                            setPending(parseBackup(text))
                         } catch (error) {
                             setMessage({ ok: false, text: error.message })
                         }
                     }}
                 />
             </div>
+
+            {locked && (
+                <form
+                    className="space-y-2 rounded-md border p-3"
+                    onSubmit={(event) => {
+                        event.preventDefault()
+                        unlock()
+                    }}
+                >
+                    <p className="flex items-center gap-2 text-sm font-medium">
+                        <Lock className="h-4 w-4" />
+                        Esta cópia tem senha.
+                    </p>
+                    <div className="max-w-xs">
+                        <Label className="mb-2" htmlFor="unlock-password">Senha da cópia</Label>
+                        <Input id="unlock-password" type="password" autoComplete="current-password" autoFocus value={unlockPassword} onChange={(event) => setUnlockPassword(event.target.value)} />
+                    </div>
+                    <div className="flex gap-2">
+                        <Button type="submit" size="sm">Abrir a cópia</Button>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => { setLocked(null); setUnlockPassword('') }}>Cancelar</Button>
+                    </div>
+                </form>
+            )}
 
             <p className="text-xs text-muted-foreground">
                 {lastBackup
