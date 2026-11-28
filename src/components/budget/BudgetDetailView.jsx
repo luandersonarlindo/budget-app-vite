@@ -3,6 +3,9 @@ import ErrorAlert from '../ui/error-alert'
 import ExpenseList from '../ExpenseList'
 import BillsPanel from './BillsPanel'
 import QuickAdd from '../QuickAdd'
+import { getBillsSummary } from '../../utils/expenseCalculations'
+import { formatCurrency } from '../../utils/formatters'
+import { todayISO } from '../../utils/dates'
 import ReminderActions from './ReminderActions'
 
 /**
@@ -78,6 +81,12 @@ function BudgetDetailView({
             <QuickAdd
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
                 onAdd={({ description, value, option }) => onQuickAdd(option, { description, value })}
+                balance={() => {
+                    const sobra = getBillsSummary(budget, todayISO()).sobra
+                    return sobra >= 0
+                        ? `Ainda sobram ${formatCurrency(sobra)} neste mês`
+                        : `Os gastos passaram ${formatCurrency(-sobra)} do que entra no mês`
+                }}
             />
 
             <BillsPanel budget={budget} />

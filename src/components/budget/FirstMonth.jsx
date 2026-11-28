@@ -6,6 +6,8 @@ import { Label } from '../ui/label'
 import FieldError from '../ui/field-error'
 import { maskCurrency, parseUserValue } from '../../utils/formatters'
 import { monthKey, monthLabel } from '../../utils/months'
+import { parseQuickEntry } from '../../utils/quickEntry'
+import MicButton from '../MicButton'
 
 // Primeira tela de quem ainda não tem nenhum mês (RF-01): uma pergunta só, sem a palavra "orçamento".
 // Depois de "Começar", o mês abre direto, com o lançamento rápido (RF-03).
@@ -43,16 +45,31 @@ function FirstMonth({ onCreate, onDetailed }) {
                 >
                     <div>
                         <Label className="mb-2 text-base" htmlFor="first-month-value">Quanto entra (R$)</Label>
-                        <Input
-                            id="first-month-value"
-                            className="h-12 text-lg"
-                            inputMode="numeric"
-                            placeholder="0,00"
-                            value={valor}
-                            aria-invalid={Boolean(errors.valor)}
-                            aria-describedby="first-month-value-help first-month-value-error"
-                            onChange={(event) => setValor(maskCurrency(event.target.value))}
-                        />
+                        <div className="flex gap-2">
+                            <Input
+                                id="first-month-value"
+                                className="h-12 text-lg"
+                                inputMode="numeric"
+                                placeholder="0,00"
+                                value={valor}
+                                aria-invalid={Boolean(errors.valor)}
+                                aria-describedby="first-month-value-help first-month-value-error"
+                                onChange={(event) => setValor(maskCurrency(event.target.value))}
+                            />
+                            <MicButton
+                                label="Falar o valor"
+                                onText={(spoken) => {
+                                    const { value } = parseQuickEntry(spoken)
+                                    if (value > 0) {
+                                        setValor(maskCurrency(value.toFixed(2)))
+                                        setErrors((prev) => ({ ...prev, valor: null }))
+                                    } else {
+                                        setErrors((prev) => ({ ...prev, valor: `Ouvi "${spoken}", mas não achei o valor. Fale só o número, por exemplo: mil quinhentos e dezoito.` }))
+                                    }
+                                }}
+                                onError={(message) => setErrors((prev) => ({ ...prev, valor: message }))}
+                            />
+                        </div>
                         <p id="first-month-value-help" className="mt-1 text-sm text-muted-foreground">Ex.: 1.518,00</p>
                         <FieldError id="first-month-value-error" message={errors.valor} />
                     </div>

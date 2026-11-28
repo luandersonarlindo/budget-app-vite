@@ -1,53 +1,35 @@
-import { useRef, useState } from 'react'
-import { Mic, Plus, Zap } from 'lucide-react'
+import { useState } from 'react'
+import { Plus, Volume2, Zap } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent } from './ui/card'
 import { Input } from './ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { formatCurrency } from '../utils/formatters'
-import { getSpeechRecognition, parseQuickEntry } from '../utils/quickEntry'
+import { parseQuickEntry } from '../utils/quickEntry'
+import MicButton from './MicButton'
+import { canSpeak, speak } from '../utils/speech'
 
 // Lançamento rápido numa linha: "mercado 52,30" + Enter, ou falando no microfone.
 // options: [{ value, label }] para escolher categoria (Orçamentos) ou Venda/Gasto (Negócio).
-function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd }) {
+// parse: troca o interpretador (o Negócio usa a frase longa, RF-12). Se ele devolver `kind`,
+// esse valor vence a opção escolhida; `describe` monta o texto de confirmação.
+// balance: função que devolve a frase do saldo, lida pelo botão "Ouvir" (RF-13).
+function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, balance }) {
     const [text, setText] = useState('')
     const [option, setOption] = useState(defaultOption ?? options?.[0]?.value ?? '')
     const [feedback, setFeedback] = useState(null)
-    const [listening, setListening] = useState(false)
-    const recognitionRef = useRef(null)
-    const SpeechRecognition = getSpeechRecognition()
 
     function submit(value = text) {
-        const entry = parseQuickEntry(value)
+        const entry = parse(value)
         if (!entry.value || !entry.description) {
-            setFeedback({ ok: false, text: 'Escreva o que foi e o valor, por exemplo: mercado 52,30' })
+            setFeedback({ ok: false, text: `Escreva o que foi e o valor, por exemplo: ${placeholder.replace(/^Ex\.:\s*/, '')}` })
             return
         }
-        onAdd({ ...entry, option })
-        setFeedback({ ok: true, text: `✓ Anotado: ${entry.description} · ${formatCurrency(entry.value)}` })
+        const chosen = entry.kind || option
+        onAdd({ ...entry, option: chosen })
+        const detail = describe ? describe({ ...entry, option: chosen }) : ''
+        setFeedback({ ok: true, text: `✓ Anotado: ${entry.description} · ${formatCurrency(entry.value)}${detail ? ` · ${detail}` : ''}` })
         setText('')
-    }
-
-    function listen() {
-        if (!SpeechRecognition) return
-        if (listening) {
-            recognitionRef.current?.stop()
-            return
-        }
-        const recognition = new SpeechRecognition()
-        recognition.lang = 'pt-BR'
-        recognition.interimResults = false
-        recognition.onresult = (event) => {
-            const spoken = event.results[0][0].transcript
-            setText(spoken)
-            setFeedback({ ok: true, text: `Ouvi: "${spoken}". Confira e toque em Lançar.` })
-        }
-        recognition.onerror = () => setFeedback({ ok: false, text: 'Não consegui ouvir. Tente de novo ou digite.' })
-        recognition.onend = () => setListening(false)
-        recognitionRef.current = recognition
-        setListening(true)
-        setFeedback(null)
-        recognition.start()
     }
 
     return (
@@ -83,24 +65,31 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                         </Select>
                     )}
                     <div className="flex gap-2">
-                        {SpeechRecognition && (
-                            <Button
-                                type="button"
-                                variant={listening ? 'destructive' : 'outline'}
-                                size="icon"
-                                title={listening ? 'Parar' : 'Falar'}
-                                aria-label={listening ? 'Parar de ouvir' : 'Falar o lançamento'}
-                                onClick={listen}
-                            >
-                                <Mic className="h-4 w-4" />
-                            </Button>
-                        )}
+                        <MicButton
+                            label="Falar o lançamento"
+                            onText={(spoken) => {
+                                setText(spoken)
+                                setFeedback({ ok: true, text: `Ouvi: "${spoken}". Confira e toque em Lançar.` })
+                            }}
+                            onError={(message) => setFeedback({ ok: false, text: message })}
+                        />
                         <Button type="submit" className="flex-1 sm:flex-none">
                             <Plus className="h-4 w-4" />
                             Lançar
                         </Button>
                     </div>
                 </form>
+                {canSpeak() && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => speak([feedback?.ok ? feedback.text : null, balance?.()].filter(Boolean).join('. '))}
+                    >
+                        <Volume2 className="h-4 w-4" />
+                        {feedback?.ok ? 'Ouvir o que foi anotado e o saldo' : 'Ouvir o saldo'}
+                    </Button>
+                )}
                 {/* Sempre na página, para o leitor de tela anunciar cada lançamento (RF-02). */}
                 <p
                     role="status"
