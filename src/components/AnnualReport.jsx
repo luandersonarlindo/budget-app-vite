@@ -52,6 +52,7 @@ function AnnualReport({ periods, onBack }) {
                     <CardDescription>
                         Soma das vendas pela data de cada lançamento, em qualquer período.
                         É o valor que o MEI informa na declaração anual (DASN-SIMEI). Confira com seu contador.
+                        {' '}<strong>Este site não envia nada à Receita Federal:</strong> a declaração é você quem faz, no Portal do Empreendedor.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
