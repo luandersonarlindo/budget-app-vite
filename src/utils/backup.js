@@ -4,6 +4,7 @@
 
 import { mergeBackupData } from './importMerge'
 import { encryptText } from './backupCrypto'
+import { deliverFile } from './fileDelivery'
 
 const DATA_KEYS = ['budgets', 'categories', 'businessPeriods']
 const LAST_BACKUP_KEY = 'lastBackupAt'
@@ -41,32 +42,20 @@ function backupFileName(protectedCopy) {
 }
 
 // No celular abre o menu de compartilhar (WhatsApp, Drive, e-mail). No computador, baixa o arquivo.
-// Retorna false se a pessoa cancelou o compartilhamento. Com senha, o arquivo vai criptografado (RF-35).
+// Retorna 'shared' ou 'downloaded', ou false se a pessoa cancelou o compartilhamento.
+// Com senha, o arquivo vai criptografado (RF-35).
 export async function saveBackup({ password } = {}) {
     const plain = JSON.stringify(buildBackup(), null, 2)
     const json = password ? await encryptText(plain, password) : plain
     const name = backupFileName(Boolean(password))
     const file = new File([json], name, { type: 'application/json' })
 
-    if (navigator.canShare?.({ files: [file] })) {
-        try {
-            await navigator.share({ files: [file], title: 'Cópia do Budget App' })
-        } catch (error) {
-            if (error?.name === 'AbortError') return false
-            throw error
-        }
-    } else {
-        const url = URL.createObjectURL(file)
-        const link = document.createElement('a')
-        link.href = url
-        link.download = name
-        link.click()
-        URL.revokeObjectURL(url)
-    }
+    const result = await deliverFile(file, { title: 'Cópia do Budget App' })
+    if (result === 'cancelled') return false
 
     localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString())
     localStorage.removeItem(SNOOZE_KEY)
-    return true
+    return result
 }
 
 // Valida o arquivo antes de qualquer escrita. Lança erro com mensagem para mostrar ao usuário.

@@ -72,17 +72,19 @@ function BackupActions() {
                             return
                         }
                         try {
-                            if (await saveBackup({ password: protect ? password : undefined })) {
+                            const result = await saveBackup({ password: protect ? password : undefined })
+                            if (result) {
                                 setLastBackup(getLastBackupDate())
+                                const where = result === 'downloaded' ? ' O arquivo foi para a pasta Downloads (Transferências) do aparelho.' : ''
                                 setMessage({
                                     ok: true,
                                     text: protect
-                                        ? 'Cópia com senha salva. Sem a senha ela não abre: anote a senha num lugar seguro.'
-                                        : 'Cópia salva. Guarde o arquivo num lugar seguro.'
+                                        ? `Cópia com senha salva.${where} Sem a senha ela não abre: anote a senha num lugar seguro.`
+                                        : `Cópia salva.${where} Guarde o arquivo num lugar seguro.`
                                 })
                             }
-                        } catch {
-                            setMessage({ ok: false, text: 'Não foi possível salvar a cópia. Tente de novo.' })
+                        } catch (error) {
+                            setMessage({ ok: false, text: `Não foi possível salvar a cópia. Tente de novo.${error?.name ? ` (detalhe: ${error.name})` : ''}` })
                         }
                     }}
                 >

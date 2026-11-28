@@ -1,3 +1,5 @@
+import { deliverFile } from './fileDelivery'
+
 // Lembrete sem servidor (RF-29): gera um arquivo de agenda (.ics) que o celular abre no app de agenda.
 // Na simulação 7, 14 de 16 pararam antes do 1º mês porque "o site não avisa nada".
 
@@ -97,19 +99,5 @@ export function countFixedBillsWithDate(budget) {
 // No celular abre o menu de compartilhar (a agenda aparece como opção); no computador, baixa o arquivo.
 export async function shareCalendar(ics, fileName) {
     const file = new File([ics], fileName, { type: 'text/calendar' })
-    if (navigator.canShare?.({ files: [file] })) {
-        try {
-            await navigator.share({ files: [file], title: 'Lembrete do Budget App' })
-            return true
-        } catch (error) {
-            if (error?.name === 'AbortError') return false
-        }
-    }
-    const url = URL.createObjectURL(file)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = fileName
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    return true
+    return (await deliverFile(file, { title: 'Lembrete do Budget App' })) !== 'cancelled'
 }

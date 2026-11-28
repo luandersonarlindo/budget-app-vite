@@ -1,11 +1,7 @@
+import { downloadFile } from './fileDelivery'
+
 export function exportJSON(data, filename) {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadFile(new File([JSON.stringify(data, null, 2)], filename, { type: 'application/json' }))
 }
 
 export function exportCSVBudgets(budgets, filename) {
@@ -59,13 +55,7 @@ export function downloadCSV(rows, filename) {
         row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
     ).join('\n')
 
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadFile(new File(['\uFEFF' + csv], filename, { type: 'text/csv;charset=utf-8' }))
 }
 
 export function importJSON(file) {
