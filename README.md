@@ -101,7 +101,12 @@ Se um dia o site passar a carregar algo de fora (uma fonte, um script, a API em 
 
 ### Mudança de endereço
 
-Os dados ficam no `localStorage`, que é preso ao endereço. Quem usa o site em `luandersonarlindo.github.io/budget-app-vite/` **não vê os dados** no endereço da Vercel até salvar uma cópia lá ("Salvar cópia de tudo") e restaurar aqui ("Restaurar cópia"). O GitHub Pages continua no ar durante a mudança; o aviso para os usuários é a etapa 2 do plano.
+Os dados ficam no `localStorage`, que é preso ao endereço. Quem usa o site em `luandersonarlindo.github.io/budget-app-vite/` **não vê os dados** no endereço da Vercel até salvar uma cópia lá ("Salvar cópia de tudo") e restaurar aqui ("Restaurar cópia"). O GitHub Pages continua no ar durante a mudança, com um aviso fixo no topo:
+- o texto "O Budget App mudou de endereço";
+- o botão "Salvar cópia agora" e o link para o endereço novo;
+- os três passos para levar os dados.
+
+O aviso aparece porque o workflow define `VITE_MOVED_TO` no build. Se a Vercel der outro nome ao projeto, troque esse valor no `.github/workflows/jekyll-gh-pages.yml`. No endereço novo, quem chega sem dados vê na tela inicial como trazer a cópia do endereço antigo.
 
 ### Diagnóstico rápido
 
@@ -111,6 +116,7 @@ Os dados ficam no `localStorage`, que é preso ao endereço. Quem usa o site em 
 | Tela branca no GitHub Pages, com 404 em `/assets/...` | O workflow perdeu o `BASE_PATH: /budget-app-vite/` no passo de build. |
 | `Refused to load ... because it violates the Content Security Policy` | Algo novo vindo de fora. Acrescente a origem na diretiva certa do `vercel.json`. |
 | A versão nova não aparece no celular | O service worker antigo ainda está ativo. Feche todas as abas do site e abra de novo; o `sw.js` sem cache resolve na visita seguinte. |
+| O aviso de mudança aponta para o endereço errado | `VITE_MOVED_TO` no workflow do GitHub Pages diferente do endereço real da Vercel. |
 | O deploy de produção ainda mostra o site antigo | A Vercel publica a `main`. As mudanças da `docker-local` só aparecem em produção depois do merge na `main`. |
 
 ### HTTPS e o celular

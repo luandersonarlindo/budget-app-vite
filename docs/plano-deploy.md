@@ -156,7 +156,7 @@ O `docker-compose.yml` ganha dois serviços: `db` (Postgres 16, só em `127.0.0.
 |---|---|---|---|
 | 0 | **Vitest** ✅ | feito em 2026-11-28: 88 testes em 11 arquivos de `src/utils`, `npm test`, e o teste roda antes do build na publicação | nada |
 | 1 | **Site na Vercel** ✅ (código) | feito em 2026-11-28: `base` vem de `BASE_PATH` (padrão `/`, GitHub Pages usa `/budget-app-vite/`), `vercel.json` com framework, cabeçalhos de segurança (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS, COOP) e cache do service worker, conferidos num servidor local. Falta: criar o projeto na Vercel e o merge na `main` | etapa 0 |
-| 2 | **Migração de endereço** | aviso no site antigo (GitHub Pages): "salve uma cópia e restaure no endereço novo" | etapa 1 |
+| 2 | **Migração de endereço** ✅ (código) | feito em 2026-11-28. No site antigo, o build do GitHub Pages define `VITE_MOVED_TO` e aparece um aviso fixo, "O Budget App mudou de endereço", com "Salvar cópia agora", o link novo e os três passos; os convites de instalar somem. No site novo, quem chega sem dados vê "Já usava o Budget App em luandersonarlindo.github.io/budget-app-vite?" com "Restaurar cópia". Passa a valer quando a `main` for publicada | etapa 1 |
 | 3 | **API e banco** | Neon criado, Hono, `pg`, tabelas, Docker local | etapa 1 |
 | 4 | **Login** | Better Auth (Google, código, senha opcional) e e-mails pelo Nodemailer | etapa 3 |
 | 5 | **Cofre** | chave dos dados, embrulhos, código de recuperação, QR para aparelho novo, sincronização com junção | etapa 4 |

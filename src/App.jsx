@@ -6,6 +6,8 @@ import AboutPage from './components/AboutPage'
 import BackupBanner from './components/BackupBanner'
 import IosInstallBanner from './components/IosInstallBanner'
 import InstallBanner from './components/InstallBanner'
+import MoveNoticeBanner from './components/MoveNoticeBanner'
+import { isOldSite } from './utils/address'
 import PinLock from './components/PinLock'
 import QuickExitButton from './components/QuickExitButton'
 import { isUnlocked } from './utils/pin'
@@ -144,9 +146,15 @@ function App() {
           </div>
         </div>
 
-        <IosInstallBanner />
-        <InstallBanner />
-        <BackupBanner />
+        {/* No site antigo, só o aviso de mudança: não faz sentido instalar este endereço. */}
+        <MoveNoticeBanner />
+        {!isOldSite() && (
+          <>
+            <IosInstallBanner />
+            <InstallBanner />
+            <BackupBanner />
+          </>
+        )}
 
         <div className="px-4 pb-6 pt-4">
           {activeModule === 'home' && <Home onChoose={setActiveModule} />}

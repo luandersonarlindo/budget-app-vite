@@ -1,4 +1,7 @@
-import { House, Store } from 'lucide-react'
+import { House, Store, Upload } from 'lucide-react'
+import { Button } from './ui/button'
+import { OLD_ADDRESS, isOldSite } from '../utils/address'
+import { hasUserData } from '../utils/backup'
 import { Card, CardContent } from './ui/card'
 
 // Tela de início (RF-05): dois cartões grandes em vez de um menu escondido.
@@ -43,6 +46,21 @@ function Home({ onChoose }) {
                     </button>
                 ))}
             </div>
+            {/* Endereço novo, ainda sem dados: pode ser quem usava o site antigo (etapa 2 do plano de deploy). */}
+            {!isOldSite() && !hasUserData() && (
+                <Card>
+                    <CardContent className="flex flex-col gap-3 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+                        <p>
+                            <strong>Já usava o Budget App em {OLD_ADDRESS}?</strong> Seus lançamentos ficaram lá.
+                            Abra o endereço antigo, toque em "Salvar cópia agora" e traga o arquivo para cá.
+                        </p>
+                        <Button variant="outline" className="shrink-0" onClick={() => onChoose('about')}>
+                            <Upload className="h-4 w-4" />
+                            Restaurar cópia
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
         </div>
     )
 }
