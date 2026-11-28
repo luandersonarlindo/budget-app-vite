@@ -25,12 +25,24 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
         return c.json({ error: 'Erro interno. Tente de novo em instantes.' }, 500)
     })
 
+    // Diagnóstico sem expor segredos: só diz SE cada variável existe e o código do erro de conexão.
     app.get('/health', async (c) => {
+        const env = process.env
+        const config = {
+            DATABASE_URL: Boolean(env.DATABASE_URL),
+            BETTER_AUTH_SECRET: Boolean(env.BETTER_AUTH_SECRET),
+            BETTER_AUTH_URL: Boolean(env.BETTER_AUTH_URL),
+            SMTP: Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS),
+            GOOGLE: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+            ambiente: env.VERCEL_ENV || 'local'
+        }
         try {
             await query('SELECT 1')
-            return c.json({ ok: true, database: 'ok' })
-        } catch {
-            return c.json({ ok: false, database: 'indisponível' }, 503)
+            return c.json({ ok: true, database: 'ok', config })
+        } catch (error) {
+            const motivo = !env.DATABASE_URL ? 'DATABASE_URL não definida neste ambiente' : `erro de conexão (${error.code || error.name || 'desconhecido'})`
+            console.error('[api] health:', motivo, error.message)
+            return c.json({ ok: false, database: 'indisponível', motivo, config }, 503)
         }
     })
 

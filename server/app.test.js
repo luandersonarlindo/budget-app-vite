@@ -56,7 +56,7 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
     })
 
     it('health confere o banco', async () => {
-        expect(await (await app.request('/api/health')).json()).toEqual({ ok: true, database: 'ok' })
+        expect(await (await app.request('/api/health')).json()).toMatchObject({ ok: true, database: 'ok', config: { DATABASE_URL: true } })
     })
 
     it('cria, lê, e responde 304 quando nada mudou', async () => {
