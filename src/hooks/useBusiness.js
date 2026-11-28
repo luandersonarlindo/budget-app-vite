@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { newId } from '../utils/id'
+import { onDataReplaced } from '../utils/dataEvents'
 
 function useBusiness() {
     const [periods, setPeriods] = useState(() => {
@@ -10,9 +12,14 @@ function useBusiness() {
         localStorage.setItem('businessPeriods', JSON.stringify(periods))
     }, [periods])
 
+    useEffect(() => onDataReplaced(() => {
+        const data = localStorage.getItem('businessPeriods')
+        setPeriods(data ? JSON.parse(data) : [])
+    }), [])
+
     function addPeriod(name) {
         const newPeriod = {
-            id: crypto.randomUUID(),
+            id: newId(),
             name,
             incomes: [],
             expenses: []
@@ -26,10 +33,10 @@ function useBusiness() {
 
         const copia = {
             ...original,
-            id: crypto.randomUUID(),
+            id: newId(),
             name: newName || `${original.name} (cópia)`,
-            incomes: original.incomes.map(income => ({ ...income, id: crypto.randomUUID() })),
-            expenses: original.expenses.map(expense => ({ ...expense, id: crypto.randomUUID() }))
+            incomes: original.incomes.map(income => ({ ...income, id: newId() })),
+            expenses: original.expenses.map(expense => ({ ...expense, id: newId() }))
         }
 
         setPeriods([...periods, copia])
@@ -47,15 +54,30 @@ function useBusiness() {
         setPeriods(periods.filter(period => period.id !== periodId))
     }
 
-    function addIncome(periodId, income) {
-        const newIncome = {
-            id: crypto.randomUUID(),
-            description: income?.description ?? '',
-            value: income?.value ?? 0
+    // Campos extras (forma de pagamento, etiqueta, custo) passam junto.
+    function buildIncome(income) {
+        return {
+            description: '',
+            value: 0,
+            date: null,
+            status: 'recebido',
+            customer: '',
+            phone: '',
+            ...income,
+            id: newId()
         }
-        setPeriods(periods.map(period =>
+    }
+
+    function addIncome(periodId, income) {
+        addIncomes(periodId, [income])
+    }
+
+    // Várias de uma vez ("Fechar o dia"), numa atualização só: chamar addIncome em sequência perderia as anteriores.
+    function addIncomes(periodId, incomes) {
+        const created = incomes.map(buildIncome)
+        setPeriods((current) => current.map(period =>
             period.id === periodId
-                ? { ...period, incomes: [...period.incomes, newIncome] }
+                ? { ...period, incomes: [...period.incomes, ...created] }
                 : period
         ))
     }
@@ -85,11 +107,13 @@ function useBusiness() {
 
     function addExpense(periodId, expense) {
         const newExpense = {
-            id: crypto.randomUUID(),
-            description: expense?.description ?? '',
-            value: expense?.value ?? 0
+            description: '',
+            value: 0,
+            date: null,
+            ...expense,
+            id: newId()
         }
-        setPeriods(periods.map(period =>
+        setPeriods((current) => current.map(period =>
             period.id === periodId
                 ? { ...period, expenses: [...period.expenses, newExpense] }
                 : period
@@ -127,6 +151,7 @@ function useBusiness() {
         updatePeriod,
         removePeriod,
         addIncome,
+        addIncomes,
         updateIncome,
         removeIncome,
         addExpense,

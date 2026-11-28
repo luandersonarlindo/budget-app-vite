@@ -56,24 +56,24 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.141 0.005 285.823);
   --muted: oklch(0.967 0.003 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
+  --muted-foreground: oklch(0.42 0.016 285.938);
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
 
   /* Emerald - primário */
-  --primary: oklch(0.508 0.154 162.169);
+  --primary: oklch(0.508 0.118 165.612);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.940 0.028 162.169);
   --secondary-foreground: oklch(0.374 0.104 162.536);
   --accent: oklch(0.940 0.028 162.169);
   --accent-foreground: oklch(0.374 0.104 162.536);
-  --ring: oklch(0.508 0.154 162.169);
+  --ring: oklch(0.508 0.118 165.612);
 
   /* Red - destrutivo */
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.505 0.213 27.518);
 
   /* Amber - charts/avisos */
-  --chart-1: oklch(0.508 0.154 162.169);
+  --chart-1: oklch(0.508 0.118 165.612);
   --chart-2: oklch(0.769 0.188 70.08);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
@@ -82,12 +82,12 @@
   /* Sidebar */
   --sidebar: oklch(0.967 0.003 286.375);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.508 0.154 162.169);
+  --sidebar-primary: oklch(0.508 0.118 165.612);
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.940 0.028 162.169);
   --sidebar-accent-foreground: oklch(0.374 0.104 162.536);
   --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.508 0.154 162.169);
+  --sidebar-ring: oklch(0.508 0.118 165.612);
 }
 
 .dark {
@@ -99,7 +99,7 @@
   --popover: oklch(0.179 0.006 285.823);
   --popover-foreground: oklch(0.985 0.002 286.375);
   --muted: oklch(0.228 0.007 285.823);
-  --muted-foreground: oklch(0.705 0.015 286.375);
+  --muted-foreground: oklch(0.82 0.015 286.375);
   --border: oklch(0.274 0.006 285.823);
   --input: oklch(0.274 0.006 285.823);
 
@@ -140,5 +140,79 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+/* Vitrine (/) e tela de entrar (/entrar), no modelo do Formandos.
+   Os tons do degradê são emerald-700 → teal-700 no claro e emerald-400 → teal-300 no escuro:
+   todos passam de 4,5:1 sobre o fundo (WCAG AA), então o texto continua legível. */
+:root {
+  --vitrine-a: oklch(0.508 0.118 165.612); /* emerald-700 */
+  --vitrine-b: oklch(0.511 0.096 186.391); /* teal-700 */
+  /* Ilustração Amico (Storyset), com as cores do Formandos: tintas e superfícies acompanham o tema. */
+  --ilustra-tinta-1: oklch(0.454 0.03 228.6);
+  --ilustra-tinta-2: oklch(0.387 0.025 229.8);
+  --ilustra-tinta-3: oklch(0.309 0.019 229.8);
+  --ilustra-sup-1: oklch(0.97 0 0);
+  --ilustra-sup-2: oklch(0.955 0 0);
+  --ilustra-sup-3: oklch(0.907 0 0);
+  --ilustra-sup-4: oklch(0.98 0 0);
+  --ilustra-sup-5: oklch(0.922 0 0);
+  --ilustra-sup-6: oklch(0.902 0 0);
+  --ilustra-detalhe: oklch(1 0 0);
+}
+.dark {
+  --vitrine-a: oklch(0.765 0.177 163.223); /* emerald-400 */
+  --vitrine-b: oklch(0.855 0.138 181.071); /* teal-300 */
+  --ilustra-tinta-1: oklch(0.72 0.03 228.6);
+  --ilustra-tinta-2: oklch(0.62 0.025 229.8);
+  --ilustra-tinta-3: oklch(0.52 0.019 229.8);
+  --ilustra-sup-1: oklch(0.32 0 0);
+  --ilustra-sup-2: oklch(0.27 0 0);
+  --ilustra-sup-3: oklch(0.22 0 0);
+  --ilustra-sup-4: oklch(0.35 0 0);
+  --ilustra-sup-5: oklch(0.29 0 0);
+  --ilustra-sup-6: oklch(0.24 0 0);
+  --ilustra-detalhe: oklch(0.9 0 0);
+}
+
+/* Sem fill-box, a rotação de um <g> gira em torno da origem do SVG inteiro e a ilustração sai torta. */
+.amico-plantas,
+.amico-personagens,
+.amico-objeto,
+.amico-estrelas > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.amico-plantas {
+  transform-origin: bottom center;
+}
+
+.vitrine-fundo {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklch, var(--vitrine-a) 14%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 110%, color-mix(in oklch, var(--vitrine-b) 12%, transparent), transparent 70%);
+}
+
+.vitrine-texto-gradiente {
+  background: linear-gradient(90deg, var(--vitrine-a), var(--vitrine-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.vitrine-cartao {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.vitrine-cartao:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklch, var(--vitrine-a) 45%, var(--border));
+  box-shadow: 0 12px 28px -12px color-mix(in oklch, var(--vitrine-a) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-cartao,
+  .vitrine-cartao:hover {
+    transition: none;
+    transform: none;
   }
 }

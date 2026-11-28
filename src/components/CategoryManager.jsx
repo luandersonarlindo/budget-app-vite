@@ -24,7 +24,7 @@ const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
                                         <CardTitle className="text-base">{cat.name}</CardTitle>
-                                        <p className="text-2xl font-bold text-emerald-600 mt-1">
+                                        <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">
                                             {cat.defaultPercent}%
                                         </p>
                                     </div>
@@ -43,20 +43,20 @@ const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
                                 <CardContent className="pt-2 border-t flex justify-end gap-1">
                                     <Button
                                         variant="ghost"
-                                        size="icon"
+                                        size="sm"
                                         onClick={() => onEdit(cat)}
-                                        title="Editar"
                                     >
                                         <Pencil className="h-4 w-4" />
+                                        Editar
                                     </Button>
                                     <Button
                                         variant="ghost"
-                                        size="icon"
+                                        size="sm"
                                         onClick={() => onRemove(cat)}
-                                        title="Remover"
                                         className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                     >
                                         <Trash2 className="h-4 w-4" />
+                                        Apagar
                                     </Button>
                                 </CardContent>
                             )}
@@ -69,8 +69,8 @@ const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
                 <EmptyState
                     icon={Tag}
                     title="Nenhuma categoria personalizada"
-                    description="Crie categorias personalizadas para organizar melhor seus orçamentos."
-                    actionLabel="Adicionar Categoria"
+                    description="Crie tipos de gasto seus, como Saúde ou Pets."
+                    actionLabel="Novo tipo de gasto"
                     onAction={onAddNew}
                 />
             )}

@@ -1,0 +1,16 @@
+01|6|Sem meta de economia e sem trazer histórico da planilha; volta pra planilha.|talvez
+02|3|Não mostra quanto gastar por dia nem avisa; exige lançar sempre.|talvez
+03|3|Orçamento pressupõe valor fixo mensal; não resolve renda variável freelancer.|talvez
+04|2|Caderno já resolve; precisa de internet, sem aviso, não confia em app novo.|não
+05|1|precisa de internet e memória; envelopes já funcionam, não vê problema (corrigido pela persona; a 1ª resposta veio com rótulo errado)|não
+06|2|Sem aviso no celular, depende da filha para configurar, medo de perder dados.|não
+07|2|Sem login nem orçamento compartilhado; sem divisão proporcional e quem pagou.|não
+08|1|Não vê problema a resolver; lançar à mão dá mais trabalho que o ganho.|não
+09|3|Sem parcelamento, fechamento de cartão e projeção de folga; planilha dele é melhor.|talvez
+10|4|Aviso de conta vencida só aparece se eu abrir o site; sem notificação|talvez
+11|2|Exige digitar lançamentos; sem tempo, sem aviso no zap, dados só no aparelho.|não
+12|2|Caderno já resolve; sem agenda nem aviso, dados só no aparelho, desconfiança.|não
+13|1|Sem OFX nem regra automática de categoria; planilha dele faz mais.|não
+14|1|Já tem app que conecta no Nubank sozinho; lançar à mão ela larga.|não
+15|5|Não divide com esposa; projeto de uma pessoa só pode sumir; planilha já resolve.|talvez
+16|2|Não entende os termos, perde dados ao trocar de celular, falta anotar dívida do filho.|não

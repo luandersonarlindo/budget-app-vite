@@ -1,0 +1,16 @@
+01|4|Não mostra lucro por marmita, sem lembrete, dados só no celular|talvez
+02|2|Preguiça de lançar tudo; acha que não precisa, mistura casa e negócio.|talvez
+03|1|Não digita nem lê bem; só usaria falando; precisa internet e microfone incerto.|não
+04|3|Sem importar Stone/BB, sem funcionar offline, dados só no aparelho.|talvez
+05|3|Não avisa do DAS nem puxa a maquininha; tudo depende dele digitar.|talvez
+06|1|Desconfia de celular, controla tudo na lata e de cabeça, não vê necessidade.|não
+07|2|Sem offline nem uso compartilhado com marido; falta custo por peça e fornecedores.|não
+08|4|Sem ganho por hora nem "se a moto se paga"; lançar dá trabalho.|talvez
+09|4|Sem cálculo automático da comissão da ajudante; lançar na correria não rola.|talvez
+10|3|Não importa relatório da Shopee nem separa taxa, frete e custo por produto|talvez
+11|4|Dados só no aparelho, cliente não faz backup; falta teto MEI e comércio/serviço.|talvez
+12|6|Dados só no aparelho e cliente teria de aprender sozinha em 10 minutos|talvez
+13|1|Não importa do PDV/OFX nem mostra parcelado no mês certo; sem acesso contador.|não
+14|1|nenhum problema sentido; caderno resolve, celular simples, site e backup confundem.|não
+15|3|Não separa por entregador nem controla botijão; não pega desvio.|talvez
+16|2|Mãe não usa sozinha por áudio; viraria Kauã lançando tudo à noite.|não

@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Download, PiggyBank } from 'lucide-react'
+import { ChevronDown, Download, FileText, PiggyBank } from 'lucide-react'
+import AnnualReport from './AnnualReport'
+import QuickAdd from './QuickAdd'
+import { todayISO } from '../utils/dates'
+import { formatCurrency } from '../utils/formatters'
+import { parseBusinessPhrase } from '../utils/quickEntry'
 import useBusiness from '../hooks/useBusiness'
 import { ButtonGroup } from '../components/ui/button-group'
 import {
@@ -10,6 +15,8 @@ import {
     DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu'
 import { exportCSVBusiness, exportJSON, importJSON } from '../utils/exportImport'
+import { importSummary, mergeImported } from '../utils/importMerge'
+import ImportMessage from './ImportMessage'
 import EmptyState from './EmptyState'
 import ExpenseListBusiness from './ExpenseListBusiness'
 import ExpenseFormBusiness from './forms/ExpenseFormBusiness'
@@ -17,6 +24,15 @@ import IncomeForm from './forms/IncomeForm'
 import PeriodForm from './forms/PeriodForm'
 import IncomeList from './IncomeList'
 import ParetoChart from './ParetoChart'
+import ReceivablesPanel from './ReceivablesPanel'
+import AlertsToggle from './AlertsToggle'
+import CloseDayCard from './CloseDayCard'
+import DasCard from './DasCard'
+import ProfitByProduct from './ProfitByProduct'
+import { listTags } from '../utils/products'
+import ShareWeekButton from './ShareWeekButton'
+import { businessWeekSummary } from '../utils/weekSummary'
+import { isReceivable, sumValues } from '../utils/receivables'
 import PeriodCharts from './PeriodCharts'
 import PeriodList from './PeriodList'
 import PeriodSummary from './PeriodSummary'
@@ -34,6 +50,7 @@ function BusinessModule() {
         updatePeriod,
         removePeriod,
         addIncome,
+        addIncomes,
         updateIncome,
         removeIncome,
         addExpense,
@@ -52,6 +69,7 @@ function BusinessModule() {
     const [incomeToRemove, setIncomeToRemove] = useState(null)
     const [expenseToRemove, setExpenseToRemove] = useState(null)
     const [copyTarget, setCopyTarget] = useState(null)
+    const [importMessage, setImportMessage] = useState(null)
 
 
 
@@ -67,7 +85,8 @@ function BusinessModule() {
         const totalExpense = selectedPeriod.expenses.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
         const result = totalIncome - totalExpense
         const margin = totalIncome > 0 ? (result / totalIncome) * 100 : 0
-        return { income: totalIncome, expense: totalExpense, result, margin }
+        const receivable = sumValues(selectedPeriod.incomes.filter(isReceivable))
+        return { income: totalIncome, expense: totalExpense, result, margin, receivable }
     }, [selectedPeriod])
 
     const chartData = useMemo(() => {
@@ -163,6 +182,9 @@ function BusinessModule() {
         <div>
             {tela === 'listaPeriodos' && (
                 <div className="space-y-4">
+                    {importMessage && (
+                        <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
+                    )}
                     {periods.length === 0 ? (
                         <EmptyState
                             icon={PiggyBank}
@@ -182,24 +204,29 @@ function BusinessModule() {
                                     Adicionar Período
                                 </Button>
 
+                                <Button variant="outline" onClick={() => setTela('relatorioAnual')}>
+                                    <FileText className="h-4 w-4" />
+                                    Relatório do ano
+                                </Button>
+
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="outline">
                                             <Download className="h-4 w-4" />
-                                            Exportar / Importar
+                                            Cópia e planilha
                                             <ChevronDown className="h-4 w-4" />
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent>
                                         <DropdownMenuItem onClick={() => exportJSON(periods, 'negocios.json')}>
-                                            Exportar JSON
+                                            Salvar cópia dos períodos
                                         </DropdownMenuItem>
                                         <DropdownMenuItem onClick={() => exportCSVBusiness(periods, 'negocios.csv')}>
-                                            Exportar CSV
+                                            Baixar planilha (Excel)
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem onClick={() => document.getElementById('import-business').click()}>
-                                            Importar JSON
+                                            Trazer uma cópia de volta
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
@@ -212,25 +239,35 @@ function BusinessModule() {
                                         const file = e.target.files?.[0]
                                         if (!file) return
                                         try {
-                                            const data = await importJSON(file)
-                                            if (Array.isArray(data)) {
-                                                data.forEach(p => {
-                                                    const newPeriod = {
-                                                        ...p,
-                                                        id: crypto.randomUUID(),
-                                                        incomes: (p.incomes || []).map(i => ({ ...i, id: crypto.randomUUID() })),
-                                                        expenses: (p.expenses || []).map(e => ({ ...e, id: crypto.randomUUID() }))
-                                                    }
-                                                    setPeriods(prev => [...prev, newPeriod])
-                                                })
-                                            }
+                                            const result = mergeImported(periods, await importJSON(file), 'periods')
+                                            setPeriods(prev => [
+                                                ...prev.map(period => result.toUpdate.find(entry => entry.id === period.id)?.item || period),
+                                                ...result.toAdd
+                                            ])
+                                            setImportMessage({ ok: true, text: importSummary(result, 'período', 'períodos') })
                                         } catch (err) {
-                                            alert(err.message)
+                                            setImportMessage({ ok: false, text: err.message })
                                         }
                                         e.target.value = ''
                                     }}
                                 />
                             </div>
+
+                            <DasCard />
+
+                            <ReceivablesPanel
+                                periods={periods}
+                                onMarkReceived={(periodId, incomeId) => updateIncome(periodId, incomeId, { status: 'recebido' })}
+                            />
+
+                            <Card>
+                                <CardContent className="space-y-3 pt-6">
+                                    <AlertsToggle />
+                                    <div className="border-t pt-3">
+                                        <ShareWeekButton getText={() => businessWeekSummary(periods, todayISO())} />
+                                    </div>
+                                </CardContent>
+                            </Card>
 
                             <PeriodCharts chartData={chartData} />
 
@@ -304,20 +341,46 @@ function BusinessModule() {
                         </div>
                     </div>
 
+                    <QuickAdd
+                        placeholder="Ex.: vendi 3 marmitas de 18 pra Joana fiado"
+                        options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }]}
+                        parse={parseBusinessPhrase}
+                        balance={() => {
+                            const parts = [`Neste período entrou ${formatCurrency(totals.income)} e saiu ${formatCurrency(totals.expense)}`]
+                            parts.push(totals.result >= 0 ? `Sobrou ${formatCurrency(totals.result)}` : `Faltou ${formatCurrency(-totals.result)}`)
+                            if (totals.receivable > 0) parts.push(`Ainda falta receber ${formatCurrency(totals.receivable)} de fiado`)
+                            return parts.join('. ')
+                        }}
+                        describe={({ option, fiado, customer }) => [
+                            option === 'gasto' ? 'gasto' : 'venda',
+                            option !== 'gasto' && fiado && 'fiado',
+                            option !== 'gasto' && customer && `cliente ${customer}`
+                        ].filter(Boolean).join(', ')}
+                        onAdd={({ description, value, option, fiado, customer }) => {
+                            const entry = { description, value, date: todayISO() }
+                            if (option === 'gasto') addExpense(selectedPeriod.id, entry)
+                            else addIncome(selectedPeriod.id, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
+                        }}
+                    />
+
+                    <CloseDayCard periods={periods} onSave={(incomes) => addIncomes(selectedPeriod.id, incomes)} />
+
                     <PeriodSummary totals={totals} />
+
+                    <ProfitByProduct period={selectedPeriod} />
 
                     <div className="grid gap-4 lg:grid-cols-2">
                         <ParetoChart
                             paretoData={paretoDataReceitas}
-                            title="Diagrama de Pareto - Receitas"
-                            subtitle="Mostra quais fontes de receita concentram a maior parte do faturamento e ajudam a direcionar crescimento."
+                            title="De onde vem mais dinheiro"
+                            subtitle="As vendas que mais trazem dinheiro aparecem primeiro. Poucas costumam somar quase tudo."
                             emptyMessage="Nenhuma receita registrada para este período."
                         />
 
                         <ParetoChart
                             paretoData={paretoData}
-                            title="Diagrama de Pareto - Despesas"
-                            subtitle="Mostra quais custos concentram a maior parte do gasto e ajudam a direcionar contenção."
+                            title="Para onde vai mais dinheiro"
+                            subtitle="Os gastos que mais pesam aparecem primeiro. Cortar neles faz mais diferença."
                             emptyMessage="Nenhuma despesa registrada para este período."
                         />
                     </div>
@@ -339,6 +402,7 @@ function BusinessModule() {
                                         setTela('formularioReceita')
                                     }}
                                     onRemove={(income) => setIncomeToRemove({ periodId: selectedPeriod.id, income })}
+                                    onMarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'recebido' })}
                                 />
                             </CardContent>
                         </Card>
@@ -366,12 +430,17 @@ function BusinessModule() {
                 </div>
             )}
 
+            {tela === 'relatorioAnual' && (
+                <AnnualReport periods={periods} onBack={() => setTela('listaPeriodos')} />
+            )}
+
             {tela === 'formularioReceita' && selectedPeriod && (
                 <IncomeForm
                     income={incomeToEdit}
-                    onSave={({ description, value }) => {
-                        if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, { description, value })
-                        else addIncome(selectedPeriod.id, { description, value })
+                    tags={listTags(periods)}
+                    onSave={(income) => {
+                        if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, income)
+                        else addIncome(selectedPeriod.id, income)
                         setIncomeToEdit(null)
                         setTela('detalhePeriodo')
                     }}
@@ -385,9 +454,10 @@ function BusinessModule() {
             {tela === 'formularioDespesa' && selectedPeriod && (
                 <ExpenseFormBusiness
                     expense={expenseToEdit}
-                    onSave={({ description, value }) => {
-                        if (expenseToEdit) updateExpense(selectedPeriod.id, expenseToEdit.id, { description, value })
-                        else addExpense(selectedPeriod.id, { description, value })
+                    tags={listTags(periods)}
+                    onSave={(expense) => {
+                        if (expenseToEdit) updateExpense(selectedPeriod.id, expenseToEdit.id, expense)
+                        else addExpense(selectedPeriod.id, expense)
                         setExpenseToEdit(null)
                         setTela('detalhePeriodo')
                     }}

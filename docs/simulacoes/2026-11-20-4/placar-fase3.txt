@@ -1,0 +1,16 @@
+01|1|Catarata: letra pequena, cinza no branco, botões sem nome; medo de apertar errado.|não|não
+02|2|Letra pequena e cinza claro, ícones sem nome, sem aviso de que lançou|não|não
+03|4|botões só com ícone sem nome (apagar), sem confirmação falada nem aviso de erro|talvez|sim
+04|2|Só abre com internet; ele só tem sinal uma vez por semana, na igreja.|não|sim
+05|1|Quase não lê: tela toda escrita, sem voz nem áudio; precisa de internet.|não|não
+06|4|Precisa de internet toda vez; pacote de dados acaba dia 18|talvez|sim
+07|4|Botões pequenos e colados (categoria, ícones) causam toques errados com o tremor|talvez|sim
+08|6|Sem Libras nem texto simples com exemplo; palavras difíceis, ícones sem nome, erros sem aviso|talvez|sim
+09|1|precisa de internet; só usa sábado no WiFi emprestado, não na banca|não|sim
+10|4|Cinza claro sobre branco, letra pequena e "A A" que só cresce 25%.|talvez|sim
+11|1|Lê pouco, mãos com artrose, tem medo de errar e estragar; depende do neto|não|não
+12|4|App não lê valores em voz alta nem avisa quando o número parece invertido|talvez|sim
+13|4|Exige internet para abrir; comunidades rurais sem sinal; idosos não conseguem usar.|talvez|sim
+14|4|letra pequena e cinza-claro, "A A" sem nome, Salvar mudo, precisa internet|talvez|sim
+15|3|Dados só no celular da mãe; filha distante não vê nada, mãe não opera.|talvez|não
+16|3|Precisa de internet toda vez, celular pesado e botão de baixo não responde|talvez|sim

@@ -6,19 +6,31 @@ import ConfirmDialog from './ui/confirm-dialog'
 import CopyDialog from './ui/copy-dialog'
 import BudgetListView from './budget/BudgetListView'
 import BudgetDetailView from './budget/BudgetDetailView'
+import StatementImport from './budget/StatementImport'
+import { todayISO } from '../utils/dates'
 import CategoryManagerView from './budget/CategoryManagerView'
-import useBudgets from '../hooks/useBudgets'
+import FirstMonth from './budget/FirstMonth'
+import { DEFAULT_CATEGORIES } from '../utils/defaultCategories'
+import { addMonthsKey, budgetMonth, monthLabel, monthName } from '../utils/months'
+import { Button } from './ui/button'
+import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
 import { exportJSON, exportCSVBudgets, importJSON } from '../utils/exportImport'
+import { importSummary, mergeImported } from '../utils/importMerge'
+import ImportMessage from './ImportMessage'
+import { newId } from '../utils/id'
 
 function BudgetModule() {
     const {
         budgets,
+        autoMonth,
         addBudget,
         updateBudget,
+        patchBudget,
         removeBudget,
         copyBudget,
         addExpense,
+        addExpenses,
         updateExpense,
         removeExpense,
         moveExpense,
@@ -34,6 +46,13 @@ function BudgetModule() {
     } = useCategories()
 
     const [tela, setTela] = useState('lista')
+
+    // Abre direto o mês recém-criado (RF-03): "Ver despesas" era invisível no primeiro uso.
+    function openBudget(budget) {
+        setSelectedBudget(budget)
+        setSelectedBudgetId(budget.id)
+        setTela('despesas')
+    }
 
     const [selectedBudget, setSelectedBudget] = useState(null)
     const [selectedBudgetId, setSelectedBudgetId] = useState(null)
@@ -54,10 +73,55 @@ function BudgetModule() {
 
     const [expenseError, setExpenseError] = useState(null)
     const [categoryError, setCategoryError] = useState(null)
+    const [importMessage, setImportMessage] = useState(null)
+    const [autoMonthNotice, setAutoMonthNotice] = useState(autoMonth)
 
     return (
         <div>
-            {tela === 'lista' && (
+            {tela === 'lista' && autoMonthNotice && (
+                <div role="status" className="mb-4 flex flex-col gap-3 rounded-md border border-emerald-600/40 bg-emerald-600/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="font-medium">
+                        {monthName(autoMonthNotice.budget.month)} começou: {autoMonthNotice.fixedCount} conta{autoMonthNotice.fixedCount !== 1 ? 's' : ''} fixa{autoMonthNotice.fixedCount !== 1 ? 's' : ''} ou parcela{autoMonthNotice.fixedCount !== 1 ? 's' : ''} já {autoMonthNotice.fixedCount !== 1 ? 'estão' : 'está'} aí.
+                    </p>
+                    <div className="flex gap-2">
+                        <Button onClick={() => {
+                            const budget = budgets.find((item) => item.id === autoMonthNotice.budget.id)
+                            setAutoMonthNotice(null)
+                            if (budget) openBudget(budget)
+                        }}>
+                            Abrir o mês
+                        </Button>
+                        <Button variant="ghost" onClick={() => setAutoMonthNotice(null)}>Fechar</Button>
+                    </div>
+                </div>
+            )}
+
+            {tela === 'lista' && importMessage && (
+                <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
+            )}
+
+            {tela === 'lista' && budgets.length === 0 && (
+                <FirstMonth
+                    onDetailed={() => setTela('formulario')}
+                    onCreate={({ name, value, month }) => {
+                        const budget = {
+                            id: newId(),
+                            name,
+                            value,
+                            month,
+                            categories: DEFAULT_CATEGORIES.map((category) => ({
+                                ...category,
+                                percent: category.defaultPercent,
+                                expenses: []
+                            }))
+                        }
+                        addBudget(budget)
+                        openBudget(budget)
+                    }}
+                />
+            )}
+
+            {tela === 'lista' && budgets.length > 0 && (
                 <BudgetListView
                     budgets={budgets}
                     onNewBudget={() => setTela('formulario')}
@@ -66,30 +130,15 @@ function BudgetModule() {
                     onExportCSV={() => exportCSVBudgets(budgets, 'orcamentos.csv')}
                     onImportJSON={async (file) => {
                         try {
-                            const data = await importJSON(file)
-                            if (Array.isArray(data)) {
-                                data.forEach(b => addBudget({
-                                    ...b,
-                                    id: crypto.randomUUID(),
-                                    categories: (b.categories || []).map(cat => ({
-                                        ...cat,
-                                        id: crypto.randomUUID(),
-                                        expenses: (cat.expenses || []).map(exp => ({
-                                            ...exp,
-                                            id: crypto.randomUUID()
-                                        }))
-                                    }))
-                                }))
-                            }
+                            const result = mergeImported(budgets, await importJSON(file), 'budgets')
+                            result.toAdd.forEach(addBudget)
+                            result.toUpdate.forEach(({ id, item }) => updateBudget(id, item))
+                            setImportMessage({ ok: true, text: importSummary(result, 'mês', 'meses') })
                         } catch (e) {
-                            alert(e.message)
+                            setImportMessage({ ok: false, text: e.message })
                         }
                     }}
-                    onSelectBudget={(budget) => {
-                        setSelectedBudget(budget)
-                        setSelectedBudgetId(budget.id)
-                        setTela('despesas')
-                    }}
+                    onSelectBudget={openBudget}
                     onDeleteBudget={(budgetId) => setBudgetToRemove(budgets.find((budget) => budget.id === budgetId) || null)}
                     onEditBudget={(budgetId) => {
                         const budget = budgets.find((item) => item.id === budgetId) || null
@@ -119,19 +168,37 @@ function BudgetModule() {
                             if (selectedBudgetId === editBudgetId) {
                                 setSelectedBudget(newBudget)
                             }
+                            setTela('lista')
                         } else {
                             addBudget(newBudget)
+                            openBudget(newBudget)
                         }
                         setBudgetToEdit(null)
                         setEditBudgetId(null)
-                        setTela('lista')
+                    }}
+                />
+            )}
+
+            {tela === 'importarExtrato' && selectedBudget && (
+                <StatementImport
+                    budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
+                    onCancel={() => setTela('despesas')}
+                    onImport={(categoryId, expenses) => {
+                        addExpenses(selectedBudgetId, categoryId, expenses)
+                        setTela('despesas')
                     }}
                 />
             )}
 
             {tela === 'despesas' && selectedBudget && (
                 <BudgetDetailView
-                    budget={selectedBudget}
+                    budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
+                    onImportStatement={() => setTela('importarExtrato')}
+                    onChangeSplit={(split) => patchBudget(selectedBudgetId, { split })}
+                    onChangePaidBy={(categoryId, expenseId, paidBy) => updateExpense(selectedBudgetId, categoryId, expenseId, { paidBy })}
+                    onQuickAdd={(categoryId, { description, value, installment }) => {
+                        addExpenses(selectedBudgetId, categoryId, [{ description, value, installment, date: todayISO(), status: 'pago' }])
+                    }}
                     expenseError={expenseError}
                     onBack={() => setTela('lista')}
                     onAddExpense={() => setTela('formularioDespesa')}
@@ -214,7 +281,7 @@ function BudgetModule() {
                         )
 
                         if (emUso) {
-                            setCategoryError(`A categoria "${category.name}" está em uso em um ou mais orçamentos e não pode ser removida.`)
+                            setCategoryError(`O tipo de gasto "${category.name}" está em uso em um ou mais meses e não pode ser apagado.`)
                         } else {
                             setCategoryToRemove(category)
                         }
@@ -247,8 +314,9 @@ function BudgetModule() {
             {budgetToRemove && (
                 <ConfirmDialog
                     open={true}
-                    title="Remover orçamento"
-                    description={`Tem certeza que deseja remover "${budgetToRemove.name}"?`}
+                    title="Apagar mês"
+                    confirmLabel="Apagar"
+                    description={`Apagar "${budgetToRemove.name}" e todos os gastos dele? Isso não pode ser desfeito.`}
                     onCancel={() => setBudgetToRemove(null)}
                     onConfirm={() => {
                         removeBudget(budgetToRemove.id)
@@ -265,8 +333,9 @@ function BudgetModule() {
             {expenseToRemove && (
                 <ConfirmDialog
                     open={true}
-                    title="Remover despesa"
-                    description={`Tem certeza que deseja remover "${expenseToRemove.description || 'esta despesa'}"?`}
+                    title="Apagar gasto"
+                    confirmLabel="Apagar"
+                    description={`Apagar "${expenseToRemove.description || 'este gasto'}"?`}
                     onCancel={() => setExpenseToRemove(null)}
                     onConfirm={() => {
                         const updatedBudget = removeExpense(
@@ -283,8 +352,9 @@ function BudgetModule() {
             {categoryToRemove && (
                 <ConfirmDialog
                     open={true}
-                    title="Remover categoria"
-                    description={`Tem certeza que deseja remover "${categoryToRemove.name}"?`}
+                    title="Apagar tipo de gasto"
+                    confirmLabel="Apagar"
+                    description={`Apagar o tipo de gasto "${categoryToRemove.name}"?`}
                     onCancel={() => setCategoryToRemove(null)}
                     onConfirm={() => {
                         removeCategory(categoryToRemove.id)
@@ -296,12 +366,14 @@ function BudgetModule() {
             {copyTarget && (
                 <CopyDialog
                     open={true}
-                    title="Copiar orçamento"
-                    description="Digite um novo nome para a cópia do orçamento"
-                    initialName={`${copyTarget.name} (cópia)`}
+                    title={hasRecurringExpenses(copyTarget) ? 'Criar o mês seguinte' : 'Copiar mês'}
+                    description={hasRecurringExpenses(copyTarget)
+                        ? 'As contas fixas vêm junto, como Pendente e com a data no mês seguinte. Gastos avulsos ficam de fora.'
+                        : 'Escreva o nome da cópia. Dica: marque os gastos como "Conta fixa" para que só eles sejam levados ao mês seguinte.'}
+                    initialName={budgetMonth(copyTarget) ? monthLabel(addMonthsKey(budgetMonth(copyTarget), 1)) : `${copyTarget.name} (cópia)`}
                     initialValue={copyTarget.value ?? ''}
                     showValueField={true}
-                    valueLabel="Valor do orçamento"
+                    valueLabel="Quanto entra no mês"
                     valuePlaceholder="0,00"
                     onCancel={() => setCopyTarget(null)}
                     onConfirm={({ name, value }) => {

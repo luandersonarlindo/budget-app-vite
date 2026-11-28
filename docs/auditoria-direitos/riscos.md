@@ -1,0 +1,28 @@
+# Matriz de Riscos — Budget App
+
+**Método:** Risco = Probabilidade × Impacto (escala de 1 a 3 cada; escore = P×I: 1–2 baixo, 3–4 médio, 6–9 alto).
+**Tratamento:** aceitar, transferir, mitigar ou evitar. **Versão:** 1.0 — 2026-11-28. **Dono:** direção. **Modelo:** Formandos.
+
+| # | Risco | P | I | Escore | Tratamento | Controle / evidência | Residual |
+|---|---|---|---|---|---|---|---|
+| R-01 | Sessão roubada por XSS | 1 | 3 | 3 médio | Mitigar | CSP só `'self'` (sem script de fora), `nosniff`, `DENY`; React escapa a saída; nenhum `dangerouslySetInnerHTML` | Baixo |
+| R-02 | Descobrir quem tem conta (enumeração) | 1 | 2 | 2 baixo | Mitigar | "Esqueci a senha" responde igual existindo ou não a conta (`AuthForms`) | Baixo |
+| R-03 | Injeção de SQL | 1 | 3 | 3 médio | Mitigar | 100% das consultas com `$1…`; Zod em toda rota | Baixo |
+| R-04 | Perda de dados do banco (sem backup próprio) | 2 | 2 | 4 médio | Mitigar | Os lançamentos continuam no aparelho e podem sair em arquivo; o banco guarda conta e cópia cifrada. **Ação:** rotina de `pg_dump` com restauração testada antes de abrir ao público | Médio |
+| R-05 | Perder a cópia por esquecer o código de recuperação | 2 | 3 | 6 **alto** | Mitigar | Código mostrado uma vez com "Copiar" e "Salvar em arquivo" e aceite "Guardei o código"; "Ligar outro aparelho"; aviso em `/privacidade` e `/termos`. **Ação:** pessoa de confiança (RF-43) | Médio |
+| R-06 | Adivinhar o código de recuperação ou o de aparelho | 1 | 3 | 3 médio | Mitigar | Recuperação: 160 bits; aparelho: 60 bits, vale 15 minutos, uso único, no máximo 3 ativos; PBKDF2 de 310 mil iterações | Baixo |
+| R-07 | Conta falsa ou robô | 2 | 1 | 2 baixo | Mitigar | Confirmação de e-mail obrigatória; limite de cadastros por IP. 🔶 Sem bloqueio de e-mail descartável (o Formandos tem) | Baixo |
+| R-08 | E-mail interceptado | 1 | 2 | 2 baixo | Transferir | TLS no SMTP; o e-mail só leva link com validade de 1 hora | Baixo |
+| R-09 | Outra pessoa vê os lançamentos num celular compartilhado | 2 | 3 | 6 **alto** | Mitigar | Lançamentos pertencem à primeira conta que entrou; outra conta não os vê; "Celular de outra pessoa?"; PIN opcional | Médio |
+| R-10 | Deploy quebra o serviço | 2 | 2 | 4 médio | Mitigar | Prévia por branch; `npm test` antes do build; migração idempotente que recusa o pooler | Baixo |
+| R-11 | Dependência de terceiros (Vercel, Neon, Google) | 2 | 2 | 4 médio | Aceitar | Sem alternativa viável para o porte; o app abre sem internet | Médio |
+| R-12 | Sanção da LGPD | 1 | 3 | 3 médio | Mitigar | `legislacao.md`; exportar e apagar conta; canal do DPO; N.04. 🔶 Cidade do responsável e revisão jurídica pendentes | Baixo |
+| R-13 | Autorrevisão (quem desenvolve audita) | 3 | 2 | 6 **alto** | Mitigar | Testes como evidência objetiva; código aberto; revisão externa recomendada antes de divulgar (RNF-11) | Médio |
+| R-14 | Menor de idade com conta | 2 | 2 | 4 médio | Mitigar | Declaração de 18 anos no cadastro e no Google; Termos e Política; conta de menor identificada é apagada. A idade não é conferida | Médio |
+| R-15 | Credenciais vistas fora do painel do provedor | 2 | 3 | 6 **alto** | Mitigar | Exceção E-02 da PSI: renovar a senha do banco antes de abrir ao público; senha de app do e-mail já renovada | Médio |
+
+## Leituras da matriz
+
+- **Maiores escores:** R-05 (código esquecido), R-09 (celular compartilhado), R-13 (autorrevisão) e R-15 (credenciais), todos com ação aberta.
+- **PDCA:** planejar (esta matriz e a PSI), executar (controles no código), checar (testes e auditoria) e agir (corrigir o sintoma e a causa: por exemplo, o `SMTP_USER` com `<` `>` ganhou limpeza automática e diagnóstico em `/api/health?smtp=1`).
+- **Revisão:** a cada entrega relevante ou incidente. O risco residual acima é aceito pela direção nesta versão.

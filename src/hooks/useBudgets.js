@@ -1,4 +1,17 @@
 import { useEffect, useState } from 'react'
+import { renameLegacyCategory } from '../utils/defaultCategories'
+import { planAutoMonth } from '../utils/autoMonth'
+import { addMonthsKey, budgetMonth } from '../utils/months'
+import { newId } from '../utils/id'
+import { onDataReplaced } from '../utils/dataEvents'
+import { carriesOver, carryExpense, normalizeInstallment } from '../utils/installments'
+
+// Contas fixas ou parcelas que continuam no mês seguinte (RF-15).
+export function hasRecurringExpenses(budget) {
+    return (budget?.categories || []).some((category) =>
+        (category.expenses || []).some(carriesOver)
+    )
+}
 
 function normalizeBudgets(rawBudgets) {
     if (!Array.isArray(rawBudgets)) return []
@@ -7,29 +20,33 @@ function normalizeBudgets(rawBudgets) {
         const normalizedCategories = (budget?.categories || []).map((category) => {
             const normalizedExpenses = (category?.expenses || []).map((expense) => ({
                 ...expense,
-                id: expense?.id || crypto.randomUUID()
+                id: expense?.id || newId()
             }))
 
-            return {
+            return renameLegacyCategory({
                 ...category,
-                id: category?.id || crypto.randomUUID(),
+                id: category?.id || newId(),
                 expenses: normalizedExpenses
-            }
+            })
         })
 
         return {
             ...budget,
-            id: budget?.id || crypto.randomUUID(),
+            id: budget?.id || newId(),
             categories: normalizedCategories
         }
     })
 }
 
 function useBudgets() {
-    const [budgets, setBudgets] = useState(() => {
+    // Carrega e, se for o primeiro acesso de um mês novo, já cria o mês com as contas fixas (RF-11).
+    const [initial] = useState(() => {
         const data = localStorage.getItem('budgets')
-        return data ? normalizeBudgets(JSON.parse(data)) : []
+        const loaded = data ? normalizeBudgets(JSON.parse(data)) : []
+        const auto = planAutoMonth(loaded)
+        return auto ? { budgets: [...loaded, auto.budget], autoMonth: auto } : { budgets: loaded, autoMonth: null }
     })
+    const [budgets, setBudgets] = useState(initial.budgets)
 
     useEffect(() => {
         const data = localStorage.getItem('budgets')
@@ -39,12 +56,23 @@ function useBudgets() {
         localStorage.setItem('budgets', JSON.stringify(normalized))
     }, [])
 
+    // A sincronização trocou os dados do aparelho: relê.
+    useEffect(() => onDataReplaced(() => {
+        const data = localStorage.getItem('budgets')
+        setBudgets(data ? normalizeBudgets(JSON.parse(data)) : [])
+    }), [])
+
     const addBudget = (budget) => {
         setBudgets((prev) => [...prev, budget])
     }
 
     const updateBudget = (budgetId, budget) => {
         setBudgets((prev) => prev.map((item) => (item.id === budgetId ? budget : item)))
+    }
+
+    // Muda só alguns campos do mês (ex.: a divisão de contas, RF-19).
+    const patchBudget = (budgetId, patch) => {
+        setBudgets((prev) => prev.map((item) => (item.id === budgetId ? { ...item, ...patch } : item)))
     }
 
     const removeBudget = (budgetId) => {
@@ -55,17 +83,22 @@ function useBudgets() {
         const original = budgets.find((b) => b.id === budgetId)
         if (!original) return
 
+        // Com contas fixas: a cópia vira o mês seguinte (só fixas, pendentes, data +1 mês).
+        // Sem contas fixas (orçamentos antigos): copia tudo como antes.
+        const fixedOnly = hasRecurringExpenses(original)
+        const originalMonth = budgetMonth(original)
+
         const copy = {
             ...original,
-            id: crypto.randomUUID(),
+            id: newId(),
             name: newName || `${original.name} (cópia)`,
             value: newValue ?? original.value,
+            month: originalMonth ? addMonthsKey(originalMonth, 1) : undefined,
             categories: (original.categories || []).map((category) => ({
                 ...category,
-                expenses: (category.expenses || []).map((expense) => ({
-                    ...expense,
-                    id: crypto.randomUUID()
-                }))
+                expenses: fixedOnly
+                    ? (category.expenses || []).map((expense) => carryExpense(expense, 1)).filter(Boolean)
+                    : (category.expenses || []).map((expense) => ({ ...expense, id: newId() }))
             }))
         }
 
@@ -74,9 +107,12 @@ function useBudgets() {
 
     const addExpense = (budgetId, categoryId, expense) => {
         const expenseToAdd = {
-            id: expense?.id || crypto.randomUUID(),
+            id: expense?.id || newId(),
             description: expense?.description ?? '',
             value: Number(expense?.value) || 0,
+            date: expense?.date ?? null,
+            recurring: Boolean(expense?.recurring),
+            installment: normalizeInstallment(expense?.installment),
             status: expense?.status ?? 'pendente'
         }
 
@@ -104,6 +140,31 @@ function useBudgets() {
         })
 
         return updatedBudget
+    }
+
+    // Várias despesas de uma vez (importação de extrato), numa única atualização de estado.
+    const addExpenses = (budgetId, categoryId, expenses) => {
+        const toAdd = expenses.map((expense) => ({
+            id: newId(),
+            description: expense.description ?? '',
+            value: Number(expense.value) || 0,
+            date: expense.date ?? null,
+            recurring: false,
+            installment: normalizeInstallment(expense.installment),
+            status: expense.status ?? 'pago'
+        }))
+
+        setBudgets((prev) => prev.map((budget) => {
+            if (budget.id !== budgetId) return budget
+            return {
+                ...budget,
+                categories: (budget.categories || []).map((category) => (
+                    category.id === categoryId
+                        ? { ...category, expenses: [...(category.expenses || []), ...toAdd] }
+                        : category
+                ))
+            }
+        }))
     }
 
     const updateExpense = (budgetId, categoryId, expenseId, expense) => {
@@ -293,12 +354,15 @@ function useBudgets() {
 
     return {
         budgets,
+        autoMonth: initial.autoMonth,
         setBudgets,
         addBudget,
         updateBudget,
+        patchBudget,
         removeBudget,
         copyBudget,
         addExpense,
+        addExpenses,
         updateExpense,
         removeExpense,
         moveExpense,

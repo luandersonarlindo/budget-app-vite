@@ -45,7 +45,7 @@ function CategoryManagerView({
 
             <div className="flex flex-wrap gap-2 mb-4">
                 <Button variant="default" onClick={onAddCategory}>
-                    Adicionar Categoria
+                    Novo tipo de gasto
                 </Button>
 
                 <Button variant="secondary" onClick={onBack}>

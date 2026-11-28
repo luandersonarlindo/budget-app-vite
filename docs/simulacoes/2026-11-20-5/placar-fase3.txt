@@ -1,0 +1,16 @@
+01|2|sem conta nem sincronização, e não calcula quem pagou mais nem acerta contas|talvez|não|nenhum|sim
+02|1|Marido não usa app e fiscaliza; faltam partes privadas e senha.|não|não|nenhum|não
+03|1|Diego esconde dívida de R$ 11.800 da esposa; compartilhar exporia tudo.|talvez|não|nenhum|não
+04|2|Ex-marido não usaria app nem confia no registro; ela esconde gastos dele|talvez|não|nenhum|talvez
+05|1|Quem usa o mesmo celular vê tudo; ela esconde dívida do filho.|talvez|não|nenhum|talvez
+06|2|Sem conta nem compartilhamento: as três não veem o mesmo orçamento, nem há acerto de contas.|talvez|não|cópia pelo WhatsApp|talvez
+07|2|Sem orçamento compartilhado nem quem pagou; Silvana não larga o caderno, Cleiton se sente vigiado.|sim|não|nenhum|talvez
+08|2|Eunice não usa tela, celular de tecla; segredos de cada um ficariam expostos|não|não|nenhum|não
+09|2|sem conta/sincronização nem separar meu, seu e da casa com privacidade|talvez|não|nenhum|sim
+10|2|Esposa só usa caderno, sem login ou sincronia; não separa casa, loja e retirada|talvez|não|nenhum|talvez
+11|1|Sem dado compartilhado nem registro de quem lançou ou apagou; sócio pode mexer.|talvez|não|nenhum|talvez
+12|2|Sem acesso separado por pessoa nem partes privadas; funcionário veria tudo, esposa veria a dívida.|talvez|não|nenhum|sim
+13|1|Manicures veriam tudo (aluguel, retirada); sem comissão individual, sem senha, sem parte privada.|talvez|não|nenhum|talvez
+14|2|Medo de expor gastos escondidos; ninguém mexe em arquivo, a família já usa áudio.|não|não|nenhum|talvez
+15|1|Sem login nem registro de quem lançou; histórico não auditável, dados só no aparelho|talvez|não|nenhum|sim
+16|3|Mãe não usa celular nem confia; sem senha, sem partes privadas, sem offline.|talvez|sim|um celular só|não

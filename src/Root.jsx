@@ -1,0 +1,59 @@
+import { Component, Suspense, lazy, useEffect } from 'react'
+import App from './App'
+import { isOldSite } from './utils/address'
+import { readAuthLink } from './utils/authClient'
+import { legacyRedirect, navigate, resolveScreen, useRoute } from './utils/route'
+
+// Vitrine e tela de entrar baixam só quando abertas: quem usa o app no dia a dia não paga por elas (RNF-08).
+import AuthGate from './components/auth/AuthGate'
+
+const Showcase = lazy(() => import('./components/showcase/Showcase'))
+const LoginPage = lazy(() => import('./components/auth/LoginPage'))
+const PrivacyPage = lazy(() => import('./components/legal/PrivacyPage'))
+const TermsPage = lazy(() => import('./components/legal/TermsPage'))
+const PAGES = { login: LoginPage, privacy: PrivacyPage, terms: TermsPage, showcase: Showcase }
+
+// Se a vitrine ou a tela de entrar não carregarem (sem internet na primeira visita, versão nova no ar),
+// abre o app em vez de deixar a tela quebrada.
+class LoadFallback extends Component {
+    constructor(props) {
+        super(props)
+        this.state = { failed: false }
+    }
+
+    static getDerivedStateFromError() {
+        return { failed: true }
+    }
+
+    componentDidCatch(error) {
+        console.error('[root] não carregou a página; abrindo o app', error)
+    }
+
+    render() {
+        return this.state.failed ? <App /> : this.props.children
+    }
+}
+
+function Root() {
+    const path = useRoute()
+    const oldSite = isOldSite()
+    const redirect = oldSite ? null : legacyRedirect(path, { hasAuthLink: Boolean(readAuthLink()) })
+    const screen = resolveScreen(redirect || path, { oldSite })
+
+    // Troca o endereço antigo pelo novo mantendo a busca (?conta=..., ?tela=...).
+    useEffect(() => {
+        if (redirect) navigate(`${redirect}${window.location.search}`, { replace: true })
+    }, [redirect])
+
+    // O site antigo (GitHub Pages) não tem API: lá o app abre sem login.
+    if (screen === 'app') return oldSite ? <App /> : <AuthGate><App /></AuthGate>
+    return (
+        <LoadFallback key={screen}>
+            <Suspense fallback={<div className="min-h-svh" />}>
+                {(() => { const Page = PAGES[screen] || Showcase; return <Page /> })()}
+            </Suspense>
+        </LoadFallback>
+    )
+}
+
+export default Root

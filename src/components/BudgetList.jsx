@@ -3,7 +3,8 @@ import { Copy, Pencil, PiggyBank, Trash2 } from 'lucide-react'
 import { formatCurrency } from '../utils/formatters'
 import { getProgressColor } from '../utils/progressColor'
 import { paginateLIFO } from '../utils/pagination'
-import { calculateTotalSpent } from '../utils/expenseCalculations'
+import { calculateTotalSpent, getBillsSummary } from '../utils/expenseCalculations'
+import { todayISO } from '../utils/dates'
 import EmptyState from './EmptyState'
 import PaginationControls from './PaginationControls'
 import { Button } from './ui/button'
@@ -17,15 +18,16 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
         return (
             <EmptyState
                 icon={PiggyBank}
-                title="Nenhum orçamento cadastrado"
-                description="Crie seu primeiro orçamento para começar a controlar suas finanças."
-                actionLabel="Adicionar Orçamento"
+                title="Nenhum mês ainda"
+                description="Crie o primeiro mês para começar a anotar seus gastos."
+                actionLabel="Novo mês"
                 onAction={onAddNew}
             />
         )
     }
 
     const { pageItems, totalPages, safePage } = paginateLIFO(budgets, currentPage, 6)
+    const today = todayISO()
 
     return (
         <div>
@@ -35,12 +37,13 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                     const totalExpenses = allExpenses.length
                     const totalSpent = calculateTotalSpent(allExpenses)
                     const percentSpent = budget.value > 0 ? (totalSpent / budget.value) * 100 : 0
+                    const { vencidas, proximas } = getBillsSummary(budget, today)
 
                     return (
                         <Card key={budget.id} className="flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                             <CardHeader className="pb-2">
                                 <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                                    Orçamento
+                                    Mês
                                 </p>
                                 <CardTitle className="text-lg">{budget.name}</CardTitle>
                                 <p className="text-3xl font-bold text-foreground">
@@ -48,8 +51,8 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                 </p>
                                 <div className="space-y-1 mt-1">
                                     <div className="flex justify-between text-xs text-muted-foreground">
-                                        <span>{totalExpenses} despesa{totalExpenses !== 1 ? 's' : ''}</span>
-                                        <span className={percentSpent > 100 ? 'text-red-500 font-medium' : ''}>
+                                        <span>{totalExpenses} gasto{totalExpenses !== 1 ? 's' : ''}</span>
+                                        <span className={percentSpent > 100 ? 'text-red-700 dark:text-red-400 font-medium' : ''}>
                                             {percentSpent.toFixed(1)}% gasto
                                         </span>
                                     </div>
@@ -58,26 +61,38 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                         className={`mt-1 ${getProgressColor(percentSpent)}`}
                                     />
                                 </div>
+                                {vencidas.length > 0 && (
+                                    <p className="mt-2 text-xs font-medium text-red-700 dark:text-red-400">
+                                        {vencidas.length} conta{vencidas.length !== 1 ? 's' : ''} vencida{vencidas.length !== 1 ? 's' : ''}
+                                    </p>
+                                )}
+                                {proximas.length > 0 && (
+                                    <p className="mt-1 text-xs font-medium text-yellow-800 dark:text-yellow-400">
+                                        {proximas.length} conta{proximas.length !== 1 ? 's' : ''} vence{proximas.length !== 1 ? 'm' : ''} em até 7 dias
+                                    </p>
+                                )}
                             </CardHeader>
                             <CardFooter className="flex flex-col gap-2 pt-4 border-t">
                                 <Button className="w-full" onClick={() => onSelect(budget)}>
-                                    Ver despesas
+                                    Abrir o mês
                                 </Button>
-                                <div className="flex gap-1 w-full justify-end">
-                                    <Button variant="outline" size="icon" onClick={() => onEdit(budget.id)} title="Editar">
+                                <div className="flex flex-wrap gap-2 w-full justify-end">
+                                    <Button variant="outline" size="sm" onClick={() => onEdit(budget.id)}>
                                         <Pencil className="h-4 w-4" />
+                                        Editar
                                     </Button>
-                                    <Button variant="outline" size="icon" onClick={() => onCopy(budget.id)} title="Copiar">
+                                    <Button variant="outline" size="sm" onClick={() => onCopy(budget.id)}>
                                         <Copy className="h-4 w-4" />
+                                        Copiar
                                     </Button>
                                     <Button
                                         variant="ghost"
-                                        size="icon"
+                                        size="sm"
                                         onClick={() => onDelete(budget.id)}
-                                        title="Deletar"
                                         className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                     >
                                         <Trash2 className="h-4 w-4" />
+                                        Apagar
                                     </Button>
                                 </div>
                             </CardFooter>

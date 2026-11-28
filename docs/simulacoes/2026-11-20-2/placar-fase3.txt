@@ -1,0 +1,16 @@
+01|3|"Orçamento" e campos sem exemplo; teclado numérico; (i) mudo; medo de perder dados.|talvez|sim
+02|1|"Orçamento"/"categoria" confusos, sem exemplo; não lançou gasto em 3 minutos.|não|não
+03|3|Nenhum no primeiro uso; falta motivo para voltar, esquece, salvar vazio não avisa|talvez|sim
+04|3|"Orçamento" confuso; parte Negócio escondida no menu; sem lugar óbvio para entradas.|talvez|sim
+05|3|"Orçamento"/"Nome do orçamento" confuso, sem exemplo; ícone (i) mudo; depende da filha.|talvez|sim
+06|1|Tinha que digitar o nome do orçamento; Salvar não avisou nada; desistiu.|não|não
+07|5|Termos confusos e sem exemplo; trava no limite dos 3 minutos; hábito incerto.|talvez|sim
+08|3|Palavras técnicas, (i) mudo no celular; hábito fraco de abrir todo dia.|talvez|sim
+09|3|Dados só no aparelho, sem sincronizar; Salvar mudo e ajuda (i) morta no celular.|talvez|sim
+10|4|Nada mostra o que o app faz que a planilha dela não faz.|talvez|sim
+11|2|Não achou a parte da feira/Negócio; palavras difíceis; caderneta é mais rápida.|talvez|sim
+12|4|Lançar gasto escondido atrás de criar orçamento; categorias 50/20/30 não servem pra moto.|talvez|sim
+13|5|Tela vazia, "orçamento" sem explicação, (i) não abre no celular; ensino leva 5 min.|talvez|sim
+14|4|Sem saber quem é o dono nem os dados; EJA não entenderia "orçamento".|talvez|sim
+15|2|Palavras difíceis (orçamento, valor sem explicação), tela cheia, desconfiança de golpe, paciência estourou.|talvez|não
+16|4|Salvar em branco sem aviso, menu sem nome; avó não criaria orçamento sozinha.|talvez|sim

@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react'
-
-const CATEGORIAS_PADRAO = [
-    { id: 'essenciais', name: 'Gastos Essenciais', description: 'Gastos essenciais para o dia a dia', isDefault: true, defaultPercent: 50 },
-    { id: 'financeiras', name: 'Prioridades Financeiras', description: 'Investimentos e poupança', isDefault: true, defaultPercent: 20 },
-    { id: 'estilo', name: 'Estilo de Vida', description: 'Gastos com lazer e hobbies', isDefault: true, defaultPercent: 30 }
-]
+import { DEFAULT_CATEGORIES, renameLegacyCategory } from '../utils/defaultCategories'
+import { onDataReplaced } from '../utils/dataEvents'
 
 function useCategories() {
     // estado inicial do localStorage
     const [categories, setCategories] = useState(() => {
         const data = localStorage.getItem('categories')
-        return data ? JSON.parse(data) : CATEGORIAS_PADRAO
+        return data ? JSON.parse(data).map(renameLegacyCategory) : DEFAULT_CATEGORIES
     })
 
     useEffect(() => {
         localStorage.setItem('categories', JSON.stringify(categories))
     }, [categories])
+
+    useEffect(() => onDataReplaced(() => {
+        const data = localStorage.getItem('categories')
+        setCategories(data ? JSON.parse(data).map(renameLegacyCategory) : DEFAULT_CATEGORIES)
+    }), [])
 
     // função addCategory
     function addCategory(category) {

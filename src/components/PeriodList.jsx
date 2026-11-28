@@ -28,7 +28,7 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                                     Período
                                 </p>
                                 <p className="text-lg font-semibold">{period.name}</p>
-                                <p className={`text-3xl font-bold ${isPositive ? 'text-emerald-600' : 'text-red-500'}`}>
+                                <p className={`text-3xl font-bold ${isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
                                     {formatCurrency(result)}
                                 </p>
                                 <p className="text-xs text-muted-foreground">Resultado</p>
@@ -36,36 +36,38 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                             <CardContent className="space-y-1 pb-3">
                                 <div className="flex justify-between text-sm">
                                     <span className="text-muted-foreground">Receitas</span>
-                                    <span className="font-medium text-emerald-600">{formatCurrency(totalIncome)}</span>
+                                    <span className="font-medium text-emerald-700 dark:text-emerald-400">{formatCurrency(totalIncome)}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
                                     <span className="text-muted-foreground">Despesas</span>
-                                    <span className="font-medium text-red-500">{formatCurrency(totalExpense)}</span>
+                                    <span className="font-medium text-red-700 dark:text-red-400">{formatCurrency(totalExpense)}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Margem</span>
-                                    <span className="font-medium">{margin.toFixed(1)}%</span>
+                                    <span className="text-muted-foreground">Sobra a cada R$ 100</span>
+                                    <span className="font-medium">{formatCurrency(margin)}</span>
                                 </div>
                             </CardContent>
-                            <CardFooter className="flex items-center gap-2 pt-4 border-t">
-                                <Button className="flex-1" onClick={() => onSelect(period.id)}>
+                            <CardFooter className="flex flex-col gap-2 pt-4 border-t">
+                                <Button className="w-full" onClick={() => onSelect(period.id)}>
                                     Detalhes
                                 </Button>
-                                <div className="flex gap-1 shrink-0">
-                                    <Button variant="outline" size="icon" onClick={() => onEdit(period)} title="Editar">
+                                <div className="flex flex-wrap gap-2 w-full justify-end">
+                                    <Button variant="outline" size="sm" onClick={() => onEdit(period)}>
                                         <Pencil className="h-4 w-4" />
+                                        Editar
                                     </Button>
-                                    <Button variant="outline" size="icon" onClick={() => onCopy && onCopy(period)} title="Copiar">
+                                    <Button variant="outline" size="sm" onClick={() => onCopy && onCopy(period)}>
                                         <Copy className="h-4 w-4" />
+                                        Copiar
                                     </Button>
                                     <Button
                                         variant="ghost"
-                                        size="icon"
+                                        size="sm"
                                         onClick={() => onRemove(period)}
-                                        title="Remover"
                                         className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                     >
                                         <Trash2 className="h-4 w-4" />
+                                        Apagar
                                     </Button>
                                 </div>
                             </CardFooter>

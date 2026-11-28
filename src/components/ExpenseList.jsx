@@ -1,4 +1,6 @@
 import { Field, FieldLabel } from "@/components/ui/field"
+import { installmentLabel, remainingAfter } from '../utils/installments'
+import { normalizeSplit } from '../utils/split'
 import { Progress } from "@/components/ui/progress"
 import { Receipt, Trash2 } from 'lucide-react'
 import {
@@ -6,13 +8,16 @@ import {
     SelectItem, SelectTrigger, SelectValue
 } from '../components/ui/select'
 import { formatCurrency } from '../utils/formatters'
+import { formatDate } from '../utils/dates'
+import { Badge } from './ui/badge'
 import { getProgressColor } from '../utils/progressColor'
 import { calculateTotalSpent } from '../utils/expenseCalculations'
 import EmptyState from './EmptyState'
 import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 
-function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onAddNew }) {
+function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onAddNew, onChangePaidBy }) {
+    const split = normalizeSplit(budget?.split)
     return (
         <div>
             {budget.categories.map((category) => {
@@ -62,16 +67,24 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                             {category.expenses.length === 0 ? (
                                 <EmptyState
                                     icon={Receipt}
-                                    title="Nenhuma despesa"
-                                    description="Adicione a primeira despesa nesta categoria."
-                                    actionLabel="Adicionar Despesa"
+                                    title="Nenhum gasto"
+                                    description="Anote o primeiro gasto deste tipo."
+                                    actionLabel="Adicionar gasto"
                                     onAction={onAddNew}
                                 />
                             ) : (category.expenses.map((expense) => (
                                 <Card key={expense.id}>
                                     <CardHeader>
-                                        <CardTitle>{expense.description}</CardTitle>
-                                        <CardDescription>{formatCurrency(expense.value)}</CardDescription>
+                                        <CardTitle className="flex items-center gap-2">
+                                            {expense.description}
+                                            {expense.recurring && <Badge variant="secondary">Fixa</Badge>}
+                                            {installmentLabel(expense) && <Badge variant="secondary">Parcela {installmentLabel(expense)}</Badge>}
+                                        </CardTitle>
+                                        <CardDescription>
+                                            {formatCurrency(expense.value)}
+                                            {expense.date && ` · ${formatDate(expense.date)}`}
+                                            {remainingAfter(expense) > 0 && ` · faltam ${formatCurrency(remainingAfter(expense))}`}
+                                        </CardDescription>
                                     </CardHeader>
                                     <CardContent className="flex flex-wrap gap-2">
                                         <Button
@@ -112,6 +125,20 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                 <SelectItem value="nao_pago">Cancelado</SelectItem>
                                             </SelectContent>
                                         </Select>
+                                        {split && (
+                                            <Select
+                                                value={String(expense.paidBy === 1 ? 1 : 0)}
+                                                onValueChange={(value) => onChangePaidBy?.(category.id, expense.id, Number(value))}
+                                            >
+                                                <SelectTrigger className="w-40" aria-label="Quem pagou">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="0">Pagou: {split.people[0]}</SelectItem>
+                                                    <SelectItem value="1">Pagou: {split.people[1]}</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        )}
                                         <Button
                                             variant="ghost"
                                             size="sm"
@@ -119,6 +146,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                             className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                         >
                                             <Trash2 className="h-4 w-4" />
+                                            Apagar
                                         </Button>
                                     </CardContent>
                                 </Card>
@@ -134,8 +162,8 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
 
 function getStatusColor(status) {
     if (status === 'pago') return 'border-green-500 text-green-700 bg-green-50'
-    if (status === 'nao_pago') return 'border-orange-500 text-orange-700 bg-orange-50'
-    return 'border-yellow-500 text-yellow-700 bg-yellow-50'
+    if (status === 'nao_pago') return 'border-orange-500 text-orange-800 bg-orange-50'
+    return 'border-yellow-500 text-yellow-800 bg-yellow-50'
 }
 
 export default ExpenseList

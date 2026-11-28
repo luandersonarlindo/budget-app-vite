@@ -15,8 +15,8 @@ import { formatCurrency } from '../utils/formatters'
 
 function ParetoChart({
     paretoData,
-    title = 'Diagrama de Pareto',
-    subtitle = 'Visualize quais itens concentram o maior impacto.',
+    title = 'Onde está o dinheiro',
+    subtitle = 'Os itens que mais pesam aparecem primeiro.',
     emptyMessage = 'Nenhum registro encontrado para este período.'
 }) {
     if (!paretoData || paretoData.length === 0) {
@@ -39,9 +39,9 @@ function ParetoChart({
             return (
                 <div className="rounded-lg border bg-background p-3 shadow-md text-sm">
                     <p className="font-medium mb-1">{data.description}</p>
-                    <p className="text-blue-500">Valor: {formatCurrency(data.total)}</p>
-                    <p className="text-blue-500">{data.percentual.toFixed(2)}% do total</p>
-                    <p className="text-orange-500">Cumulativo: {data.cumulativo.toFixed(2)}%</p>
+                    <p className="text-blue-600 dark:text-blue-400">Valor: {formatCurrency(data.total)}</p>
+                    <p className="text-blue-600 dark:text-blue-400">{data.percentual.toFixed(2)}% do total</p>
+                    <p className="text-orange-800 dark:text-orange-400">Somando até aqui: {data.cumulativo.toFixed(2)}%</p>
                 </div>
             )
         }
@@ -123,7 +123,7 @@ function ParetoChart({
                                 dataKey="cumulativo"
                                 stroke="#f97316"
                                 strokeWidth={2}
-                                name="Cumulativo (%)"
+                                name="Somando até aqui (%)"
                                 dot={{ fill: '#f97316', r: 4 }}
                                 activeDot={{ r: 6 }}
                             />

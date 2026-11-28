@@ -1,0 +1,16 @@
+01|6|Sem meta de poupança nem comparação entre meses; volta pra planilha.|talvez
+02|4|Sem notificação no celular; só vê vencimento se lembrar de abrir.|talvez
+03|3|Lançamento manual, sem Uber/99 automático nem visão semanal do lucro.|talvez
+04|1|Caderno e app do banco já bastam; dados só no aparelho, projeto de uma pessoa.|não
+05|1|Exige internet para abrir; sinal ruim, crédito curto, lê pouco, celular lotado.|não
+06|1|Desconfia de golpe, não enxerga, sem aviso de conta, depende da neta.|não
+07|3|Sem orçamento compartilhado nem divisão por quem pagou; dados presos no aparelho.|talvez
+08|6|Perder dados no aparelho, esquecer lançar compras, sem lembrete da DAS.|talvez
+09|2|Não lanço despesa cansado; só o "Cobrar" fiado serve, sem aviso no celular.|talvez
+10|2|Sem acesso compartilhado (esposa/funcionário), exige internet, não importa a planilha dele.|não
+11|2|Não puxa da maquininha; teria que digitar vendas e gaveta à mão.|não
+12|2|Sem sincronizar aparelhos nem ver a conta por trás dos totais, planilha faz melhor.|não
+13|1|Nada automático: exige exportar extrato e lembrar de abrir; sem aviso no celular.|não
+14|2|Relatório anual sem separar comércio/serviço nem teto MEI; dados só no aparelho; projeto de uma pessoa.|não
+15|5|Perder dados ao trocar/limpar celular; seguidor reclama e eu apago o post|talvez
+16|1|Problema dela é falta de dinheiro, não anotar; não aprenderia app novo.|não

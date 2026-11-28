@@ -1,5 +1,20 @@
-import { LayoutDashboard, TrendingUp, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { Home as HomeIcon, Info, LayoutDashboard, Menu, Sparkles, TrendingUp, UserRound, Wallet } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import Home from './components/Home'
+import { hasUserData } from './utils/backup'
+import AboutPage from './components/AboutPage'
+import AccountPage from './components/AccountPage'
+import { clearAuthLink, readAuthLink } from './utils/authClient'
+import BackupBanner from './components/BackupBanner'
+import IosInstallBanner from './components/IosInstallBanner'
+import InstallBanner from './components/InstallBanner'
+import MoveNoticeBanner from './components/MoveNoticeBanner'
+import { isOldSite } from './utils/address'
+import { href, navigate } from './utils/route'
+import PinLock from './components/PinLock'
+import QuickExitButton from './components/QuickExitButton'
+import { isUnlocked } from './utils/pin'
+import FontSizeToggle from './components/FontSizeToggle'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
 import ThemeToggle from './components/ThemeToggle'
@@ -16,11 +31,58 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
-  SidebarTrigger
+  useSidebar
 } from './components/ui/sidebar'
+import { Button } from './components/ui/button'
+
+// Botão do menu com a palavra escrita (RF-05): o ícone sozinho não era reconhecido.
+function MenuButton() {
+  const { toggleSidebar } = useSidebar()
+  return (
+    <Button variant="outline" size="sm" onClick={toggleSidebar}>
+      <Menu className="h-4 w-4" />
+      Menu
+    </Button>
+  )
+}
+
+const MODULES = ['home', 'budget', 'business', 'about', 'account']
+
+// Primeira visita sem dados: a tela de início com dois cartões (RF-05).
+// Depois, abre no último módulo usado.
+function readInitialModule() {
+  // Volta de um link do e-mail ou do Google: abre "Minha conta". Link da vitrine (?tela=sobre): "Sobre".
+  if (readAuthLink()) return 'account'
+  if (new URLSearchParams(window.location.search).get('tela') === 'sobre') return 'about'
+  try {
+    const saved = localStorage.getItem('activeModule')
+    if (MODULES.includes(saved)) return saved
+  } catch {
+    // sem armazenamento
+  }
+  return hasUserData() ? 'budget' : 'home'
+}
 
 function App() {
-  const [activeModule, setActiveModule] = useState('budget')
+  const [activeModule, setActiveModuleState] = useState(readInitialModule)
+  const [unlocked, setUnlocked] = useState(isUnlocked)
+  const [authLink] = useState(readAuthLink)
+  const handleAuthLink = useCallback(() => clearAuthLink(), [])
+  // Tira o ?tela=sobre do endereço depois de abrir a página.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('tela')) clearAuthLink()
+  }, [])
+
+  function setActiveModule(module) {
+    setActiveModuleState(module)
+    try {
+      localStorage.setItem('activeModule', module)
+    } catch {
+      // sem armazenamento
+    }
+  }
+
+  if (!unlocked) return <PinLock onUnlock={() => setUnlocked(true)} />
 
   return (
     <SidebarProvider>
@@ -33,22 +95,31 @@ function App() {
               </div>
               <div className="group-data-[collapsible=icon]:hidden">
                 <div className="text-sm font-semibold leading-tight">Budget App</div>
-                <div className="text-xs text-muted-foreground">Finance Workspace</div>
+                <div className="text-xs text-muted-foreground">Controle financeiro</div>
               </div>
             </div>
           </div>
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Módulos</SidebarGroupLabel>
+            <SidebarGroupLabel>Menu</SidebarGroupLabel>
             <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={activeModule === 'home'}
+                  onClick={() => setActiveModule('home')}
+                >
+                  <HomeIcon className="h-4 w-4" />
+                  Início
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={activeModule === 'budget'}
                   onClick={() => setActiveModule('budget')}
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  Orçamentos
+                  Dinheiro de casa
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -57,7 +128,28 @@ function App() {
                   onClick={() => setActiveModule('business')}
                 >
                   <TrendingUp className="h-4 w-4" />
-                  Negócio
+                  Meu negócio
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              {/* O site antigo (GitHub Pages) não tem API: lá não existe conta. */}
+              {!isOldSite() && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={activeModule === 'account'}
+                    onClick={() => setActiveModule('account')}
+                  >
+                    <UserRound className="h-4 w-4" />
+                    Minha conta
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={activeModule === 'about'}
+                  onClick={() => setActiveModule('about')}
+                >
+                  <Info className="h-4 w-4" />
+                  Sobre e privacidade
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -65,18 +157,49 @@ function App() {
         </SidebarContent>
 
         <SidebarSeparator />
+        {!isOldSite() && (
+          <SidebarMenu className="p-2">
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <a href={href('/')} onClick={(event) => { event.preventDefault(); navigate('/') }}>
+                  <Sparkles className="h-4 w-4" />
+                  Conhecer o Budget App
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
         <SidebarRail />
       </Sidebar>
 
       <SidebarInset>
-        <div className="flex items-center justify-between gap-2 p-4 border-b">
-          <SidebarTrigger />
-          <ThemeToggle />
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b">
+          <MenuButton />
+          <div className="flex flex-wrap items-center gap-2">
+            <QuickExitButton />
+            <FontSizeToggle />
+            <ThemeToggle />
+          </div>
         </div>
 
+        {/* No site antigo, só o aviso de mudança: não faz sentido instalar este endereço. */}
+        <MoveNoticeBanner />
+        {!isOldSite() && (
+          <>
+            <IosInstallBanner />
+            <InstallBanner />
+            <BackupBanner />
+          </>
+        )}
+
         <div className="px-4 pb-6 pt-4">
+          {activeModule === 'home' && <Home onChoose={setActiveModule} />}
           {activeModule === 'budget' && <BudgetModule />}
           {activeModule === 'business' && <BusinessModule />}
+          {activeModule === 'about' && <AboutPage />}
+          {activeModule === 'account' && !isOldSite() && (
+            <AccountPage link={authLink} onLinkHandled={handleAuthLink} onOpenAbout={() => setActiveModule('about')} />
+          )}
         </div>
       </SidebarInset>
     </SidebarProvider>

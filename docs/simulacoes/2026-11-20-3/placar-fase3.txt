@@ -1,0 +1,16 @@
+01|2|Sem aviso no celular nem atalho; esqueci e voltei ao bloco de notas.|talvez|sim|não
+02|2|Sem aviso no celular; SMS e calendário de papel já cumprem o papel.|talvez|sim|não
+03|2|Sem aviso no celular, sem dado, sem alguém junto; esquece e volta à latinha.|talvez|sim|não
+04|1|Não dá nada que o banco não dá; sem aviso nem cobrança|talvez|sim|não
+05|1|Sem aviso no WhatsApp nem ajuda da filha, esquece; iPhone apaga dados após 7 dias.|talvez|sim|não
+06|1|Baixa visão e desconfiança de tela; sem aviso nem alguém ajudando toda semana.|talvez|sim|não
+07|2|Sem aviso no celular, dados somem no iPhone, não divide com Rafael|talvez|sim|não
+08|2|Sem aviso no WhatsApp; rotina corrida e lançamentos furados; esquece sozinha.|talvez|sim|não
+09|2|Sem aviso no celular; site depende de lembrar sozinho depois do serviço.|talvez|sim|não
+10|6|Sem aviso no celular; esquece de lançar, caderno de fiado continua em paralelo.|talvez|não|sim
+11|1|Digitação manual, sem aviso no celular, e desconfiança de site desconhecido.|talvez|sim|não
+12|2|Nenhum aviso no celular; esquece, acumula atraso, sente culpa e abandona.|talvez|sim|não
+13|1|Sem aviso no celular, exige digitar, Nubank já resolve.|não|sim|não
+14|4|Sem aviso nem ícone na tela; iPhone apaga dados após 7 dias sem abrir.|talvez|não|sim
+15|1|Sem aviso nem atalho, iPhone apaga dados em 7 dias, ninguém cobra.|não|sim|não
+16|2|Nenhum aviso no celular; esquece de abrir e já tem o caderno.|talvez|sim|não
