@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BellRing, CalendarPlus } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Card, CardContent } from '../ui/card'
+import AlertsToggle from '../AlertsToggle'
 import { billsICS, countFixedBillsWithDate, shareCalendar, weeklyReminderICS } from '../../utils/calendar'
 
 function appUrl() {
@@ -26,7 +27,7 @@ function ReminderActions({ budget }) {
                     Lembretes na agenda do celular
                 </p>
                 <p className="text-sm text-muted-foreground">
-                    O site não manda aviso sozinho. Estes botões colocam o lembrete na agenda do seu celular.
+                    Estes botões colocam o lembrete na agenda do seu celular. Funciona em qualquer celular, mesmo com o site fechado.
                 </p>
                 <div className="flex flex-wrap gap-2">
                     <Button
@@ -57,6 +58,9 @@ function ReminderActions({ budget }) {
                 <p role="status" aria-live="polite" className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
                     {message}
                 </p>
+                <div className="border-t pt-3">
+                    <AlertsToggle />
+                </div>
             </CardContent>
         </Card>
     )

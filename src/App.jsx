@@ -5,6 +5,7 @@ import { hasUserData } from './utils/backup'
 import AboutPage from './components/AboutPage'
 import BackupBanner from './components/BackupBanner'
 import IosInstallBanner from './components/IosInstallBanner'
+import InstallBanner from './components/InstallBanner'
 import FontSizeToggle from './components/FontSizeToggle'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
@@ -137,6 +138,7 @@ function App() {
         </div>
 
         <IosInstallBanner />
+        <InstallBanner />
         <BackupBanner />
 
         <div className="px-4 pb-6 pt-4">

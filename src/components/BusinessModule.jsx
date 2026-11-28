@@ -23,6 +23,7 @@ import PeriodForm from './forms/PeriodForm'
 import IncomeList from './IncomeList'
 import ParetoChart from './ParetoChart'
 import ReceivablesPanel from './ReceivablesPanel'
+import AlertsToggle from './AlertsToggle'
 import { isReceivable, sumValues } from '../utils/receivables'
 import PeriodCharts from './PeriodCharts'
 import PeriodList from './PeriodList'
@@ -247,6 +248,12 @@ function BusinessModule() {
                                 periods={periods}
                                 onMarkReceived={(periodId, incomeId) => updateIncome(periodId, incomeId, { status: 'recebido' })}
                             />
+
+                            <Card>
+                                <CardContent className="pt-6">
+                                    <AlertsToggle />
+                                </CardContent>
+                            </Card>
 
                             <PeriodCharts chartData={chartData} />
 
