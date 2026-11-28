@@ -148,10 +148,43 @@
 :root {
   --vitrine-a: oklch(0.508 0.118 165.612); /* emerald-700 */
   --vitrine-b: oklch(0.511 0.096 186.391); /* teal-700 */
+  /* Ilustração Amico (Storyset), com as cores do Formandos: tintas e superfícies acompanham o tema. */
+  --ilustra-tinta-1: oklch(0.454 0.03 228.6);
+  --ilustra-tinta-2: oklch(0.387 0.025 229.8);
+  --ilustra-tinta-3: oklch(0.309 0.019 229.8);
+  --ilustra-sup-1: oklch(0.97 0 0);
+  --ilustra-sup-2: oklch(0.955 0 0);
+  --ilustra-sup-3: oklch(0.907 0 0);
+  --ilustra-sup-4: oklch(0.98 0 0);
+  --ilustra-sup-5: oklch(0.922 0 0);
+  --ilustra-sup-6: oklch(0.902 0 0);
+  --ilustra-detalhe: oklch(1 0 0);
 }
 .dark {
   --vitrine-a: oklch(0.765 0.177 163.223); /* emerald-400 */
   --vitrine-b: oklch(0.855 0.138 181.071); /* teal-300 */
+  --ilustra-tinta-1: oklch(0.72 0.03 228.6);
+  --ilustra-tinta-2: oklch(0.62 0.025 229.8);
+  --ilustra-tinta-3: oklch(0.52 0.019 229.8);
+  --ilustra-sup-1: oklch(0.32 0 0);
+  --ilustra-sup-2: oklch(0.27 0 0);
+  --ilustra-sup-3: oklch(0.22 0 0);
+  --ilustra-sup-4: oklch(0.35 0 0);
+  --ilustra-sup-5: oklch(0.29 0 0);
+  --ilustra-sup-6: oklch(0.24 0 0);
+  --ilustra-detalhe: oklch(0.9 0 0);
+}
+
+/* Sem fill-box, a rotação de um <g> gira em torno da origem do SVG inteiro e a ilustração sai torta. */
+.amico-plantas,
+.amico-personagens,
+.amico-objeto,
+.amico-estrelas > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.amico-plantas {
+  transform-origin: bottom center;
 }
 
 .vitrine-fundo {
@@ -171,7 +204,8 @@
   transition: transform 200ms ease, box-shadow 200ms ease;
 }
 .vitrine-cartao:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  border-color: color-mix(in oklch, var(--vitrine-a) 45%, var(--border));
   box-shadow: 0 12px 28px -12px color-mix(in oklch, var(--vitrine-a) 35%, transparent);
 }
 

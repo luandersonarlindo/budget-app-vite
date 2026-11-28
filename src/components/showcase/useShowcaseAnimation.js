@@ -6,6 +6,9 @@ import { useLayoutEffect } from 'react'
 //   [data-grupo]   os [data-item] de dentro aparecem em cascata
 //   [data-barra]   barra que cresce até a largura em data-barra (%)
 //   [data-linha]   linha que se desenha de cima para baixo
+//   [data-contar]  número que sobe até o valor final
+//   [data-flutuar] enfeite que flutua sem parar
+//   [data-amico]   ilustração Amico: entra girando um pouco; depois o personagem flutua e a planta balança
 // O conteúdo já está completo na página: aqui só se acrescenta movimento.
 // Quem pede "menos movimento" sai antes de baixar o Anime.js (o arquivo nem é carregado).
 export function useShowcaseAnimation(rootRef) {
@@ -28,7 +31,7 @@ export function useShowcaseAnimation(rootRef) {
             })
         })
         const all = (selector) => Array.from(root.querySelectorAll(selector))
-        hide(all('[data-hero], [data-reveal], [data-item]'))
+        hide(all('[data-hero], [data-reveal], [data-item], [data-amico]'))
         const bars = all('[data-barra]')
         bars.forEach((bar) => {
             bar.style.width = '0%'
@@ -39,6 +42,11 @@ export function useShowcaseAnimation(rootRef) {
             line.style.transformOrigin = 'top'
             line.style.transform = 'scaleY(0)'
             restore.push(() => line.style.removeProperty('transform'))
+        })
+        const counters = all('[data-contar]')
+        counters.forEach((counter) => {
+            counter.textContent = '0'
+            restore.push(() => { counter.textContent = counter.dataset.contar })
         })
         const showAll = () => restore.forEach((fn) => fn())
 
@@ -52,7 +60,9 @@ export function useShowcaseAnimation(rootRef) {
                 const observer = new IntersectionObserver((entries) => {
                     if (!entries[0].isIntersecting) return
                     observer.disconnect()
-                    run()
+                    // Registra no escopo: é isso que para os laços infinitos quando a página sai da tela.
+                    if (scope) scope.add(run)
+                    else run()
                 }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' })
                 observer.observe(target)
                 observers.push(observer)
@@ -79,6 +89,42 @@ export function useShowcaseAnimation(rootRef) {
 
                     lines.forEach((line) => when(line, () =>
                         animate(line, { scaleY: [0, 1], duration: 1400, ease: 'inOutQuad' })))
+
+                    counters.forEach((counter) => {
+                        const target = Number(counter.dataset.contar)
+                        if (!Number.isFinite(target)) return
+                        const value = { n: 0 }
+                        when(counter, () => animate(value, {
+                            n: target,
+                            duration: 1600,
+                            ease: 'outExpo',
+                            onUpdate: () => { counter.textContent = String(Math.round(value.n)) },
+                            onComplete: () => { counter.textContent = String(target) }
+                        }))
+                    })
+
+                    if (all('[data-flutuar]').length > 0) {
+                        animate('[data-flutuar]', {
+                            translateY: (_target, index = 0) => (index % 2 === 0 ? -14 : 14),
+                            rotate: (_target, index = 0) => (index % 2 === 0 ? 6 : -6),
+                            duration: (_target, index = 0) => 2600 + index * 450,
+                            alternate: true,
+                            loop: true,
+                            ease: 'inOutSine'
+                        })
+                    }
+
+                    // Ilustração Amico: só anima os grupos que existem (lista vazia faz o Anime.js reclamar).
+                    all('[data-amico]').forEach((illustration) => when(illustration, () => {
+                        animate(illustration, { opacity: [0, 1], scale: [0.92, 1], rotate: [-4, 0], duration: 900, ease: 'outExpo' })
+                        const loop = (selector, params) => {
+                            const parts = illustration.querySelectorAll(selector)
+                            if (parts.length > 0) animate(parts, { loop: true, ...params })
+                        }
+                        loop('.amico-personagens', { translateY: [0, -8, 0], duration: 4200, ease: 'inOutSine' })
+                        loop('.amico-plantas', { rotate: [0, 2.5, 0], duration: 5200, ease: 'inOutSine' })
+                        loop('.amico-objeto', { translateY: [0, -6, 0], duration: 3600, ease: 'inOutSine' })
+                    }))
                 })
             } catch (error) {
                 console.error('Falha ao iniciar as animações da vitrine', error)
