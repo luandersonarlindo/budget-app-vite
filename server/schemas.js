@@ -11,7 +11,7 @@ export const putVaultSchema = z.object({
 }).strict()
 
 export const addKeySchema = z.object({
-    kind: z.enum(['recovery', 'device']),
+    kind: z.enum(['recovery', 'device', 'trusted']),
     label: z.string().trim().min(1).max(80),
     salt: base64.min(16).max(64),
     wrappedKey: base64.min(40).max(200)

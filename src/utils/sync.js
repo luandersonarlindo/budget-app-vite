@@ -134,7 +134,31 @@ export async function createDeviceCode(userId) {
     return code
 }
 
-// Aparelho novo: destrava com o código de recuperação ou com o código de outro aparelho.
+// Pessoa de confiança (RF-43): um código guardado por outra pessoa (filho, filha), sem prazo.
+// Ela não vê nada: só consegue ajudar a destravar a cópia num aparelho novo, dizendo o código.
+export async function createTrustedCode(userId, personName) {
+    const local = await loadLocalKey()
+    if (!local || local.userId !== userId) throw new Error('Este aparelho ainda não tem a chave da cópia.')
+    const code = newRecoveryCode()
+    const wrap = await wrapDataKey(local.dataKey, code)
+    const response = await api('/keys', { method: 'POST', body: JSON.stringify({ kind: 'trusted', label: personName, ...wrap }) })
+    if (response.status === 429) throw new Error((await response.json()).error)
+    if (!response.ok) throw new Error('Não foi possível criar o código. Tente de novo.')
+    return code
+}
+
+export async function listTrusted() {
+    const response = await api('/keys')
+    if (!response.ok) return []
+    return (await response.json()).keys.filter((key) => key.kind === 'trusted')
+}
+
+export async function removeTrusted(id) {
+    const response = await api(`/keys/${id}`, { method: 'DELETE' })
+    if (!response.ok) throw new Error('Não foi possível remover agora.')
+}
+
+// Aparelho novo: destrava com o código de recuperação, o de outro aparelho ou o de uma pessoa de confiança.
 export async function unlockVault(userId, code) {
     const response = await api('/keys')
     if (!response.ok) throw new Error('Sem conexão com a conta. Tente de novo.')

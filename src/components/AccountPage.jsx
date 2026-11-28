@@ -5,13 +5,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { authClient, authErrorMessage } from '../utils/authClient'
 import { navigate } from '../utils/route'
 import VaultCard from './auth/VaultCard'
+import NameEditor from './auth/NameEditor'
 import { AccountDataCard, DevicesCard, SignOutButtons } from './auth/AccountSections'
 import { CONTROLLER } from '../utils/company'
 import { href } from '../utils/route'
 
 // "Minha conta" dentro do app. Entrar e criar conta ficam na tela /entrar (LoginPage).
 function AccountPage({ link, onLinkHandled }) {
-    const { data: session, isPending } = authClient.useSession()
+    const { data: session, isPending, refetch } = authClient.useSession()
     const [message] = useState(() => {
         if (link?.verified) return { ok: true, text: 'E-mail confirmado. Sua conta está pronta.' }
         if (link?.error) return { ok: false, text: authErrorMessage({ code: link.error }) }
@@ -70,6 +71,7 @@ function AccountPage({ link, onLinkHandled }) {
                     <p className="text-muted-foreground">
                         Sem internet, o app abre normalmente para quem já entrou neste aparelho.
                     </p>
+                    <NameEditor name={session.user.name} onSaved={() => refetch()} />
                     <SignOutButtons />
                 </CardContent>
             </Card>

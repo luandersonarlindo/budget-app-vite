@@ -58,7 +58,7 @@
 | 8.10 | Eliminação de informação | ✅ | Apagar a conta (transação, cascata); apagar os lançamentos do aparelho |
 | 8.11 | Mascaramento | ✅ | Diagnóstico (`/api/health`) mostra só se a variável existe; SMTP mascarado; exportação sem tokens nem chave aberta |
 | 8.12 | Prevenção de vazamento | ✅ | Lançamentos nunca saem em texto: criptografia de ponta a ponta |
-| 8.13–8.14 | Backup e redundância | 🔶 | Banco: o que o plano do Neon oferece, sem rotina própria nem restauração testada (risco R-04). Lançamentos: aparelho + cópia na conta + arquivo |
+| 8.13–8.14 | Backup e redundância | ✅ | Banco: `scripts/backup.sh` diário com 30 dias de guarda e restauração testada (`scripts/restore-check.sh`, 2026-11-28). Lançamentos: aparelho + cópia na conta + arquivo |
 | 8.15–8.17 | Registro, monitoramento, relógio | 🔶 | Logs da Function; `auditoria`; sem alerta automático |
 | 8.18–8.19 | Utilitários privilegiados e instalação de software | ❌ | Sem servidor próprio (Functions gerenciadas) |
 | 8.20–8.22 | Redes e segregação | ✅ | HTTPS de ponta a ponta; `sslmode=verify-full` no Neon; banco local no Docker separado do Neon |

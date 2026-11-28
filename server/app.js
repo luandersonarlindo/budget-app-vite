@@ -86,8 +86,14 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
         const parsed = addKeySchema.safeParse(await c.req.json().catch(() => null))
         if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
         const result = await addKey(c.get('userId'), parsed.data)
-        if (!result.ok) return c.json({ error: 'Já existem códigos ativos demais. Espere eles vencerem (15 minutos).' }, 429)
-        await audit(c.get('userId'), parsed.data.kind === 'recovery' ? 'codigo_recuperacao_criado' : 'codigo_aparelho_criado', { id: result.id })
+        if (!result.ok) {
+            const error = parsed.data.kind === 'trusted'
+                ? 'Você já tem 3 pessoas de confiança. Remova uma para criar outra.'
+                : 'Já existem códigos ativos demais. Espere eles vencerem (15 minutos).'
+            return c.json({ error }, 429)
+        }
+        const action = { recovery: 'codigo_recuperacao_criado', device: 'codigo_aparelho_criado', trusted: 'codigo_confianca_criado' }[parsed.data.kind]
+        await audit(c.get('userId'), action, { id: result.id })
         return c.json({ id: result.id }, 201)
     })
 

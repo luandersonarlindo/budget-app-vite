@@ -5,6 +5,7 @@ import { query } from './db.js'
 
 export const DEVICE_CODE_MINUTES = 15
 export const MAX_ACTIVE_DEVICE_CODES = 3
+export const MAX_TRUSTED_PEOPLE = 3
 
 export async function listKeys(userId) {
     await query('DELETE FROM key_wrap WHERE user_id = $1 AND expires_at IS NOT NULL AND expires_at < now()', [userId])
@@ -20,9 +21,13 @@ export async function listKeys(userId) {
 }
 
 // recovery: substitui o código de recuperação anterior. device: código temporário, vence em 15 minutos.
+// trusted: código guardado por uma pessoa de confiança (RF-43), sem prazo, até 3 pessoas.
 export async function addKey(userId, { kind, label, salt, wrappedKey }) {
     if (kind === 'recovery') {
         await query("DELETE FROM key_wrap WHERE user_id = $1 AND kind = 'recovery'", [userId])
+    } else if (kind === 'trusted') {
+        const { rows } = await query("SELECT count(*)::int AS n FROM key_wrap WHERE user_id = $1 AND kind = 'trusted'", [userId])
+        if (rows[0].n >= MAX_TRUSTED_PEOPLE) return { ok: false, reason: 'limit' }
     } else {
         const { rows } = await query(
             "SELECT count(*)::int AS n FROM key_wrap WHERE user_id = $1 AND kind = 'device' AND expires_at > now()",

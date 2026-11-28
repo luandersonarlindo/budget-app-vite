@@ -36,7 +36,7 @@ Retenção de 5 anos; limpeza manual registrada na tabela de achados abaixo.
 | A-05 | Criptografia da cópia | SoA 8.12, 8.24 | `src/utils/vaultCrypto.test.js`; o cofre no banco não contém texto dos lançamentos | Por entrega |
 | A-06 | Direitos do titular | `legislacao.md` | Exportação e exclusão (`server/app.test.js`); trilha `conta_apagada` | Trimestral |
 | A-07 | Dependências | SoA 8.8 | `npm audit --omit=dev` sem alertas | Mensal |
-| A-08 | Backup do banco (R-04) | SoA 8.13 | Rotina e teste de restauração (a criar) | Semestral, depois de criada |
+| A-08 | Backup do banco (R-04) | SoA 8.13 | `scripts/backup.sh` diário + `scripts/restore-check.sh`: feito em 2026-11-28 (1 s, 8 tabelas, mesmas contagens do Neon) | Semestral (próximo até 2027-05-28) |
 
 ## 4. Registro de achados
 
@@ -44,6 +44,7 @@ Retenção de 5 anos; limpeza manual registrada na tabela de achados abaixo.
 |---|---|---|---|---|---|
 | 2026-11-28 | E-mails de confirmação não saíam: `/api/health?smtp=1` → `EAUTH 535`, usuário com `<` `>`; critério PSI N.01 (confirmação de e-mail) | Não conformidade | Variável corrigida na Vercel | Limpeza automática das variáveis de SMTP e diagnóstico mascarado (`server/mail.js`) | Fechado |
 | 2026-11-28 | Prévia sem nenhuma variável (`/api/health` → `DATABASE_URL: false`); critério SoA 8.9 | Não conformidade | Variáveis criadas em Preview | Diagnóstico em `/api/health` que mostra só se cada variável existe | Fechado |
+| 2026-11-28 | Restaurar a cópia do Neon num PostgreSQL comum falhava: opção `pg_attver` do Neon em cada coluna; critério SoA 8.13 | Não conformidade | Cópia só do esquema `public` | Restauração em SQL sem as linhas `pg_attver` (`scripts/restore-check.sh`); origem no nome do arquivo para a cópia local não sobrescrever a do Neon | Fechado |
 | 2026-11-28 | `npm audit`: 5 alertas altos em dependências de build | Observação | `npm audit fix` (0 em produção) | Auditoria A-07 mensal | Fechado |
 
 ## 5. Relatório

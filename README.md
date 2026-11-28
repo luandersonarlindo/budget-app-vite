@@ -83,6 +83,7 @@ docker compose up --build   # --build na primeira vez e quando o package.json mu
 | `api` | http://localhost:5173/api/health | a API (`server/dev.js`); cria as tabelas ao subir e reinicia ao salvar `server/` |
 | `db` | `127.0.0.1:5435` | Postgres 16 só para desenvolvimento (usuário, senha e banco `budget`) |
 | `mail` | http://localhost:8026 | caixa de e-mail de teste (Mailpit): os e-mails de confirmação e de senha chegam aqui |
+| `backup` | `db/backups/` | cópia diária do banco (local; ou do Neon, com `BACKUP_DATABASE_URL` no `.env`, conexão direta) |
 
 Fora do Docker: `npm run dev` para o site e, em outro terminal, `npm run api` com as variáveis do `.env.example` (copie para `.env.local`).
 
@@ -103,6 +104,8 @@ O caminho base vem da variável `BASE_PATH` (padrão `/`). O workflow do GitHub 
 | `npm run api` | API local (`server/dev.js`, porta 3001) |
 | `npm run build` | migração (`prebuild`) e build de produção |
 | `npm run db:migrate` | cria ou atualiza as tabelas (`server/schema.sql`) no `MIGRATION_DATABASE_URL` |
+| `scripts/backup.sh` | cópia do banco (`pg_dump`, 30 dias de guarda); no Docker roda todo dia pelo serviço `backup` |
+| `scripts/restore-check.sh <arquivo> [origem]` | restaura a cópia num banco descartável e compara as contagens |
 | `npm test` | testes (Vitest) |
 | `npm run lint` | lint |
 
@@ -159,7 +162,7 @@ A conta é **opcional**: sem ela, o app funciona igual, só no aparelho. "Minha 
 Em "Minha conta > Cópia automática na conta":
 - **Ligar**: o aparelho cria uma chave (AES-GCM 256) e um **código de recuperação** de 32 caracteres, mostrado uma vez só.
 - **Sincronizar**: a cada mudança, a cópia sobe trancada com essa chave. O servidor guarda só o pacote cifrado (`vault`) e a chave embrulhada pelo código (`key_wrap`, PBKDF2-SHA-256). Ninguém no servidor consegue abrir.
-- **Aparelho novo**: entra na conta e destrava com o código de recuperação, ou com um **código temporário** mostrado num aparelho já ligado ("Ligar outro aparelho": vale 15 minutos e funciona uma vez).
+- **Aparelho novo**: entra na conta e destrava com o código de recuperação, com um **código temporário** mostrado num aparelho já ligado ("Ligar outro aparelho": vale 15 minutos e funciona uma vez) ou com o código de uma **pessoa de confiança** (RF-43: até 3, sem prazo; a pessoa não vê os lançamentos).
 
 Regra para os apagados não voltarem (`src/utils/sync.js`):
 
@@ -321,6 +324,7 @@ Alguns arquivos de `src/utils` que valem conhecer:
 | `pinLock` | sal e hash do PIN (nunca o PIN) |
 | `theme`, `fontSize`, `activeModule` | preferências de tela |
 | `lastBackupAt`, `autoMonthDone`, `alertsEnabled` e avisos dispensados | controle interno |
+| `syncState`, `dataOwner`, `authSessionCache` | cópia automática (versão e impressão digital), conta dona dos lançamentos e última sessão confirmada |
 
 O IndexedDB `budget-app-alerts` guarda a lista de avisos e quais já foram mostrados. Nada disso sai do aparelho, a não ser no arquivo de cópia que a própria pessoa salva.
 

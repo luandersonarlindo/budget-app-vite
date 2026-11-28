@@ -123,7 +123,7 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
     })
 
     it('recusa embrulho fora do formato', async () => {
-        expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), kind: 'trusted' })))).status).toBe(400)
+        expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), kind: 'admin' })))).status).toBe(400)
         expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), wrappedKey: 'curto' })))).status).toBe(400)
     })
 
@@ -149,5 +149,12 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
         // A trilha de auditoria continua, só com o id.
         expect((await query("SELECT count(*)::int n FROM auditoria WHERE user_id = 'teste-bia' AND acao = 'conta_apagada'")).rows[0].n).toBeGreaterThan(0)
         await query(`INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") VALUES ('teste-bia', 'teste-bia', 'teste-bia@teste.local', true, now(), now()) ON CONFLICT (id) DO NOTHING`)
+    })
+
+    it('pessoa de confiança (RF-43): até 3 códigos, sem prazo', async () => {
+        for (let i = 0; i < 3; i += 1) expect((await app.request('/api/keys', as('teste-ana', post(wrap('trusted', `Pessoa ${i}`))))).status).toBe(201)
+        expect((await app.request('/api/keys', as('teste-ana', post(wrap('trusted', 'Quarta'))))).status).toBe(429)
+        const { keys } = await (await app.request('/api/keys', as('teste-ana'))).json()
+        expect(keys.filter((k) => k.kind === 'trusted' && k.expiresAt === null)).toHaveLength(3)
     })
 })
