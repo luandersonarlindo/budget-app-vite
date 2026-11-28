@@ -1,8 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { authClient } from '../../utils/authClient'
 import { cachedSession, gateDecision, rememberSession } from '../../utils/sessionCache'
 import { navigate } from '../../utils/route'
 import SyncRunner from './SyncRunner'
+import OtherAccountScreen from './OtherAccountScreen'
+import { claimDevice, dataOwner, wipeLocalData } from '../../utils/sync'
+import { hasUserData } from '../../utils/backup'
 
 // /dashboard exige login. Sem internet, abre para quem já entrou neste aparelho (sessionCache).
 // Quem não entrou vai para /entrar. Os dados continuam no aparelho (a cópia na conta é a etapa 5).
@@ -17,14 +20,37 @@ function AuthGate({ children }) {
         cached
     })
 
+    const [, setOwnerChecked] = useState(0)
+    const userId = session?.user?.id || cached?.id
+    const owner = dataOwner()
+    // Lançamentos deste aparelho são de outra conta e existem: não mostra (celular compartilhado).
+    const otherAccount = Boolean(userId && owner && owner !== userId && hasUserData())
+
     useEffect(() => {
         if (session?.user) rememberSession(session.user)
     }, [session])
+
+    // Primeira conta que entra no aparelho fica dona dos lançamentos daqui.
+    // Aparelho vazio que era de outra conta: limpa a chave dela e passa para a conta nova.
+    useEffect(() => {
+        if (!userId) return
+        const current = dataOwner()
+        if (!current) claimDevice(userId)
+        else if (current !== userId && !hasUserData()) {
+            wipeLocalData().then(() => {
+                claimDevice(userId)
+                setOwnerChecked((n) => n + 1)
+            })
+        }
+    }, [userId])
 
     useEffect(() => {
         if (decision === 'login') navigate('/entrar', { replace: true })
     }, [decision])
 
+    if ((decision === 'app' || decision === 'offline') && otherAccount && session?.user) {
+        return <OtherAccountScreen user={session.user} onResolved={() => setOwnerChecked((n) => n + 1)} />
+    }
     if (decision === 'app' || decision === 'offline') {
         return (
             <>

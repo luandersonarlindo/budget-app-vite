@@ -170,6 +170,14 @@ Regra para os apagados não voltarem (`src/utils/sync.js`):
 
 Os dados do aparelho ficam marcados com a conta dona (`dataOwner`): outra conta no mesmo aparelho não sincroniza nem mistura nada. Sem o código de recuperação e sem nenhum aparelho ligado, a cópia não tem como ser aberta.
 
+#### Minha conta (etapa 6)
+
+- **Aparelhos conectados**: as sessões abertas ("Chrome no Android", "Safari no iPhone"…), com "Desconectar" e "Desconectar todos os outros".
+- **Baixar tudo o que a conta guarda** (`GET /api/account/export`): dados da conta, formas de entrar, sessões, a cópia cifrada e os embrulhos, sem a chave aberta.
+- **Apagar a conta** (`DELETE /api/account`, exige digitar APAGAR): apaga login, sessões, cópia e códigos de uma vez, e opcionalmente os lançamentos do aparelho.
+- **Celular de outra pessoa?**: "Sair e apagar os lançamentos deste aparelho".
+- **Proteção do celular compartilhado**: os lançamentos do aparelho pertencem à primeira conta que entrou nele. Se outra conta entrar, o app não os mostra: oferece sair ou apagar os lançamentos daqui (digitando APAGAR).
+
 #### Variáveis de ambiente na Vercel
 
 Em *Settings > Environment Variables*, marque **Production** e **Preview** em todas:

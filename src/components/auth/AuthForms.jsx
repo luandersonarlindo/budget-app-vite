@@ -205,6 +205,7 @@ export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
                                     <Button type="button" variant="link" className="h-auto justify-start px-0 text-xs" onClick={onOpenAbout}>Ler em "Sobre e privacidade"</Button>
                                 </div>
                             </div>
+                            <p className="text-xs text-muted-foreground">Você pode baixar tudo o que a conta guarda e apagar a conta quando quiser, em "Minha conta".</p>
                             {status}
                             <Button type="submit" className="w-full" disabled={busy}>Criar conta</Button>
                             <Button type="button" variant="link" className="px-0" onClick={() => go('entrar')}>Já tenho conta: entrar</Button>

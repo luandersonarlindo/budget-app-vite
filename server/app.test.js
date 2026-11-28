@@ -123,4 +123,26 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
         expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), kind: 'trusted' })))).status).toBe(400)
         expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), wrappedKey: 'curto' })))).status).toBe(400)
     })
+
+    it('baixa tudo o que a conta guarda, sem a chave aberta (RF-41)', async () => {
+        await app.request('/api/vault', as('teste-ana', json({ version: 0, iv, ciphertext: 'YQ==' })))
+        await app.request('/api/keys', as('teste-ana', post(wrap('recovery'))))
+        const res = await app.request('/api/account/export', as('teste-ana'))
+        expect(res.headers.get('Content-Disposition')).toMatch(/attachment/)
+        const data = await res.json()
+        expect(data.user.email).toBe('teste-ana@teste.local')
+        expect(data.vault).toMatchObject({ version: 1, ciphertext: 'YQ==' })
+        expect(data.keyWraps).toEqual([expect.objectContaining({ kind: 'recovery' })])
+        expect(JSON.stringify(data)).not.toContain('wrapped_key')
+    })
+
+    it('apagar a conta exige digitar APAGAR e leva tudo junto', async () => {
+        await app.request('/api/vault', as('teste-bia', json({ version: 0, iv, ciphertext: 'YQ==' })))
+        const del = (body) => as('teste-bia', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        expect((await app.request('/api/account', del({ confirm: 'apagar' }))).status).toBe(400)
+        expect((await app.request('/api/account', del({ confirm: 'APAGAR' }))).status).toBe(204)
+        expect((await query('SELECT count(*)::int n FROM vault WHERE user_id = $1', ['teste-bia'])).rows[0].n).toBe(0)
+        expect((await query('SELECT count(*)::int n FROM "user" WHERE id = $1', ['teste-bia'])).rows[0].n).toBe(0)
+        await query(`INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") VALUES ('teste-bia', 'teste-bia', 'teste-bia@teste.local', true, now(), now()) ON CONFLICT (id) DO NOTHING`)
+    })
 })

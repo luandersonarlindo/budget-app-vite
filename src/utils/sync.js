@@ -156,6 +156,19 @@ export async function unlockVault(userId, code) {
     throw new Error('Código errado ou vencido. Confira cada grupo de letras e números.')
 }
 
+// Aparelho passa a ser de uma conta: a primeira que entrar nele fica dona dos lançamentos daqui.
+export function claimDevice(userId) {
+    if (!dataOwner()) localStorage.setItem(OWNER_KEY, userId)
+}
+
+// Apaga os lançamentos DESTE aparelho (celular compartilhado, trocar de conta, apagar a conta).
+// A cópia na conta, se existir, não é tocada.
+export async function wipeLocalData() {
+    await clearLocalKey()
+    ;[...DATA_KEYS, STATE_KEY, OWNER_KEY, 'dasPaid', 'autoMonthDone', 'lastBackupAt'].forEach((key) => localStorage.removeItem(key))
+    notifyDataReplaced()
+}
+
 // Desliga a cópia SÓ neste aparelho (a cópia na conta continua lá).
 export async function disconnectDevice() {
     await clearLocalKey()

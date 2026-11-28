@@ -1,7 +1,8 @@
 // API do Budget App (Hono). Roda igual na Vercel (api/index.js) e no Docker local (server/dev.js).
 import { Hono } from 'hono'
 import { query } from './db.js'
-import { addKeySchema, putVaultSchema } from './schemas.js'
+import { addKeySchema, deleteAccountSchema, putVaultSchema } from './schemas.js'
+import { deleteAccount, exportAccount } from './account.js'
 import { addKey, deleteKey, listKeys, markKeyUsed } from './keys.js'
 import { getVault, putVault } from './vault.js'
 import { getAuth, getUserIdFromRequest, googleEnabled } from './auth.js'
@@ -96,6 +97,21 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
     app.delete('/keys/:id', requireUser, async (c) => {
         const removed = await deleteKey(c.get('userId'), c.req.param('id'))
         return removed ? c.body(null, 204) : c.json({ error: 'Código não encontrado.' }, 404)
+    })
+
+    // Minha conta (RF-41): baixar tudo e apagar a conta.
+    app.get('/account/export', requireUser, async (c) => {
+        const data = await exportAccount(c.get('userId'))
+        if (!data) return c.json({ error: 'Conta não encontrada.' }, 404)
+        c.header('Content-Disposition', 'attachment; filename="budget-app-minha-conta.json"')
+        return c.json(data)
+    })
+
+    app.delete('/account', requireUser, async (c) => {
+        const parsed = deleteAccountSchema.safeParse(await c.req.json().catch(() => null))
+        if (!parsed.success) return c.json({ error: 'Para apagar a conta, digite APAGAR.' }, 400)
+        const removed = await deleteAccount(c.get('userId'))
+        return removed ? c.body(null, 204) : c.json({ error: 'Conta não encontrada.' }, 404)
     })
 
     app.notFound((c) => c.json({ error: 'Rota não encontrada.' }, 404))

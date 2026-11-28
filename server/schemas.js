@@ -16,3 +16,5 @@ export const addKeySchema = z.object({
     salt: base64.min(16).max(64),
     wrappedKey: base64.min(40).max(200)
 }).strict()
+
+export const deleteAccountSchema = z.object({ confirm: z.literal('APAGAR') }).strict()

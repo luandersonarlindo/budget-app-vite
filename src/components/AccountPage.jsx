@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, LogIn, LogOut, UserRound } from 'lucide-react'
+import { CheckCircle2, LogIn, UserRound } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { authClient, authErrorMessage } from '../utils/authClient'
 import { navigate } from '../utils/route'
-import { forgetSession } from '../utils/sessionCache'
 import VaultCard from './auth/VaultCard'
+import { AccountDataCard, DevicesCard, SignOutButtons } from './auth/AccountSections'
 
 // "Minha conta" dentro do app. Entrar e criar conta ficam na tela /entrar (LoginPage).
 function AccountPage({ link, onLinkHandled }) {
-    const { data: session, isPending, refetch } = authClient.useSession()
+    const { data: session, isPending } = authClient.useSession()
     const [message] = useState(() => {
         if (link?.verified) return { ok: true, text: 'E-mail confirmado. Sua conta está pronta.' }
         if (link?.error) return { ok: false, text: authErrorMessage({ code: link.error }) }
@@ -68,13 +68,12 @@ function AccountPage({ link, onLinkHandled }) {
                     <p className="text-muted-foreground">
                         Sem internet, o app abre normalmente para quem já entrou neste aparelho.
                     </p>
-                    <Button variant="outline" onClick={async () => { await authClient.signOut(); forgetSession(); refetch(); navigate('/') }}>
-                        <LogOut className="h-4 w-4" />
-                        Sair da conta
-                    </Button>
+                    <SignOutButtons />
                 </CardContent>
             </Card>
             <VaultCard userId={session.user.id} />
+            <DevicesCard currentToken={session.session?.token} />
+            <AccountDataCard email={session.user.email} />
         </div>
     )
 }
