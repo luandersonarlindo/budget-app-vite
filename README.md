@@ -357,7 +357,7 @@ npm test             # roda todos uma vez (Vitest)
 npm run test:watch   # roda de novo a cada mudança
 ```
 
-São 136 testes em 19 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
+São 136 testes em 20 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
 - a frase longa do lançamento rápido;
 - parcelas e mês automático;
 - o acerto entre duas pessoas;
