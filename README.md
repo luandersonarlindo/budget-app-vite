@@ -34,9 +34,26 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 
 O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisitos.md) (seção "Situação").
 
+## Telas e endereços
+
+| Endereço | O que mostra |
+|---|---|
+| `/` | A **vitrine** para quem chega pela primeira vez. Quem já tem dados no aparelho, ou abre pelo app instalado, vai direto para o app |
+| `/conheca` | A vitrine, sempre (link "Conhecer o Budget App" no menu) |
+| `/entrar` | Entrar, criar conta, esqueci a senha e nova senha, com painel da marca ao lado no computador (modelo do Formandos) |
+| `/app` | O app. "Minha conta", no menu, leva para `/entrar` quando a pessoa ainda não entrou |
+
+A vitrine usa **Anime.js** no modelo do Formandos:
+- o conteúdo aparece completo sem animação, e o movimento só se soma a ele;
+- quem pede "menos movimento" no sistema vê a página parada e nem baixa o Anime.js;
+- a vitrine, a tela de entrar e o Anime.js são arquivos separados (cerca de 23 KB compactados no total), que o app do dia a dia não baixa.
+
+Se um desses arquivos não carregar (por exemplo, sem internet na primeira visita), o app abre no lugar.
+
 ## Tecnologias
 
 - **React 19** e **Vite 7**.
+- **Anime.js** nas animações da vitrine (`src/components/showcase`).
 - **Tailwind CSS v4** com **shadcn/ui + Radix UI**.
 - **Recharts** para os gráficos.
 - **localStorage** para os dados; **IndexedDB** só para a lista de avisos que o service worker lê.

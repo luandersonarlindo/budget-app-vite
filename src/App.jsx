@@ -1,5 +1,5 @@
-import { Home as HomeIcon, Info, LayoutDashboard, Menu, TrendingUp, UserRound, Wallet } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { Home as HomeIcon, Info, LayoutDashboard, Menu, Sparkles, TrendingUp, UserRound, Wallet } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import Home from './components/Home'
 import { hasUserData } from './utils/backup'
 import AboutPage from './components/AboutPage'
@@ -10,6 +10,7 @@ import IosInstallBanner from './components/IosInstallBanner'
 import InstallBanner from './components/InstallBanner'
 import MoveNoticeBanner from './components/MoveNoticeBanner'
 import { isOldSite } from './utils/address'
+import { href, navigate } from './utils/route'
 import PinLock from './components/PinLock'
 import QuickExitButton from './components/QuickExitButton'
 import { isUnlocked } from './utils/pin'
@@ -50,8 +51,9 @@ const MODULES = ['home', 'budget', 'business', 'about', 'account']
 // Primeira visita sem dados: a tela de início com dois cartões (RF-05).
 // Depois, abre no último módulo usado.
 function readInitialModule() {
-  // Volta de um link do e-mail (confirmar conta, nova senha) ou do Google: abre "Minha conta".
+  // Volta de um link do e-mail ou do Google: abre "Minha conta". Link da vitrine (?tela=sobre): "Sobre".
   if (readAuthLink()) return 'account'
+  if (new URLSearchParams(window.location.search).get('tela') === 'sobre') return 'about'
   try {
     const saved = localStorage.getItem('activeModule')
     if (MODULES.includes(saved)) return saved
@@ -66,6 +68,10 @@ function App() {
   const [unlocked, setUnlocked] = useState(isUnlocked)
   const [authLink] = useState(readAuthLink)
   const handleAuthLink = useCallback(() => clearAuthLink(), [])
+  // Tira o ?tela=sobre do endereço depois de abrir a página.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('tela')) clearAuthLink()
+  }, [])
 
   function setActiveModule(module) {
     setActiveModuleState(module)
@@ -151,6 +157,18 @@ function App() {
         </SidebarContent>
 
         <SidebarSeparator />
+        {!isOldSite() && (
+          <SidebarMenu className="p-2">
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <a href={href('/conheca')} onClick={(event) => { event.preventDefault(); navigate('/conheca') }}>
+                  <Sparkles className="h-4 w-4" />
+                  Conhecer o Budget App
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
         <SidebarRail />
       </Sidebar>
 

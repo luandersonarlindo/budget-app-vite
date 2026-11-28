@@ -21,5 +21,6 @@ describe('volta dos links do e-mail', () => {
         expect(readAuthLink('?tela=nova-senha&token=abc')).toEqual({ verified: false, resetToken: 'abc', error: null })
         expect(readAuthLink('?error=INVALID_TOKEN')).toEqual({ verified: false, resetToken: null, error: 'INVALID_TOKEN' })
         expect(readAuthLink('')).toBeNull()
+        expect(readAuthLink('?tela=sobre')).toBeNull()
     })
 })

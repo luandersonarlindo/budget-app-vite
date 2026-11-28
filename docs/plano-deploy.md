@@ -163,7 +163,7 @@ O `docker-compose.yml` ganha dois serviços: `db` (Postgres 16, só em `127.0.0.
 | 5 | **Cofre** | chave dos dados, embrulhos, código de recuperação, QR para aparelho novo, sincronização com junção | etapa 4 |
 | 6 | **Minha conta** | subir o que já está no aparelho ao criar (RF-42), exportar e apagar (RF-41), lista de aparelhos | etapa 5 |
 | 7 | **Antes de abrir ao público** | `/privacidade` e `/termos`, canal do DPO em "Minha conta", `docs/auditoria-direitos/` (legislação, PSI, SoA, riscos, auditoria) e tabela de auditoria, como no Formandos | etapas 4 a 6 |
-| 8 | **Extra: Anime.js** | só onde ajuda (ex.: número do saldo contando), desligado com "menos movimento" e sem pesar no download (RNF-08) | qualquer momento |
+| 8 | **Extra: Anime.js** ✅ | feito em 2026-11-28, junto com a vitrine (`/`) e a tela `/entrar` no modelo do Formandos: entrada do topo em sequência, revelação ao rolar, cascata dos cartões, barras e linha. Respeita "menos movimento" (nem baixa a biblioteca) e fica fora do app do dia a dia (arquivos separados, cerca de 23 KB) | qualquer momento |
 
 Compartilhar com a família ou com o sócio (RF-44 a RF-48) vem **depois** da etapa 7. Exige cofres compartilhados e a parte "só minha" primeiro (D3), e merece um plano próprio.
 

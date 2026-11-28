@@ -37,13 +37,15 @@ export function readAuthLink(search = typeof window !== 'undefined' ? window.loc
     const tela = params.get('tela')
     const token = params.get('token')
     const error = params.get('error')
-    if (!conta && !tela && !error) return null
-    return { verified: conta === 'confirmada', resetToken: tela === 'nova-senha' ? token : null, error }
+    const reset = tela === 'nova-senha'
+    if (!conta && !reset && !error) return null
+    return { verified: conta === 'confirmada', resetToken: reset ? token : null, error }
 }
 
 export function clearAuthLink() {
     if (typeof window === 'undefined') return
     const url = new URL(window.location.href)
     ;['conta', 'tela', 'token', 'error'].forEach((key) => url.searchParams.delete(key))
+    // ?tela=sobre (link da vitrine) também sai do endereço depois de abrir a tela.
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
 }

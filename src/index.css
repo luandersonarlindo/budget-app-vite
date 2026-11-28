@@ -142,3 +142,43 @@
     @apply bg-background text-foreground;
   }
 }
+/* Vitrine (/) e tela de entrar (/entrar), no modelo do Formandos.
+   Os tons do degradê são emerald-700 → teal-700 no claro e emerald-400 → teal-300 no escuro:
+   todos passam de 4,5:1 sobre o fundo (WCAG AA), então o texto continua legível. */
+:root {
+  --vitrine-a: oklch(0.508 0.118 165.612); /* emerald-700 */
+  --vitrine-b: oklch(0.511 0.096 186.391); /* teal-700 */
+}
+.dark {
+  --vitrine-a: oklch(0.765 0.177 163.223); /* emerald-400 */
+  --vitrine-b: oklch(0.855 0.138 181.071); /* teal-300 */
+}
+
+.vitrine-fundo {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklch, var(--vitrine-a) 14%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 110%, color-mix(in oklch, var(--vitrine-b) 12%, transparent), transparent 70%);
+}
+
+.vitrine-texto-gradiente {
+  background: linear-gradient(90deg, var(--vitrine-a), var(--vitrine-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.vitrine-cartao {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.vitrine-cartao:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px color-mix(in oklch, var(--vitrine-a) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-cartao,
+  .vitrine-cartao:hover {
+    transition: none;
+    transform: none;
+  }
+}
