@@ -83,6 +83,14 @@ O site é só frontend (por enquanto não há API nem banco; ver `docs/plano-dep
 4. **Production Branch:** `main` (em *Settings > Git*). As outras branches viram *previews*, cada uma com um endereço próprio.
 5. Não há variáveis de ambiente nesta etapa. Não defina `BASE_PATH` na Vercel: o site fica na raiz.
 
+### Prévias (outras branches)
+
+Cada branch enviada ao GitHub ganha uma prévia, por exemplo `https://budget-app-vite-git-docker-local-luanderson.vercel.app`. A Vercel protege as prévias com login (*Deployment Protection > Vercel Authentication*): só abre para quem está logado na conta. Para testar no celular:
+- entre na Vercel pelo navegador do celular; ou
+- use o botão **Share** da prévia no painel, que gera um link de acesso temporário.
+
+Não desligue a proteção só para testar. O manifest é pedido com `crossorigin="use-credentials"`, para o convite de instalar funcionar também na prévia protegida.
+
 ### Cabeçalhos de segurança (`vercel.json`)
 
 | Cabeçalho | Valor | Por quê |

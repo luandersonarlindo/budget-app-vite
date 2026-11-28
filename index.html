@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
-  <link rel="manifest" href="/manifest.webmanifest" />
+  <!-- use-credentials: na prévia protegida da Vercel, o manifest só vem com o cookie de login. -->
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta name="theme-color" content="#007A55" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
