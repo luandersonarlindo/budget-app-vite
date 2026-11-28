@@ -11,7 +11,7 @@ export function smtpCredentials(env = process.env) {
     return {
         host: unquote(env.SMTP_HOST),
         port: Number(unquote(env.SMTP_PORT)) || 587,
-        user: unquote(env.SMTP_USER),
+        user: unquote(env.SMTP_USER).replace(/^<(.*)>$/, '$1').trim(),
         pass: unquote(env.SMTP_PASS).replace(/\s+/g, '')
     }
 }

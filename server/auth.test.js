@@ -44,5 +44,6 @@ describe('credenciais do SMTP coladas no painel', () => {
         expect(smtpCredentials(env)).toEqual({ host: 'smtp.gmail.com', port: 587, user: 'ana@gmail.com', pass: 'abcdefghijklmnop' })
         expect(smtpHints(env)).toMatchObject({ usuario: 'an•••@gmail.com', tamanhoSenha: 16, senhaTinhaAspasOuEspacosNasPontas: true })
         expect(smtpHints({ SMTP_USER: 'ana' }).usuario).toMatch(/sem @/)
+        expect(smtpCredentials({ SMTP_USER: '<ana@gmail.com>' }).user).toBe('ana@gmail.com')
     })
 })
