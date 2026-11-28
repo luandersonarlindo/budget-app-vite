@@ -11,6 +11,8 @@ describe('endereços do site', () => {
     it('a vitrine é sempre a primeira página, e o app fica em /dashboard', () => {
         expect(resolveScreen('/')).toBe('showcase')
         expect(resolveScreen('/entrar')).toBe('login')
+        expect(resolveScreen('/privacidade')).toBe('privacy')
+        expect(resolveScreen('/termos')).toBe('terms')
         expect(resolveScreen('/dashboard')).toBe('app')
         expect(resolveScreen('/qualquer')).toBe('app')
     })

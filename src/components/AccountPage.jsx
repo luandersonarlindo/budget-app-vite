@@ -6,6 +6,8 @@ import { authClient, authErrorMessage } from '../utils/authClient'
 import { navigate } from '../utils/route'
 import VaultCard from './auth/VaultCard'
 import { AccountDataCard, DevicesCard, SignOutButtons } from './auth/AccountSections'
+import { CONTROLLER } from '../utils/company'
+import { href } from '../utils/route'
 
 // "Minha conta" dentro do app. Entrar e criar conta ficam na tela /entrar (LoginPage).
 function AccountPage({ link, onLinkHandled }) {
@@ -74,6 +76,19 @@ function AccountPage({ link, onLinkHandled }) {
             <VaultCard userId={session.user.id} />
             <DevicesCard currentToken={session.session?.token} />
             <AccountDataCard email={session.user.email} />
+            <Card>
+                <CardHeader>
+                    <CardTitle>Responsável pelos seus dados</CardTitle>
+                    <CardDescription>{CONTROLLER.name} · {CONTROLLER.role}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                    <p>Dúvida, correção ou pedido sobre seus dados: <a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a> (resposta em até 15 dias).</p>
+                    <p className="flex flex-wrap gap-4">
+                        <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
+                        <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
+                    </p>
+                </CardContent>
+            </Card>
         </div>
     )
 }

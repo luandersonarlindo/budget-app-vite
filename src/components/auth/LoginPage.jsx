@@ -50,7 +50,11 @@ function LoginPage() {
                         ))}
                     </ul>
                 </div>
-                <p className="text-sm text-muted-foreground">Dinheiro de casa e do seu negócio, sem complicação.</p>
+                <p className="text-sm text-muted-foreground">
+                    Dinheiro de casa e do seu negócio, sem complicação ·{' '}
+                    <a className="underline" href={href('/privacidade')} onClick={(event) => { event.preventDefault(); navigate('/privacidade') }}>Privacidade</a> ·{' '}
+                    <a className="underline" href={href('/termos')} onClick={(event) => { event.preventDefault(); navigate('/termos') }}>Termos</a>
+                </p>
             </aside>
 
             <section className="flex flex-col p-4 md:p-10">
@@ -70,7 +74,6 @@ function LoginPage() {
                         <AuthForms
                             link={link}
                             onSignedIn={() => refetch()}
-                            onOpenPrivacy={() => navigate('/dashboard?tela=sobre')}
                         />
                     </div>
                 </div>

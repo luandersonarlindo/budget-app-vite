@@ -208,10 +208,10 @@ Fases A, B e C entregues na branch `docker-local`, sem servidor. As partes das f
 | Situação | Requisitos |
 |---|---|
 | **Feito** | RF-01, RF-02, RF-03, RF-04, RF-05, RF-06, RF-11, RF-12, RF-13, RF-14, RF-15, RF-19, RF-22, RF-23, RF-28, RF-29, RF-30, RF-32, RF-33, RF-34, RF-35, RF-36; RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06, RNF-08 (cerca de 293 KB compactados), RNF-14 |
-| **Parcial** | RF-10 (o campo pede para somar salário, bicos e benefícios, mas não separa as fontes); RF-49 (o resumo da semana vai em texto pelo WhatsApp; o link só de leitura depende de servidor); RNF-07 (avisos com `aria-live` e botões com nome; falta testar com TalkBack e VoiceOver); RNF-12 (aviso na página Sobre; o aviso no e-mail do código depende de servidor); RNF-15 (instalável como PWA; falta responsável formal e canal de suporte) |
+| **Parcial** | RF-10 (o campo pede para somar salário, bicos e benefícios, mas não separa as fontes); RF-49 (o resumo da semana vai em texto pelo WhatsApp; o link só de leitura depende de servidor); RNF-07 (avisos com `aria-live` e botões com nome; falta testar com TalkBack e VoiceOver); RNF-10 (responsável, DPO, Política e Termos publicados; falta a cidade); RNF-12 (aviso na página Sobre, nas páginas legais e no fim de todo e-mail da conta); RNF-15 (instalável como PWA; falta responsável formal e canal de suporte) |
 | **Feito com servidor (2026-11-28)** | RF-39 (conta com cópia automática criptografada e o mesmo conteúdo em vários aparelhos), RF-41 (baixar tudo e apagar a conta, visíveis antes de criar), RF-42 (ao ligar a cópia, sobe o que já estava no aparelho) |
 | **Parcial com servidor** | RF-40 (Google e e-mail com senha; o código por e-mail ficou como melhoria), RNF-11 (criptografia de ponta a ponta com código de recuperação; falta a revisão externa) |
-| **Adiado: depende de servidor** | RF-31, RF-43, RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51; RNF-10 |
+| **Adiado: depende de servidor** | RF-31, RF-43, RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51 |
 | **Adiado: falta material** | RF-20 (juntar arquivos reais exportados das maquininhas antes de construir o importador) |
 | **Substituído por decisão do responsável** | RNF-09 (login passou a ser exigido em 2026-11-28) |
 | **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 |

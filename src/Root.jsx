@@ -9,6 +9,9 @@ import AuthGate from './components/auth/AuthGate'
 
 const Showcase = lazy(() => import('./components/showcase/Showcase'))
 const LoginPage = lazy(() => import('./components/auth/LoginPage'))
+const PrivacyPage = lazy(() => import('./components/legal/PrivacyPage'))
+const TermsPage = lazy(() => import('./components/legal/TermsPage'))
+const PAGES = { login: LoginPage, privacy: PrivacyPage, terms: TermsPage, showcase: Showcase }
 
 // Se a vitrine ou a tela de entrar não carregarem (sem internet na primeira visita, versão nova no ar),
 // abre o app em vez de deixar a tela quebrada.
@@ -47,7 +50,7 @@ function Root() {
     return (
         <LoadFallback key={screen}>
             <Suspense fallback={<div className="min-h-svh" />}>
-                {screen === 'login' ? <LoginPage /> : <Showcase />}
+                {(() => { const Page = PAGES[screen] || Showcase; return <Page /> })()}
             </Suspense>
         </LoadFallback>
     )

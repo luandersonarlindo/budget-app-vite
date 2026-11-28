@@ -36,14 +36,17 @@ function GoogleButton({ label }) {
             >
                 {label}
             </Button>
-            <p className="text-xs text-muted-foreground">Ao continuar com o Google, você aceita os Termos e a Privacidade (em "Sobre e privacidade").</p>
+            <p className="text-xs text-muted-foreground">
+                Ao continuar com o Google, você declara ter 18 anos ou mais e aceita os{' '}
+                <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos</a> e a{' '}
+                <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Privacidade</a>.
+            </p>
             {error && <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">{error}</p>}
         </div>
     )
 }
 
-export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
-    const onOpenAbout = onOpenPrivacy
+export default function AuthForms({ link, onSignedIn }) {
     const refetch = onSignedIn
     const [view, setView] = useState(() => {
         if (link?.resetToken) return 'nova-senha'
@@ -201,8 +204,11 @@ export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
                             <div className="flex items-start gap-2">
                                 <Checkbox id="signup-accept" checked={accept} onCheckedChange={(value) => setAccept(value === true)} />
                                 <div className="grid gap-1">
-                                    <Label htmlFor="signup-accept">Li e aceito os Termos e a Privacidade</Label>
-                                    <Button type="button" variant="link" className="h-auto justify-start px-0 text-xs" onClick={onOpenAbout}>Ler em "Sobre e privacidade"</Button>
+                                    <Label htmlFor="signup-accept">Tenho 18 anos ou mais e aceito os Termos e a Política de Privacidade</Label>
+                                    <span className="text-xs text-muted-foreground">
+                                        Ler os <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a> e a{' '}
+                                        <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a> (abrem em outra aba).
+                                    </span>
                                 </div>
                             </div>
                             <p className="text-xs text-muted-foreground">Você pode baixar tudo o que a conta guarda e apagar a conta quando quiser, em "Minha conta".</p>

@@ -53,6 +53,7 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
     afterAll(async () => {
         await query('DELETE FROM vault WHERE user_id = ANY($1)', [users])
         await query('DELETE FROM key_wrap WHERE user_id = ANY($1)', [users])
+        await query('DELETE FROM auditoria WHERE user_id = ANY($1)', [users])
         if ((await query(`SELECT to_regclass('public."user"') AS t`)).rows[0].t) await query('DELETE FROM "user" WHERE id = ANY($1)', [users])
         await closePool()
     })
@@ -97,7 +98,9 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
     const wrap = (kind, label = 'Código') => ({ kind, label, salt: 'A'.repeat(24), wrappedKey: 'B'.repeat(80) })
 
     it('guarda um código de recuperação por pessoa (o novo substitui o antigo)', async () => {
+        await query("DELETE FROM auditoria WHERE user_id = 'teste-ana'")
         expect((await app.request('/api/keys', as('teste-ana', post(wrap('recovery'))))).status).toBe(201)
+        expect((await query("SELECT acao FROM auditoria WHERE user_id = 'teste-ana'")).rows.map((r) => r.acao)).toEqual(['codigo_recuperacao_criado'])
         expect((await app.request('/api/keys', as('teste-ana', post(wrap('recovery', 'Novo'))))).status).toBe(201)
         const { keys } = await (await app.request('/api/keys', as('teste-ana'))).json()
         expect(keys.map((k) => [k.kind, k.label, k.expiresAt])).toEqual([['recovery', 'Novo', null]])
@@ -143,6 +146,8 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
         expect((await app.request('/api/account', del({ confirm: 'APAGAR' }))).status).toBe(204)
         expect((await query('SELECT count(*)::int n FROM vault WHERE user_id = $1', ['teste-bia'])).rows[0].n).toBe(0)
         expect((await query('SELECT count(*)::int n FROM "user" WHERE id = $1', ['teste-bia'])).rows[0].n).toBe(0)
+        // A trilha de auditoria continua, só com o id.
+        expect((await query("SELECT count(*)::int n FROM auditoria WHERE user_id = 'teste-bia' AND acao = 'conta_apagada'")).rows[0].n).toBeGreaterThan(0)
         await query(`INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") VALUES ('teste-bia', 'teste-bia', 'teste-bia@teste.local', true, now(), now()) ON CONFLICT (id) DO NOTHING`)
     })
 })

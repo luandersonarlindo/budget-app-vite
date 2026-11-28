@@ -1,5 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import BackupActions from './BackupActions'
+import { CONTROLLER } from '../utils/company'
+import { href } from '../utils/route'
 import PinSettings from './PinSettings'
 import { PIN_SETTINGS_EVENT } from './QuickExitButton'
 
@@ -82,6 +84,12 @@ function AboutPage() {
                     <CardTitle>Contato</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
+                    <p>
+                        Responsável pelos dados (DPO): {CONTROLLER.name},{' '}
+                        <a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a>.{' '}
+                        Leia a <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a> e os{' '}
+                        <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>.
+                    </p>
                     <p>
                         Achou um erro ou tem uma sugestão? Abra um pedido em{' '}
                         <a className="underline" href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer">

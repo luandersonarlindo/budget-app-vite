@@ -83,7 +83,7 @@ export function createAuth({ pool = getPool(), secret = process.env.BETTER_AUTH_
             // Cadastro por e-mail exige marcar o aceite. Pelo Google, o aceite vem da tela de entrada.
             before: createAuthMiddleware(async (ctx) => {
                 if (ctx.path === '/sign-up/email' && ctx.body?.acceptTerms !== true) {
-                    throw new APIError('BAD_REQUEST', { code: 'TERMS_REQUIRED', message: 'Para criar a conta, marque que leu e aceita os Termos e a Privacidade.' })
+                    throw new APIError('BAD_REQUEST', { code: 'TERMS_REQUIRED', message: 'Para criar a conta, marque que tem 18 anos ou mais e aceita os Termos e a Privacidade.' })
                 }
             })
         },

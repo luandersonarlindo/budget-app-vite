@@ -39,3 +39,15 @@ BEGIN
     END IF;
   END IF;
 END $$;
+
+-- Trilha de auditoria (Marco Civil, arts. 13–15; docs/auditoria-direitos/auditoria.md).
+-- Sem ligação com "user": o registro continua depois que a conta é apagada, só com o id (pseudônimo).
+-- Retenção: 5 anos, com limpeza manual registrada.
+CREATE TABLE IF NOT EXISTS auditoria (
+  id         bigserial PRIMARY KEY,
+  user_id    text,
+  acao       text NOT NULL,
+  detalhes   jsonb NOT NULL DEFAULT '{}'::jsonb,
+  criado_em  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS auditoria_user ON auditoria (user_id, criado_em DESC);

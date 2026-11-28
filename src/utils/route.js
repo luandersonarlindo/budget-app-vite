@@ -1,6 +1,7 @@
 // Endereços do site, sem biblioteca de rotas (o app em si continua trocando de tela por estado):
 //   /           a vitrine (sempre)
 //   /entrar     entrar, criar conta, esqueci a senha, nova senha
+//   /privacidade e /termos  documentos públicos (LGPD), sem login
 //   /dashboard  o app (exige login; ver components/auth/AuthGate.jsx)
 //   /app e /conheca são endereços antigos: viram /dashboard e / (ver legacyRedirect).
 // Tudo relativo ao BASE_URL (no GitHub Pages é /budget-app-vite/).
@@ -55,5 +56,7 @@ export function resolveScreen(path, { oldSite = false } = {}) {
     if (oldSite) return 'app'
     if (path === '/') return 'showcase'
     if (path === '/entrar') return 'login'
+    if (path === '/privacidade') return 'privacy'
+    if (path === '/termos') return 'terms'
     return 'app'
 }

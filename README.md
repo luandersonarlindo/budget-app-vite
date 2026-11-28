@@ -40,6 +40,7 @@ O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisi
 |---|---|
 | `/` | A **vitrine**, sempre. Quem já tem lançamentos no aparelho ou entrou na conta vê "Abrir o app"; quem chega pela primeira vez vê "Criar conta grátis" (`/entrar?modo=criar`) |
 | `/entrar` | Entrar, criar conta, esqueci a senha e nova senha, com painel da marca ao lado no computador (modelo do Formandos) |
+| `/privacidade` e `/termos` | Política de Privacidade e Termos de Uso (LGPD), públicos, sem login |
 | `/dashboard` | O app. **Exige login** (Google ou e-mail e senha). Sem internet, abre para quem já entrou neste aparelho nos últimos 30 dias (`src/utils/sessionCache.js`); a API continua exigindo a sessão de verdade. No site antigo (GitHub Pages, sem API), abre sem login |
 
 Os endereços antigos continuam funcionando: `/app` vira `/dashboard` e `/conheca` vira `/`. O app instalado na tela inicial abre direto em `/dashboard` (`start_url` do manifest). No GitHub Pages, que não tem redirecionamento de rotas, o workflow publica uma cópia do `index.html` como `404.html`.
@@ -322,6 +323,29 @@ Alguns arquivos de `src/utils` que valem conhecer:
 | `lastBackupAt`, `autoMonthDone`, `alertsEnabled` e avisos dispensados | controle interno |
 
 O IndexedDB `budget-app-alerts` guarda a lista de avisos e quais já foram mostrados. Nada disso sai do aparelho, a não ser no arquivo de cópia que a própria pessoa salva.
+
+## Segurança e LGPD
+
+No modelo do Formandos, o sistema de gestão de segurança fica em `docs/auditoria-direitos/`:
+
+| Documento | O que tem |
+|---|---|
+| `legislacao.md` | LGPD (direitos do art. 18 e onde cada um é atendido), Marco Civil, crimes cibernéticos, direitos autorais e consumidor |
+| `PSI.md` | Política de Segurança da Informação: princípios, papéis, normas N.01 a N.04, exceções formais |
+| `SoA.md` | Declaração de Aplicabilidade dos 93 controles da ISO/IEC 27002:2022 |
+| `riscos.md` | Matriz de riscos (probabilidade × impacto) |
+| `auditoria.md` | Plano de auditoria interna, trilha `auditoria` no banco e registro de achados |
+
+O que já está no código:
+- **Páginas públicas:** `/privacidade` e `/termos`.
+- **Aceite no cadastro:** aceite obrigatório com data e hora (`consentAt`) e declaração de 18 anos ou mais.
+- **Responsável pelos dados:** canal do DPO em "Minha conta", "Sobre" e nas páginas legais (`src/utils/company.js`).
+- **Direitos do titular:** baixar tudo e apagar a conta.
+- **Trilha de auditoria:** a tabela `auditoria` registra códigos e exclusão de conta, por 5 anos, sem nome nem e-mail.
+- **Proteção técnica:** cabeçalhos de segurança, Zod e SQL parametrizado.
+- **Dependências:** `npm audit --omit=dev` sem alertas.
+
+Pendências: a cidade do responsável (RNF-10), uma revisão jurídica dos textos e uma revisão de segurança externa (RNF-11).
 
 ## Testes
 

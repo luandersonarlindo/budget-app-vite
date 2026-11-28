@@ -19,7 +19,7 @@ const MESSAGES = {
     INVALID_TOKEN: 'O link não vale mais. Peça um novo.',
     TOKEN_EXPIRED: 'O link venceu (vale 1 hora). Peça um novo.',
     EMAIL_ALREADY_VERIFIED: 'Este e-mail já está confirmado. Pode entrar.',
-    TERMS_REQUIRED: 'Para criar a conta, marque que leu e aceita os Termos e a Privacidade.'
+    TERMS_REQUIRED: 'Para criar a conta, marque que tem 18 anos ou mais e aceita os Termos e a Privacidade.'
 }
 
 export function authErrorMessage(error) {

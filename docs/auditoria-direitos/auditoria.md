@@ -1,0 +1,52 @@
+# Plano de Auditoria Interna — Budget App
+
+**Critério:** `PSI.md`, `SoA.md`, `legislacao.md` e `docs/requisitos.md`. **Versão:** 1.0 — 2026-11-28.
+**Aprovada por:** Luanderson Arlindo de Oliveira. **Modelo:** Formandos.
+
+## 1. Independência (limitação declarada)
+
+Uma pessoa só desenvolve o projeto. Auditar o próprio trabalho é **ameaça de autorrevisão**. Medidas:
+1. Evidência objetiva e reproduzível: `npm test` (136 testes; com `TEST_DATABASE_URL`, também os da API com banco).
+2. Esta auditoria é **autoverificação de 1ª linha**. Antes de divulgar para muita gente, pedir revisão de 2ª parte
+   (colega, professor) ou de 3ª parte, como pede o RNF-11.
+
+## 2. Trilha de auditoria no banco
+
+Tabela `auditoria` (`server/schema.sql`), escrita por `server/audit.js`:
+
+| Ação | Quando |
+|---|---|
+| `codigo_recuperacao_criado` | Ligou a cópia ou trocou o código de recuperação |
+| `codigo_aparelho_criado` | Gerou o código para outro aparelho |
+| `codigo_usado` | Um aparelho destravou com o código de recuperação |
+| `codigo_apagado` | O código de aparelho foi usado (e apagado) ou removido |
+| `conta_apagada` | A pessoa apagou a conta (o registro fica só com o id) |
+
+Guarda: id da conta, ação, detalhes técnicos (id do código) e data. **Sem** nome, e-mail ou lançamentos.
+Retenção de 5 anos; limpeza manual registrada na tabela de achados abaixo.
+
+## 3. Programa (o que auditar, quando, evidência)
+
+| # | Objeto | Critério | Evidência | Frequência |
+|---|---|---|---|---|
+| A-01 | Login e cadastro | PSI N.01, SoA 8.5 | `server/auth.test.js`; cadastro sem aceite recusado (`TERMS_REQUIRED`); entrar antes de confirmar recusado | Por entrega |
+| A-02 | Acesso às rotas | PSI N.01, SoA 5.15 | `server/app.test.js`: 401 sem sessão; cada pessoa só vê o próprio cofre e as próprias chaves | Por entrega |
+| A-03 | Entrada e SQL | PSI N.03, SoA 8.25–8.28 | Zod em `server/schemas.js`; `grep -n "query(" server` sem texto montado | Por entrega |
+| A-04 | Cabeçalhos | PSI N.03, SoA 8.9 | `curl -I` na prévia: CSP, HSTS, `X-Frame-Options`, `nosniff` | Por entrega |
+| A-05 | Criptografia da cópia | SoA 8.12, 8.24 | `src/utils/vaultCrypto.test.js`; o cofre no banco não contém texto dos lançamentos | Por entrega |
+| A-06 | Direitos do titular | `legislacao.md` | Exportação e exclusão (`server/app.test.js`); trilha `conta_apagada` | Trimestral |
+| A-07 | Dependências | SoA 8.8 | `npm audit --omit=dev` sem alertas | Mensal |
+| A-08 | Backup do banco (R-04) | SoA 8.13 | Rotina e teste de restauração (a criar) | Semestral, depois de criada |
+
+## 4. Registro de achados
+
+| Data | Achado (evidência × critério) | Classificação | Correção (sintoma) | Ação corretiva (causa) | Status |
+|---|---|---|---|---|---|
+| 2026-11-28 | E-mails de confirmação não saíam: `/api/health?smtp=1` → `EAUTH 535`, usuário com `<` `>`; critério PSI N.01 (confirmação de e-mail) | Não conformidade | Variável corrigida na Vercel | Limpeza automática das variáveis de SMTP e diagnóstico mascarado (`server/mail.js`) | Fechado |
+| 2026-11-28 | Prévia sem nenhuma variável (`/api/health` → `DATABASE_URL: false`); critério SoA 8.9 | Não conformidade | Variáveis criadas em Preview | Diagnóstico em `/api/health` que mostra só se cada variável existe | Fechado |
+| 2026-11-28 | `npm audit`: 5 alertas altos em dependências de build | Observação | `npm audit fix` (0 em produção) | Auditoria A-07 mensal | Fechado |
+
+## 5. Relatório
+
+Cada ciclo gera: escopo, critério, amostra (comandos e saídas), achados na tabela acima, conclusão (conformidade e riscos
+residuais) e aceite da direção. Sem relatório, a entrega não conta como auditada.

@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { query } from './db.js'
 import { addKeySchema, deleteAccountSchema, putVaultSchema } from './schemas.js'
 import { deleteAccount, exportAccount } from './account.js'
+import { audit } from './audit.js'
 import { addKey, deleteKey, listKeys, markKeyUsed } from './keys.js'
 import { getVault, putVault } from './vault.js'
 import { getAuth, getUserIdFromRequest, googleEnabled } from './auth.js'
@@ -86,16 +87,19 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
         if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
         const result = await addKey(c.get('userId'), parsed.data)
         if (!result.ok) return c.json({ error: 'Já existem códigos ativos demais. Espere eles vencerem (15 minutos).' }, 429)
+        await audit(c.get('userId'), parsed.data.kind === 'recovery' ? 'codigo_recuperacao_criado' : 'codigo_aparelho_criado', { id: result.id })
         return c.json({ id: result.id }, 201)
     })
 
     app.post('/keys/:id/used', requireUser, async (c) => {
         await markKeyUsed(c.get('userId'), c.req.param('id'))
+        await audit(c.get('userId'), 'codigo_usado', { id: c.req.param('id') })
         return c.body(null, 204)
     })
 
     app.delete('/keys/:id', requireUser, async (c) => {
         const removed = await deleteKey(c.get('userId'), c.req.param('id'))
+        if (removed) await audit(c.get('userId'), 'codigo_apagado', { id: c.req.param('id') })
         return removed ? c.body(null, 204) : c.json({ error: 'Código não encontrado.' }, 404)
     })
 
@@ -111,6 +115,7 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
         const parsed = deleteAccountSchema.safeParse(await c.req.json().catch(() => null))
         if (!parsed.success) return c.json({ error: 'Para apagar a conta, digite APAGAR.' }, 400)
         const removed = await deleteAccount(c.get('userId'))
+        if (removed) await audit(c.get('userId'), 'conta_apagada', {})
         return removed ? c.body(null, 204) : c.json({ error: 'Conta não encontrada.' }, 404)
     })
 
