@@ -30,7 +30,7 @@ function GoogleButton({ label }) {
                 className="w-full"
                 onClick={async () => {
                     setError(null)
-                    const { error: failure } = await authClient.signIn.social({ provider: 'google', callbackURL: href('/app?conta=entrou') })
+                    const { error: failure } = await authClient.signIn.social({ provider: 'google', callbackURL: href('/dashboard?conta=entrou') })
                     if (failure) setError(authErrorMessage(failure))
                 }}
             >
@@ -106,7 +106,7 @@ export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
             email: email.trim(),
             password,
             acceptTerms: true,
-            callbackURL: href('/app?conta=confirmada')
+            callbackURL: href('/dashboard?conta=confirmada')
         })
         if (error) {
             setMessage({ ok: false, text: authErrorMessage(error) })
@@ -117,7 +117,7 @@ export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
     })
 
     const resend = () => run(async () => {
-        await authClient.sendVerificationEmail({ email: unverifiedEmail, callbackURL: href('/app?conta=confirmada') })
+        await authClient.sendVerificationEmail({ email: unverifiedEmail, callbackURL: href('/dashboard?conta=confirmada') })
         setMessage({ ok: true, text: `Mandamos um novo link para ${unverifiedEmail}.` })
     })
 

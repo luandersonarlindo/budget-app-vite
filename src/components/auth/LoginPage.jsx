@@ -23,13 +23,13 @@ function LoginPage() {
     }, [])
 
     useEffect(() => {
-        if (!isPending && session?.user) navigate('/app?conta=entrou', { replace: true })
+        if (!isPending && session?.user) navigate('/dashboard?conta=entrou', { replace: true })
     }, [isPending, session])
 
     return (
         <main id="conteudo" className="grid min-h-svh lg:grid-cols-2">
             <aside className="vitrine-fundo hidden flex-col justify-between border-r p-12 lg:flex">
-                <a href={href('/')} onClick={(event) => { event.preventDefault(); navigate('/conheca') }} className="text-lg font-semibold tracking-tight">
+                <a href={href('/')} onClick={(event) => { event.preventDefault(); navigate('/') }} className="text-lg font-semibold tracking-tight">
                     Budget App
                 </a>
                 <div>
@@ -56,8 +56,8 @@ function LoginPage() {
             <section className="flex flex-col p-4 md:p-10">
                 <div className="flex items-center gap-2">
                     <a
-                        href={href('/app')}
-                        onClick={(event) => { event.preventDefault(); navigate('/app') }}
+                        href={href('/dashboard')}
+                        onClick={(event) => { event.preventDefault(); navigate('/dashboard') }}
                         className="inline-flex items-center gap-1.5 py-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                         <ArrowLeft className="size-4" aria-hidden /> Voltar ao app
@@ -70,7 +70,7 @@ function LoginPage() {
                         <AuthForms
                             link={link}
                             onSignedIn={() => refetch()}
-                            onOpenPrivacy={() => navigate('/app?tela=sobre')}
+                            onOpenPrivacy={() => navigate('/dashboard?tela=sobre')}
                         />
                     </div>
                 </div>

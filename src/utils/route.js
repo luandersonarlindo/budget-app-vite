@@ -1,8 +1,8 @@
 // Endereços do site, sem biblioteca de rotas (o app em si continua trocando de tela por estado):
-//   /         vitrine para quem chega pela primeira vez; quem já usa vai direto ao app
-//   /entrar   entrar, criar conta, esqueci a senha, nova senha
-//   /app      o app
-//   /conheca  a vitrine, sempre (link do menu)
+//   /           a vitrine (sempre)
+//   /entrar     entrar, criar conta, esqueci a senha, nova senha
+//   /dashboard  o app (a conta é opcional: sem ela, os dados ficam só no aparelho)
+//   /app e /conheca são endereços antigos: viram /dashboard e / (ver legacyRedirect).
 // Tudo relativo ao BASE_URL (no GitHub Pages é /budget-app-vite/).
 import { useEffect, useState } from 'react'
 
@@ -42,12 +42,18 @@ export function useRoute() {
     return path
 }
 
-// Qual tela mostrar. returning = já usa o app neste aparelho (tem dados ou abriu pelo ícone instalado).
-export function resolveScreen(path, { returning = false, oldSite = false, hasAuthLink = false } = {}) {
+// Endereços usados antes (e links de e-mail antigos, que voltavam para /?conta=...).
+export function legacyRedirect(path, { hasAuthLink = false } = {}) {
+    if (path === '/app') return '/dashboard'
+    if (path === '/conheca') return '/'
+    if (path === '/' && hasAuthLink) return '/dashboard'
+    return null
+}
+
+// Qual tela mostrar.
+export function resolveScreen(path, { oldSite = false } = {}) {
     if (oldSite) return 'app'
+    if (path === '/') return 'showcase'
     if (path === '/entrar') return 'login'
-    if (path === '/conheca') return 'showcase'
-    if (path === '/app') return 'app'
-    if (path === '/') return hasAuthLink || returning ? 'app' : 'showcase'
     return 'app'
 }

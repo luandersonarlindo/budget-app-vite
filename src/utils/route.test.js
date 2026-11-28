@@ -1,24 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { currentPath, resolveScreen } from './route'
+import { currentPath, legacyRedirect, resolveScreen } from './route'
 
 describe('endereços do site', () => {
     it('normaliza o caminho', () => {
         expect(currentPath({ pathname: '/' })).toBe('/')
         expect(currentPath({ pathname: '/entrar/' })).toBe('/entrar')
-        expect(currentPath({ pathname: '//app' })).toBe('/app')
+        expect(currentPath({ pathname: '//dashboard' })).toBe('/dashboard')
     })
 
-    it('vitrine só para quem chega pela primeira vez', () => {
+    it('a vitrine é sempre a primeira página, e o app fica em /dashboard', () => {
         expect(resolveScreen('/')).toBe('showcase')
-        expect(resolveScreen('/', { returning: true })).toBe('app')
-        expect(resolveScreen('/', { hasAuthLink: true })).toBe('app')
-        expect(resolveScreen('/conheca', { returning: true })).toBe('showcase')
+        expect(resolveScreen('/entrar')).toBe('login')
+        expect(resolveScreen('/dashboard')).toBe('app')
+        expect(resolveScreen('/qualquer')).toBe('app')
     })
 
-    it('entrar, app e endereços desconhecidos', () => {
-        expect(resolveScreen('/entrar')).toBe('login')
-        expect(resolveScreen('/app')).toBe('app')
-        expect(resolveScreen('/qualquer')).toBe('app')
+    it('endereços antigos e links de e-mail antigos', () => {
+        expect(legacyRedirect('/app')).toBe('/dashboard')
+        expect(legacyRedirect('/conheca')).toBe('/')
+        expect(legacyRedirect('/', { hasAuthLink: true })).toBe('/dashboard')
+        expect(legacyRedirect('/')).toBeNull()
+        expect(legacyRedirect('/dashboard')).toBeNull()
     })
 
     it('o site antigo (GitHub Pages) abre sempre o app', () => {

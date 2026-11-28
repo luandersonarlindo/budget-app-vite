@@ -161,7 +161,7 @@ function App() {
           <SidebarMenu className="p-2">
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <a href={href('/conheca')} onClick={(event) => { event.preventDefault(); navigate('/conheca') }}>
+                <a href={href('/')} onClick={(event) => { event.preventDefault(); navigate('/') }}>
                   <Sparkles className="h-4 w-4" />
                   Conhecer o Budget App
                 </a>

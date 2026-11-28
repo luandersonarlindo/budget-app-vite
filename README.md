@@ -38,10 +38,11 @@ O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisi
 
 | Endereço | O que mostra |
 |---|---|
-| `/` | A **vitrine** para quem chega pela primeira vez. Quem já tem dados no aparelho, ou abre pelo app instalado, vai direto para o app |
-| `/conheca` | A vitrine, sempre (link "Conhecer o Budget App" no menu) |
+| `/` | A **vitrine**, sempre. Quem já tem lançamentos no aparelho ou entrou na conta vê o botão "Abrir o app" |
 | `/entrar` | Entrar, criar conta, esqueci a senha e nova senha, com painel da marca ao lado no computador (modelo do Formandos) |
-| `/app` | O app. "Minha conta", no menu, leva para `/entrar` quando a pessoa ainda não entrou |
+| `/dashboard` | O app. A conta é opcional: sem ela, os lançamentos ficam só no aparelho. "Minha conta", no menu, leva para `/entrar` |
+
+Os endereços antigos continuam funcionando: `/app` vira `/dashboard` e `/conheca` vira `/`. O app instalado na tela inicial abre direto em `/dashboard` (`start_url` do manifest). No GitHub Pages, que não tem redirecionamento de rotas, o workflow publica uma cópia do `index.html` como `404.html`.
 
 A vitrine usa **Anime.js** no modelo do Formandos:
 - o conteúdo aparece completo sem animação, e o movimento só se soma a ele;

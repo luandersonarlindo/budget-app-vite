@@ -7,6 +7,7 @@ import ChecklistAmico from './ChecklistAmico'
 import { Button } from '../ui/button'
 import ThemeToggle from '../ThemeToggle'
 import { authClient } from '../../utils/authClient'
+import { hasUserData } from '../../utils/backup'
 import { href, navigate } from '../../utils/route'
 import { useShowcaseAnimation } from './useShowcaseAnimation'
 
@@ -45,7 +46,7 @@ function Header({ signedIn }) {
     return (
         <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
             <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
-                <a href={href('/conheca')} onClick={go('/conheca')} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+                <a href={href('/')} onClick={go('/')} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
                     <img src={href('/icons/icon-192.png')} alt="" className="size-7 rounded-md" />
                     Budget App
                 </a>
@@ -57,7 +58,7 @@ function Header({ signedIn }) {
                 <div className="flex items-center gap-2">
                     <ThemeToggle />
                     {signedIn
-                        ? <LinkButton path="/app">Abrir o app<ArrowRight className="h-4 w-4" /></LinkButton>
+                        ? <LinkButton path="/dashboard">Abrir o app<ArrowRight className="h-4 w-4" /></LinkButton>
                         : <LinkButton path="/entrar" variant="outline">Entrar</LinkButton>}
                 </div>
             </div>
@@ -98,11 +99,11 @@ function Hero({ signedIn }) {
                     </p>
                     <div className="mt-8 flex flex-wrap items-center gap-3">
                         <span data-hero="botao">
-                            <LinkButton path="/app" size="lg">Começar agora, é grátis<ArrowRight className="h-4 w-4" /></LinkButton>
+                            <LinkButton path="/dashboard" size="lg">Começar agora, é grátis<ArrowRight className="h-4 w-4" /></LinkButton>
                         </span>
                         <span data-hero="botao">
                             {signedIn
-                                ? <LinkButton path="/app" size="lg" variant="outline">Abrir o app</LinkButton>
+                                ? <LinkButton path="/dashboard" size="lg" variant="outline">Abrir o app</LinkButton>
                                 : <LinkButton path="/entrar" size="lg" variant="outline">Entrar na minha conta</LinkButton>}
                         </span>
                     </div>
@@ -343,7 +344,7 @@ function FinalCall({ signedIn }) {
                 <p className="mx-auto mt-3 max-w-xl text-pretty">Leva menos de um minuto e não pede nada além disso.</p>
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
                     <Button asChild size="lg" variant="secondary">
-                        <a href={href('/app')} onClick={go('/app')}>Começar agora<ArrowRight className="h-4 w-4" /></a>
+                        <a href={href('/dashboard')} onClick={go('/dashboard')}>Começar agora<ArrowRight className="h-4 w-4" /></a>
                     </Button>
                     {!signedIn && (
                         <Button asChild size="lg" variant="outline" className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
@@ -362,7 +363,7 @@ function Footer() {
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                 <p>Budget App · projeto pessoal de estudo de Luanderson Arlindo</p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
-                    <a className="underline" href={href('/app?tela=sobre')} onClick={go('/app?tela=sobre')}>Sobre e privacidade</a>
+                    <a className="underline" href={href('/dashboard?tela=sobre')} onClick={go('/dashboard?tela=sobre')}>Sobre e privacidade</a>
                     <a className="underline" href={REPO_URL} target="_blank" rel="noreferrer">Código no GitHub</a>
                     {/* Atribuição exigida pelos termos da Freepik para a ilustração Amico. */}
                     <a className="underline" href="https://storyset.com/amico" target="_blank" rel="noreferrer">Ilustração Amico por Storyset</a>
@@ -375,7 +376,8 @@ function Footer() {
 function Showcase() {
     const root = useRef(null)
     const { data: session } = authClient.useSession()
-    const signedIn = Boolean(session?.user)
+    // "Abrir o app" para quem já entrou na conta ou já tem lançamentos neste aparelho.
+    const signedIn = Boolean(session?.user) || hasUserData()
     useShowcaseAnimation(root)
 
     return (

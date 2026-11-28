@@ -1,10 +1,8 @@
-import { Component, Suspense, lazy } from 'react'
+import { Component, Suspense, lazy, useEffect } from 'react'
 import App from './App'
-import { hasUserData } from './utils/backup'
 import { isOldSite } from './utils/address'
 import { readAuthLink } from './utils/authClient'
-import { isStandalone } from './utils/pwa'
-import { resolveScreen, useRoute } from './utils/route'
+import { legacyRedirect, navigate, resolveScreen, useRoute } from './utils/route'
 
 // Vitrine e tela de entrar baixam só quando abertas: quem usa o app no dia a dia não paga por elas (RNF-08).
 const Showcase = lazy(() => import('./components/showcase/Showcase'))
@@ -33,11 +31,14 @@ class LoadFallback extends Component {
 
 function Root() {
     const path = useRoute()
-    const screen = resolveScreen(path, {
-        returning: hasUserData() || isStandalone(),
-        oldSite: isOldSite(),
-        hasAuthLink: Boolean(readAuthLink())
-    })
+    const oldSite = isOldSite()
+    const redirect = oldSite ? null : legacyRedirect(path, { hasAuthLink: Boolean(readAuthLink()) })
+    const screen = resolveScreen(redirect || path, { oldSite })
+
+    // Troca o endereço antigo pelo novo mantendo a busca (?conta=..., ?tela=...).
+    useEffect(() => {
+        if (redirect) navigate(`${redirect}${window.location.search}`, { replace: true })
+    }, [redirect])
 
     if (screen === 'app') return <App />
     return (
