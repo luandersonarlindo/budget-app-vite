@@ -201,6 +201,23 @@ As fases A a C não dependem de servidor e atacam os problemas medidos nas simul
 | **D. Conta (servidor)** | antes: RNF-10, RNF-11, RNF-12; depois: RF-39, RF-40, RF-41, RF-42, RF-43, RF-31 | aprovado na S10, mas com as garantias como condição |
 | **E. Uso compartilhado e atualização dos documentos** | RF-44, depois RF-45, RF-46, RF-47, RF-48, RF-19, RF-49; por fim, atualizar `README.md`, `Gia do projeto.md`, a página "Sobre e privacidade" (`AboutPage.jsx`) e este documento (marcar cada requisito como feito, adiado ou descartado) | reprovado na S9 do jeito que o site é hoje, então a parte privada vem primeiro; a documentação precisa refletir o que foi entregue nas fases A a E |
 
+## Situação em 2026-11-28
+
+Fases A, B e C entregues na branch `docker-local`, sem servidor. As partes das fases D e E que dependem de conta ficaram adiadas por decisão do responsável: antes do servidor é preciso cumprir o RNF-10 (responsável pelos dados) e o RNF-11 (revisão de segurança externa).
+
+| Situação | Requisitos |
+|---|---|
+| **Feito** | RF-01, RF-02, RF-03, RF-04, RF-05, RF-06, RF-11, RF-12, RF-13, RF-14, RF-15, RF-19, RF-22, RF-23, RF-28, RF-29, RF-30, RF-32, RF-33, RF-34, RF-35, RF-36; RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06, RNF-08 (cerca de 293 KB compactados), RNF-09, RNF-14 |
+| **Parcial** | RF-10 (o campo pede para somar salário, bicos e benefícios, mas não separa as fontes); RF-49 (o resumo da semana vai em texto pelo WhatsApp; o link só de leitura depende de servidor); RNF-07 (avisos com `aria-live` e botões com nome; falta testar com TalkBack e VoiceOver); RNF-12 (aviso na página Sobre; o aviso no e-mail do código depende de servidor); RNF-15 (instalável como PWA; falta responsável formal e canal de suporte) |
+| **Adiado: depende de servidor** | RF-31, RF-39, RF-40, RF-41, RF-42, RF-43, RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51; RNF-10, RNF-11 |
+| **Adiado: falta material** | RF-20 (juntar arquivos reais exportados das maquininhas antes de construir o importador) |
+| **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 |
+
+Limites conhecidos do que foi entregue:
+- Sem HTTPS (por exemplo, aberto pelo IP da rede), o navegador desliga o modo sem internet, os avisos, a cópia com senha e o PIN. No endereço publicado (GitHub Pages) tudo funciona.
+- Com o site fechado, os avisos só chegam no Chrome do Android com o site instalado, cerca de uma vez por dia (Periodic Background Sync). Nos outros casos, aparecem ao abrir o site; o lembrete na agenda (RF-29) cobre o resto.
+- O PIN impede abrir o site no aparelho, mas não criptografa os dados guardados no navegador.
+
 ## O que validar com pessoas reais
 
 1. **Primeiro uso:** 5 pessoas acima de 60 anos e 5 que leem pouco tentam lançar um gasto sozinhas, antes e depois da fase A. Na S8, nenhum dos 4 idosos conseguiu.

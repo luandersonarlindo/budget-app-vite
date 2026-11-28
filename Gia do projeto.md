@@ -20,6 +20,7 @@ Arquivo principal da aplicação: [src/App.jsx](src/App.jsx)
 - **shadcn/ui + Radix UI**: componentes visuais reutilizáveis (Button, Card, Select, ButtonGroup, DropdownMenu, Progress, etc).
 - **Recharts**: biblioteca de gráficos (AreaChart, ComposedChart, PieChart).
 - **localStorage**: salva dados no navegador (sem backend).
+- **Service worker, IndexedDB, Web Crypto e Web Speech**: APIs do próprio navegador para funcionar sem internet, avisar, criptografar a cópia e usar a voz (ver seção 9.1).
 
 Arquivos importantes:
 - Configuração do Vite: [vite.config.js](vite.config.js)
@@ -207,10 +208,24 @@ Todos os gráficos usam gradiente e estilo consistente com o tema da aplicação
 ## 9) Pontos didáticos para quem está começando em React
 
 - **Separar UI de lógica**: UI em componentes, lógica em hooks.
-- **IDs estáveis**: sempre use `crypto.randomUUID()` ao criar entidades — nunca referencie por índice de array.
+- **IDs estáveis**: sempre crie IDs com `newId()` ([src/utils/id.js](src/utils/id.js)) e nunca referencie por índice de array. Não use `crypto.randomUUID()` direto: ele não existe em página sem HTTPS (por exemplo, aberta pelo IP da rede no celular) e quebrava a criação do mês.
 - **Imutabilidade**: atualize arrays/objetos com `map`, `filter`, `...spread` — nunca mutação direta.
 - **Utilitários puros**: funções sem efeito colateral ficam em `utils/` e são fáceis de testar.
 - **Consistência**: um único `getProgressColor` serve dois componentes — evita divergência.
+
+---
+
+## 9.1) O que entrou depois (fases A a C) e o que dá para aprender
+
+As novidades vieram das simulações de usuários ([docs/requisitos.md](docs/requisitos.md)). A lista de arquivos de `src/utils` com o papel de cada um está no [README](README.md#estrutura).
+
+- **Atualizar estado a partir do anterior.** No "Fechar o dia", três vendas eram criadas chamando `addIncome` três vezes; só a última ficava, porque cada chamada partia da mesma lista antiga. A correção foi `addIncomes`, que usa `setPeriods((current) => ...)` e grava tudo de uma vez ([useBusiness.js](src/hooks/useBusiness.js)).
+- **Funções puras fáceis de testar.** As regras novas ficam em `utils/` sem React: parcelas ([installments.js](src/utils/installments.js)), acerto entre duas pessoas ([split.js](src/utils/split.js)), DAS ([das.js](src/utils/das.js)), frase longa do negócio ([quickEntry.js](src/utils/quickEntry.js)).
+- **Service worker** ([public/sw.js](public/sw.js)): um script que o navegador roda à parte da página. Ele guarda a página e os arquivos do build no cache para o site abrir sem internet, e mostra os avisos. Uma lição prática: o servidor mandava `Vary: Origin`, e sem `ignoreVary` o arquivo guardado não era encontrado e a tela ficava branca sem internet.
+- **IndexedDB**: o service worker não enxerga o `localStorage`, então a página grava a lista de avisos no IndexedDB ([alerts.js](src/utils/alerts.js)) para ele ler.
+- **Web Crypto**: a cópia com senha usa AES-GCM com chave tirada da senha por PBKDF2 ([backupCrypto.js](src/utils/backupCrypto.js)); o PIN guarda só o hash ([pin.js](src/utils/pin.js)).
+- **Voz**: o microfone usa `SpeechRecognition` ([MicButton.jsx](src/components/MicButton.jsx)) e o botão "Ouvir" usa `speechSynthesis` ([speech.js](src/utils/speech.js)), os dois sem internet extra nem biblioteca.
+- **Página segura (HTTPS).** Service worker, avisos, `crypto.subtle` e instalação só existem em HTTPS ou `localhost`. O app confere `window.isSecureContext` e explica o motivo quando o recurso não está disponível, em vez de falhar calado.
 
 ---
 

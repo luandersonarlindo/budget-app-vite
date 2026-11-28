@@ -1,259 +1,139 @@
 # Budget App (React + Vite)
 
-Aplicação de controle financeiro pessoal feita com **React**, com dois módulos principais: **Orçamentos** e **Negócio**.
+Controle de dinheiro de casa e de pequeno negócio (MEI), feito para quem nunca usou um app de finanças. É gratuito, não tem propaganda, não pede cadastro e **não envia nada para servidor**: os dados ficam só no navegador do aparelho.
 
-## Visão geral
+Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/>
 
-**Módulo Orçamentos:**
-1. Crie um orçamento com nome e valor total.
-2. Defina categorias (padrão ou personalizadas).
-3. Adicione despesas dentro das categorias.
-4. Acompanhe limite, gasto e saldo restante por categoria.
+## O que o app faz
 
-**Módulo Negócio:**
-1. Crie períodos (ex.: Jan-2025).
-2. Registre receitas e despesas por período.
-3. Visualize gráficos de evolução e Diagrama de Pareto.
-4. Acompanhe resultado líquido e margem por período.
+**Dinheiro de casa**
+- Primeira tela com uma pergunta só: "Quanto entra neste mês?", com microfone para falar o valor.
+- Lançamento rápido numa linha ("mercado 52,30"), digitado ou falado, e botão "Ouvir" que lê o lançamento e o saldo.
+- Tipos de gasto (Essencial, Reserva, Lazer, ou os seus), contas a pagar com vencimento e conta fixa que se repete.
+- Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.
+- Mês novo automático no primeiro acesso do mês, já com as contas fixas e as parcelas.
+- "Dividir as contas": quem pagou o quê e o acerto do mês entre duas pessoas ("Thaís deve R$ 80,00 a Rafael").
+- Importar extrato do banco (CSV).
 
-## Tecnologias utilizadas
+**Meu negócio**
+- Vendas e gastos por período, frase longa no lançamento rápido ("vendi 3 marmitas de 18 pra Joana fiado").
+- "Fechar o dia" por dinheiro, Pix e cartão, ou o total da semana depois de dias sem anotar.
+- Fiado ("Quem me deve") com cobrança pelo WhatsApp.
+- Painel do DAS (dia 20), com aviso de atraso e "Já paguei".
+- Produto e custo em cada venda, com "Lucro por produto".
+- Relatório do ano para a declaração do MEI (DASN-SIMEI).
+- Gráficos de evolução e Pareto ("de onde vem / para onde vai mais dinheiro").
 
-- **React 19**: construção da interface por componentes.
-- **Vite 7**: ambiente de desenvolvimento e build.
-- **Tailwind CSS v4**: utilitários de estilo.
-- **shadcn/ui + Radix UI**: componentes de UI reutilizáveis (Button, Card, Select, ButtonGroup, DropdownMenu, Progress, AlertDialog, etc).
-- **Recharts**: gráficos (AreaChart, ComposedChart, PieChart).
-- **localStorage**: persistência dos dados no navegador.
+**Nos dois**
+- Funciona sem internet depois do primeiro acesso e pode ser instalado na tela inicial (PWA).
+- Avisos no celular (conta vencendo, DAS, fiado) e lembretes na agenda (.ics).
+- Resumo da semana para mandar no WhatsApp.
+- Cópia de tudo num arquivo, com senha opcional (AES-GCM), e "Restaurar cópia" que junta lançamento por lançamento.
+- PIN opcional para abrir o site e botão "Sair rápido", para celular dividido.
+- Letra grande (4 tamanhos), "Tela escura" com nome, botões com texto e contraste WCAG AA.
 
-Arquivos de configuração relevantes:
+O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisitos.md) (seção "Situação").
 
-- `package.json`
-- `vite.config.js`
-- `components.json`
-- `src/index.css`
+## Tecnologias
 
-## Como executar o projeto
+- **React 19** e **Vite 7**.
+- **Tailwind CSS v4** com **shadcn/ui + Radix UI**.
+- **Recharts** para os gráficos.
+- **localStorage** para os dados; **IndexedDB** só para a lista de avisos que o service worker lê.
+- APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento e leitura em voz alta), Web Share.
 
-Pré-requisito: Node.js instalado.
+## Como executar
+
+Pré-requisito: Node.js 20 ou mais novo.
 
 ```bash
 npm install
-npm run dev
+npm run dev          # http://localhost:5173
 ```
 
-Para build de produção:
+Com Docker (branch `docker-local`):
+
+```bash
+docker compose up    # http://localhost:5173, com a pasta montada no container
+```
+
+Build de produção:
 
 ```bash
 npm run build
-npm run preview
+npx vite preview --base /budget-app-vite/   # o build usa a base /budget-app-vite/ do GitHub Pages
 ```
 
-Lint do projeto:
+Lint: `npm run lint`.
 
-```bash
-npm run lint
-```
+### HTTPS e o celular
 
-## Estrutura do projeto
+Pelo IP da rede (`http://192.168...:5173`), o navegador não considera a página segura e desliga o service worker, os avisos, a instalação, a cópia com senha e o PIN. O resto do app funciona. Para testar esses recursos no celular, use o endereço publicado em HTTPS.
+
+## Estrutura
 
 ```text
+public/
+  sw.js                  service worker escrito à mão: cache para uso sem internet e avisos
+  manifest.webmanifest   nome, cores e ícones do app instalado
+  icons/
 src/
-  App.jsx
-  main.jsx
+  main.jsx               entrada: tema, letra, service worker, avisos
+  App.jsx                menu lateral, PIN e banners
   components/
-    BudgetModule.jsx
-    BusinessModule.jsx
-    BudgetList.jsx
-    BudgetForm.jsx
-    ExpenseForm.jsx
-    ExpenseList.jsx
-    CategoryForm.jsx
-    IncomeList.jsx
-    ExpenseListBusiness.jsx
-    PeriodList.jsx
-    PeriodCharts.jsx
-    PeriodSummary.jsx
-    ParetoChart.jsx
-    EmptyState.jsx
-    ThemeToggle.jsx
-    budget/
-      BudgetListView.jsx
-      BudgetDetailView.jsx
-      CategoryManagerView.jsx
-    forms/
-      PeriodForm.jsx
-      IncomeForm.jsx
-      ExpenseFormBusiness.jsx
-    ui/
-      button.tsx
-      card.tsx
-      select.tsx
-      progress.tsx
-      button-group.tsx
-      dropdown-menu.tsx
-      alert-dialog.tsx
-      confirm-dialog.jsx
-      copy-dialog.jsx
-      ...
+    BudgetModule.jsx     telas do dinheiro de casa
+    BusinessModule.jsx   telas do negócio
+    budget/              mês: primeira tela, contas a pagar, parcelas, divisão, lembretes, extrato
+    forms/               formulários do negócio
+    ui/                  componentes shadcn
+    ...                  lançamento rápido, microfone, fiado, DAS, fechar o dia, lucro por produto,
+                         cópia, PIN, avisos, instalação
   hooks/
-    useBudgets.js
-    useCategories.js
-    useBusiness.js
-  utils/
-    formatters.js
-    exportImport.js
-    progressColor.js
+    useBudgets.js        meses, tipos de gasto e gastos; mês novo automático
+    useBusiness.js       períodos, vendas e gastos do negócio
+    useCategories.js     tipos de gasto disponíveis
+  utils/                 funções puras, uma por assunto
+docs/
+  requisitos.md          levantamento de requisitos e situação de cada um
+  simulacoes/            as 10 simulações de usuários que deram origem aos requisitos
+  acessibilidade/        teste de contraste
 ```
 
-### O papel de cada parte
+Alguns arquivos de `src/utils` que valem conhecer:
 
-- `App.jsx`: roteamento entre módulos via sidebar.
-- `BudgetModule.jsx`: orquestra todas as telas do módulo de orçamentos.
-- `BusinessModule.jsx`: orquestra todas as telas do módulo de negócio.
-- `components/budget/`: views específicas de orçamento (lista, detalhe, categorias).
-- `components/forms/`: formulários do módulo de negócio.
-- `hooks/`: regras de negócio e persistência.
-- `utils/formatters.js`: formatação e parsing de moeda.
-- `utils/exportImport.js`: exportação (JSON/CSV) e importação (JSON).
-- `utils/progressColor.js`: cor dinâmica das barras de progresso.
+| Arquivo | Para quê |
+|---|---|
+| `quickEntry.js` | entende "mercado 52,30" e "vendi 3 marmitas de 18 pra Joana fiado" |
+| `installments.js` | parcelas: passar para o mês seguinte e saldo devedor |
+| `autoMonth.js` | cria o mês novo com contas fixas e parcelas |
+| `split.js` | acerto do mês entre duas pessoas |
+| `alerts.js` | monta os avisos e grava no IndexedDB para o service worker |
+| `das.js`, `closeDay.js`, `products.js`, `receivables.js` | regras do negócio |
+| `backup.js`, `backupCrypto.js`, `importMerge.js` | cópia, senha e junção de cópias |
+| `pin.js` | PIN (só o hash PBKDF2 fica salvo) e "Sair rápido" |
+| `pwa.js` | registro do service worker e convite de instalação |
+| `speech.js` | leitura em voz alta, com valores falados por extenso |
+| `id.js` | IDs que funcionam mesmo sem HTTPS |
 
-## Arquitetura e organização
+## Dados guardados no navegador
 
-O projeto separa responsabilidades em camadas:
+| Chave (`localStorage`) | Conteúdo |
+|---|---|
+| `budgets` | meses, com tipos de gasto, gastos, parcelas, divisão e quem pagou |
+| `categories` | tipos de gasto disponíveis |
+| `businessPeriods` | períodos do negócio, com vendas (fiado, produto, custo) e gastos |
+| `dasPaid` | meses em que o DAS foi marcado como pago |
+| `pinLock` | sal e hash do PIN (nunca o PIN) |
+| `theme`, `fontSize`, `activeModule` | preferências de tela |
+| `lastBackupAt`, `autoMonthDone`, `alertsEnabled` e avisos dispensados | controle interno |
 
-1. **UI (Componentes)**: exibe e coleta dados.
-2. **Lógica (Hooks)**: altera dados de orçamento/categoria/despesa/período.
-3. **Persistência**: hooks salvam no `localStorage` via `useEffect`.
-4. **Utilitários**: funções puras sem efeitos colaterais.
+O IndexedDB `budget-app-alerts` guarda a lista de avisos e quais já foram mostrados. Nada disso sai do aparelho, a não ser no arquivo de cópia que a própria pessoa salva.
 
-## Conceitos de React aplicados
+## Testes
 
-### 1) `useState`
+Não há suíte automatizada no projeto (`npm test` não existe e `src/App.test.js` é um modelo antigo do Create React App). As regras novas foram conferidas com scripts de verificação durante o desenvolvimento e no navegador. Escrever testes unitários para `src/utils` continua sendo o próximo passo mais útil.
 
-Controla tela atual, item em edição, mensagens de erro, itens pendentes de confirmação.
+## Observações
 
-```jsx
-const [tela, setTela] = useState('lista')
-```
-
-### 2) `useEffect`
-
-Sincroniza estado com `localStorage` sempre que os dados mudam.
-
-```jsx
-useEffect(() => {
-  localStorage.setItem('budgets', JSON.stringify(budgets))
-}, [budgets])
-```
-
-### 3) `useMemo`
-
-Evita recálculos desnecessários de valores derivados (totais, margens, dados de gráfico).
-
-```jsx
-const totals = useMemo(() => computeTotals(selectedPeriod), [selectedPeriod])
-```
-
-### 4) Props
-
-Dados e funções descem do pai para os filhos via props (`onSave`, `onDelete`, `onEdit`, `onCopy`, etc).
-
-### 5) Imutabilidade
-
-Atualizações usam `map`, `filter` e spread (`...`) — nunca mutação direta.
-
-## Regras de negócio implementadas
-
-### Orçamentos
-
-- criar, editar, copiar e remover orçamento (com confirmação).
-- barra de progresso com cor dinâmica por percentual gasto.
-- total de despesas e percentual gasto exibidos no card.
-
-### Categorias
-
-- categorias padrão: `Essencial` (50%), `Reserva` (20%), `Lazer` (30%). Nomes antigos salvos no navegador são renomeados ao carregar (`src/utils/defaultCategories.js`).
-- página "Sobre e privacidade" (`AboutPage.jsx`): autor, onde ficam os dados, contato.
-- criar e editar categorias personalizadas.
-- impedir remoção de categoria em uso por orçamentos.
-
-### Despesas (Orçamentos)
-
-- criar, editar, remover (com confirmação), mover entre categorias, mover + editar em uma operação.
-- status: `pendente`, `pago`, `cancelado`.
-
-### Negócio (Períodos)
-
-- criar, editar, copiar e remover períodos.
-- registrar receitas e despesas por período.
-- cálculo de resultado líquido e margem.
-- gráficos: Receitas vs Despesas (AreaChart), Evolução do resultado (AreaChart), Diagrama de Pareto.
-- filtro de período nos gráficos: Todos / Últimos 3 meses / Último mês.
-
-## Exportar e Importar dados
-
-Disponível nos dois módulos via dropdown **Exportar / Importar**:
-
-- **Exportar JSON**: backup completo dos dados (importável de volta).
-- **Exportar CSV**: planilha para abrir no Excel/Sheets.
-- **Importar JSON**: mescla com os dados existentes, gerando novos IDs para evitar colisão.
-
-Funções em `src/utils/exportImport.js`:
-- `exportJSON(data, filename)`
-- `exportCSVBudgets(budgets, filename)`
-- `exportCSVBusiness(periods, filename)`
-- `importJSON(file)` → retorna `Promise`
-
-## Formatação monetária
-
-No arquivo `src/utils/formatters.js`:
-
-- `formatCurrency(value)`: formata para `pt-BR` (R$).
-- `maskCurrency(value)`: aplica máscara enquanto digita.
-- `parseUserValue(valueStr)`: converte texto em número para salvar.
-
-## Persistência de dados
-
-Chaves no `localStorage`:
-
-- `budgets`: orçamentos com categorias e despesas.
-- `categories`: categorias disponíveis.
-- `businessPeriods`: períodos com receitas e despesas.
-
-Ao recarregar a página, o app recupera os dados automaticamente.
-
-## Barras de progresso
-
-A cor da barra é calculada por `src/utils/progressColor.js`, compartilhado entre `BudgetList` e `ExpenseList`:
-
-```js
-export function getProgressColor(percentual) {
-  if (percentual >= 90) return '[&>div]:bg-red-500'
-  if (percentual >= 70) return '[&>div]:bg-yellow-500'
-  return '[&>div]:bg-emerald-500'
-}
-```
-
-## Observações importantes
-
-- Entrada da aplicação: `src/main.jsx`.
-- `src/index.js` existe mas não é usado (padrão antigo do CRA).
-- `src/App.test.js` está com template antigo e não representa o comportamento atual.
-- O script `test` não está definido no `package.json`.
-
-## O que aprender com este projeto
-
-1. como dividir tela em componentes e módulos.
-2. como usar `useState`, `useEffect` e `useMemo` em caso real.
-3. como organizar regras de negócio em hooks customizados.
-4. como tratar formulários, validações e fluxos de navegação.
-5. como persistir dados com `localStorage`.
-6. como exportar e importar dados (JSON/CSV) no browser.
-7. como usar componentes avançados do shadcn/ui (ButtonGroup, DropdownMenu).
-
-## Próximos passos (sugestões)
-
-- adicionar testes unitários para hooks e funções utilitárias.
-- criar filtros e busca de despesas.
-- extrair tipos para TypeScript.
-- adicionar autenticação e backend no futuro.
+- `src/index.js` existe, mas não é usado (padrão antigo do CRA).
+- O `npm run lint` acusa 6 erros antigos em arquivos que não foram mexidos nas últimas fases.
