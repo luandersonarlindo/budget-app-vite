@@ -156,7 +156,7 @@ export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
     const intro = (
         <CardDescription>
             Entre com o Google ou com e-mail e senha. Não pedimos CPF nem dados do banco.
-            Em breve, a conta vai guardar uma cópia automática e mostrar o mesmo conteúdo no celular e no computador.
+            Com a conta, você pode ligar a cópia automática e ver o mesmo conteúdo no celular e no computador.
         </CardDescription>
     )
 

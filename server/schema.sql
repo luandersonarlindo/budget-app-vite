@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS key_wrap (
   last_used_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS key_wrap_user ON key_wrap (user_id);
+-- Códigos temporários (ligar outro aparelho) vencem; o de recuperação não (expires_at nulo).
+ALTER TABLE key_wrap ADD COLUMN IF NOT EXISTS expires_at timestamptz;
 
 -- Quando a tabela de usuários do Better Auth existir (etapa 4), liga as tabelas a ela:
 -- apagar a conta apaga o cofre e as chaves junto (RF-41).

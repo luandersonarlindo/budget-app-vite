@@ -1,7 +1,8 @@
 // API do Budget App (Hono). Roda igual na Vercel (api/index.js) e no Docker local (server/dev.js).
 import { Hono } from 'hono'
 import { query } from './db.js'
-import { putVaultSchema } from './schemas.js'
+import { addKeySchema, putVaultSchema } from './schemas.js'
+import { addKey, deleteKey, listKeys, markKeyUsed } from './keys.js'
 import { getVault, putVault } from './vault.js'
 import { getAuth, getUserIdFromRequest, googleEnabled } from './auth.js'
 import { checkSmtp } from './mail.js'
@@ -74,6 +75,27 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
             return c.json({ error: 'Outro aparelho salvou antes.', current: current && { version: current.version, iv: current.iv, ciphertext: current.ciphertext } }, 409)
         }
         return c.json({ version: result.version })
+    })
+
+    // Chaves embrulhadas (código de recuperação e códigos temporários de outro aparelho).
+    app.get('/keys', requireUser, async (c) => c.json({ keys: await listKeys(c.get('userId')) }))
+
+    app.post('/keys', requireUser, async (c) => {
+        const parsed = addKeySchema.safeParse(await c.req.json().catch(() => null))
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        const result = await addKey(c.get('userId'), parsed.data)
+        if (!result.ok) return c.json({ error: 'Já existem códigos ativos demais. Espere eles vencerem (15 minutos).' }, 429)
+        return c.json({ id: result.id }, 201)
+    })
+
+    app.post('/keys/:id/used', requireUser, async (c) => {
+        await markKeyUsed(c.get('userId'), c.req.param('id'))
+        return c.body(null, 204)
+    })
+
+    app.delete('/keys/:id', requireUser, async (c) => {
+        const removed = await deleteKey(c.get('userId'), c.req.param('id'))
+        return removed ? c.body(null, 204) : c.json({ error: 'Código não encontrado.' }, 404)
     })
 
     app.notFound((c) => c.json({ error: 'Rota não encontrada.' }, 404))

@@ -152,7 +152,23 @@ A conta é **opcional**: sem ela, o app funciona igual, só no aparelho. "Minha 
 - O mesmo envio serve para "Esqueci a senha", e é por ele que quem entrou com Google cria uma senha na mesma conta.
 - Um Google já verificado não se junta a uma conta local não verificada (proteção padrão do Better Auth).
 
-Os lançamentos ainda não sobem para a conta: a cópia automática, criptografada no aparelho, é a etapa 5 do plano.
+
+#### Cópia automática (cofre criptografado)
+
+Em "Minha conta > Cópia automática na conta":
+- **Ligar**: o aparelho cria uma chave (AES-GCM 256) e um **código de recuperação** de 32 caracteres, mostrado uma vez só.
+- **Sincronizar**: a cada mudança, a cópia sobe trancada com essa chave. O servidor guarda só o pacote cifrado (`vault`) e a chave embrulhada pelo código (`key_wrap`, PBKDF2-SHA-256). Ninguém no servidor consegue abrir.
+- **Aparelho novo**: entra na conta e destrava com o código de recuperação, ou com um **código temporário** mostrado num aparelho já ligado ("Ligar outro aparelho": vale 15 minutos e funciona uma vez).
+
+Regra para os apagados não voltarem (`src/utils/sync.js`):
+
+| Situação | O que acontece |
+|---|---|
+| Mudou só aqui | envia a versão daqui |
+| Mudou só na conta | substitui a daqui |
+| Mudou nos dois | junta lançamento por lançamento; só nesse caso um apagado pode voltar |
+
+Os dados do aparelho ficam marcados com a conta dona (`dataOwner`): outra conta no mesmo aparelho não sincroniza nem mistura nada. Sem o código de recuperação e sem nenhum aparelho ligado, a cópia não tem como ser aberta.
 
 #### Variáveis de ambiente na Vercel
 

@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { authClient, authErrorMessage } from '../utils/authClient'
 import { navigate } from '../utils/route'
 import { forgetSession } from '../utils/sessionCache'
+import VaultCard from './auth/VaultCard'
 
 // "Minha conta" dentro do app. Entrar e criar conta ficam na tela /entrar (LoginPage).
 function AccountPage({ link, onLinkHandled }) {
@@ -65,8 +66,7 @@ function AccountPage({ link, onLinkHandled }) {
                         Você entrou na sua conta.
                     </p>
                     <p className="text-muted-foreground">
-                        Seus lançamentos continuam só neste aparelho por enquanto. A cópia automática, criptografada no aparelho
-                        antes de subir, chega na próxima versão. Sem internet, o app abre normalmente para quem já entrou aqui.
+                        Sem internet, o app abre normalmente para quem já entrou neste aparelho.
                     </p>
                     <Button variant="outline" onClick={async () => { await authClient.signOut(); forgetSession(); refetch(); navigate('/') }}>
                         <LogOut className="h-4 w-4" />
@@ -74,6 +74,7 @@ function AccountPage({ link, onLinkHandled }) {
                     </Button>
                 </CardContent>
             </Card>
+            <VaultCard userId={session.user.id} />
         </div>
     )
 }

@@ -36,15 +36,21 @@ function AboutPage() {
                 <CardContent className="space-y-2 text-sm">
                     <p>
                         Para entrar, pedimos só o e-mail (ou a conta Google). Não pedimos CPF nem dados do banco.
-                        Tudo o que você lança fica guardado <strong>só neste navegador, neste aparelho</strong>.
-                        Nada é enviado para nenhum servidor.
+                        Tudo o que você lança fica guardado <strong>neste aparelho</strong>. O servidor guarda só o seu
+                        nome, e-mail e a sessão de entrada.
+                    </p>
+                    <p>
+                        Se você ligar a <strong>cópia automática</strong> (em "Minha conta"), seus lançamentos sobem
+                        <strong> trancados no seu aparelho</strong>, com uma chave que só os seus aparelhos e o seu código de
+                        recuperação abrem. Nem quem cuida do servidor consegue ler. Se perder todos os aparelhos e o código, a
+                        cópia não tem como ser aberta.
                     </p>
                     <p>
                         Depois de aberto uma vez, o site funciona sem internet. Se você ligar os avisos, eles são
                         montados no próprio celular, também sem enviar nada.
                     </p>
                     <p>
-                        Por isso, se você limpar os dados do navegador, usar aba anônima ou trocar de
+                        Sem a cópia automática, se você limpar os dados do navegador, usar aba anônima ou trocar de
                         celular, os lançamentos somem. Para não perder, salve uma cópia de tudo e guarde o
                         arquivo (no celular dá para mandar direto para o seu WhatsApp ou Drive). Em outro
                         aparelho, use "Restaurar cópia" para trazer tudo de volta.

@@ -48,9 +48,11 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
     })
     beforeEach(async () => {
         await query('DELETE FROM vault WHERE user_id = ANY($1)', [users])
+        await query('DELETE FROM key_wrap WHERE user_id = ANY($1)', [users])
     })
     afterAll(async () => {
         await query('DELETE FROM vault WHERE user_id = ANY($1)', [users])
+        await query('DELETE FROM key_wrap WHERE user_id = ANY($1)', [users])
         if ((await query(`SELECT to_regclass('public."user"') AS t`)).rows[0].t) await query('DELETE FROM "user" WHERE id = ANY($1)', [users])
         await closePool()
     })
@@ -89,5 +91,36 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
             expect((await app.request('/api/vault', as('teste-ana', json(body)))).status).toBe(400)
         }
         expect((await app.request('/api/vault', as('teste-ana', { method: 'PUT', body: 'lixo' }))).status).toBe(400)
+    })
+
+    const post = (body) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const wrap = (kind, label = 'Código') => ({ kind, label, salt: 'A'.repeat(24), wrappedKey: 'B'.repeat(80) })
+
+    it('guarda um código de recuperação por pessoa (o novo substitui o antigo)', async () => {
+        expect((await app.request('/api/keys', as('teste-ana', post(wrap('recovery'))))).status).toBe(201)
+        expect((await app.request('/api/keys', as('teste-ana', post(wrap('recovery', 'Novo'))))).status).toBe(201)
+        const { keys } = await (await app.request('/api/keys', as('teste-ana'))).json()
+        expect(keys.map((k) => [k.kind, k.label, k.expiresAt])).toEqual([['recovery', 'Novo', null]])
+    })
+
+    it('códigos de outro aparelho vencem e têm limite', async () => {
+        for (let i = 0; i < 3; i += 1) expect((await app.request('/api/keys', as('teste-ana', post(wrap('device'))))).status).toBe(201)
+        expect((await app.request('/api/keys', as('teste-ana', post(wrap('device'))))).status).toBe(429)
+        const { keys } = await (await app.request('/api/keys', as('teste-ana'))).json()
+        expect(keys.every((k) => k.kind === 'device' && new Date(k.expiresAt) > new Date())).toBe(true)
+        await query("UPDATE key_wrap SET expires_at = now() - interval '1 minute' WHERE user_id = 'teste-ana'")
+        expect((await (await app.request('/api/keys', as('teste-ana'))).json()).keys).toEqual([])
+    })
+
+    it('cada pessoa só vê e apaga as próprias chaves', async () => {
+        const { id } = await (await app.request('/api/keys', as('teste-ana', post(wrap('recovery'))))).json()
+        expect((await (await app.request('/api/keys', as('teste-bia'))).json()).keys).toEqual([])
+        expect((await app.request(`/api/keys/${id}`, as('teste-bia', { method: 'DELETE' }))).status).toBe(404)
+        expect((await app.request(`/api/keys/${id}`, as('teste-ana', { method: 'DELETE' }))).status).toBe(204)
+    })
+
+    it('recusa embrulho fora do formato', async () => {
+        expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), kind: 'trusted' })))).status).toBe(400)
+        expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), wrappedKey: 'curto' })))).status).toBe(400)
     })
 })

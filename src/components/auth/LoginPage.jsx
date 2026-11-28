@@ -7,8 +7,8 @@ import { href, navigate } from '../../utils/route'
 
 const BENEFICIOS = [
     { icone: WifiOff, titulo: 'Funciona sem internet', texto: 'Depois de entrar uma vez, o app abre e anota mesmo sem sinal.' },
-    { icone: CloudUpload, titulo: 'Cópia automática (em breve)', texto: 'Com a conta, seus lançamentos vão ficar guardados também fora do celular.' },
-    { icone: Lock, titulo: 'Só você vai ler', texto: 'Quando a cópia chegar, os dados vão ser trancados no seu aparelho antes de sair dele.' },
+    { icone: CloudUpload, titulo: 'Cópia automática', texto: 'Ligue em "Minha conta": seus lançamentos ficam guardados também fora do celular.' },
+    { icone: Lock, titulo: 'Só você lê', texto: 'A cópia é trancada no seu aparelho antes de sair dele.' },
     { icone: Megaphone, titulo: 'Sem propaganda', texto: 'Grátis, sem anúncio e sem venda de dados.' }
 ]
 

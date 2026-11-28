@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { newId } from '../utils/id'
+import { onDataReplaced } from '../utils/dataEvents'
 
 function useBusiness() {
     const [periods, setPeriods] = useState(() => {
@@ -10,6 +11,11 @@ function useBusiness() {
     useEffect(() => {
         localStorage.setItem('businessPeriods', JSON.stringify(periods))
     }, [periods])
+
+    useEffect(() => onDataReplaced(() => {
+        const data = localStorage.getItem('businessPeriods')
+        setPeriods(data ? JSON.parse(data) : [])
+    }), [])
 
     function addPeriod(name) {
         const newPeriod = {

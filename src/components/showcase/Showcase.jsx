@@ -106,7 +106,7 @@ function Hero({ signedIn }) {
                         </span>
                     </div>
                     <p data-hero="texto" className="mt-4 text-sm text-muted-foreground">
-                        Em breve, a conta vai guardar uma cópia automática e mostrar o mesmo conteúdo no celular e no computador.
+                        Com a cópia automática ligada, o mesmo conteúdo aparece no celular e no computador.
                     </p>
                 </div>
 
@@ -190,7 +190,7 @@ const STEPS = [
     { icon: Wallet, title: 'Diga quanto entra', text: 'Salário, bicos e benefícios. O mês já vem com o nome certo.' },
     { icon: Mic, title: 'Anote os gastos', text: 'Falando ou digitando, na hora em que acontecem.' },
     { icon: Eye, title: 'Veja quanto sobra', text: 'Contas a pagar, parcelas e avisos antes de vencer.' },
-    { icon: ShieldCheck, title: 'Guarde uma cópia', text: 'Num arquivo, com senha se quiser. Em breve, a conta vai guardar sozinha.' }
+    { icon: ShieldCheck, title: 'Guarde uma cópia', text: 'Ligue a cópia automática na conta, ou salve num arquivo com senha.' }
 ]
 
 function HowItWorks() {
@@ -270,7 +270,7 @@ function ForWhom() {
 function Privacy() {
     const items = [
         { icon: ShieldCheck, text: 'Só pede e-mail ou Google para entrar. Sem CPF e sem dados do banco.' },
-        { icon: Lock, text: 'Seus lançamentos ficam no seu aparelho. Quando a cópia automática da conta chegar, eles vão sair trancados com uma chave que só o seu aparelho tem.' },
+        { icon: Lock, text: 'Seus lançamentos ficam no seu aparelho. Na cópia automática, eles saem trancados com uma chave que só os seus aparelhos têm: nem quem cuida do servidor consegue ler.' },
         { icon: Sparkles, text: 'Grátis, sem propaganda e sem venda de dados. O código é aberto no GitHub.' }
     ]
     return (

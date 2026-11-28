@@ -3,6 +3,7 @@ import { renameLegacyCategory } from '../utils/defaultCategories'
 import { planAutoMonth } from '../utils/autoMonth'
 import { addMonthsKey, budgetMonth } from '../utils/months'
 import { newId } from '../utils/id'
+import { onDataReplaced } from '../utils/dataEvents'
 import { carriesOver, carryExpense, normalizeInstallment } from '../utils/installments'
 
 // Contas fixas ou parcelas que continuam no mês seguinte (RF-15).
@@ -54,6 +55,12 @@ function useBudgets() {
         const normalized = normalizeBudgets(JSON.parse(data))
         localStorage.setItem('budgets', JSON.stringify(normalized))
     }, [])
+
+    // A sincronização trocou os dados do aparelho: relê.
+    useEffect(() => onDataReplaced(() => {
+        const data = localStorage.getItem('budgets')
+        setBudgets(data ? normalizeBudgets(JSON.parse(data)) : [])
+    }), [])
 
     const addBudget = (budget) => {
         setBudgets((prev) => [...prev, budget])

@@ -9,3 +9,10 @@ export const putVaultSchema = z.object({
     iv: base64.min(16).max(32),
     ciphertext: base64.min(1).max(Math.ceil(MAX_VAULT_BYTES * 4 / 3) + 4)
 }).strict()
+
+export const addKeySchema = z.object({
+    kind: z.enum(['recovery', 'device']),
+    label: z.string().trim().min(1).max(80),
+    salt: base64.min(16).max(64),
+    wrappedKey: base64.min(40).max(200)
+}).strict()
