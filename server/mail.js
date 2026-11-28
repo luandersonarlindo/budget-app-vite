@@ -129,7 +129,7 @@ export const emails = {
         to: user.email,
         subject: 'Boas-vindas ao Budget App',
         name: user.name,
-        intro: 'Sua conta está pronta. Ela é opcional: o app continua funcionando no aparelho, mesmo sem internet.',
+        intro: 'Sua conta está pronta. Depois de entrar uma vez, o app abre e anota mesmo sem internet.',
         outro: 'Seus lançamentos continuam guardados primeiro no seu aparelho.'
     })
 }

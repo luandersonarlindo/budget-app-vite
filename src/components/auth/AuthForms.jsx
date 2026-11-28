@@ -45,7 +45,10 @@ function GoogleButton({ label }) {
 export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
     const onOpenAbout = onOpenPrivacy
     const refetch = onSignedIn
-    const [view, setView] = useState(link?.resetToken ? 'nova-senha' : 'entrar')
+    const [view, setView] = useState(() => {
+        if (link?.resetToken) return 'nova-senha'
+        return new URLSearchParams(window.location.search).get('modo') === 'criar' ? 'criar' : 'entrar'
+    })
     const [google, setGoogle] = useState(false)
     const [message, setMessage] = useState(() => {
         if (link?.verified) return { ok: true, text: 'E-mail confirmado. Sua conta está pronta.' }
@@ -152,8 +155,8 @@ export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
 
     const intro = (
         <CardDescription>
-            A conta é opcional. Sem ela, tudo continua funcionando e fica só neste aparelho.
-            Com ela, em breve: cópia automática e o mesmo conteúdo no celular e no computador.
+            Entre com o Google ou com e-mail e senha. Não pedimos CPF nem dados do banco.
+            Em breve, a conta vai guardar uma cópia automática e mostrar o mesmo conteúdo no celular e no computador.
         </CardDescription>
     )
 

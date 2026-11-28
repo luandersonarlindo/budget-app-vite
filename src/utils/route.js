@@ -1,7 +1,7 @@
 // Endereços do site, sem biblioteca de rotas (o app em si continua trocando de tela por estado):
 //   /           a vitrine (sempre)
 //   /entrar     entrar, criar conta, esqueci a senha, nova senha
-//   /dashboard  o app (a conta é opcional: sem ela, os dados ficam só no aparelho)
+//   /dashboard  o app (exige login; ver components/auth/AuthGate.jsx)
 //   /app e /conheca são endereços antigos: viram /dashboard e / (ver legacyRedirect).
 // Tudo relativo ao BASE_URL (no GitHub Pages é /budget-app-vite/).
 import { useEffect, useState } from 'react'

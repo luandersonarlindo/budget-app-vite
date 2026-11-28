@@ -94,21 +94,19 @@ function Hero({ signedIn }) {
                         ))}
                     </h1>
                     <p data-hero="texto" className="mt-5 max-w-xl text-lg text-muted-foreground text-pretty">
-                        Anote um gasto em segundos, falando ou digitando. Sem cadastro, sem CPF e funciona até sem internet.
+                        Anote um gasto em segundos, falando ou digitando. Só pede e-mail ou Google, sem CPF, e funciona até sem internet.
                         Seus lançamentos ficam no seu celular.
                     </p>
                     <div className="mt-8 flex flex-wrap items-center gap-3">
                         <span data-hero="botao">
-                            <LinkButton path="/dashboard" size="lg">Começar agora, é grátis<ArrowRight className="h-4 w-4" /></LinkButton>
+                            <LinkButton path={signedIn ? '/dashboard' : '/entrar?modo=criar'} size="lg">{signedIn ? 'Abrir o app' : 'Criar conta grátis'}<ArrowRight className="h-4 w-4" /></LinkButton>
                         </span>
                         <span data-hero="botao">
-                            {signedIn
-                                ? <LinkButton path="/dashboard" size="lg" variant="outline">Abrir o app</LinkButton>
-                                : <LinkButton path="/entrar" size="lg" variant="outline">Entrar na minha conta</LinkButton>}
+                            {!signedIn && <LinkButton path="/entrar" size="lg" variant="outline">Já tenho conta</LinkButton>}
                         </span>
                     </div>
                     <p data-hero="texto" className="mt-4 text-sm text-muted-foreground">
-                        A conta é opcional. Em breve, ela vai guardar uma cópia automática e mostrar o mesmo conteúdo no celular e no computador.
+                        Em breve, a conta vai guardar uma cópia automática e mostrar o mesmo conteúdo no celular e no computador.
                     </p>
                 </div>
 
@@ -192,7 +190,7 @@ const STEPS = [
     { icon: Wallet, title: 'Diga quanto entra', text: 'Salário, bicos e benefícios. O mês já vem com o nome certo.' },
     { icon: Mic, title: 'Anote os gastos', text: 'Falando ou digitando, na hora em que acontecem.' },
     { icon: Eye, title: 'Veja quanto sobra', text: 'Contas a pagar, parcelas e avisos antes de vencer.' },
-    { icon: ShieldCheck, title: 'Guarde uma cópia', text: 'Num arquivo, com senha se quiser. Em breve, a conta opcional vai guardar sozinha.' }
+    { icon: ShieldCheck, title: 'Guarde uma cópia', text: 'Num arquivo, com senha se quiser. Em breve, a conta vai guardar sozinha.' }
 ]
 
 function HowItWorks() {
@@ -224,7 +222,7 @@ function HowItWorks() {
 
 // Números do próprio app (não são estatísticas de uso): o que cada pessoa encontra ao abrir.
 const NUMBERS = [
-    { value: 0, label: 'cadastros obrigatórios' },
+    { value: 0, label: 'propagandas' },
     { value: 2, label: 'partes: casa e negócio' },
     { value: 3, label: 'formas no "Fechar o dia": dinheiro, Pix e cartão' },
     { value: 4, label: 'tamanhos de letra' }
@@ -271,7 +269,7 @@ function ForWhom() {
 
 function Privacy() {
     const items = [
-        { icon: ShieldCheck, text: 'Sem cadastro, sem CPF e sem dados do banco. A conta é opcional.' },
+        { icon: ShieldCheck, text: 'Só pede e-mail ou Google para entrar. Sem CPF e sem dados do banco.' },
         { icon: Lock, text: 'Seus lançamentos ficam no seu aparelho. Quando a cópia automática da conta chegar, eles vão sair trancados com uma chave que só o seu aparelho tem.' },
         { icon: Sparkles, text: 'Grátis, sem propaganda e sem venda de dados. O código é aberto no GitHub.' }
     ]
@@ -341,14 +339,14 @@ function FinalCall({ signedIn }) {
                 <h2 className="mt-4 text-3xl font-semibold tracking-tight text-balance md:text-4xl">
                     Comece pelo quanto entra neste mês
                 </h2>
-                <p className="mx-auto mt-3 max-w-xl text-pretty">Leva menos de um minuto e não pede nada além disso.</p>
+                <p className="mx-auto mt-3 max-w-xl text-pretty">Crie a conta com o Google ou com e-mail e diga quanto entra. Leva poucos minutos.</p>
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
                     <Button asChild size="lg" variant="secondary">
-                        <a href={href('/dashboard')} onClick={go('/dashboard')}>Começar agora<ArrowRight className="h-4 w-4" /></a>
+                        <a href={href(signedIn ? '/dashboard' : '/entrar?modo=criar')} onClick={go(signedIn ? '/dashboard' : '/entrar?modo=criar')}>{signedIn ? 'Abrir o app' : 'Criar conta grátis'}<ArrowRight className="h-4 w-4" /></a>
                     </Button>
                     {!signedIn && (
                         <Button asChild size="lg" variant="outline" className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                            <a href={href('/entrar')} onClick={go('/entrar')}>Entrar na minha conta</a>
+                            <a href={href('/entrar')} onClick={go('/entrar')}>Já tenho conta</a>
                         </Button>
                     )}
                 </div>

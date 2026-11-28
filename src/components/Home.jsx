@@ -26,7 +26,7 @@ function Home({ onChoose }) {
         <div className="max-w-3xl space-y-4">
             <div>
                 <h2 className="text-2xl font-bold">O que você quer anotar?</h2>
-                <p className="text-muted-foreground">Não pede cadastro nem CPF. Tudo fica guardado só neste aparelho.</p>
+                <p className="text-muted-foreground">Seus lançamentos ficam guardados neste aparelho.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
                 {OPTIONS.map((option) => (

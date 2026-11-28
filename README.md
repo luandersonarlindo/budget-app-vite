@@ -38,9 +38,9 @@ O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisi
 
 | Endereço | O que mostra |
 |---|---|
-| `/` | A **vitrine**, sempre. Quem já tem lançamentos no aparelho ou entrou na conta vê o botão "Abrir o app" |
+| `/` | A **vitrine**, sempre. Quem já tem lançamentos no aparelho ou entrou na conta vê "Abrir o app"; quem chega pela primeira vez vê "Criar conta grátis" (`/entrar?modo=criar`) |
 | `/entrar` | Entrar, criar conta, esqueci a senha e nova senha, com painel da marca ao lado no computador (modelo do Formandos) |
-| `/dashboard` | O app. A conta é opcional: sem ela, os lançamentos ficam só no aparelho. "Minha conta", no menu, leva para `/entrar` |
+| `/dashboard` | O app. **Exige login** (Google ou e-mail e senha). Sem internet, abre para quem já entrou neste aparelho nos últimos 30 dias (`src/utils/sessionCache.js`); a API continua exigindo a sessão de verdade. No site antigo (GitHub Pages, sem API), abre sem login |
 
 Os endereços antigos continuam funcionando: `/app` vira `/dashboard` e `/conheca` vira `/`. O app instalado na tela inicial abre direto em `/dashboard` (`start_url` do manifest). No GitHub Pages, que não tem redirecionamento de rotas, o workflow publica uma cópia do `index.html` como `404.html`.
 

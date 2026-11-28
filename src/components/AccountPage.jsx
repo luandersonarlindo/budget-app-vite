@@ -4,11 +4,12 @@ import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { authClient, authErrorMessage } from '../utils/authClient'
 import { navigate } from '../utils/route'
+import { forgetSession } from '../utils/sessionCache'
 
 // "Minha conta" dentro do app. Entrar e criar conta ficam na tela /entrar (LoginPage).
 function AccountPage({ link, onLinkHandled }) {
     const { data: session, isPending, refetch } = authClient.useSession()
-    const [message, setMessage] = useState(() => {
+    const [message] = useState(() => {
         if (link?.verified) return { ok: true, text: 'E-mail confirmado. Sua conta está pronta.' }
         if (link?.error) return { ok: false, text: authErrorMessage({ code: link.error }) }
         return null
@@ -32,10 +33,9 @@ function AccountPage({ link, onLinkHandled }) {
                 <h1 className="text-2xl font-semibold">Minha conta</h1>
                 <Card>
                     <CardHeader>
-                        <CardTitle>A conta é opcional</CardTitle>
+                        <CardTitle>Entre na sua conta</CardTitle>
                         <CardDescription>
-                            Sem ela, tudo continua funcionando e fica só neste aparelho. Com ela, em breve: cópia automática
-                            e o mesmo conteúdo no celular e no computador.
+                            Para usar o app, entre com o Google ou com e-mail e senha. Seus lançamentos ficam neste aparelho.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
@@ -66,9 +66,9 @@ function AccountPage({ link, onLinkHandled }) {
                     </p>
                     <p className="text-muted-foreground">
                         Seus lançamentos continuam só neste aparelho por enquanto. A cópia automática, criptografada no aparelho
-                        antes de subir, chega na próxima versão.
+                        antes de subir, chega na próxima versão. Sem internet, o app abre normalmente para quem já entrou aqui.
                     </p>
-                    <Button variant="outline" onClick={async () => { await authClient.signOut(); refetch(); setMessage(null) }}>
+                    <Button variant="outline" onClick={async () => { await authClient.signOut(); forgetSession(); refetch(); navigate('/') }}>
                         <LogOut className="h-4 w-4" />
                         Sair da conta
                     </Button>

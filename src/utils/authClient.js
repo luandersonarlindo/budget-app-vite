@@ -1,5 +1,5 @@
 // Cliente do login (Better Auth) no navegador: conversa com /api/auth no mesmo endereço do site.
-// A conta é opcional (RNF-09): sem ela, o app funciona igual, só no aparelho.
+// O app exige login (decisão de 2026-11-28; antes a conta era opcional, RNF-09).
 import { createAuthClient } from 'better-auth/react'
 
 export const authClient = createAuthClient({

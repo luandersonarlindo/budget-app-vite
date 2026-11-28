@@ -5,6 +5,8 @@ import { readAuthLink } from './utils/authClient'
 import { legacyRedirect, navigate, resolveScreen, useRoute } from './utils/route'
 
 // Vitrine e tela de entrar baixam só quando abertas: quem usa o app no dia a dia não paga por elas (RNF-08).
+import AuthGate from './components/auth/AuthGate'
+
 const Showcase = lazy(() => import('./components/showcase/Showcase'))
 const LoginPage = lazy(() => import('./components/auth/LoginPage'))
 
@@ -40,7 +42,8 @@ function Root() {
         if (redirect) navigate(`${redirect}${window.location.search}`, { replace: true })
     }, [redirect])
 
-    if (screen === 'app') return <App />
+    // O site antigo (GitHub Pages) não tem API: lá o app abre sem login.
+    if (screen === 'app') return oldSite ? <App /> : <AuthGate><App /></AuthGate>
     return (
         <LoadFallback key={screen}>
             <Suspense fallback={<div className="min-h-svh" />}>

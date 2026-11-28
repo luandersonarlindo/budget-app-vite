@@ -207,11 +207,14 @@ Fases A, B e C entregues na branch `docker-local`, sem servidor. As partes das f
 
 | Situação | Requisitos |
 |---|---|
-| **Feito** | RF-01, RF-02, RF-03, RF-04, RF-05, RF-06, RF-11, RF-12, RF-13, RF-14, RF-15, RF-19, RF-22, RF-23, RF-28, RF-29, RF-30, RF-32, RF-33, RF-34, RF-35, RF-36; RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06, RNF-08 (cerca de 293 KB compactados), RNF-09, RNF-14 |
+| **Feito** | RF-01, RF-02, RF-03, RF-04, RF-05, RF-06, RF-11, RF-12, RF-13, RF-14, RF-15, RF-19, RF-22, RF-23, RF-28, RF-29, RF-30, RF-32, RF-33, RF-34, RF-35, RF-36; RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06, RNF-08 (cerca de 293 KB compactados), RNF-14 |
 | **Parcial** | RF-10 (o campo pede para somar salário, bicos e benefícios, mas não separa as fontes); RF-49 (o resumo da semana vai em texto pelo WhatsApp; o link só de leitura depende de servidor); RNF-07 (avisos com `aria-live` e botões com nome; falta testar com TalkBack e VoiceOver); RNF-12 (aviso na página Sobre; o aviso no e-mail do código depende de servidor); RNF-15 (instalável como PWA; falta responsável formal e canal de suporte) |
 | **Adiado: depende de servidor** | RF-31, RF-39, RF-40, RF-41, RF-42, RF-43, RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51; RNF-10, RNF-11 |
 | **Adiado: falta material** | RF-20 (juntar arquivos reais exportados das maquininhas antes de construir o importador) |
+| **Substituído por decisão do responsável** | RNF-09 (login passou a ser exigido em 2026-11-28) |
 | **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 |
+
+**Mudança de decisão (2026-11-28):** o responsável decidiu exigir login para usar o app (`/dashboard`). Isso substitui o RNF-09 ("a conta nunca é obrigatória") e a decisão D6. A S10 tinha apontado que 4 de 16 personas não criariam conta em nenhuma versão, então vale medir quantas pessoas desistem na tela de entrar. Os lançamentos continuam guardados no aparelho e o app continua abrindo sem internet para quem já entrou.
 
 Limites conhecidos do que foi entregue:
 - Sem HTTPS (por exemplo, aberto pelo IP da rede), o navegador desliga o modo sem internet, os avisos, a cópia com senha e o PIN. No endereço publicado (GitHub Pages) tudo funciona.

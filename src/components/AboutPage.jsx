@@ -35,7 +35,7 @@ function AboutPage() {
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                     <p>
-                        Não pedimos cadastro, CPF nem dados do banco.
+                        Para entrar, pedimos só o e-mail (ou a conta Google). Não pedimos CPF nem dados do banco.
                         Tudo o que você lança fica guardado <strong>só neste navegador, neste aparelho</strong>.
                         Nada é enviado para nenhum servidor.
                     </p>

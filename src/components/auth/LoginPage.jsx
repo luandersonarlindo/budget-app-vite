@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CloudUpload, Lock, Smartphone, WifiOff } from 'lucide-react'
+import { ArrowLeft, CloudUpload, Lock, Megaphone, WifiOff } from 'lucide-react'
 import AuthForms from './AuthForms'
 import ThemeToggle from '../ThemeToggle'
 import { authClient, clearAuthLink, readAuthLink } from '../../utils/authClient'
 import { href, navigate } from '../../utils/route'
 
 const BENEFICIOS = [
-    { icone: Smartphone, titulo: 'Sem conta também funciona', texto: 'Tudo continua no seu aparelho, mesmo sem internet.' },
+    { icone: WifiOff, titulo: 'Funciona sem internet', texto: 'Depois de entrar uma vez, o app abre e anota mesmo sem sinal.' },
     { icone: CloudUpload, titulo: 'Cópia automática (em breve)', texto: 'Com a conta, seus lançamentos vão ficar guardados também fora do celular.' },
     { icone: Lock, titulo: 'Só você vai ler', texto: 'Quando a cópia chegar, os dados vão ser trancados no seu aparelho antes de sair dele.' },
-    { icone: WifiOff, titulo: 'Sem propaganda', texto: 'Grátis, sem anúncio e sem venda de dados.' }
+    { icone: Megaphone, titulo: 'Sem propaganda', texto: 'Grátis, sem anúncio e sem venda de dados.' }
 ]
 
 // Tela /entrar, no modelo do LayoutAuth do Formandos: painel da marca no computador e o formulário ao lado.
@@ -56,11 +56,11 @@ function LoginPage() {
             <section className="flex flex-col p-4 md:p-10">
                 <div className="flex items-center gap-2">
                     <a
-                        href={href('/dashboard')}
-                        onClick={(event) => { event.preventDefault(); navigate('/dashboard') }}
+                        href={href('/')}
+                        onClick={(event) => { event.preventDefault(); navigate('/') }}
                         className="inline-flex items-center gap-1.5 py-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
-                        <ArrowLeft className="size-4" aria-hidden /> Voltar ao app
+                        <ArrowLeft className="size-4" aria-hidden /> Início
                     </a>
                     <span className="flex-1 text-center text-lg font-semibold tracking-tight lg:hidden">Budget App</span>
                     <ThemeToggle />
