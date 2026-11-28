@@ -79,7 +79,21 @@ Os três tons que passaram perto do limite subiram mais um degrau da escala do T
 | Laranja | `orange-700` #CA3500 | 4,92–5,01 | **`orange-800` #9F2D00** | 7,07 (fundo da dica) · 6,94 (orange-50) | dica do Pareto, status Não pago |
 | Verde principal | `oklch(0.508 0.154 162.169)` #007F49 | 5,08 | **`emerald-700` #007A55** | 5,36 (botão e texto) · 5,14 (fundo) | `--primary`, `--ring`, `--chart-1`, `--sidebar-primary`, `--sidebar-ring` |
 
-As notas desta rodada foram calculadas com a mesma fórmula da WCAG que bateu com a Adobe nos 43 pares da primeira rodada.
+Os 11 pares desta rodada foram digitados no analisador da Adobe em 2026-11-27, e todos bateram com o cálculo local:
+
+| Texto | Fundo | Adobe |
+|---|---|---|
+| `#C10007` red-700 | `#FFFFFF` cartão | 6,42:1 |
+| `#FFFFFF` | `#C10007` botão vermelho | 6,42:1 |
+| `#C10007` red-700 | `#FAFAFB` fundo | 6,16:1 |
+| `#894B00` yellow-800 | `#FFFFFF` cartão | 6,84:1 |
+| `#894B00` yellow-800 | `#FEFCE8` yellow-50 (status Pendente) | 6,61:1 |
+| `#894B00` yellow-800 | `#F9F3E2` faixa do aviso de cópia | 6,17:1 |
+| `#9F2D00` orange-800 | `#FAFAFB` fundo da dica | 7,07:1 |
+| `#9F2D00` orange-800 | `#FFF7ED` orange-50 (status Não pago) | 6,94:1 |
+| `#FFFFFF` | `#007A55` botão verde (emerald-700) | 5,36:1 |
+| `#007A55` emerald-700 | `#FFFFFF` cartão | 5,36:1 |
+| `#007A55` emerald-700 | `#FAFAFB` fundo | 5,14:1 |
 
 ## Fora deste teste
 
