@@ -48,19 +48,30 @@ function useBusiness() {
         setPeriods(periods.filter(period => period.id !== periodId))
     }
 
-    function addIncome(periodId, income) {
-        const newIncome = {
-            id: newId(),
-            description: income?.description ?? '',
-            value: income?.value ?? 0,
-            date: income?.date ?? null,
-            status: income?.status ?? 'recebido',
-            customer: income?.customer ?? '',
-            phone: income?.phone ?? ''
+    // Campos extras (forma de pagamento, etiqueta, custo) passam junto.
+    function buildIncome(income) {
+        return {
+            description: '',
+            value: 0,
+            date: null,
+            status: 'recebido',
+            customer: '',
+            phone: '',
+            ...income,
+            id: newId()
         }
-        setPeriods(periods.map(period =>
+    }
+
+    function addIncome(periodId, income) {
+        addIncomes(periodId, [income])
+    }
+
+    // Várias de uma vez ("Fechar o dia"), numa atualização só: chamar addIncome em sequência perderia as anteriores.
+    function addIncomes(periodId, incomes) {
+        const created = incomes.map(buildIncome)
+        setPeriods((current) => current.map(period =>
             period.id === periodId
-                ? { ...period, incomes: [...period.incomes, newIncome] }
+                ? { ...period, incomes: [...period.incomes, ...created] }
                 : period
         ))
     }
@@ -90,12 +101,13 @@ function useBusiness() {
 
     function addExpense(periodId, expense) {
         const newExpense = {
-            id: newId(),
-            description: expense?.description ?? '',
-            value: expense?.value ?? 0,
-            date: expense?.date ?? null
+            description: '',
+            value: 0,
+            date: null,
+            ...expense,
+            id: newId()
         }
-        setPeriods(periods.map(period =>
+        setPeriods((current) => current.map(period =>
             period.id === periodId
                 ? { ...period, expenses: [...period.expenses, newExpense] }
                 : period
@@ -133,6 +145,7 @@ function useBusiness() {
         updatePeriod,
         removePeriod,
         addIncome,
+        addIncomes,
         updateIncome,
         removeIncome,
         addExpense,

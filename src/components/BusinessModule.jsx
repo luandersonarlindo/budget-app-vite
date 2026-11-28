@@ -26,6 +26,7 @@ import IncomeList from './IncomeList'
 import ParetoChart from './ParetoChart'
 import ReceivablesPanel from './ReceivablesPanel'
 import AlertsToggle from './AlertsToggle'
+import CloseDayCard from './CloseDayCard'
 import { isReceivable, sumValues } from '../utils/receivables'
 import PeriodCharts from './PeriodCharts'
 import PeriodList from './PeriodList'
@@ -44,6 +45,7 @@ function BusinessModule() {
         updatePeriod,
         removePeriod,
         addIncome,
+        addIncomes,
         updateIncome,
         removeIncome,
         addExpense,
@@ -350,6 +352,8 @@ function BusinessModule() {
                             else addIncome(selectedPeriod.id, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
                         }}
                     />
+
+                    <CloseDayCard periods={periods} onSave={(incomes) => addIncomes(selectedPeriod.id, incomes)} />
 
                     <PeriodSummary totals={totals} />
 
