@@ -1,19 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { Button } from './ui/button'
+import { readInitialTheme } from '../utils/theme'
 
 // Um botão só, com o nome escrito: "Tela escura" / "Tela clara" (RNF-06).
 // Na primeira visita segue o celular; depois do primeiro toque, vale a escolha da pessoa.
-function readInitialTheme() {
-    try {
-        const saved = localStorage.getItem('theme')
-        if (saved === 'dark' || saved === 'light') return saved
-    } catch {
-        // sem armazenamento
-    }
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
 function ThemeToggle() {
     const [theme, setTheme] = useState(readInitialTheme)
 

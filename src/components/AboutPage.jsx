@@ -1,5 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import BackupActions from './BackupActions'
+import PinSettings from './PinSettings'
+import { PIN_SETTINGS_EVENT } from './QuickExitButton'
 
 const AUTHOR_NAME = 'Luanderson Arlindo'
 const REPO_URL = 'https://github.com/luandersonarlindo/budget-app-vite'
@@ -33,7 +35,7 @@ function AboutPage() {
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                     <p>
-                        Não pedimos cadastro, CPF, senha nem dados do banco.
+                        Não pedimos cadastro, CPF nem dados do banco.
                         Tudo o que você lança fica guardado <strong>só neste navegador, neste aparelho</strong>.
                         Nada é enviado para nenhum servidor.
                     </p>
@@ -44,6 +46,9 @@ function AboutPage() {
                         aparelho, use "Restaurar cópia" para trazer tudo de volta.
                     </p>
                     <BackupActions />
+                    <div className="border-t pt-4">
+                        <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
+                    </div>
                 </CardContent>
             </Card>
 

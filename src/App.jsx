@@ -6,6 +6,9 @@ import AboutPage from './components/AboutPage'
 import BackupBanner from './components/BackupBanner'
 import IosInstallBanner from './components/IosInstallBanner'
 import InstallBanner from './components/InstallBanner'
+import PinLock from './components/PinLock'
+import QuickExitButton from './components/QuickExitButton'
+import { isUnlocked } from './utils/pin'
 import FontSizeToggle from './components/FontSizeToggle'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
@@ -54,6 +57,7 @@ function readInitialModule() {
 
 function App() {
   const [activeModule, setActiveModuleState] = useState(readInitialModule)
+  const [unlocked, setUnlocked] = useState(isUnlocked)
 
   function setActiveModule(module) {
     setActiveModuleState(module)
@@ -63,6 +67,8 @@ function App() {
       // sem armazenamento
     }
   }
+
+  if (!unlocked) return <PinLock onUnlock={() => setUnlocked(true)} />
 
   return (
     <SidebarProvider>
@@ -132,6 +138,7 @@ function App() {
         <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b">
           <MenuButton />
           <div className="flex flex-wrap items-center gap-2">
+            <QuickExitButton />
             <FontSizeToggle />
             <ThemeToggle />
           </div>
