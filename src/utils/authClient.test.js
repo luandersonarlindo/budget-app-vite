@@ -11,6 +11,7 @@ describe('mensagens do login em português', () => {
     it('traduz o erro do aceite (código nosso) e cai numa mensagem genérica no resto', () => {
         expect(authErrorMessage({ code: 'TERMS_REQUIRED' })).toMatch(/^Para criar a conta/)
         expect(authErrorMessage({ message: 'Something broke' })).toMatch(/Não deu certo agora/)
+        expect(authErrorMessage({ status: 403, code: 'INVALID_ORIGIN' })).toMatch(/\(código: 403 INVALID_ORIGIN\)$/)
         expect(authErrorMessage(null)).toBeNull()
     })
 })

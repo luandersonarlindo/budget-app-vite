@@ -81,8 +81,10 @@ export default function AuthForms({ link, onSignedIn, onOpenPrivacy }) {
         setMessage(null)
         try {
             await action()
-        } catch {
-            setMessage({ ok: false, text: authErrorMessage({}) })
+        } catch (failure) {
+            // Falha do próprio pedido (rede, resposta que não é JSON): mostra o nome para ajudar no diagnóstico.
+            console.error('[entrar]', failure)
+            setMessage({ ok: false, text: authErrorMessage({ code: failure?.name || 'ERRO_DE_REDE' }) })
         } finally {
             setBusy(false)
         }

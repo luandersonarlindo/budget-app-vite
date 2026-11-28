@@ -103,7 +103,14 @@ export function createAuth({ pool = getPool(), secret = process.env.BETTER_AUTH_
             useSecureCookies: isVercel,
             database: { generateId: () => crypto.randomUUID() }
         },
-        telemetry: { enabled: false }
+        telemetry: { enabled: false },
+        // Erros internos do login vão para o log da Function (Vercel > Logs), sem dados da pessoa.
+        onAPIError: {
+            onError: (error) => {
+                console.error('[auth]', error?.status || '', error?.body?.code || error?.code || '', error?.message || error)
+            }
+        },
+        logger: { level: 'error' }
     })
 }
 

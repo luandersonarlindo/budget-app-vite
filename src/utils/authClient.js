@@ -27,7 +27,9 @@ export function authErrorMessage(error) {
     if (error.status === 429) return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.'
     if (MESSAGES[error.code]) return MESSAGES[error.code]
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'Sem internet agora. Para entrar na conta, conecte-se e tente de novo.'
-    return 'Não deu certo agora. Tente de novo em instantes.'
+    // Mostra o código para quem for ajudar a resolver (sem dado nenhum da pessoa).
+    const detail = [error.status, error.code].filter(Boolean).join(' ')
+    return `Não deu certo agora. Tente de novo em instantes.${detail ? ` (código: ${detail})` : ''}`
 }
 
 // Volta dos links do e-mail: ?conta=confirmada ou ?tela=nova-senha&token=... (e ?error=... se o link venceu).
