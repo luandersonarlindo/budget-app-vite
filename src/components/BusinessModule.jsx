@@ -30,6 +30,8 @@ import CloseDayCard from './CloseDayCard'
 import DasCard from './DasCard'
 import ProfitByProduct from './ProfitByProduct'
 import { listTags } from '../utils/products'
+import ShareWeekButton from './ShareWeekButton'
+import { businessWeekSummary } from '../utils/weekSummary'
 import { isReceivable, sumValues } from '../utils/receivables'
 import PeriodCharts from './PeriodCharts'
 import PeriodList from './PeriodList'
@@ -259,8 +261,11 @@ function BusinessModule() {
                             />
 
                             <Card>
-                                <CardContent className="pt-6">
+                                <CardContent className="space-y-3 pt-6">
                                     <AlertsToggle />
+                                    <div className="border-t pt-3">
+                                        <ShareWeekButton getText={() => businessWeekSummary(periods, todayISO())} />
+                                    </div>
                                 </CardContent>
                             </Card>
 

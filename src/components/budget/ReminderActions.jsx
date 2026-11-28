@@ -3,6 +3,9 @@ import { BellRing, CalendarPlus } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Card, CardContent } from '../ui/card'
 import AlertsToggle from '../AlertsToggle'
+import ShareWeekButton from '../ShareWeekButton'
+import { budgetWeekSummary } from '../../utils/weekSummary'
+import { todayISO } from '../../utils/dates'
 import { billsICS, countFixedBillsWithDate, shareCalendar, weeklyReminderICS } from '../../utils/calendar'
 
 function appUrl() {
@@ -60,6 +63,10 @@ function ReminderActions({ budget }) {
                 </p>
                 <div className="border-t pt-3">
                     <AlertsToggle />
+                </div>
+                <div className="space-y-1 border-t pt-3">
+                    <ShareWeekButton getText={() => budgetWeekSummary(budget, todayISO())} />
+                    <p className="text-sm text-muted-foreground">Para um desafio com amigos ou com quem divide as contas com você.</p>
                 </div>
             </CardContent>
         </Card>
