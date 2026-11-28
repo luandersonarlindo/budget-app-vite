@@ -1,8 +1,10 @@
-import { Home as HomeIcon, Info, LayoutDashboard, Menu, TrendingUp, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { Home as HomeIcon, Info, LayoutDashboard, Menu, TrendingUp, UserRound, Wallet } from 'lucide-react'
+import { useCallback, useState } from 'react'
 import Home from './components/Home'
 import { hasUserData } from './utils/backup'
 import AboutPage from './components/AboutPage'
+import AccountPage from './components/AccountPage'
+import { clearAuthLink, readAuthLink } from './utils/authClient'
 import BackupBanner from './components/BackupBanner'
 import IosInstallBanner from './components/IosInstallBanner'
 import InstallBanner from './components/InstallBanner'
@@ -43,11 +45,13 @@ function MenuButton() {
   )
 }
 
-const MODULES = ['home', 'budget', 'business', 'about']
+const MODULES = ['home', 'budget', 'business', 'about', 'account']
 
 // Primeira visita sem dados: a tela de início com dois cartões (RF-05).
 // Depois, abre no último módulo usado.
 function readInitialModule() {
+  // Volta de um link do e-mail (confirmar conta, nova senha) ou do Google: abre "Minha conta".
+  if (readAuthLink()) return 'account'
   try {
     const saved = localStorage.getItem('activeModule')
     if (MODULES.includes(saved)) return saved
@@ -60,6 +64,8 @@ function readInitialModule() {
 function App() {
   const [activeModule, setActiveModuleState] = useState(readInitialModule)
   const [unlocked, setUnlocked] = useState(isUnlocked)
+  const [authLink] = useState(readAuthLink)
+  const handleAuthLink = useCallback(() => clearAuthLink(), [])
 
   function setActiveModule(module) {
     setActiveModuleState(module)
@@ -119,6 +125,18 @@ function App() {
                   Meu negócio
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              {/* O site antigo (GitHub Pages) não tem API: lá não existe conta. */}
+              {!isOldSite() && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={activeModule === 'account'}
+                    onClick={() => setActiveModule('account')}
+                  >
+                    <UserRound className="h-4 w-4" />
+                    Minha conta
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={activeModule === 'about'}
@@ -161,6 +179,9 @@ function App() {
           {activeModule === 'budget' && <BudgetModule />}
           {activeModule === 'business' && <BusinessModule />}
           {activeModule === 'about' && <AboutPage />}
+          {activeModule === 'account' && !isOldSite() && (
+            <AccountPage link={authLink} onLinkHandled={handleAuthLink} onOpenAbout={() => setActiveModule('about')} />
+          )}
         </div>
       </SidebarInset>
     </SidebarProvider>

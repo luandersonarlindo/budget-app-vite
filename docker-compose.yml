@@ -25,9 +25,29 @@ services:
       - DATABASE_URL=postgres://budget:budget@db:5432/budget
       - MIGRATION_DATABASE_URL=postgres://budget:budget@db:5432/budget
       - API_PORT=3001
+      # Login local: segredo só de desenvolvimento (na Vercel é outro, gerado com openssl rand -base64 32).
+      - BETTER_AUTH_SECRET=dev-somente-local-nao-use-em-producao-0123456789
+      - BETTER_AUTH_URL=http://localhost:5173
+      - LAN_ORIGIN=http://10.0.0.112:5173
+      # E-mails vão para a caixa de teste (Mailpit): http://localhost:8026
+      - SMTP_HOST=mail
+      - SMTP_PORT=1025
+      - EMAIL_FROM=Budget App <nao-responda@budget.local>
+      # Google: preencha num docker-compose.override.yml (fora do git) para testar o botão localmente.
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
     depends_on:
       db:
         condition: service_healthy
+      mail:
+        condition: service_started
+
+  # Caixa de e-mail de teste: tudo o que a API envia aparece em http://localhost:8026 (nada sai para a internet).
+  mail:
+    image: axllent/mailpit:latest
+    container_name: budget-app-mail
+    ports:
+      - "127.0.0.1:8026:8025"
 
   # Banco só para desenvolvimento (senha local, não é a do Neon). Porta só na máquina: 127.0.0.1:5435.
   db:

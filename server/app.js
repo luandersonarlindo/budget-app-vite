@@ -3,11 +3,17 @@ import { Hono } from 'hono'
 import { query } from './db.js'
 import { putVaultSchema } from './schemas.js'
 import { getVault, putVault } from './vault.js'
+import { getAuth, getUserIdFromRequest, googleEnabled } from './auth.js'
 
-// getUserId: devolve o id de quem está logado (ou null). Na etapa 4 vem do Better Auth;
-// até lá ninguém está logado e as rotas do cofre respondem 401.
-export function createApp({ getUserId = async () => null } = {}) {
+// getUserId: devolve o id de quem está logado (ou null).
+// authHandler: as rotas /api/auth/* do Better Auth. Os testes montam o app sem login de verdade.
+export function createApp({ getUserId = async () => null, authHandler = null } = {}) {
     const app = new Hono().basePath('/api')
+
+    if (authHandler) app.on(['GET', 'POST'], '/auth/*', (c) => authHandler(c.req.raw))
+
+    // O que a tela de entrar deve mostrar (o botão do Google só existe com as credenciais e fora das prévias).
+    app.get('/auth-config', (c) => c.json({ google: googleEnabled() }))
 
     app.use('*', async (c, next) => {
         await next()
@@ -60,4 +66,7 @@ export function createApp({ getUserId = async () => null } = {}) {
     return app
 }
 
-export default createApp()
+export default createApp({
+    getUserId: getUserIdFromRequest,
+    authHandler: (request) => getAuth().handler(request)
+})

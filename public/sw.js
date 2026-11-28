@@ -3,7 +3,7 @@
 // - Mostra os avisos de conta vencendo, DAS e fiado que a página deixou prontos no IndexedDB.
 // Ao mudar a estratégia de cache, suba CACHE_VERSION para limpar o cache antigo.
 
-const CACHE_VERSION = 'v1'
+const CACHE_VERSION = 'v2' // v2: /api fora do cache (login e cofre)
 // ignoreVary: servidores como o do Vite mandam "Vary: Origin", e o <script crossorigin> manda Origin;
 // sem isso o arquivo guardado não é encontrado e a tela fica branca sem internet.
 const CACHE = `budget-app-${CACHE_VERSION}`
@@ -77,6 +77,8 @@ self.addEventListener('fetch', (event) => {
     if (request.method !== 'GET') return
     const url = new URL(request.url)
     if (url.origin !== self.location.origin || !url.href.startsWith(SCOPE)) return
+    // API (login, sessão, cofre) nunca passa pelo cache: sempre a resposta do servidor.
+    if (url.href.startsWith(`${SCOPE}api/`) || url.href === `${SCOPE}api`) return
 
     if (request.mode === 'navigate') {
         event.respondWith(networkFirst(request, `${SCOPE}index.html`).then((response) => {

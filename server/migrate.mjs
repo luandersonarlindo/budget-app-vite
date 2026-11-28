@@ -5,6 +5,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import { getMigrations } from 'better-auth/db/migration'
+import { createAuth } from './auth.js'
 
 const url = process.env.MIGRATION_DATABASE_URL
 if (!url) {
@@ -18,6 +20,21 @@ if (/-pooler\./.test(url)) {
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const sql = fs.readFileSync(path.join(dir, 'schema.sql'), 'utf8')
+// 1) Tabelas do Better Auth ("user", session, account, verification, rateLimit), pelo próprio pacote.
+const authPool = new pg.Pool({ connectionString: url, max: 1 })
+try {
+    const { runMigrations, toBeCreated, toBeAdded } = await getMigrations(createAuth({ pool: authPool, secret: process.env.BETTER_AUTH_SECRET || 'so-para-descobrir-as-tabelas' }).options)
+    await runMigrations()
+    const changes = [...toBeCreated, ...toBeAdded].map((item) => item.table)
+    console.log(`[migrate] Better Auth: ${changes.length ? `criado ou alterado: ${[...new Set(changes)].join(', ')}` : 'em dia'}.`)
+} catch (error) {
+    console.error('[migrate] Better Auth falhou:', error.message)
+    await authPool.end()
+    process.exit(1)
+}
+await authPool.end()
+
+// 2) Tabelas do app (server/schema.sql), numa transação.
 const client = new pg.Client({ connectionString: url })
 try {
     await client.connect()

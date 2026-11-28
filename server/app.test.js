@@ -34,12 +34,24 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
         process.env.DATABASE_URL = TEST_DB
         const fs = await import('node:fs')
         await query(fs.readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
+        // O cofre é ligado à tabela "user" do Better Auth (se ela existir): cria as duas pessoas de teste.
+        const hasUsers = (await query(`SELECT to_regclass('public."user"') AS t`)).rows[0].t
+        if (hasUsers) {
+            for (const id of users) {
+                await query(
+                    `INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") VALUES ($1, $1, $2, true, now(), now())
+                     ON CONFLICT (id) DO NOTHING`,
+                    [id, `${id}@teste.local`]
+                )
+            }
+        }
     })
     beforeEach(async () => {
         await query('DELETE FROM vault WHERE user_id = ANY($1)', [users])
     })
     afterAll(async () => {
         await query('DELETE FROM vault WHERE user_id = ANY($1)', [users])
+        if ((await query(`SELECT to_regclass('public."user"') AS t`)).rows[0].t) await query('DELETE FROM "user" WHERE id = ANY($1)', [users])
         await closePool()
     })
 

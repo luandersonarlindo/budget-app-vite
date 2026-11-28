@@ -40,7 +40,7 @@ O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisi
 - **Tailwind CSS v4** com **shadcn/ui + Radix UI**.
 - **Recharts** para os gráficos.
 - **localStorage** para os dados; **IndexedDB** só para a lista de avisos que o service worker lê.
-- **API (em construção, `docs/plano-deploy.md`):** **Hono** numa Function da Vercel, **PostgreSQL** (Neon em produção, Docker no desenvolvimento) pelo driver **`pg`**, só com consultas parametrizadas, e **Zod** para validar o que chega.
+- **API (em construção, `docs/plano-deploy.md`):** **Better Auth** (login com Google e e-mail com senha), **Nodemailer** (e-mails por SMTP), **Hono** numa Function da Vercel, **PostgreSQL** (Neon em produção, Docker no desenvolvimento) pelo driver **`pg`**, só com consultas parametrizadas, e **Zod** para validar o que chega.
 - APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento e leitura em voz alta), Web Share.
 
 ## Como executar
@@ -63,6 +63,7 @@ docker compose up --build   # --build na primeira vez e quando o package.json mu
 | `app` | http://localhost:5173 | o site (Vite), que repassa `/api` para a API |
 | `api` | http://localhost:5173/api/health | a API (`server/dev.js`); cria as tabelas ao subir e reinicia ao salvar `server/` |
 | `db` | `127.0.0.1:5435` | Postgres 16 só para desenvolvimento (usuário, senha e banco `budget`) |
+| `mail` | http://localhost:8026 | caixa de e-mail de teste (Mailpit): os e-mails de confirmação e de senha chegam aqui |
 
 Fora do Docker: `npm run dev` para o site e, em outro terminal, `npm run api` com as variáveis do `.env.example` (copie para `.env.local`).
 
@@ -126,6 +127,68 @@ O `sw.js` vai com `Cache-Control: no-cache`, para o celular pegar logo a versão
 
 Se um dia o site passar a carregar algo de fora (uma fonte, um script, a API em outro domínio), a CSP vai bloquear e o console mostra `Refused to load...`. Nesse caso, acrescente a origem na diretiva certa do `vercel.json` (`connect-src` para a API, `font-src` para fontes).
 
+### Conta e login (Better Auth)
+
+A conta é **opcional**: sem ela, o app funciona igual, só no aparelho. "Minha conta", no menu, aceita Google ou e-mail com senha:
+- A conta só vale depois de clicar no link de confirmação enviado por e-mail.
+- O mesmo envio serve para "Esqueci a senha", e é por ele que quem entrou com Google cria uma senha na mesma conta.
+- Um Google já verificado não se junta a uma conta local não verificada (proteção padrão do Better Auth).
+
+Os lançamentos ainda não sobem para a conta: a cópia automática, criptografada no aparelho, é a etapa 5 do plano.
+
+#### Variáveis de ambiente na Vercel
+
+Em *Settings > Environment Variables*, marque **Production** e **Preview** em todas:
+
+| Nome | Valor |
+|---|---|
+| `DATABASE_URL` | String **com pool** do Neon (host com `-pooler`) |
+| `MIGRATION_DATABASE_URL` | String **direta** do Neon (sem `-pooler`) |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`. **O mesmo valor** em Production e Preview: trocar a chave invalida todas as sessões e ninguém consegue entrar |
+| `BETTER_AUTH_URL` | `https://budget-app-vite-chi.vercel.app` (sem barra no final) |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Do Google Cloud Console (opcional: sem elas, o botão do Google some) |
+| `SMTP_HOST` / `SMTP_PORT` | `smtp.gmail.com` / `587` |
+| `SMTP_USER` / `SMTP_PASS` | o Gmail que envia / a **senha de app** (nunca a senha normal da conta) |
+| `EMAIL_FROM` | `Budget App <seu@gmail.com>` |
+
+`LAN_ORIGIN` **não** vai para a Vercel: existe para o acesso pelo IP da rede local em desenvolvimento.
+
+Nas prévias, o login usa o endereço da própria prévia (`VERCEL_BRANCH_URL`), então os links dos e-mails abrem nela.
+
+#### Google Cloud Console
+
+1. Em [console.cloud.google.com](https://console.cloud.google.com/), crie um projeto e configure a **tela de consentimento OAuth** (externa; nome "Budget App"; só os escopos `openid`, `email` e `profile`).
+2. Em *Credenciais > Criar credenciais > ID do cliente OAuth*, escolha **Aplicativo da Web**.
+3. Em *URIs de redirecionamento autorizados*, cadastre exatamente:
+   ```
+   https://budget-app-vite-chi.vercel.app/api/auth/callback/google
+   http://localhost:5173/api/auth/callback/google
+   ```
+
+O Google não aceita o padrão `*.vercel.app`, e cada prévia tem um endereço diferente. Por isso o código **desliga o Google fora de produção** (`VERCEL_ENV !== "production"`): na prévia o botão some e o e-mail com senha continua valendo. Sem esse desvio, a prévia cairia em `Error 400: redirect_uri_mismatch`.
+
+#### Envio de e-mail (Gmail)
+
+1. Ative a verificação em duas etapas na conta que vai enviar os e-mails.
+2. Gere uma *senha de app* em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) e use-a em `SMTP_PASS`.
+3. Contas institucionais (Google Workspace) podem ter esse recurso bloqueado. Nesse caso, use um Gmail pessoal.
+
+Sem `SMTP_HOST`, o e-mail não é enviado: o texto, com o link, aparece só no log do servidor. Quem cria conta por e-mail e senha não recebe o link e não consegue entrar. No Docker, os e-mails vão para a caixa de teste em http://localhost:8026 (Mailpit).
+
+#### A migração roda sozinha na compilação
+
+O `prebuild` chama `server/migrate.mjs`, que antes do build aplica:
+1. as tabelas do Better Auth (`user`, `session`, `account`, `verification` e `rateLimit`), pelo próprio pacote;
+2. o `server/schema.sql` (cofre e chaves), numa transação, já ligado à tabela `user` (apagar a conta apaga o cofre).
+
+As duas etapas podem rodar várias vezes. Se o `MIGRATION_DATABASE_URL` faltar, o `prebuild` avisa e segue; na Vercel ele é obrigatório.
+
+#### Sobre as origens confiáveis
+
+Toda chamada autenticada carrega o cabeçalho `Origin`, e o Better Auth recusa com **403 Invalid origin** qualquer origem fora da lista. `server/auth.js` monta essa lista **somando** (nunca substituindo) a origem do `BETTER_AUTH_URL`:
+- a da própria prévia;
+- `https://*.vercel.app`, `http://localhost:5173` e o `LAN_ORIGIN`, só fora de produção.
+
 ### Mudança de endereço
 
 Os dados ficam no `localStorage`, que é preso ao endereço. Quem usa o site em `luandersonarlindo.github.io/budget-app-vite/` **não vê os dados** no endereço da Vercel até salvar uma cópia lá ("Salvar cópia de tudo") e restaurar aqui ("Restaurar cópia"). O GitHub Pages continua no ar durante a mudança, com um aviso fixo no topo:
@@ -147,6 +210,11 @@ O aviso aparece porque o workflow define `VITE_MOVED_TO` no build. Se a Vercel d
 | `/api/health` responde `{"ok":false,"database":"indisponível"}` | `DATABASE_URL` não definida na Vercel para aquele ambiente (Production ou Preview), ou o banco do Neon fora do ar. |
 | **prepared statement "s0" already exists** | `MIGRATION_DATABASE_URL` apontando para o pooler. Use a conexão direta (o `migrate` já recusa a URL com `-pooler`). |
 | **FATAL: remaining connection slots** | `DATABASE_URL` na conexão direta. Use a com pool. |
+| **403 Invalid origin** | `BETTER_AUTH_URL` diferente do endereço real, ou lista de origens substituída em vez de somada. |
+| **Error 400: redirect_uri_mismatch** | O endereço de retorno do Google não bate com o do deploy, ou é uma prévia (onde o Google fica desligado). |
+| Ninguém consegue entrar depois de mudar uma variável | `BETTER_AUTH_SECRET` trocado ou diferente entre Production e Preview. |
+| **Email não chega** | `SMTP_HOST` vazio, ou `SMTP_PASS` com a senha normal da conta em vez da senha de app. Veja também o spam. |
+| "Minha conta" diz "Não deu certo agora" | Veja os logs da Function na Vercel (`[api]`); geralmente é variável faltando (`BETTER_AUTH_SECRET`, `DATABASE_URL`). |
 | `/api/...` devolve a página do site em vez de JSON | O redirecionamento de `/api/(.*)` sumiu do `vercel.json`, ou ficou depois do redirecionamento para o `index.html`. |
 | O deploy de produção ainda mostra o site antigo | A Vercel publica a `main`. As mudanças da `docker-local` só aparecem em produção depois do merge na `main`. |
 
@@ -220,7 +288,7 @@ npm test             # roda todos uma vez (Vitest)
 npm run test:watch   # roda de novo a cada mudança
 ```
 
-São 100 testes em 13 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
+São 107 testes em 15 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
 - a frase longa do lançamento rápido;
 - parcelas e mês automático;
 - o acerto entre duas pessoas;
@@ -231,7 +299,8 @@ São 100 testes em 13 arquivos, ao lado de cada função em `src/utils` e `serve
 - extrato do banco e agenda (.ics);
 - datas, valores e voz;
 - entrega de arquivos (compartilhar ou baixar);
-- a API: login exigido, validação com Zod, conflito entre aparelhos (409), ETag e isolamento entre pessoas.
+- a API: login exigido, validação com Zod, conflito entre aparelhos (409), ETag e isolamento entre pessoas;
+- o login: endereço da prévia, origens confiáveis somadas, Google só em produção, mensagens em português e e-mails com o aviso antigolpe.
 
 Os 5 testes da API com banco só rodam com um Postgres de teste:
 
