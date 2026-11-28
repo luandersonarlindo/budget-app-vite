@@ -155,7 +155,7 @@ O `docker-compose.yml` ganha dois serviços: `db` (Postgres 16, só em `127.0.0.
 | # | Etapa | Entrega | Depende de |
 |---|---|---|---|
 | 0 | **Vitest** ✅ | feito em 2026-11-28: 88 testes em 11 arquivos de `src/utils`, `npm test`, e o teste roda antes do build na publicação | nada |
-| 1 | **Site na Vercel** | `base` de `/budget-app-vite/` para `/`, endereço `budget-app-vite.vercel.app`, cabeçalhos de segurança no `vercel.json` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS e CSP com `frame-ancestors 'none'`) | etapa 0 |
+| 1 | **Site na Vercel** ✅ (código) | feito em 2026-11-28: `base` vem de `BASE_PATH` (padrão `/`, GitHub Pages usa `/budget-app-vite/`), `vercel.json` com framework, cabeçalhos de segurança (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS, COOP) e cache do service worker, conferidos num servidor local. Falta: criar o projeto na Vercel e o merge na `main` | etapa 0 |
 | 2 | **Migração de endereço** | aviso no site antigo (GitHub Pages): "salve uma cópia e restaure no endereço novo" | etapa 1 |
 | 3 | **API e banco** | Neon criado, Hono, `pg`, tabelas, Docker local | etapa 1 |
 | 4 | **Login** | Better Auth (Google, código, senha opcional) e e-mails pelo Nodemailer | etapa 3 |

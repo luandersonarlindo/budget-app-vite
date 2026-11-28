@@ -2,7 +2,7 @@
 
 Controle de dinheiro de casa e de pequeno negócio (MEI), feito para quem nunca usou um app de finanças. É gratuito, não tem propaganda, não pede cadastro e **não envia nada para servidor**: os dados ficam só no navegador do aparelho.
 
-Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/>
+Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub Pages). Endereço novo, na Vercel: `https://budget-app-vite.vercel.app`, depois do merge na `main`.
 
 ## O que o app faz
 
@@ -60,11 +60,58 @@ docker compose up    # http://localhost:5173, com a pasta montada no container
 Build de produção:
 
 ```bash
-npm run build
-npx vite preview --base /budget-app-vite/   # o build usa a base /budget-app-vite/ do GitHub Pages
+npm run build && npx vite preview                     # como na Vercel, na raiz "/"
+BASE_PATH=/budget-app-vite/ npm run build && npx vite preview --base /budget-app-vite/   # como no GitHub Pages
 ```
 
+O caminho base vem da variável `BASE_PATH` (padrão `/`). O workflow do GitHub Pages define `BASE_PATH=/budget-app-vite/`; a Vercel não precisa definir nada.
+
 Lint: `npm run lint`. Testes: `npm test`.
+
+## ☁️ Deploy na Vercel
+
+O site é só frontend (por enquanto não há API nem banco; ver `docs/plano-deploy.md`). O `vercel.json` já traz tudo:
+- o framework (Vite), o build (`npm run build`) e a pasta `dist`;
+- os cabeçalhos de segurança;
+- o cache certo para o service worker e para os arquivos do build.
+
+### Criar o projeto
+
+1. Em [vercel.com/new](https://vercel.com/new), importe o repositório `luandersonarlindo/budget-app-vite`.
+2. **Framework Preset:** Vite (vem do `vercel.json`). Não mude o comando de build nem a pasta de saída.
+3. **Nome do projeto:** `budget-app-vite`, para o endereço ser `https://budget-app-vite.vercel.app`. Se o nome estiver ocupado, a Vercel sugere outro; anote o endereço, que vai para o `BETTER_AUTH_URL` na etapa de login.
+4. **Production Branch:** `main` (em *Settings > Git*). As outras branches viram *previews*, cada uma com um endereço próprio.
+5. Não há variáveis de ambiente nesta etapa. Não defina `BASE_PATH` na Vercel: o site fica na raiz.
+
+### Cabeçalhos de segurança (`vercel.json`)
+
+| Cabeçalho | Valor | Por quê |
+|---|---|---|
+| `Content-Security-Policy` | só `'self'`; estilos inline liberados; `frame-ancestors 'none'` | o app não carrega nada de fora. Os estilos inline são dos gráficos (Recharts) e dos componentes Radix |
+| `X-Frame-Options` | `DENY` | ninguém coloca o site dentro de outro (clickjacking) |
+| `X-Content-Type-Options` | `nosniff` | o navegador não "adivinha" o tipo dos arquivos |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | links para o WhatsApp e o Google não levam o endereço completo |
+| `Permissions-Policy` | microfone só no próprio site; câmera, localização e pagamento desligados | o microfone é do lançamento falado |
+| `Strict-Transport-Security` | 2 anos, com subdomínios | sempre HTTPS |
+| `Cross-Origin-Opener-Policy` | `same-origin` | isola a janela do site |
+
+O `sw.js` vai com `Cache-Control: no-cache`, para o celular pegar logo a versão nova do service worker. Os arquivos de `/assets/` têm hash no nome e vão com cache de um ano.
+
+Se um dia o site passar a carregar algo de fora (uma fonte, um script, a API em outro domínio), a CSP vai bloquear e o console mostra `Refused to load...`. Nesse caso, acrescente a origem na diretiva certa do `vercel.json` (`connect-src` para a API, `font-src` para fontes).
+
+### Mudança de endereço
+
+Os dados ficam no `localStorage`, que é preso ao endereço. Quem usa o site em `luandersonarlindo.github.io/budget-app-vite/` **não vê os dados** no endereço da Vercel até salvar uma cópia lá ("Salvar cópia de tudo") e restaurar aqui ("Restaurar cópia"). O GitHub Pages continua no ar durante a mudança; o aviso para os usuários é a etapa 2 do plano.
+
+### Diagnóstico rápido
+
+| Sintoma | Causa provável |
+|---|---|
+| Tela branca e erro 404 em `/budget-app-vite/assets/...` | `BASE_PATH` definido na Vercel. Apague a variável e publique de novo. |
+| Tela branca no GitHub Pages, com 404 em `/assets/...` | O workflow perdeu o `BASE_PATH: /budget-app-vite/` no passo de build. |
+| `Refused to load ... because it violates the Content Security Policy` | Algo novo vindo de fora. Acrescente a origem na diretiva certa do `vercel.json`. |
+| A versão nova não aparece no celular | O service worker antigo ainda está ativo. Feche todas as abas do site e abra de novo; o `sw.js` sem cache resolve na visita seguinte. |
+| O deploy de produção ainda mostra o site antigo | A Vercel publica a `main`. As mudanças da `docker-local` só aparecem em produção depois do merge na `main`. |
 
 ### HTTPS e o celular
 

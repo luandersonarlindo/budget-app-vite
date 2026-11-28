@@ -39,6 +39,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+        env:
+          BASE_PATH: /budget-app-vite/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

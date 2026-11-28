@@ -5,7 +5,9 @@ import { defineConfig } from "vite"
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
-  base: command === "build" ? "/budget-app-vite/" : "/",
+  // Vercel publica na raiz ("/"). O GitHub Pages, enquanto existir, usa BASE_PATH=/budget-app-vite/
+  // (definido no workflow), porque o site fica em luandersonarlindo.github.io/budget-app-vite/.
+  base: command === "build" ? process.env.BASE_PATH || "/" : "/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
