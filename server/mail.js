@@ -4,16 +4,42 @@ import nodemailer from 'nodemailer'
 
 const ANTI_SCAM = 'O Budget App nunca liga, nunca manda mensagem no WhatsApp e nunca pede código, senha, PIN ou dados do banco. Se alguém pedir, é golpe.'
 
+// Valores colados no painel às vezes vêm com aspas ou espaços; a senha de app do Gmail aparece em
+// grupos ("abcd efgh ijkl mnop") e vai sem os espaços.
+const unquote = (value) => String(value || '').trim().replace(/^(["'])(.*)\1$/, '$2').trim()
+export function smtpCredentials(env = process.env) {
+    return {
+        host: unquote(env.SMTP_HOST),
+        port: Number(unquote(env.SMTP_PORT)) || 587,
+        user: unquote(env.SMTP_USER),
+        pass: unquote(env.SMTP_PASS).replace(/\s+/g, '')
+    }
+}
+
+// O que dá para mostrar sem revelar segredo: usuário mascarado e o tamanho da senha já limpa.
+export function smtpHints(env = process.env) {
+    const { user, pass, host, port } = smtpCredentials(env)
+    const [name = '', domain = ''] = user.split('@')
+    const raw = String(env.SMTP_PASS || '')
+    return {
+        host,
+        port,
+        usuario: user.includes('@') ? `${name.slice(0, 2)}•••@${domain}` : 'sem @ (precisa ser o e-mail completo)',
+        tamanhoSenha: pass.length,
+        senhaTinhaAspasOuEspacosNasPontas: raw !== raw.trim() || /^["']|["']$/.test(raw.trim())
+    }
+}
+
 let transport = null
 function getTransport() {
-    if (!process.env.SMTP_HOST) return null
+    const { host, port, user, pass } = smtpCredentials()
+    if (!host) return null
     if (!transport) {
-        const port = Number(process.env.SMTP_PORT) || 587
         transport = nodemailer.createTransport({
-            host: process.env.SMTP_HOST,
+            host,
             port,
             secure: port === 465,
-            auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined
+            auth: user ? { user, pass } : undefined
         })
     }
     return transport
@@ -53,7 +79,7 @@ export async function sendMail({ to, subject, ...content }) {
         return
     }
     try {
-        await smtp.sendMail({ from: process.env.EMAIL_FROM || process.env.SMTP_USER, to, subject, text, html })
+        await smtp.sendMail({ from: unquote(process.env.EMAIL_FROM) || smtpCredentials().user, to, subject, text, html })
     } catch (error) {
         // O Better Auth só registra "Failed to run background task": aqui fica o motivo, sem segredos.
         console.error(`[mail] falhou (${error.code || error.name}${error.responseCode ? ` ${error.responseCode}` : ''}): ${error.message}`)
@@ -76,7 +102,7 @@ export async function checkSmtp() {
             ESOCKET: 'erro de conexão segura (confira SMTP_PORT: 587)',
             EDNS: 'endereço do SMTP_HOST não encontrado'
         }
-        return { ok: false, codigo: error.code || error.name, resposta: error.responseCode || null, motivo: hints[error.code] || 'erro ao conectar no SMTP' }
+        return { ok: false, codigo: error.code || error.name, resposta: error.responseCode || null, motivo: hints[error.code] || 'erro ao conectar no SMTP', ...smtpHints() }
     }
 }
 

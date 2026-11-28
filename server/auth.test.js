@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { googleEnabled, resolveBaseURL, resolveTrustedOrigins } from './auth.js'
-import { buildEmail } from './mail.js'
+import { buildEmail, smtpCredentials, smtpHints } from './mail.js'
 
 describe('endereço e origens do login (modelo do Formandos)', () => {
     it('usa o BETTER_AUTH_URL em produção e o endereço da própria prévia nas prévias', () => {
@@ -35,5 +35,14 @@ describe('e-mails', () => {
         expect(html).toContain('Ana &lt;b&gt;')
         expect(html).toContain('href="https://x/verify?token=a&amp;b=1"')
         expect(html).not.toContain('<b>!')
+    })
+})
+
+describe('credenciais do SMTP coladas no painel', () => {
+    it('tira aspas e espaços, e os espaços da senha de app do Gmail', () => {
+        const env = { SMTP_HOST: ' smtp.gmail.com ', SMTP_PORT: '"587"', SMTP_USER: ' ana@gmail.com', SMTP_PASS: '"abcd efgh ijkl mnop" ' }
+        expect(smtpCredentials(env)).toEqual({ host: 'smtp.gmail.com', port: 587, user: 'ana@gmail.com', pass: 'abcdefghijklmnop' })
+        expect(smtpHints(env)).toMatchObject({ usuario: 'an•••@gmail.com', tamanhoSenha: 16, senhaTinhaAspasOuEspacosNasPontas: true })
+        expect(smtpHints({ SMTP_USER: 'ana' }).usuario).toMatch(/sem @/)
     })
 })
