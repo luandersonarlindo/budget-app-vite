@@ -4,11 +4,11 @@
 import { formatCurrency } from './formatters'
 import { formatDate } from './dates'
 import { listReceivables, sumValues } from './receivables'
+import { DAS_DAY, readDasPaid } from './das'
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const ENABLED_KEY = 'alertsEnabled'
 const DB_NAME = 'budget-app-alerts'
-export const DAS_DAY = 20
 
 function toISO(date) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -28,7 +28,7 @@ function weekStart(iso) {
 }
 
 // Cada aviso tem um período (from..until) em que pode aparecer, e aparece uma vez só (pelo id).
-export function buildAlerts({ budgets = [], businessPeriods = [] }, today) {
+export function buildAlerts({ budgets = [], businessPeriods = [], dasPaid = [] }, today) {
     const alerts = []
 
     // Contas pendentes com data: um aviso na véspera e no dia; se passar, um "atrasada" por 3 dias.
@@ -62,6 +62,7 @@ export function buildAlerts({ budgets = [], businessPeriods = [] }, today) {
         const [year, month] = today.split('-').map(Number)
         ;[0, 1].forEach((plus) => {
             const due = toISO(new Date(year, month - 1 + plus, DAS_DAY))
+            if (dasPaid.includes(due.slice(0, 7))) return
             alerts.push({
                 id: `das-${due.slice(0, 7)}`,
                 from: addDays(due, -2),
@@ -70,6 +71,17 @@ export function buildAlerts({ budgets = [], businessPeriods = [] }, today) {
                 body: 'Pague pelo app do Simples Nacional ou pelo banco. Se já pagou, pode ignorar.'
             })
         })
+        const thisMonth = today.slice(0, 7)
+        if (!dasPaid.includes(thisMonth)) {
+            const due = `${thisMonth}-${String(DAS_DAY).padStart(2, '0')}`
+            alerts.push({
+                id: `das-atrasado-${thisMonth}`,
+                from: addDays(due, 1),
+                until: addDays(due, 5),
+                title: 'O DAS do MEI deste mês está atrasado',
+                body: 'Quanto antes pagar, menor a multa. Se já pagou, marque "Já paguei" no Budget App.'
+            })
+        }
     }
 
     // Fiado: um resumo por semana, se houver algo a receber.
@@ -141,7 +153,7 @@ function readData() {
             return []
         }
     }
-    return { budgets: read('budgets'), businessPeriods: read('businessPeriods') }
+    return { budgets: read('budgets'), businessPeriods: read('businessPeriods'), dasPaid: readDasPaid() }
 }
 
 // Recalcula os avisos a partir dos dados salvos e pede ao service worker para mostrar os de hoje.

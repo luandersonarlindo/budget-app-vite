@@ -27,6 +27,7 @@ import ParetoChart from './ParetoChart'
 import ReceivablesPanel from './ReceivablesPanel'
 import AlertsToggle from './AlertsToggle'
 import CloseDayCard from './CloseDayCard'
+import DasCard from './DasCard'
 import { isReceivable, sumValues } from '../utils/receivables'
 import PeriodCharts from './PeriodCharts'
 import PeriodList from './PeriodList'
@@ -247,6 +248,8 @@ function BusinessModule() {
                                     }}
                                 />
                             </div>
+
+                            <DasCard />
 
                             <ReceivablesPanel
                                 periods={periods}
