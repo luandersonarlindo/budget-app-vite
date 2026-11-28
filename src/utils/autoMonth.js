@@ -2,6 +2,7 @@
 // No primeiro acesso de um mês sem orçamento, copia as contas fixas do último mês que tinha alguma.
 import { addMonthsISO } from './dates'
 import { budgetMonth, monthKey, monthLabel } from './months'
+import { newId } from './id'
 
 const DONE_KEY = 'autoMonthDone'
 
@@ -50,7 +51,7 @@ export function planAutoMonth(budgets, now = monthKey()) {
     let fixedCount = 0
     const budget = {
         ...source.budget,
-        id: crypto.randomUUID(),
+        id: newId(),
         name: monthLabel(now),
         month: now,
         categories: (source.budget.categories || []).map((category) => ({
@@ -59,7 +60,7 @@ export function planAutoMonth(budgets, now = monthKey()) {
                 .filter((expense) => expense.recurring)
                 .map((expense) => {
                     fixedCount += 1
-                    return { ...expense, id: crypto.randomUUID(), status: 'pendente', date: addMonthsISO(expense.date, shift) }
+                    return { ...expense, id: newId(), status: 'pendente', date: addMonthsISO(expense.date, shift) }
                 })
         }))
     }

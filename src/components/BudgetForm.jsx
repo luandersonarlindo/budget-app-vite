@@ -9,6 +9,7 @@ import { Label } from './ui/label';
 import { Switch } from './ui/switch';
 import FieldError from './ui/field-error';
 import { monthKey, monthLabel } from '../utils/months';
+import { newId } from '../utils/id'
 
 function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
     const [nome, setNome] = useState(budgetToEdit?.name || monthLabel(monthKey()))
@@ -53,7 +54,7 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
         }
 
         const novoOrcamento = {
-            id: budgetToEdit?.id || crypto.randomUUID(),
+            id: budgetToEdit?.id || newId(),
             name: nome.trim(),
             ...(mes ? { month: mes } : {}),
             value: parseUserValue(valor),
@@ -62,7 +63,7 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                     ...cat,
                     expenses: (cat.expenses || []).map(exp => ({
                         ...exp,
-                        id: exp.id || crypto.randomUUID()
+                        id: exp.id || newId()
                     }))
                 }))
                 : (budgetToEdit
@@ -70,7 +71,7 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                         ...cat,
                         expenses: (cat.expenses || []).map(exp => ({
                             ...exp,
-                            id: exp.id || crypto.randomUUID()
+                            id: exp.id || newId()
                         }))
                     }))
                     : availableCategories

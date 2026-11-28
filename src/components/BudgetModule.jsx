@@ -18,6 +18,7 @@ import useCategories from '../hooks/useCategories'
 import { exportJSON, exportCSVBudgets, importJSON } from '../utils/exportImport'
 import { importSummary, mergeImported } from '../utils/importMerge'
 import ImportMessage from './ImportMessage'
+import { newId } from '../utils/id'
 
 function BudgetModule() {
     const {
@@ -103,7 +104,7 @@ function BudgetModule() {
                     onDetailed={() => setTela('formulario')}
                     onCreate={({ name, value, month }) => {
                         const budget = {
-                            id: crypto.randomUUID(),
+                            id: newId(),
                             name,
                             value,
                             month,

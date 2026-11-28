@@ -1,3 +1,5 @@
+import { newId } from './id'
+
 // Importar sem duplicar (simulação 2026-11-17, recomendação #12) e juntando lançamento por lançamento
 // (fase A, RF-34). Antes, um mês com o mesmo nome e algum gasto diferente entrava ao lado, como
 // "Nov-2026 (importado)", e as duas pessoas ficavam com duas versões do mesmo mês (simulação 9).
@@ -26,7 +28,7 @@ function renewIds(value) {
     if (Array.isArray(value)) return value.map(renewIds)
     if (value && typeof value === 'object') {
         const copy = Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, renewIds(inner)]))
-        if ('id' in value) copy.id = crypto.randomUUID()
+        if ('id' in value) copy.id = newId()
         return copy
     }
     return value
@@ -37,10 +39,10 @@ function renewIds(value) {
 function renewBudgetIds(budget) {
     return {
         ...budget,
-        id: crypto.randomUUID(),
+        id: newId(),
         categories: (budget.categories || []).map((category) => ({
             ...category,
-            expenses: (category.expenses || []).map((expense) => ({ ...expense, id: crypto.randomUUID() }))
+            expenses: (category.expenses || []).map((expense) => ({ ...expense, id: newId() }))
         }))
     }
 }
@@ -53,7 +55,7 @@ function mergeEntries(current, incoming) {
         const print = fingerprint(entry)
         if (known.has(print)) return
         known.add(print)
-        extra.push({ ...entry, id: crypto.randomUUID() })
+        extra.push({ ...entry, id: newId() })
     })
     return { list: [...(current || []), ...extra], added: extra.length }
 }
@@ -69,7 +71,7 @@ function mergeBudgetInto(target, incoming) {
     })
     ;(incoming.categories || []).forEach((category) => {
         if (categories.some((item) => item.id === category.id)) return
-        const expenses = (category.expenses || []).map((expense) => ({ ...expense, id: crypto.randomUUID() }))
+        const expenses = (category.expenses || []).map((expense) => ({ ...expense, id: newId() }))
         added += expenses.length
         categories.push({ ...category, expenses })
     })

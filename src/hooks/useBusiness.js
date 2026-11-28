@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { newId } from '../utils/id'
 
 function useBusiness() {
     const [periods, setPeriods] = useState(() => {
@@ -12,7 +13,7 @@ function useBusiness() {
 
     function addPeriod(name) {
         const newPeriod = {
-            id: crypto.randomUUID(),
+            id: newId(),
             name,
             incomes: [],
             expenses: []
@@ -26,10 +27,10 @@ function useBusiness() {
 
         const copia = {
             ...original,
-            id: crypto.randomUUID(),
+            id: newId(),
             name: newName || `${original.name} (cópia)`,
-            incomes: original.incomes.map(income => ({ ...income, id: crypto.randomUUID() })),
-            expenses: original.expenses.map(expense => ({ ...expense, id: crypto.randomUUID() }))
+            incomes: original.incomes.map(income => ({ ...income, id: newId() })),
+            expenses: original.expenses.map(expense => ({ ...expense, id: newId() }))
         }
 
         setPeriods([...periods, copia])
@@ -49,7 +50,7 @@ function useBusiness() {
 
     function addIncome(periodId, income) {
         const newIncome = {
-            id: crypto.randomUUID(),
+            id: newId(),
             description: income?.description ?? '',
             value: income?.value ?? 0,
             date: income?.date ?? null,
@@ -89,7 +90,7 @@ function useBusiness() {
 
     function addExpense(periodId, expense) {
         const newExpense = {
-            id: crypto.randomUUID(),
+            id: newId(),
             description: expense?.description ?? '',
             value: expense?.value ?? 0,
             date: expense?.date ?? null

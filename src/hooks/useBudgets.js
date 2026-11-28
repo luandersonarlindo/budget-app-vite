@@ -3,6 +3,7 @@ import { renameLegacyCategory } from '../utils/defaultCategories'
 import { addMonthsISO } from '../utils/dates'
 import { planAutoMonth } from '../utils/autoMonth'
 import { addMonthsKey, budgetMonth } from '../utils/months'
+import { newId } from '../utils/id'
 
 export function hasRecurringExpenses(budget) {
     return (budget?.categories || []).some((category) =>
@@ -17,19 +18,19 @@ function normalizeBudgets(rawBudgets) {
         const normalizedCategories = (budget?.categories || []).map((category) => {
             const normalizedExpenses = (category?.expenses || []).map((expense) => ({
                 ...expense,
-                id: expense?.id || crypto.randomUUID()
+                id: expense?.id || newId()
             }))
 
             return renameLegacyCategory({
                 ...category,
-                id: category?.id || crypto.randomUUID(),
+                id: category?.id || newId(),
                 expenses: normalizedExpenses
             })
         })
 
         return {
             ...budget,
-            id: budget?.id || crypto.randomUUID(),
+            id: budget?.id || newId(),
             categories: normalizedCategories
         }
     })
@@ -76,7 +77,7 @@ function useBudgets() {
 
         const copy = {
             ...original,
-            id: crypto.randomUUID(),
+            id: newId(),
             name: newName || `${original.name} (cópia)`,
             value: newValue ?? original.value,
             month: originalMonth ? addMonthsKey(originalMonth, 1) : undefined,
@@ -85,8 +86,8 @@ function useBudgets() {
                 expenses: (category.expenses || [])
                     .filter((expense) => !fixedOnly || expense.recurring)
                     .map((expense) => (fixedOnly
-                        ? { ...expense, id: crypto.randomUUID(), status: 'pendente', date: addMonthsISO(expense.date, 1) }
-                        : { ...expense, id: crypto.randomUUID() }))
+                        ? { ...expense, id: newId(), status: 'pendente', date: addMonthsISO(expense.date, 1) }
+                        : { ...expense, id: newId() }))
             }))
         }
 
@@ -95,7 +96,7 @@ function useBudgets() {
 
     const addExpense = (budgetId, categoryId, expense) => {
         const expenseToAdd = {
-            id: expense?.id || crypto.randomUUID(),
+            id: expense?.id || newId(),
             description: expense?.description ?? '',
             value: Number(expense?.value) || 0,
             date: expense?.date ?? null,
@@ -132,7 +133,7 @@ function useBudgets() {
     // Várias despesas de uma vez (importação de extrato), numa única atualização de estado.
     const addExpenses = (budgetId, categoryId, expenses) => {
         const toAdd = expenses.map((expense) => ({
-            id: crypto.randomUUID(),
+            id: newId(),
             description: expense.description ?? '',
             value: Number(expense.value) || 0,
             date: expense.date ?? null,

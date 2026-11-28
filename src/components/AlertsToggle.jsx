@@ -13,6 +13,15 @@ function AlertsToggle() {
         if (enabled) backgroundAlertsAvailable().then(setBackground)
     }, [enabled])
 
+    // Pelo IP da rede (http://192.168...) o navegador desliga avisos, instalação e modo sem internet.
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+        return (
+            <p className="text-sm text-muted-foreground">
+                Os avisos no celular só funcionam no endereço seguro do site (que começa com https). Por enquanto, use os lembretes na agenda acima.
+            </p>
+        )
+    }
+
     if (!alertsSupported()) {
         return (
             <p className="text-sm text-muted-foreground">
