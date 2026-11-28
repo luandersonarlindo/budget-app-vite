@@ -6,6 +6,7 @@ import QuickAdd from '../QuickAdd'
 import { parseQuickEntry } from '../../utils/quickEntry'
 import { extractInstallment } from '../../utils/installments'
 import InstallmentsPanel from './InstallmentsPanel'
+import SplitPanel from './SplitPanel'
 import { getBillsSummary } from '../../utils/expenseCalculations'
 import { formatCurrency } from '../../utils/formatters'
 import { todayISO } from '../../utils/dates'
@@ -64,7 +65,9 @@ function BudgetDetailView({
     onUpdateStatus,
     onClearError,
     onImportStatement,
-    onQuickAdd
+    onQuickAdd,
+    onChangeSplit,
+    onChangePaidBy
 }) {
     return (
         <div>
@@ -104,6 +107,8 @@ function BudgetDetailView({
 
             <InstallmentsPanel budget={budget} />
 
+            <SplitPanel budget={budget} onChange={onChangeSplit} />
+
             <ReminderActions budget={budget} />
 
             <ExpenseList
@@ -113,6 +118,7 @@ function BudgetDetailView({
                 onMoveExpense={onMoveExpense}
                 onUpdateStatus={onUpdateStatus}
                 onAddNew={onAddExpense}
+                onChangePaidBy={onChangePaidBy}
             />
         </div>
     )

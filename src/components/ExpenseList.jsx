@@ -1,5 +1,6 @@
 import { Field, FieldLabel } from "@/components/ui/field"
 import { installmentLabel, remainingAfter } from '../utils/installments'
+import { normalizeSplit } from '../utils/split'
 import { Progress } from "@/components/ui/progress"
 import { Receipt, Trash2 } from 'lucide-react'
 import {
@@ -15,7 +16,8 @@ import EmptyState from './EmptyState'
 import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 
-function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onAddNew }) {
+function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onAddNew, onChangePaidBy }) {
+    const split = normalizeSplit(budget?.split)
     return (
         <div>
             {budget.categories.map((category) => {
@@ -123,6 +125,20 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                 <SelectItem value="nao_pago">Cancelado</SelectItem>
                                             </SelectContent>
                                         </Select>
+                                        {split && (
+                                            <Select
+                                                value={String(expense.paidBy === 1 ? 1 : 0)}
+                                                onValueChange={(value) => onChangePaidBy?.(category.id, expense.id, Number(value))}
+                                            >
+                                                <SelectTrigger className="w-40" aria-label="Quem pagou">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="0">Pagou: {split.people[0]}</SelectItem>
+                                                    <SelectItem value="1">Pagou: {split.people[1]}</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        )}
                                         <Button
                                             variant="ghost"
                                             size="sm"

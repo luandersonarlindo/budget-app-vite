@@ -26,6 +26,7 @@ function BudgetModule() {
         autoMonth,
         addBudget,
         updateBudget,
+        patchBudget,
         removeBudget,
         copyBudget,
         addExpense,
@@ -193,6 +194,8 @@ function BudgetModule() {
                 <BudgetDetailView
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onImportStatement={() => setTela('importarExtrato')}
+                    onChangeSplit={(split) => patchBudget(selectedBudgetId, { split })}
+                    onChangePaidBy={(categoryId, expenseId, paidBy) => updateExpense(selectedBudgetId, categoryId, expenseId, { paidBy })}
                     onQuickAdd={(categoryId, { description, value, installment }) => {
                         addExpenses(selectedBudgetId, categoryId, [{ description, value, installment, date: todayISO(), status: 'pago' }])
                     }}

@@ -63,6 +63,11 @@ function useBudgets() {
         setBudgets((prev) => prev.map((item) => (item.id === budgetId ? budget : item)))
     }
 
+    // Muda só alguns campos do mês (ex.: a divisão de contas, RF-19).
+    const patchBudget = (budgetId, patch) => {
+        setBudgets((prev) => prev.map((item) => (item.id === budgetId ? { ...item, ...patch } : item)))
+    }
+
     const removeBudget = (budgetId) => {
         setBudgets((prev) => prev.filter((budget) => budget.id !== budgetId))
     }
@@ -346,6 +351,7 @@ function useBudgets() {
         setBudgets,
         addBudget,
         updateBudget,
+        patchBudget,
         removeBudget,
         copyBudget,
         addExpense,
