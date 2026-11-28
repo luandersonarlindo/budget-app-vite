@@ -30,14 +30,15 @@ celular / computador                         Vercel (mesmo domínio)            
 ## Estrutura de pastas
 
 ```text
-api/[...route].js        uma Function só, que entrega tudo ao app Hono
+api/index.js             uma Function só; o vercel.json reescreve /api/* para ela, que entrega ao app Hono
 server/
   app.js                 rotas: /api/auth/*, /api/vault, /api/account
   auth.js                configuração do Better Auth (Pool do pg, Google, e-mail com senha, origens confiáveis)
   db.js                  Pool do pg (URL "pooled" do Neon) e consultas parametrizadas
   mail.js                Nodemailer: código, confirmação, boas-vindas
   schemas.js             esquemas Zod das rotas
-  migrations/            SQL das tabelas do cofre (as do Better Auth vêm do CLI dele)
+  schema.sql             tabelas do cofre, idempotente (as do Better Auth vêm do CLI dele)
+  migrate.mjs            aplica o schema.sql no prebuild, pela conexão direta
   dev.js                 servidor local (@hono/node-server) para o Docker
 src/
   utils/sync.js          subir e baixar o cofre, resolver conflito
@@ -157,7 +158,7 @@ O `docker-compose.yml` ganha dois serviços: `db` (Postgres 16, só em `127.0.0.
 | 0 | **Vitest** ✅ | feito em 2026-11-28: 88 testes em 11 arquivos de `src/utils`, `npm test`, e o teste roda antes do build na publicação | nada |
 | 1 | **Site na Vercel** ✅ (código) | feito em 2026-11-28: `base` vem de `BASE_PATH` (padrão `/`, GitHub Pages usa `/budget-app-vite/`), `vercel.json` com framework, cabeçalhos de segurança (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS, COOP) e cache do service worker, conferidos num servidor local. Falta: criar o projeto na Vercel e o merge na `main` | etapa 0 |
 | 2 | **Migração de endereço** ✅ (código) | feito em 2026-11-28. No site antigo, o build do GitHub Pages define `VITE_MOVED_TO` e aparece um aviso fixo, "O Budget App mudou de endereço", com "Salvar cópia agora", o link novo e os três passos; os convites de instalar somem. No site novo, quem chega sem dados vê "Já usava o Budget App em luandersonarlindo.github.io/budget-app-vite?" com "Restaurar cópia". Passa a valer quando a `main` for publicada | etapa 1 |
-| 3 | **API e banco** | Neon criado, Hono, `pg`, tabelas, Docker local | etapa 1 |
+| 3 | **API e banco** ✅ (código) | feito em 2026-11-28: Hono numa Function (`api/index.js`), `pg`, `server/schema.sql` (vault, key_wrap), `server/migrate.mjs` no `prebuild` (conexão direta, recusa o pooler), Zod no `PUT /api/vault`, Docker com Postgres 16 e API. Conferido na prévia da Vercel: `/api/health`, 401, 404 e o site em `/`. Falta: criar o banco no Neon e as variáveis na Vercel | etapa 1 |
 | 4 | **Login** | Better Auth (Google, código, senha opcional) e e-mails pelo Nodemailer | etapa 3 |
 | 5 | **Cofre** | chave dos dados, embrulhos, código de recuperação, QR para aparelho novo, sincronização com junção | etapa 4 |
 | 6 | **Minha conta** | subir o que já está no aparelho ao criar (RF-42), exportar e apagar (RF-41), lista de aparelhos | etapa 5 |

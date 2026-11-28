@@ -40,6 +40,7 @@ O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisi
 - **Tailwind CSS v4** com **shadcn/ui + Radix UI**.
 - **Recharts** para os gráficos.
 - **localStorage** para os dados; **IndexedDB** só para a lista de avisos que o service worker lê.
+- **API (em construção, `docs/plano-deploy.md`):** **Hono** numa Function da Vercel, **PostgreSQL** (Neon em produção, Docker no desenvolvimento) pelo driver **`pg`**, só com consultas parametrizadas, e **Zod** para validar o que chega.
 - APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento e leitura em voz alta), Web Share.
 
 ## Como executar
@@ -51,11 +52,19 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Com Docker (branch `docker-local`):
+Com Docker (branch `docker-local`), sobem três serviços:
 
 ```bash
-docker compose up    # http://localhost:5173, com a pasta montada no container
+docker compose up --build   # --build na primeira vez e quando o package.json mudar
 ```
+
+| Serviço | Endereço | O que é |
+|---|---|---|
+| `app` | http://localhost:5173 | o site (Vite), que repassa `/api` para a API |
+| `api` | http://localhost:5173/api/health | a API (`server/dev.js`); cria as tabelas ao subir e reinicia ao salvar `server/` |
+| `db` | `127.0.0.1:5435` | Postgres 16 só para desenvolvimento (usuário, senha e banco `budget`) |
+
+Fora do Docker: `npm run dev` para o site e, em outro terminal, `npm run api` com as variáveis do `.env.example` (copie para `.env.local`).
 
 Build de produção:
 
@@ -66,12 +75,22 @@ BASE_PATH=/budget-app-vite/ npm run build && npx vite preview --base /budget-app
 
 O caminho base vem da variável `BASE_PATH` (padrão `/`). O workflow do GitHub Pages define `BASE_PATH=/budget-app-vite/`; a Vercel não precisa definir nada.
 
-Lint: `npm run lint`. Testes: `npm test`.
+### Comandos úteis
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | site em modo de desenvolvimento |
+| `npm run api` | API local (`server/dev.js`, porta 3001) |
+| `npm run build` | migração (`prebuild`) e build de produção |
+| `npm run db:migrate` | cria ou atualiza as tabelas (`server/schema.sql`) no `MIGRATION_DATABASE_URL` |
+| `npm test` | testes (Vitest) |
+| `npm run lint` | lint |
 
 ## ☁️ Deploy na Vercel
 
-O site é só frontend (por enquanto não há API nem banco; ver `docs/plano-deploy.md`). O `vercel.json` já traz tudo:
+O site é estático e a API é uma Function da Vercel (`api/index.js`), que entrega todo `/api/*` ao app Hono. O `vercel.json` já traz tudo:
 - o framework (Vite), o build (`npm run build`) e a pasta `dist`;
+- o redirecionamento de `/api/*` para a Function, e do resto para o `index.html`;
 - os cabeçalhos de segurança;
 - o cache certo para o service worker e para os arquivos do build.
 
@@ -125,6 +144,10 @@ O aviso aparece porque o workflow define `VITE_MOVED_TO` no build. Se a Vercel d
 | `Refused to load ... because it violates the Content Security Policy` | Algo novo vindo de fora. Acrescente a origem na diretiva certa do `vercel.json`. |
 | A versão nova não aparece no celular | O service worker antigo ainda está ativo. Feche todas as abas do site e abra de novo; o `sw.js` sem cache resolve na visita seguinte. |
 | O aviso de mudança aponta para o endereço errado | `VITE_MOVED_TO` no workflow do GitHub Pages diferente do endereço real da Vercel. |
+| `/api/health` responde `{"ok":false,"database":"indisponível"}` | `DATABASE_URL` não definida na Vercel para aquele ambiente (Production ou Preview), ou o banco do Neon fora do ar. |
+| **prepared statement "s0" already exists** | `MIGRATION_DATABASE_URL` apontando para o pooler. Use a conexão direta (o `migrate` já recusa a URL com `-pooler`). |
+| **FATAL: remaining connection slots** | `DATABASE_URL` na conexão direta. Use a com pool. |
+| `/api/...` devolve a página do site em vez de JSON | O redirecionamento de `/api/(.*)` sumiu do `vercel.json`, ou ficou depois do redirecionamento para o `index.html`. |
 | O deploy de produção ainda mostra o site antigo | A Vercel publica a `main`. As mudanças da `docker-local` só aparecem em produção depois do merge na `main`. |
 
 ### HTTPS e o celular
@@ -197,7 +220,7 @@ npm test             # roda todos uma vez (Vitest)
 npm run test:watch   # roda de novo a cada mudança
 ```
 
-São 88 testes em 11 arquivos, ao lado de cada função em `src/utils` (`*.test.js`). Eles cobrem:
+São 100 testes em 13 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
 - a frase longa do lançamento rápido;
 - parcelas e mês automático;
 - o acerto entre duas pessoas;
@@ -206,7 +229,15 @@ São 88 testes em 11 arquivos, ao lado de cada função em `src/utils` (`*.test.
 - resumo da semana;
 - cópia com senha, junção de cópias, PIN e IDs sem HTTPS;
 - extrato do banco e agenda (.ics);
-- datas, valores e voz.
+- datas, valores e voz;
+- entrega de arquivos (compartilhar ou baixar);
+- a API: login exigido, validação com Zod, conflito entre aparelhos (409), ETag e isolamento entre pessoas.
+
+Os 5 testes da API com banco só rodam com um Postgres de teste:
+
+```bash
+TEST_DATABASE_URL=postgres://budget:budget@localhost:5435/budget npm test   # usa o banco do Docker
+```
 
 O `src/test/setup.js` cria um `localStorage` em memória, zerado a cada teste. Na publicação (GitHub Actions), o `npm test` roda antes do build: se um teste falhar, o site não é atualizado.
 
