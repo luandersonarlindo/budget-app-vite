@@ -2,7 +2,7 @@
 
 Controle de dinheiro de casa e de pequeno negócio (MEI), feito para quem nunca usou um app de finanças. É gratuito, não tem propaganda, não pede cadastro e **não envia nada para servidor**: os dados ficam só no navegador do aparelho.
 
-Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub Pages). Endereço novo, na Vercel: `https://budget-app-vite.vercel.app`, depois do merge na `main`.
+Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub Pages). Endereço novo, na Vercel: <https://budget-app-vite-chi.vercel.app/> (a versão nova aparece depois do merge na `main`).
 
 ## O que o app faz
 
@@ -79,7 +79,7 @@ O site é só frontend (por enquanto não há API nem banco; ver `docs/plano-dep
 
 1. Em [vercel.com/new](https://vercel.com/new), importe o repositório `luandersonarlindo/budget-app-vite`.
 2. **Framework Preset:** Vite (vem do `vercel.json`). Não mude o comando de build nem a pasta de saída.
-3. **Nome do projeto:** `budget-app-vite`, para o endereço ser `https://budget-app-vite.vercel.app`. Se o nome estiver ocupado, a Vercel sugere outro; anote o endereço, que vai para o `BETTER_AUTH_URL` na etapa de login.
+3. **Nome do projeto:** `budget-app-vite`. Como `budget-app-vite.vercel.app` já estava ocupado, a Vercel deu **`https://budget-app-vite-chi.vercel.app`**. Esse endereço vai para o `VITE_MOVED_TO` do workflow do GitHub Pages e, na etapa de login, para o `BETTER_AUTH_URL`.
 4. **Production Branch:** `main` (em *Settings > Git*). As outras branches viram *previews*, cada uma com um endereço próprio.
 5. Não há variáveis de ambiente nesta etapa. Não defina `BASE_PATH` na Vercel: o site fica na raiz.
 

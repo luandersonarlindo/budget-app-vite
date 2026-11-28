@@ -42,7 +42,7 @@ jobs:
         env:
           BASE_PATH: /budget-app-vite/
           # Site antigo: mostra o aviso de mudança para o endereço da Vercel (etapa 2 do plano de deploy).
-          VITE_MOVED_TO: https://budget-app-vite.vercel.app
+          VITE_MOVED_TO: https://budget-app-vite-chi.vercel.app
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

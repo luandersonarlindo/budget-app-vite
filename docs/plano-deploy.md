@@ -139,7 +139,7 @@ Mesmo modelo do Formandos:
 | `DATABASE_URL` | URL **com pool** do Neon (host com `-pooler`), usada pelo app em execução |
 | `MIGRATION_DATABASE_URL` | URL **direta** do Neon (sem `-pooler`), só para criar e alterar tabelas: o pooler roda em modo transação e não aceita DDL |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32`, o mesmo em todos os ambientes (trocar invalida todas as sessões) |
-| `BETTER_AUTH_URL` | `https://budget-app-vite.vercel.app` (sem barra no final) |
+| `BETTER_AUTH_URL` | `https://budget-app-vite-chi.vercel.app` (sem barra no final) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | do Google Cloud Console |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `EMAIL_FROM` | `smtp.gmail.com`, `587`, o Gmail que envia, a senha de app, `Budget App <...>` |
 | `LAN_ORIGIN` | só no desenvolvimento (acesso pelo IP da rede); **não** vai para a Vercel |
@@ -178,7 +178,7 @@ Compartilhar com a família ou com o sócio (RF-44 a RF-48) vem **depois** da et
 | # | Decisão | Escolha |
 |---|---|---|
 | 1 | Recuperação dos dados criptografados | Primeira versão: **aparelho já conectado (QR) e código de recuperação**. A pessoa de confiança (RF-43) fica para depois. |
-| 2 | Domínio | Endereço grátis da Vercel: **`budget-app-vite.vercel.app`** (ou o mais próximo disponível), como `formandos.vercel.app`. |
+| 2 | Domínio | Endereço grátis da Vercel: **`budget-app-vite-chi.vercel.app`** (o `budget-app-vite.vercel.app` estava ocupado; projeto criado em 2026-11-28), como `formandos.vercel.app`. |
 | 3 | E-mails | **Gmail por SMTP com senha de app**, pelo Nodemailer. |
 | 4 | Responsável LGPD (RNF-10) | **Luanderson Arlindo de Oliveira** (direção e DPO). Canal do titular: o e-mail de contato que já está na página Sobre, divulgado em `/privacidade`, `/termos` e em "Minha conta". **A confirmar:** a cidade, que o RNF-10 pede e o Formandos não publica, e se o canal é mesmo esse e-mail. |
 | 5 | Segurança (RNF-11) | Como no Formandos: **SGSI documentado** em `docs/auditoria-direitos/` (PSI, declaração de aplicabilidade, matriz de riscos, auditoria) e código aberto no GitHub. |
