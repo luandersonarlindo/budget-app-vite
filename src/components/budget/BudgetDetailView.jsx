@@ -3,6 +3,9 @@ import ErrorAlert from '../ui/error-alert'
 import ExpenseList from '../ExpenseList'
 import BillsPanel from './BillsPanel'
 import QuickAdd from '../QuickAdd'
+import { parseQuickEntry } from '../../utils/quickEntry'
+import { extractInstallment } from '../../utils/installments'
+import InstallmentsPanel from './InstallmentsPanel'
 import { getBillsSummary } from '../../utils/expenseCalculations'
 import { formatCurrency } from '../../utils/formatters'
 import { todayISO } from '../../utils/dates'
@@ -44,6 +47,12 @@ import ReminderActions from './ReminderActions'
  *     Callback to clear the expense error message
  */
 
+// "geladeira 3 de 12 250": parcela 3 de 12, valor 250 (RF-15).
+function parseBudgetEntry(text) {
+    const { text: rest, installment } = extractInstallment(text)
+    return { ...parseQuickEntry(rest), installment }
+}
+
 function BudgetDetailView({
     budget,
     expenseError,
@@ -80,7 +89,9 @@ function BudgetDetailView({
 
             <QuickAdd
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
-                onAdd={({ description, value, option }) => onQuickAdd(option, { description, value })}
+                parse={parseBudgetEntry}
+                describe={({ installment }) => (installment ? `parcela ${installment.number} de ${installment.total}` : '')}
+                onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
                 balance={() => {
                     const sobra = getBillsSummary(budget, todayISO()).sobra
                     return sobra >= 0
@@ -90,6 +101,8 @@ function BudgetDetailView({
             />
 
             <BillsPanel budget={budget} />
+
+            <InstallmentsPanel budget={budget} />
 
             <ReminderActions budget={budget} />
 

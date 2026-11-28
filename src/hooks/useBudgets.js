@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { renameLegacyCategory } from '../utils/defaultCategories'
-import { addMonthsISO } from '../utils/dates'
 import { planAutoMonth } from '../utils/autoMonth'
 import { addMonthsKey, budgetMonth } from '../utils/months'
 import { newId } from '../utils/id'
+import { carriesOver, carryExpense, normalizeInstallment } from '../utils/installments'
 
+// Contas fixas ou parcelas que continuam no mês seguinte (RF-15).
 export function hasRecurringExpenses(budget) {
     return (budget?.categories || []).some((category) =>
-        (category.expenses || []).some((expense) => expense.recurring)
+        (category.expenses || []).some(carriesOver)
     )
 }
 
@@ -83,11 +84,9 @@ function useBudgets() {
             month: originalMonth ? addMonthsKey(originalMonth, 1) : undefined,
             categories: (original.categories || []).map((category) => ({
                 ...category,
-                expenses: (category.expenses || [])
-                    .filter((expense) => !fixedOnly || expense.recurring)
-                    .map((expense) => (fixedOnly
-                        ? { ...expense, id: newId(), status: 'pendente', date: addMonthsISO(expense.date, 1) }
-                        : { ...expense, id: newId() }))
+                expenses: fixedOnly
+                    ? (category.expenses || []).map((expense) => carryExpense(expense, 1)).filter(Boolean)
+                    : (category.expenses || []).map((expense) => ({ ...expense, id: newId() }))
             }))
         }
 
@@ -101,6 +100,7 @@ function useBudgets() {
             value: Number(expense?.value) || 0,
             date: expense?.date ?? null,
             recurring: Boolean(expense?.recurring),
+            installment: normalizeInstallment(expense?.installment),
             status: expense?.status ?? 'pendente'
         }
 
@@ -138,6 +138,7 @@ function useBudgets() {
             value: Number(expense.value) || 0,
             date: expense.date ?? null,
             recurring: false,
+            installment: normalizeInstallment(expense.installment),
             status: expense.status ?? 'pago'
         }))
 

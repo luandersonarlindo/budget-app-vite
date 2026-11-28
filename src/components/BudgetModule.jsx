@@ -80,7 +80,7 @@ function BudgetModule() {
             {tela === 'lista' && autoMonthNotice && (
                 <div role="status" className="mb-4 flex flex-col gap-3 rounded-md border border-emerald-600/40 bg-emerald-600/10 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <p className="font-medium">
-                        {monthName(autoMonthNotice.budget.month)} começou: {autoMonthNotice.fixedCount} conta{autoMonthNotice.fixedCount !== 1 ? 's' : ''} fixa{autoMonthNotice.fixedCount !== 1 ? 's' : ''} já {autoMonthNotice.fixedCount !== 1 ? 'estão' : 'está'} aí.
+                        {monthName(autoMonthNotice.budget.month)} começou: {autoMonthNotice.fixedCount} conta{autoMonthNotice.fixedCount !== 1 ? 's' : ''} fixa{autoMonthNotice.fixedCount !== 1 ? 's' : ''} ou parcela{autoMonthNotice.fixedCount !== 1 ? 's' : ''} já {autoMonthNotice.fixedCount !== 1 ? 'estão' : 'está'} aí.
                     </p>
                     <div className="flex gap-2">
                         <Button onClick={() => {
@@ -193,8 +193,8 @@ function BudgetModule() {
                 <BudgetDetailView
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onImportStatement={() => setTela('importarExtrato')}
-                    onQuickAdd={(categoryId, { description, value }) => {
-                        addExpenses(selectedBudgetId, categoryId, [{ description, value, date: todayISO(), status: 'pago' }])
+                    onQuickAdd={(categoryId, { description, value, installment }) => {
+                        addExpenses(selectedBudgetId, categoryId, [{ description, value, installment, date: todayISO(), status: 'pago' }])
                     }}
                     expenseError={expenseError}
                     onBack={() => setTela('lista')}

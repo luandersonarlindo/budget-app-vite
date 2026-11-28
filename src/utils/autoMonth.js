@@ -1,13 +1,14 @@
 // Mês novo automático (RF-11): na simulação 7, ninguém copiou o mês no dia 1º.
 // No primeiro acesso de um mês sem orçamento, copia as contas fixas do último mês que tinha alguma.
-import { addMonthsISO } from './dates'
 import { budgetMonth, monthKey, monthLabel } from './months'
 import { newId } from './id'
+import { carriesOver, carryExpense } from './installments'
 
 const DONE_KEY = 'autoMonthDone'
 
+// Contas fixas ou parcelas que ainda não terminaram (RF-15).
 function hasRecurring(budget) {
-    return (budget?.categories || []).some((category) => (category.expenses || []).some((expense) => expense.recurring))
+    return (budget?.categories || []).some((category) => (category.expenses || []).some(carriesOver))
 }
 
 function monthsBetween(from, to) {
@@ -57,10 +58,11 @@ export function planAutoMonth(budgets, now = monthKey()) {
         categories: (source.budget.categories || []).map((category) => ({
             ...category,
             expenses: (category.expenses || [])
-                .filter((expense) => expense.recurring)
+                .map((expense) => carryExpense(expense, shift))
+                .filter(Boolean)
                 .map((expense) => {
                     fixedCount += 1
-                    return { ...expense, id: newId(), status: 'pendente', date: addMonthsISO(expense.date, shift) }
+                    return expense
                 })
         }))
     }

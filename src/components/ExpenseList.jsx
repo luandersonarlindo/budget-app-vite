@@ -1,4 +1,5 @@
 import { Field, FieldLabel } from "@/components/ui/field"
+import { installmentLabel, remainingAfter } from '../utils/installments'
 import { Progress } from "@/components/ui/progress"
 import { Receipt, Trash2 } from 'lucide-react'
 import {
@@ -75,10 +76,12 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                         <CardTitle className="flex items-center gap-2">
                                             {expense.description}
                                             {expense.recurring && <Badge variant="secondary">Fixa</Badge>}
+                                            {installmentLabel(expense) && <Badge variant="secondary">Parcela {installmentLabel(expense)}</Badge>}
                                         </CardTitle>
                                         <CardDescription>
                                             {formatCurrency(expense.value)}
                                             {expense.date && ` · ${formatDate(expense.date)}`}
+                                            {remainingAfter(expense) > 0 && ` · faltam ${formatCurrency(remainingAfter(expense))}`}
                                         </CardDescription>
                                     </CardHeader>
                                     <CardContent className="flex flex-wrap gap-2">

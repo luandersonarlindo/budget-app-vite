@@ -8,6 +8,8 @@ import { Checkbox } from './ui/checkbox';
 import { maskCurrency, parseUserValue } from '../utils/formatters';
 import { todayISO } from '../utils/dates';
 import FieldError from './ui/field-error';
+import { formatCurrency } from '../utils/formatters';
+import { normalizeInstallment, remainingAfter } from '../utils/installments';
 
 function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
     const [categoryId, setCategoryId] = useState(expenseToEdit?.categoryId || budget?.categories?.[0]?.id || '')
@@ -15,12 +17,17 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
     const [valor, setValor] = useState(expenseToEdit ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(expenseToEdit.value) : '0,00')
     const [data, setData] = useState(expenseToEdit?.date || todayISO())
     const [fixa, setFixa] = useState(Boolean(expenseToEdit?.recurring))
+    const [parcelada, setParcelada] = useState(Boolean(normalizeInstallment(expenseToEdit?.installment)))
+    const [parcela, setParcela] = useState(String(expenseToEdit?.installment?.number || '1'))
+    const [totalParcelas, setTotalParcelas] = useState(String(expenseToEdit?.installment?.total || ''))
     const [errors, setErrors] = useState({})
 
     function handleSalvar() {
         const nextErrors = {}
         if (descricao.trim() === '') nextErrors.descricao = 'Escreva o que foi. Ex.: Mercado'
         if (valor === '' || !(parseUserValue(valor) > 0)) nextErrors.valor = 'Escreva o valor. Ex.: 52,30'
+        const installment = parcelada ? normalizeInstallment({ number: parcela, total: totalParcelas }) : null
+        if (parcelada && !installment) nextErrors.parcela = 'Escreva qual parcela é esta e quantas são ao todo. Ex.: 3 de 12'
         setErrors(nextErrors)
         if (Object.keys(nextErrors).length > 0) return
 
@@ -30,7 +37,8 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                 description: descricao,
                 value: parseUserValue(valor),
                 date: data || null,
-                recurring: fixa,
+                recurring: fixa && !installment,
+                installment,
                 status: expenseToEdit?.status || 'pendente'
             }
         })
@@ -84,14 +92,44 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                         <Input id="data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
                     </div>
                     <div className="flex items-start gap-2">
-                        <Checkbox id="fixa" checked={fixa} onCheckedChange={(value) => setFixa(value === true)} />
+                        <Checkbox id="fixa" checked={fixa} onCheckedChange={(value) => { setFixa(value === true); if (value === true) setParcelada(false) }} />
                         <div className="grid gap-1">
                             <Label htmlFor="fixa">Conta fixa (repete todo mês)</Label>
                             <p className="text-xs text-muted-foreground">
-                                Aluguel, internet, parcela… Ela vem sozinha para o mês seguinte.
+                                Aluguel, internet, luz… Ela vem sozinha para o mês seguinte.
                             </p>
                         </div>
                     </div>
+                    <div className="flex items-start gap-2">
+                        <Checkbox id="parcelada" checked={parcelada} onCheckedChange={(value) => { setParcelada(value === true); if (value === true) setFixa(false) }} />
+                        <div className="grid gap-1">
+                            <Label htmlFor="parcelada">Compra parcelada</Label>
+                            <p className="text-xs text-muted-foreground">
+                                A próxima parcela vem sozinha no mês seguinte, até a última. O valor acima é o de uma parcela.
+                            </p>
+                        </div>
+                    </div>
+                    {parcelada && (
+                        <div>
+                            <div className="flex items-end gap-2">
+                                <div>
+                                    <Label className="mb-2" htmlFor="parcela">Parcela</Label>
+                                    <Input id="parcela" className="w-20" inputMode="numeric" value={parcela} onChange={(e) => setParcela(e.target.value.replace(/\D/g, ''))} />
+                                </div>
+                                <span className="pb-2">de</span>
+                                <div>
+                                    <Label className="mb-2" htmlFor="total-parcelas">Total</Label>
+                                    <Input id="total-parcelas" className="w-20" inputMode="numeric" placeholder="12" value={totalParcelas} onChange={(e) => setTotalParcelas(e.target.value.replace(/\D/g, ''))} />
+                                </div>
+                            </div>
+                            {normalizeInstallment({ number: parcela, total: totalParcelas }) && parseUserValue(valor) > 0 && (
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    Depois desta, ainda faltam {formatCurrency(remainingAfter({ value: parseUserValue(valor), installment: { number: parcela, total: totalParcelas } }))}.
+                                </p>
+                            )}
+                            <FieldError message={errors.parcela} />
+                        </div>
+                    )}
 
                     <div className="flex gap-2">
                         <Button variant={'default'} onClick={handleSalvar}>Salvar</Button>
