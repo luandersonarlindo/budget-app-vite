@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Download, FileText } from 'lucide-react'
+import PageHeader from './patterns/PageHeader'
+import { ArrowLeft, Download } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
@@ -16,35 +17,41 @@ function AnnualReport({ periods, onBack }) {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-2xl font-bold">
-                    <FileText className="h-5 w-5" />
-                    Relatório do ano
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                    {years.length > 0 && (
-                        <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
-                            <SelectTrigger className="w-28" aria-label="Ano">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {years.map((item) => (
-                                    <SelectItem key={item} value={String(item)}>{item}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    )}
-                    <Button
-                        variant="outline"
-                        disabled={!hasData}
-                        onClick={() => downloadCSV(annualReportRows(report), `faturamento-${year}.csv`)}
-                    >
-                        <Download className="h-4 w-4" />
-                        Baixar para o contador
+            <PageHeader
+                title="Relatório do ano"
+                description="O faturamento de cada mês, para a declaração anual do MEI e para o contador."
+                className="mb-2"
+                before={(
+                    <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
+                        <ArrowLeft className="h-4 w-4" aria-hidden />
+                        Ver todos os períodos
                     </Button>
-                    <Button variant="ghost" onClick={onBack}>Voltar</Button>
-                </div>
-            </div>
+                )}
+                action={(
+                    <>
+                        {years.length > 0 && (
+                            <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
+                                <SelectTrigger className="w-28" aria-label="Ano">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {years.map((item) => (
+                                        <SelectItem key={item} value={String(item)}>{item}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
+                        <Button
+                            variant="outline"
+                            disabled={!hasData}
+                            onClick={() => downloadCSV(annualReportRows(report), `faturamento-${year}.csv`)}
+                        >
+                            <Download className="h-4 w-4" />
+                            Baixar para o contador
+                        </Button>
+                    </>
+                )}
+            />
 
             <Card>
                 <CardHeader className="pb-2">

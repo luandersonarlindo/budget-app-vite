@@ -179,9 +179,9 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                         </div>
                     )}
 
-                    <div className="col-span-1 md:col-span-2 lg:col-span-3 flex gap-2">
+                    <div className="col-span-1 md:col-span-2 lg:col-span-3 flex gap-2 justify-end">
+                        <Button variant="outline" onClick={onCancel}>Cancelar</Button>
                         <Button onClick={handleSalvar}>Salvar</Button>
-                        <Button variant="ghost" onClick={onCancel}>Cancelar</Button>
                     </div>
 
                 </CardContent>

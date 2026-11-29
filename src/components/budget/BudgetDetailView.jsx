@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
+import { getBillsSummary } from '../../utils/expenseCalculations'
+import { todayISO } from '../../utils/dates'
 import { Button } from '../ui/button'
 import PageHeader from '../patterns/PageHeader'
 import ErrorAlert from '../ui/error-alert'
@@ -68,6 +72,9 @@ function BudgetDetailView({
     onChangeSplit,
     onChangePaidBy
 }) {
+    const [tab, setTab] = useState('gastos')
+    const bills = getBillsSummary(budget, todayISO())
+
     return (
         <div>
             <ErrorAlert message={expenseError} onClose={onClearError} />
@@ -95,23 +102,36 @@ function BudgetDetailView({
                 onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
             />
 
-            <BillsPanel budget={budget} />
-
-            <InstallmentsPanel budget={budget} />
-
-            <SplitPanel budget={budget} onChange={onChangeSplit} />
-
-            <ReminderActions budget={budget} />
-
-            <ExpenseList
-                budget={budget}
-                onDeleteExpense={onDeleteExpense}
-                onEditExpense={onEditExpense}
-                onMoveExpense={onMoveExpense}
-                onUpdateStatus={onUpdateStatus}
-                onAddNew={onAddExpense}
-                onChangePaidBy={onChangePaidBy}
-            />
+            <Tabs value={tab} onValueChange={setTab} className="mt-6">
+                <TabsList aria-label="Partes do mês">
+                    <TabsTrigger value="gastos">Gastos</TabsTrigger>
+                    <TabsTrigger value="contas">
+                        Contas e parcelas
+                        {bills.vencidas.length > 0 ? <span className="text-destructive">({bills.vencidas.length} vencida{bills.vencidas.length !== 1 ? 's' : ''})</span>
+                            : bills.proximas.length > 0 ? <span className="text-warning">({bills.proximas.length})</span> : null}
+                    </TabsTrigger>
+                    <TabsTrigger value="dividir">Dividir e lembrar</TabsTrigger>
+                </TabsList>
+                <TabsContent value="gastos">
+                    <ExpenseList
+                        budget={budget}
+                        onDeleteExpense={onDeleteExpense}
+                        onEditExpense={onEditExpense}
+                        onMoveExpense={onMoveExpense}
+                        onUpdateStatus={onUpdateStatus}
+                        onAddNew={onAddExpense}
+                        onChangePaidBy={onChangePaidBy}
+                    />
+                </TabsContent>
+                <TabsContent value="contas">
+                    <BillsPanel budget={budget} />
+                    <InstallmentsPanel budget={budget} />
+                </TabsContent>
+                <TabsContent value="dividir">
+                    <SplitPanel budget={budget} onChange={onChangeSplit} />
+                    <ReminderActions budget={budget} />
+                </TabsContent>
+            </Tabs>
         </div>
     )
 }

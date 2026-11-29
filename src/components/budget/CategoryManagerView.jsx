@@ -1,4 +1,6 @@
 import { Button } from '../ui/button'
+import PageHeader from '../patterns/PageHeader'
+import { ArrowLeft } from 'lucide-react'
 import ErrorAlert from '../ui/error-alert'
 import CategoryManager from '../CategoryManager'
 
@@ -43,15 +45,17 @@ function CategoryManagerView({
         <div>
             <ErrorAlert message={categoryError} onClose={onClearError} />
 
-            <div className="flex flex-wrap gap-2 mb-4">
-                <Button variant="default" onClick={onAddCategory}>
-                    Novo tipo de gasto
-                </Button>
-
-                <Button variant="secondary" onClick={onBack}>
-                    Voltar
-                </Button>
-            </div>
+            <PageHeader
+                title="Tipos de gasto"
+                description="Os grupos em que os gastos de cada mês são divididos, com a porcentagem sugerida."
+                before={(
+                    <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
+                        <ArrowLeft className="h-4 w-4" aria-hidden />
+                        Ver todos os meses
+                    </Button>
+                )}
+                action={<Button onClick={onAddCategory}>Novo tipo de gasto</Button>}
+            />
 
             <CategoryManager
                 categories={categories}

@@ -67,7 +67,10 @@ export default function ExpenseFormBusiness({ expense, tags = [], onSave, onCanc
                     <p className="mt-1 text-sm text-muted-foreground">Entra no custo desse produto. Ex.: embalagem da Marmita</p>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 justify-end">
+                    <Button variant="outline" onClick={onCancel}>
+                        Cancelar
+                    </Button>
                     <Button
                         onClick={() => {
                             const val = parseUserValue(valueStr)
@@ -80,9 +83,6 @@ export default function ExpenseFormBusiness({ expense, tags = [], onSave, onCanc
                         }}
                     >
                         Salvar
-                    </Button>
-                    <Button variant="secondary" onClick={onCancel}>
-                        Cancelar
                     </Button>
                 </div>
             </CardContent>

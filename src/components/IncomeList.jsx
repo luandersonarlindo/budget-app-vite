@@ -12,8 +12,8 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
         return (
             <EmptyState
                 icon={TrendingUp}
-                title="Nenhuma receita registrada"
-                description="Adicione receitas para acompanhar o desempenho do período."
+                title="Nenhuma venda ainda"
+                description="Anote a primeira venda deste período, ou use o lançamento rápido acima."
                 actionLabel="Adicionar venda"
                 onAction={onAddNew}
             />
