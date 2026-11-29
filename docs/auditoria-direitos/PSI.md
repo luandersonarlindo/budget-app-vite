@@ -62,7 +62,7 @@ desenvolveu (ver `auditoria.md`).
 ## 6. Diretrizes (recomendado)
 
 - Revisar a SoA a cada entrega relevante.
-- Fazer revisão de segurança externa antes de divulgar para muita gente (RNF-11).
+- Pedir revisão de segurança por outra pessoa nos casos de `auditoria.md` §1: certificação, disputa ou incidente, cobrança ou compartilhamento de dados entre pessoas.
 - Renovar a senha do banco e a senha de app do e-mail sempre que forem vistas fora do painel do provedor.
 
 ## 7. Exceções formais

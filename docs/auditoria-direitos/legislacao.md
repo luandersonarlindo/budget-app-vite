@@ -5,7 +5,7 @@
 **Modelo:** `docs/auditoria-direitos/legislacao.md` do projeto Formandos.
 
 > Legenda: ✅ atendido (com evidência) · 🔶 parcial ou planejado · ❌ lacuna com prazo.
-> Este documento é a leitura do próprio responsável. Antes de abrir para muita gente, vale uma revisão jurídica.
+> Este documento é a leitura do próprio responsável, conferida no ciclo de auditoria (`auditoria.md`). Como no Formandos, a revisão jurídica de 2ª ou 3ª parte é exigida em três casos: certificação, disputa ou incidente relevante, ou o app passar a cobrar ou a compartilhar dados entre pessoas. Ela não é condição para publicar.
 
 ## 1. LGPD — Lei 13.709/2018
 
@@ -60,4 +60,5 @@ Serviço gratuito. Informação clara em português simples; Termos sem cláusul
 4. ✅ Canal do DPO visível.
 5. ✅ HTTPS, HSTS e CSP (`vercel.json`); trilha `auditoria` com retenção definida.
 6. ✅ Correção do nome pela tela; backup diário do banco com restauração testada.
-7. ✅ Cidade do responsável (2026-11-28). 🔶 Revisão jurídica; revisão de segurança externa.
+7. ✅ Cidade do responsável (2026-11-28).
+8. ✅ Ciclo 1 da auditoria interna (`relatorios/2026-11-28-ciclo-1.md`). A revisão jurídica e a de segurança por outra pessoa seguem a regra de `auditoria.md` §1 (certificação, disputa ou incidente, cobrança ou compartilhamento).

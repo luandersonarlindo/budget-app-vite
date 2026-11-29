@@ -23,7 +23,7 @@
 | 5.24–5.28 | Incidentes (planejar, avaliar, responder, aprender, evidência) | 🔶 | N.04 da PSI; logs `[api]`, `[auth]`, `[mail]` na Function; trilha `auditoria`; sem simulado |
 | 5.29–5.30 | Continuidade e prontidão de TIC | 🔶 | App funciona sem internet; cópia na conta; sem RTO/RPO escritos para o banco (risco R-04) |
 | 5.31–5.34 | Requisitos legais, PI, registros, privacidade | ✅ | `legislacao.md`; `/privacidade` e `/termos`; atribuição Freepik; exportar e apagar conta |
-| 5.35 | Revisão independente | 🔶 | `auditoria.md`; autorrevisão declarada; revisão externa pendente (RNF-11) |
+| 5.35 | Revisão independente | 🔶 | `auditoria.md`: autorrevisão declarada e ciclo 1 feito (`relatorios/2026-11-28-ciclo-1.md`); 2ª ou 3ª parte só nos casos do §1 |
 | 5.36–5.37 | Conformidade e procedimentos documentados | ✅ | README, `docs/plano-deploy.md`, `docs/requisitos.md`, Guia do projeto |
 | demais 5.x | Inteligência de ameaças, segurança na gestão de projetos | ❌ | Sem estrutura; risco aceito e registrado |
 
@@ -58,7 +58,7 @@
 | 8.10 | Eliminação de informação | ✅ | Apagar a conta (transação, cascata); apagar os lançamentos do aparelho |
 | 8.11 | Mascaramento | ✅ | Diagnóstico (`/api/health`) mostra só se a variável existe; SMTP mascarado; exportação sem tokens nem chave aberta |
 | 8.12 | Prevenção de vazamento | ✅ | Lançamentos nunca saem em texto: criptografia de ponta a ponta |
-| 8.13–8.14 | Backup e redundância | ✅ | Banco: `scripts/backup.sh` diário com 30 dias de guarda e restauração testada (`scripts/restore-check.sh`, 2026-11-28). Lançamentos: aparelho + cópia na conta + arquivo |
+| 8.13–8.14 | Backup e redundância | 🔶 | Banco: `scripts/backup.sh` diário com 30 dias de guarda e restauração testada (`scripts/restore-check.sh`, 2026-11-28). Lançamentos: aparelho + cópia na conta + arquivo. **Achado aberto (ciclo 1):** a rotina diária ainda não copia o Neon |
 | 8.15–8.17 | Registro, monitoramento, relógio | 🔶 | Logs da Function; `auditoria`; sem alerta automático |
 | 8.18–8.19 | Utilitários privilegiados e instalação de software | ❌ | Sem servidor próprio (Functions gerenciadas) |
 | 8.20–8.22 | Redes e segregação | ✅ | HTTPS de ponta a ponta; `sslmode=verify-full` no Neon; banco local no Docker separado do Neon |
