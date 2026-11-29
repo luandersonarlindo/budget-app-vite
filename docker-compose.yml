@@ -67,5 +67,28 @@ services:
       timeout: 3s
       retries: 20
 
+  # Cópia de segurança diária (scripts/backup.sh), com 30 dias de guarda, em db/backups/ (fora do git).
+  # Copia o Neon se BACKUP_DATABASE_URL estiver no .env (conexão direta); senão, o banco local.
+  #   docker compose logs backup      # cópias feitas e apagadas
+  backup:
+    image: postgres:18-alpine
+    container_name: budget-app-backup
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=${BACKUP_DATABASE_URL:-postgres://budget:budget@db:5432/budget}
+    volumes:
+      - ./db/backups:/backups
+      - ./scripts/backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          sh /backup.sh /backups || echo "falhou ($$(date -u +%FT%TZ))"
+          sleep 86400
+        done
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   budget-db:

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Volume2, Zap } from 'lucide-react'
+import { Plus, Zap } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent } from './ui/card'
 import { Input } from './ui/input'
@@ -7,14 +7,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { formatCurrency } from '../utils/formatters'
 import { parseQuickEntry } from '../utils/quickEntry'
 import MicButton from './MicButton'
-import { canSpeak, speak } from '../utils/speech'
 
 // Lançamento rápido numa linha: "mercado 52,30" + Enter, ou falando no microfone.
 // options: [{ value, label }] para escolher categoria (Orçamentos) ou Venda/Gasto (Negócio).
 // parse: troca o interpretador (o Negócio usa a frase longa, RF-12). Se ele devolver `kind`,
 // esse valor vence a opção escolhida; `describe` monta o texto de confirmação.
-// balance: função que devolve a frase do saldo, lida pelo botão "Ouvir" (RF-13).
-function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, balance }) {
+function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe }) {
     const [text, setText] = useState('')
     const [option, setOption] = useState(defaultOption ?? options?.[0]?.value ?? '')
     const [feedback, setFeedback] = useState(null)
@@ -79,17 +77,6 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                         </Button>
                     </div>
                 </form>
-                {canSpeak() && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => speak([feedback?.ok ? feedback.text : null, balance?.()].filter(Boolean).join('. '))}
-                    >
-                        <Volume2 className="h-4 w-4" />
-                        {feedback?.ok ? 'Ouvir o que foi anotado e o saldo' : 'Ouvir o saldo'}
-                    </Button>
-                )}
                 {/* Sempre na página, para o leitor de tela anunciar cada lançamento (RF-02). */}
                 <p
                     role="status"

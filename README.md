@@ -8,7 +8,7 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 
 **Dinheiro de casa**
 - Primeira tela com uma pergunta só: "Quanto entra neste mês?", com microfone para falar o valor.
-- Lançamento rápido numa linha ("mercado 52,30"), digitado ou falado, e botão "Ouvir" que lê o lançamento e o saldo.
+- Lançamento rápido numa linha ("mercado 52,30"), digitado ou falado.
 - Tipos de gasto (Essencial, Reserva, Lazer, ou os seus), contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.
 - Mês novo automático no primeiro acesso do mês, já com as contas fixas e as parcelas.
@@ -60,7 +60,7 @@ Se um desses arquivos não carregar (por exemplo, sem internet na primeira visit
 - **Recharts** para os gráficos.
 - **localStorage** para os dados; **IndexedDB** só para a lista de avisos que o service worker lê.
 - **API (em construção, `docs/plano-deploy.md`):** **Better Auth** (login com Google e e-mail com senha), **Nodemailer** (e-mails por SMTP), **Hono** numa Function da Vercel, **PostgreSQL** (Neon em produção, Docker no desenvolvimento) pelo driver **`pg`**, só com consultas parametrizadas, e **Zod** para validar o que chega.
-- APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento e leitura em voz alta), Web Share.
+- APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento de voz, no microfone), Web Share.
 
 ## Como executar
 
@@ -83,6 +83,7 @@ docker compose up --build   # --build na primeira vez e quando o package.json mu
 | `api` | http://localhost:5173/api/health | a API (`server/dev.js`); cria as tabelas ao subir e reinicia ao salvar `server/` |
 | `db` | `127.0.0.1:5435` | Postgres 16 só para desenvolvimento (usuário, senha e banco `budget`) |
 | `mail` | http://localhost:8026 | caixa de e-mail de teste (Mailpit): os e-mails de confirmação e de senha chegam aqui |
+| `backup` | `db/backups/` | cópia diária do banco (local; ou do Neon, com `BACKUP_DATABASE_URL` no `.env`, conexão direta) |
 
 Fora do Docker: `npm run dev` para o site e, em outro terminal, `npm run api` com as variáveis do `.env.example` (copie para `.env.local`).
 
@@ -103,6 +104,8 @@ O caminho base vem da variável `BASE_PATH` (padrão `/`). O workflow do GitHub 
 | `npm run api` | API local (`server/dev.js`, porta 3001) |
 | `npm run build` | migração (`prebuild`) e build de produção |
 | `npm run db:migrate` | cria ou atualiza as tabelas (`server/schema.sql`) no `MIGRATION_DATABASE_URL` |
+| `scripts/backup.sh` | cópia do banco (`pg_dump`, 30 dias de guarda); no Docker roda todo dia pelo serviço `backup` |
+| `scripts/restore-check.sh <arquivo> [origem]` | restaura a cópia num banco descartável e compara as contagens |
 | `npm test` | testes (Vitest) |
 | `npm run lint` | lint |
 
@@ -159,7 +162,7 @@ A conta é **opcional**: sem ela, o app funciona igual, só no aparelho. "Minha 
 Em "Minha conta > Cópia automática na conta":
 - **Ligar**: o aparelho cria uma chave (AES-GCM 256) e um **código de recuperação** de 32 caracteres, mostrado uma vez só.
 - **Sincronizar**: a cada mudança, a cópia sobe trancada com essa chave. O servidor guarda só o pacote cifrado (`vault`) e a chave embrulhada pelo código (`key_wrap`, PBKDF2-SHA-256). Ninguém no servidor consegue abrir.
-- **Aparelho novo**: entra na conta e destrava com o código de recuperação, ou com um **código temporário** mostrado num aparelho já ligado ("Ligar outro aparelho": vale 15 minutos e funciona uma vez).
+- **Aparelho novo**: entra na conta e destrava com o código de recuperação, com um **código temporário** mostrado num aparelho já ligado ("Ligar outro aparelho": vale 15 minutos e funciona uma vez) ou com o código de uma **pessoa de confiança** (RF-43: até 3, sem prazo; a pessoa não vê os lançamentos).
 
 Regra para os apagados não voltarem (`src/utils/sync.js`):
 
@@ -307,7 +310,6 @@ Alguns arquivos de `src/utils` que valem conhecer:
 | `backup.js`, `backupCrypto.js`, `importMerge.js` | cópia, senha e junção de cópias |
 | `pin.js` | PIN (só o hash PBKDF2 fica salvo) e "Sair rápido" |
 | `pwa.js` | registro do service worker e convite de instalação |
-| `speech.js` | leitura em voz alta, com valores falados por extenso |
 | `id.js` | IDs que funcionam mesmo sem HTTPS |
 
 ## Dados guardados no navegador
@@ -321,6 +323,7 @@ Alguns arquivos de `src/utils` que valem conhecer:
 | `pinLock` | sal e hash do PIN (nunca o PIN) |
 | `theme`, `fontSize`, `activeModule` | preferências de tela |
 | `lastBackupAt`, `autoMonthDone`, `alertsEnabled` e avisos dispensados | controle interno |
+| `syncState`, `dataOwner`, `authSessionCache` | cópia automática (versão e impressão digital), conta dona dos lançamentos e última sessão confirmada |
 
 O IndexedDB `budget-app-alerts` guarda a lista de avisos e quais já foram mostrados. Nada disso sai do aparelho, a não ser no arquivo de cópia que a própria pessoa salva.
 
@@ -354,7 +357,7 @@ npm test             # roda todos uma vez (Vitest)
 npm run test:watch   # roda de novo a cada mudança
 ```
 
-São 107 testes em 15 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
+São 136 testes em 20 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
 - a frase longa do lançamento rápido;
 - parcelas e mês automático;
 - o acerto entre duas pessoas;
@@ -363,7 +366,7 @@ São 107 testes em 15 arquivos, ao lado de cada função em `src/utils` e `serve
 - resumo da semana;
 - cópia com senha, junção de cópias, PIN e IDs sem HTTPS;
 - extrato do banco e agenda (.ics);
-- datas, valores e voz;
+- datas e valores;
 - entrega de arquivos (compartilhar ou baixar);
 - a API: login exigido, validação com Zod, conflito entre aparelhos (409), ETag e isolamento entre pessoas;
 - o login: endereço da prévia, origens confiáveis somadas, Google só em produção, mensagens em português e e-mails com o aviso antigolpe.

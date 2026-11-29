@@ -164,7 +164,7 @@ const FEATURES = [
     { icon: Landmark, title: 'DAS do MEI', text: 'Quanto falta para o dia 20, aviso de atraso e o relatório do ano para a declaração.' },
     { icon: CalendarCheck, title: 'Fechar o dia', text: 'Dinheiro, Pix e cartão em dois toques. Ficou dias sem anotar? Lance só o total da semana.' },
     { icon: WifiOff, title: 'Funciona sem internet', text: 'Depois da primeira visita, abre e anota mesmo sem sinal. Dá para pôr na tela inicial.' },
-    { icon: Type, title: 'Fácil de ler', text: 'Letra grande em quatro tamanhos, tela escura, botões com nome e leitura em voz alta.' }
+    { icon: Type, title: 'Fácil de ler', text: 'Letra grande em quatro tamanhos, tela escura e botões com nome escrito.' }
 ]
 
 function Features() {

@@ -25,7 +25,7 @@ por um código que só a pessoa conhece (PBKDF2-SHA-256, 310 mil iterações).
 |---|---|---|
 | Confidencialidade | Só a própria pessoa lê seus lançamentos | Criptografia de ponta a ponta (`src/utils/vaultCrypto.js`); sessão exigida em toda rota (`server/app.js`); lançamentos do aparelho escondidos de outra conta (`AuthGate`, `OtherAccountScreen`) |
 | Integridade | Dado não muda sem permissão | Zod em toda rota (`server/schemas.js`); SQL parametrizado; versão do cofre contra sobrescrita (409); AES-GCM detecta alteração |
-| Disponibilidade | Acesso quando preciso | App funciona sem internet (service worker); cópia na conta; hospedagem gerenciada (Vercel + Neon). Backup próprio do banco a formalizar (risco R-04) |
+| Disponibilidade | Acesso quando preciso | App funciona sem internet (service worker); cópia na conta; hospedagem gerenciada (Vercel + Neon); backup diário do banco com restauração testada (`scripts/backup.sh`, `scripts/restore-check.sh`) |
 | Autenticidade | A origem é quem diz ser | Confirmação de e-mail obrigatória; Google OAuth; origens confiáveis (`server/auth.js`) |
 | Não repúdio | Quem fez não nega | Trilha `auditoria` (`server/audit.js`) |
 

@@ -67,7 +67,7 @@ function PrivacyPage() {
 
             <Section title="7. Por quanto tempo">
                 <ul className="list-disc space-y-1 pl-5">
-                    <li>Conta e cópia automática: enquanto a conta existir. Ao apagar a conta, tudo some na hora (cópias técnicas do provedor do banco podem durar alguns dias até serem descartadas).</li>
+                    <li>Conta e cópia automática: enquanto a conta existir. Ao apagar a conta, tudo some na hora do banco; as cópias de segurança do banco são guardadas por 30 dias e depois apagadas, então a conta some delas nesse prazo.</li>
                     <li>Sessões: 7 dias. Tentativas de entrar: alguns minutos. Registro de segurança: 5 anos.</li>
                 </ul>
             </Section>
@@ -75,7 +75,7 @@ function PrivacyPage() {
             <Section title="8. Seus direitos (LGPD, art. 18)">
                 <ul className="list-disc space-y-1 pl-5">
                     <li><strong>Ver e levar seus dados:</strong> em "Minha conta", toque em "Baixar tudo o que a conta guarda".</li>
-                    <li><strong>Corrigir:</strong> escreva para o e-mail do responsável.</li>
+                    <li><strong>Corrigir:</strong> o nome, em "Minha conta", no botão "Corrigir meu nome"; o e-mail, escrevendo para o responsável.</li>
                     <li><strong>Apagar:</strong> em "Minha conta", toque em "Apagar a conta". É na hora e sem volta.</li>
                     <li><strong>Saber com quem compartilhamos:</strong> está no item 6.</li>
                     <li><strong>Retirar o consentimento:</strong> apague a conta.</li>

@@ -29,3 +29,6 @@ dist-ssr
 !.env.example
 .vercel
 docker-compose.override.yml
+
+# Cópias do banco (dados de pessoas)
+db/backups/

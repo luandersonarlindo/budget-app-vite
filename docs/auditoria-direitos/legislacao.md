@@ -18,7 +18,7 @@
 | Direito (art. 18) | Status | Onde |
 |---|---|---|
 | Confirmação e acesso (I, II) | ✅ | "Minha conta" > "Baixar tudo o que a conta guarda" (`GET /api/account/export`, `server/account.js`) |
-| Correção (III) | 🔶 | Por e-mail ao DPO; ainda não há tela para mudar nome ou e-mail |
+| Correção (III) | ✅ | Nome em "Minha conta" > "Corrigir meu nome" (`NameEditor`, `updateUser` do Better Auth); e-mail pelo canal do DPO, porque trocar exige confirmar o novo |
 | Anonimização, bloqueio e eliminação (IV, VI) | ✅ | "Apagar a conta" (`DELETE /api/account`, transação, cascata em `session`, `account`, `vault`, `key_wrap`) |
 | Portabilidade (V) | ✅ | Mesma exportação JSON; os lançamentos também saem pela "Cópia de tudo" em arquivo |
 | Informação sobre compartilhamento (VII) | ✅ | `/privacidade`, item 6 |
@@ -59,4 +59,5 @@ Serviço gratuito. Informação clara em português simples; Termos sem cláusul
 3. ✅ Aceite explícito com data e hora (`consentAt`) e declaração de 18 anos ou mais.
 4. ✅ Canal do DPO visível.
 5. ✅ HTTPS, HSTS e CSP (`vercel.json`); trilha `auditoria` com retenção definida.
-6. 🔶 Correção de nome e e-mail pela tela; cidade do responsável; revisão jurídica.
+6. ✅ Correção do nome pela tela; backup diário do banco com restauração testada.
+7. 🔶 Cidade do responsável; revisão jurídica; revisão de segurança externa.

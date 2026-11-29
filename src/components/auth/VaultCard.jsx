@@ -1,65 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CloudUpload, Copy, Download, KeyRound, Lock, RefreshCw, Smartphone } from 'lucide-react'
+import { CloudUpload, KeyRound, Lock, RefreshCw, Smartphone } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
-import { Checkbox } from '../ui/checkbox'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import {
     createDeviceCode, disconnectDevice, renewRecoveryCode, setupVault, syncNow, unlockVault, vaultStatus
 } from '../../utils/sync'
 import { setSyncStatus, useSyncStatus } from '../../utils/syncStatus'
-import { deliverFile } from '../../utils/fileDelivery'
+import TrustedPeople from './TrustedPeople'
+import CodeBox from './CodeBox'
 
 // "Cópia automática na conta" (etapa 5): ligar, destravar num aparelho novo, ligar outro aparelho.
 function formatTime(iso) {
     if (!iso) return null
     const date = new Date(iso)
     return date.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-}
-
-function CodeBox({ code, title, children, onDone, doneLabel = 'Guardei o código' }) {
-    const [copied, setCopied] = useState(false)
-    const [saved, setSaved] = useState(false)
-    return (
-        <div className="space-y-3 rounded-lg border-2 border-primary p-4">
-            <p className="font-medium">{title}</p>
-            <p className="select-all text-center font-mono text-xl font-semibold tracking-wider" aria-label={`Código: ${code.split('').join(' ')}`}>
-                {/* Quebra só entre os grupos, nunca no meio de um. */}
-                {code.split('-').map((part, index) => (
-                    <span key={index} className="inline-block whitespace-nowrap">{index > 0 && '-'}{part}</span>
-                ))}
-            </p>
-            {children}
-            <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={async () => {
-                    try {
-                        await navigator.clipboard.writeText(code)
-                        setCopied(true)
-                    } catch {
-                        setCopied(false)
-                    }
-                }}>
-                    <Copy className="h-4 w-4" />{copied ? 'Copiado' : 'Copiar'}
-                </Button>
-                <Button type="button" variant="outline" size="sm" onClick={() => deliverFile(
-                    new File([`Código de recuperação do Budget App\n\n${code}\n\nGuarde num lugar seguro. Sem ele (e sem um aparelho já ligado), a cópia na conta não abre.\nO Budget App nunca pede este código por telefone ou WhatsApp.\n`], 'budget-app-codigo-de-recuperacao.txt', { type: 'text/plain' }),
-                    { title: 'Código de recuperação do Budget App' }
-                )}>
-                    <Download className="h-4 w-4" />Salvar em arquivo
-                </Button>
-            </div>
-            {onDone && (
-                <>
-                    <div className="flex items-start gap-2">
-                        <Checkbox id="code-saved" checked={saved} onCheckedChange={(value) => setSaved(value === true)} />
-                        <Label htmlFor="code-saved">{doneLabel}</Label>
-                    </div>
-                    <Button type="button" disabled={!saved} onClick={onDone}>Pronto</Button>
-                </>
-            )}
-        </div>
-    )
 }
 
 function VaultCard({ userId }) {
@@ -160,7 +116,7 @@ function VaultCard({ userId }) {
                             refresh()
                         })
                     }}>
-                        <p>Sua conta já tem uma cópia. Para trazer para este aparelho, digite o <strong>código de recuperação</strong> ou o código mostrado em outro aparelho já ligado.</p>
+                        <p>Sua conta já tem uma cópia. Para trazer para este aparelho, digite o <strong>código de recuperação</strong>, o código mostrado em outro aparelho já ligado ou o código que você deu para uma pessoa de confiança.</p>
                         <div>
                             <Label className="mb-2" htmlFor="vault-code">Código</Label>
                             <Input id="vault-code" autoComplete="off" autoCapitalize="characters" spellCheck={false} className="font-mono uppercase" value={code} onChange={(event) => setCode(event.target.value)} placeholder="XXXX-XXXX-…" />
@@ -202,6 +158,7 @@ function VaultCard({ userId }) {
                                 <Button type="button" variant="ghost" size="sm" onClick={() => setDeviceCode(null)}>Fechar</Button>
                             </CodeBox>
                         )}
+                        <TrustedPeople userId={userId} />
                         <Button variant="ghost" size="sm" disabled={busy} onClick={() => run(async () => {
                             await disconnectDevice()
                             setMessage({ ok: true, text: 'Cópia desligada neste aparelho. Os lançamentos continuam aqui e a cópia continua na conta.' })

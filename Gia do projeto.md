@@ -20,6 +20,7 @@ Arquivo principal da aplicação: [src/App.jsx](src/App.jsx)
 - **shadcn/ui + Radix UI**: componentes visuais reutilizáveis (Button, Card, Select, ButtonGroup, DropdownMenu, Progress, etc).
 - **Recharts**: biblioteca de gráficos (AreaChart, ComposedChart, PieChart).
 - **localStorage**: salva dados no navegador (sem backend).
+- **Hono, PostgreSQL (`pg`), Better Auth, Nodemailer e Zod**: a API, o banco, o login, os e-mails e a validação (ver seção 9.2).
 - **Service worker, IndexedDB, Web Crypto e Web Speech**: APIs do próprio navegador para funcionar sem internet, avisar, criptografar a cópia e usar a voz (ver seção 9.1).
 
 Arquivos importantes:
@@ -224,8 +225,45 @@ As novidades vieram das simulações de usuários ([docs/requisitos.md](docs/req
 - **Service worker** ([public/sw.js](public/sw.js)): um script que o navegador roda à parte da página. Ele guarda a página e os arquivos do build no cache para o site abrir sem internet, e mostra os avisos. Uma lição prática: o servidor mandava `Vary: Origin`, e sem `ignoreVary` o arquivo guardado não era encontrado e a tela ficava branca sem internet.
 - **IndexedDB**: o service worker não enxerga o `localStorage`, então a página grava a lista de avisos no IndexedDB ([alerts.js](src/utils/alerts.js)) para ele ler.
 - **Web Crypto**: a cópia com senha usa AES-GCM com chave tirada da senha por PBKDF2 ([backupCrypto.js](src/utils/backupCrypto.js)); o PIN guarda só o hash ([pin.js](src/utils/pin.js)).
-- **Voz**: o microfone usa `SpeechRecognition` ([MicButton.jsx](src/components/MicButton.jsx)) e o botão "Ouvir" usa `speechSynthesis` ([speech.js](src/utils/speech.js)), os dois sem internet extra nem biblioteca.
+- **Voz**: o microfone usa `SpeechRecognition` ([MicButton.jsx](src/components/MicButton.jsx)), sem biblioteca. O botão "Ouvir" (RF-13) existiu e foi retirado por decisão do responsável.
 - **Página segura (HTTPS).** Service worker, avisos, `crypto.subtle` e instalação só existem em HTTPS ou `localhost`. O app confere `window.isSecureContext` e explica o motivo quando o recurso não está disponível, em vez de falhar calado.
+
+---
+
+## 9.2) O servidor, a conta e o cofre (etapas 1 a 8 do deploy)
+
+O plano está em [docs/plano-deploy.md](docs/plano-deploy.md). Aqui vai o que ajuda a entender o código.
+
+**Endereços** ([src/utils/route.js](src/utils/route.js), [src/Root.jsx](src/Root.jsx)): `/` é a vitrine, `/entrar` o login,
+`/dashboard` o app, `/privacidade` e `/termos` as páginas legais. Não há biblioteca de rotas: `navigate()` usa o
+`history.pushState`, e `useRoute()` escuta o `popstate`. A vitrine, o login e as páginas legais carregam com `lazy()`,
+para o app do dia a dia não baixar esse código.
+
+**API** ([server/app.js](server/app.js)): o Hono roda igual na Vercel ([api/index.js](api/index.js)) e no Docker
+([server/dev.js](server/dev.js)). Cada rota valida o que chega com Zod ([server/schemas.js](server/schemas.js)) e consulta o banco com
+`$1, $2…` ([server/db.js](server/db.js)). Nunca se monta SQL juntando texto.
+
+**Login** ([server/auth.js](server/auth.js)): Better Auth com Google e e-mail com senha. Três detalhes vieram do Formandos:
+- as origens confiáveis são **somadas**, nunca substituídas;
+- o Google fica desligado nas prévias;
+- o aceite dos termos é gravado pelo servidor, e não pelo aparelho.
+
+Os erros chegam em inglês e viram português pelo código ([src/utils/authClient.js](src/utils/authClient.js)). O portão
+([src/components/auth/AuthGate.jsx](src/components/auth/AuthGate.jsx)) exige login, mas deixa abrir sem internet quem já entrou no aparelho.
+
+**Cofre** ([src/utils/vaultCrypto.js](src/utils/vaultCrypto.js), [src/utils/sync.js](src/utils/sync.js)): a lição mais importante é
+**separar "entrar" de "destravar"**. Entrar (login) prova quem você é para o servidor. Destravar usa uma chave que o servidor nunca vê,
+embrulhada por um código que só a pessoa tem. A sincronização decide entre enviar, substituir ou juntar com uma função pura
+(`planSync`), testada à parte, porque juntar sempre faria os apagados voltarem.
+
+**Testes com banco**: `TEST_DATABASE_URL=postgres://budget:budget@localhost:5435/budget npm test` roda também os testes da API
+contra o Postgres do Docker; sem a variável, eles são pulados.
+
+**Backup** ([scripts/backup.sh](scripts/backup.sh), [scripts/restore-check.sh](scripts/restore-check.sh)): `pg_dump` diário com 30 dias
+de guarda. Uma lição prática: o Neon grava uma opção própria (`pg_attver`) em cada coluna, e a cópia só restaura num PostgreSQL comum
+sem essas linhas.
+
+**Segurança e LGPD**: [docs/auditoria-direitos/](docs/auditoria-direitos/) tem a política de segurança, os 93 controles, os riscos e a auditoria.
 
 ---
 

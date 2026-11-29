@@ -203,23 +203,24 @@ As fases A a C não dependem de servidor e atacam os problemas medidos nas simul
 
 ## Situação em 2026-11-28
 
-Fases A, B e C entregues na branch `docker-local`, sem servidor. As partes das fases D e E que dependem de conta ficaram adiadas por decisão do responsável: antes do servidor é preciso cumprir o RNF-10 (responsável pelos dados) e o RNF-11 (revisão de segurança externa).
+Fases A, B e C entregues. Da fase D, a conta com cópia criptografada, o login, exportar e apagar a conta e a pessoa de confiança (recuperação) estão no ar em https://budget-app-vite-chi.vercel.app (merge na `main` em 2026-11-28). Da fase E, os documentos foram atualizados; o uso compartilhado (RF-44 a RF-48) precisa de um plano próprio, pelas decisões D2 e D3.
 
 | Situação | Requisitos |
 |---|---|
-| **Feito** | RF-01, RF-02, RF-03, RF-04, RF-05, RF-06, RF-11, RF-12, RF-13, RF-14, RF-15, RF-19, RF-22, RF-23, RF-28, RF-29, RF-30, RF-32, RF-33, RF-34, RF-35, RF-36; RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06, RNF-08 (cerca de 293 KB compactados), RNF-14 |
+| **Feito** | RF-01, RF-02, RF-03, RF-04, RF-05, RF-06, RF-11, RF-12, RF-14, RF-15, RF-19, RF-22, RF-23, RF-28, RF-29, RF-30, RF-32, RF-33, RF-34, RF-35, RF-36; RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06, RNF-08 (cerca de 293 KB compactados), RNF-14 |
 | **Parcial** | RF-10 (o campo pede para somar salário, bicos e benefícios, mas não separa as fontes); RF-49 (o resumo da semana vai em texto pelo WhatsApp; o link só de leitura depende de servidor); RNF-07 (avisos com `aria-live` e botões com nome; falta testar com TalkBack e VoiceOver); RNF-10 (responsável, DPO, Política e Termos publicados; falta a cidade); RNF-12 (aviso na página Sobre, nas páginas legais e no fim de todo e-mail da conta); RNF-15 (instalável como PWA; falta responsável formal e canal de suporte) |
 | **Feito com servidor (2026-11-28)** | RF-39 (conta com cópia automática criptografada e o mesmo conteúdo em vários aparelhos), RF-41 (baixar tudo e apagar a conta, visíveis antes de criar), RF-42 (ao ligar a cópia, sobe o que já estava no aparelho) |
+| **Parcial com servidor (2026-11-28)** | RF-43 (pessoa de confiança guarda um código que destrava a cópia; "ver os gastos de longe" depende do compartilhamento, RF-45) |
 | **Parcial com servidor** | RF-40 (Google e e-mail com senha; o código por e-mail ficou como melhoria), RNF-11 (criptografia de ponta a ponta com código de recuperação; falta a revisão externa) |
-| **Adiado: depende de servidor** | RF-31, RF-43, RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51 |
-| **Adiado: falta material** | RF-20 (juntar arquivos reais exportados das maquininhas antes de construir o importador) |
+| **Adiado: depende de servidor** | RF-31 (exige a API paga do WhatsApp), RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51 |
 | **Substituído por decisão do responsável** | RNF-09 (login passou a ser exigido em 2026-11-28) |
+| **Descartado pelo responsável (2026-11-28)** | RF-13 (botão "Ouvir": foi feito e retirado), RF-20 (importar relatórios das maquininhas) |
 | **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 |
 
 **Mudança de decisão (2026-11-28):** o responsável decidiu exigir login para usar o app (`/dashboard`). Isso substitui o RNF-09 ("a conta nunca é obrigatória") e a decisão D6. A S10 tinha apontado que 4 de 16 personas não criariam conta em nenhuma versão, então vale medir quantas pessoas desistem na tela de entrar. Os lançamentos continuam guardados no aparelho e o app continua abrindo sem internet para quem já entrou.
 
 Limites conhecidos do que foi entregue:
-- Sem HTTPS (por exemplo, aberto pelo IP da rede), o navegador desliga o modo sem internet, os avisos, a cópia com senha e o PIN. No endereço publicado (GitHub Pages) tudo funciona.
+- Sem HTTPS (por exemplo, aberto pelo IP da rede), o navegador desliga o modo sem internet, os avisos, a cópia com senha, o PIN e a cópia automática. No endereço publicado (Vercel) tudo funciona.
 - Com o site fechado, os avisos só chegam no Chrome do Android com o site instalado, cerca de uma vez por dia (Periodic Background Sync). Nos outros casos, aparecem ao abrir o site; o lembrete na agenda (RF-29) cobre o resto.
 - O PIN impede abrir o site no aparelho, mas não criptografa os dados guardados no navegador.
 
@@ -231,7 +232,7 @@ Limites conhecidos do que foi entregue:
 4. **Recuperação da conta:** comparar a frase de 12 palavras com a pessoa de confiança, testando com pessoas acima de 50 anos.
 5. **Casais e sócios:** entrevistar os dois lados, separadamente. A parte "só minha" gera confiança ou briga?
 6. **Violência patrimonial:** conversar com assistentes sociais reais sobre o risco do orçamento compartilhado.
-7. **Maquininhas:** juntar arquivos reais de exportação da Stone, PagBank, InfinitePay, Ton e Mercado Pago antes de construir o importador.
+7. ~~**Maquininhas:**~~ descartado (RF-20 saiu do planejamento em 2026-11-28).
 8. **Leitor de tela e contraste:** testar com TalkBack e VoiceOver, e medir o contraste (WCAG) nos dois temas.
 9. **Custo do servidor:** quanto custa manter o serviço grátis para mil usuários com cópia diária, e quem faria a revisão de segurança.
 
