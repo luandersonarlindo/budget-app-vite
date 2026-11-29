@@ -1,4 +1,6 @@
+import { ArrowLeft } from 'lucide-react'
 import { Button } from '../ui/button'
+import PageHeader from '../patterns/PageHeader'
 import ErrorAlert from '../ui/error-alert'
 import ExpenseList from '../ExpenseList'
 import BillsPanel from './BillsPanel'
@@ -70,22 +72,21 @@ function BudgetDetailView({
         <div>
             <ErrorAlert message={expenseError} onClose={onClearError} />
 
-            <h2 className="text-2xl font-bold">{budget.name}</h2>
-            <p className="text-sm text-muted-foreground">Gastos do mês</p>
-
-            <div className="flex flex-wrap gap-2 mt-2 mb-6">
-                <Button variant="default" onClick={onAddExpense}>
-                    Adicionar gasto
-                </Button>
-
+            <PageHeader
+                title={budget.name}
+                description="Gastos do mês"
+                before={(
+                    <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
+                        <ArrowLeft className="h-4 w-4" aria-hidden />
+                        Ver todos os meses
+                    </Button>
+                )}
+                action={<Button onClick={onAddExpense}>Adicionar gasto</Button>}
+            >
                 <Button variant="outline" onClick={onImportStatement}>
                     Importar extrato (CSV)
                 </Button>
-
-                <Button variant="ghost" onClick={onBack}>
-                    Ver todos os meses
-                </Button>
-            </div>
+            </PageHeader>
 
             <QuickAdd
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Pencil } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
@@ -33,6 +34,7 @@ function NameEditor({ name, onSaved }) {
                 return
             }
             setEditing(false)
+            toast.success('Nome corrigido.')
             onSaved?.()
         }}>
             <Label htmlFor="account-name">Seu nome</Label>

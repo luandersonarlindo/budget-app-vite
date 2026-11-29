@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RowActions from './patterns/RowActions'
 import { Copy, Pencil, PiggyBank, Trash2 } from 'lucide-react'
 import { formatCurrency } from '../utils/formatters'
 import { getProgressColor } from '../utils/progressColor'
@@ -73,27 +74,30 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                 )}
                             </CardHeader>
                             <CardFooter className="flex flex-col gap-2 pt-4 border-t">
-                                <Button className="w-full" onClick={() => onSelect(budget)}>
-                                    Abrir o mês
-                                </Button>
-                                <div className="flex flex-wrap gap-2 w-full justify-end">
-                                    <Button variant="outline" size="sm" onClick={() => onEdit(budget.id)}>
-                                        <Pencil className="h-4 w-4" />
-                                        Editar
+                                <div className="flex w-full items-center gap-2">
+
+                                    <Button className="flex-1" onClick={() => onSelect(budget)}>
+
+                                        Abrir o mês
+
                                     </Button>
-                                    <Button variant="outline" size="sm" onClick={() => onCopy(budget.id)}>
-                                        <Copy className="h-4 w-4" />
-                                        Copiar
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => onDelete(budget.id)}
-                                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                        Apagar
-                                    </Button>
+
+                                    <RowActions
+
+                                        name={budget.name}
+
+                                        items={[
+
+                                            { label: 'Editar', icon: Pencil, onSelect: () => onEdit(budget.id) },
+
+                                            { label: 'Copiar', icon: Copy, onSelect: () => onCopy(budget.id) }
+
+                                        ]}
+
+                                        destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onDelete(budget.id) }}
+
+                                    />
+
                                 </div>
                             </CardFooter>
                         </Card>

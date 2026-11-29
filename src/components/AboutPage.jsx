@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import PageHeader from './patterns/PageHeader'
 import BackupActions from './BackupActions'
 import { CONTROLLER } from '../utils/company'
 import { href } from '../utils/route'
@@ -13,7 +14,7 @@ const CONTACT_EMAIL = 'companysexteto@gmail.com'
 function AboutPage() {
     return (
         <div className="mx-auto max-w-2xl space-y-4">
-            <h1 className="text-2xl font-semibold">Sobre o Budget App</h1>
+            <PageHeader title="Sobre o Budget App" description="Quem fez, como seus dados são guardados e as configurações deste aparelho." className="mb-0" />
 
             <Card>
                 <CardHeader>

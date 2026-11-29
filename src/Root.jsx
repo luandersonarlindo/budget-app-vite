@@ -6,6 +6,7 @@ import { legacyRedirect, navigate, resolveScreen, useRoute } from './utils/route
 
 // Vitrine e tela de entrar baixam só quando abertas: quem usa o app no dia a dia não paga por elas (RNF-08).
 import AuthGate from './components/auth/AuthGate'
+import { Toaster } from './components/ui/sonner'
 
 const Showcase = lazy(() => import('./components/showcase/Showcase'))
 const LoginPage = lazy(() => import('./components/auth/LoginPage'))
@@ -46,13 +47,16 @@ function Root() {
     }, [redirect])
 
     // O site antigo (GitHub Pages) não tem API: lá o app abre sem login.
-    if (screen === 'app') return oldSite ? <App /> : <AuthGate><App /></AuthGate>
+    if (screen === 'app') return <>{oldSite ? <App /> : <AuthGate><App /></AuthGate>}<Toaster /></>
     return (
-        <LoadFallback key={screen}>
-            <Suspense fallback={<div className="min-h-svh" />}>
-                {(() => { const Page = PAGES[screen] || Showcase; return <Page /> })()}
-            </Suspense>
-        </LoadFallback>
+        <>
+            <LoadFallback key={screen}>
+                <Suspense fallback={<div className="min-h-svh" />}>
+                    {(() => { const Page = PAGES[screen] || Showcase; return <Page /> })()}
+                </Suspense>
+            </LoadFallback>
+            <Toaster />
+        </>
     )
 }
 

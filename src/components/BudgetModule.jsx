@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import BudgetForm from './BudgetForm'
 import ExpenseForm from './ExpenseForm'
 import CategoryForm from './CategoryForm'
@@ -133,7 +134,8 @@ function BudgetModule() {
                             const result = mergeImported(budgets, await importJSON(file), 'budgets')
                             result.toAdd.forEach(addBudget)
                             result.toUpdate.forEach(({ id, item }) => updateBudget(id, item))
-                            setImportMessage({ ok: true, text: importSummary(result, 'mês', 'meses') })
+                            setImportMessage(null)
+                            toast.success(importSummary(result, 'mês', 'meses'))
                         } catch (e) {
                             setImportMessage({ ok: false, text: e.message })
                         }

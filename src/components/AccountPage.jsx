@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PageHeader from './patterns/PageHeader'
 import { CheckCircle2, LogIn, UserRound } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
@@ -34,7 +35,7 @@ function AccountPage({ link, onLinkHandled }) {
     if (!session?.user) {
         return (
             <div className="mx-auto max-w-md space-y-4">
-                <h1 className="text-2xl font-semibold">Minha conta</h1>
+                <PageHeader title="Minha conta" className="mb-0" />
                 <Card>
                     <CardHeader>
                         <CardTitle>Entre na sua conta</CardTitle>
@@ -56,7 +57,7 @@ function AccountPage({ link, onLinkHandled }) {
 
     return (
         <div className="mx-auto max-w-md space-y-4">
-            <h1 className="text-2xl font-semibold">Minha conta</h1>
+            <PageHeader title="Minha conta" description="Login, cópia automática, aparelhos e seus dados." className="mb-0" />
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><UserRound className="h-5 w-5" />{session.user.name}</CardTitle>

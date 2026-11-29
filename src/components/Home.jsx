@@ -1,4 +1,5 @@
 import { House, Store, Upload } from 'lucide-react'
+import PageHeader from './patterns/PageHeader'
 import { Button } from './ui/button'
 import { OLD_ADDRESS, isOldSite } from '../utils/address'
 import { hasUserData } from '../utils/backup'
@@ -24,10 +25,7 @@ const OPTIONS = [
 function Home({ onChoose }) {
     return (
         <div className="max-w-3xl space-y-4">
-            <div>
-                <h2 className="text-2xl font-bold">O que você quer anotar?</h2>
-                <p className="text-muted-foreground">Seus lançamentos ficam guardados neste aparelho.</p>
-            </div>
+            <PageHeader title="O que você quer anotar?" description="Seus lançamentos ficam guardados neste aparelho." className="mb-2" />
             <div className="grid gap-4 sm:grid-cols-2">
                 {OPTIONS.map((option) => (
                     <button

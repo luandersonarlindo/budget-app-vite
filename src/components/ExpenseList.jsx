@@ -2,7 +2,7 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { installmentLabel, remainingAfter } from '../utils/installments'
 import { normalizeSplit } from '../utils/split'
 import { Progress } from "@/components/ui/progress"
-import { Receipt, Trash2 } from 'lucide-react'
+import { FolderInput, Pencil, Receipt, Trash2 } from 'lucide-react'
 import {
     Select, SelectContent,
     SelectItem, SelectTrigger, SelectValue
@@ -13,7 +13,7 @@ import { Badge } from './ui/badge'
 import { getProgressColor } from '../utils/progressColor'
 import { calculateTotalSpent } from '../utils/expenseCalculations'
 import EmptyState from './EmptyState'
-import { Button } from './ui/button'
+import RowActions from './patterns/RowActions'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 
 function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onAddNew, onChangePaidBy }) {
@@ -87,31 +87,6 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                         </CardDescription>
                                     </CardHeader>
                                     <CardContent className="flex flex-wrap gap-2">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => onEditExpense(category.id, expense.id, expense)}
-                                        >
-                                            Editar
-                                        </Button>
-                                        <Select
-                                            key={`${category.id}-${expense.id}-${category.expenses.length}`}
-                                            onValueChange={(value) => {
-                                                onMoveExpense(category.id, expense.id, value)
-                                            }}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Mover para..." />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {budget.categories
-                                                    .filter((cat) => cat.id !== category.id)
-                                                    .map((cat) => (
-                                                        <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-                                                    ))}
-                                            </SelectContent>
-                                        </Select>
-
                                         <Select
                                             value={expense.status || 'pendente'}
                                             onValueChange={(value) => onUpdateStatus(category.id, expense.id, value)}
@@ -139,15 +114,20 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                 </SelectContent>
                                             </Select>
                                         )}
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => onDeleteExpense(category.id, expense.id, expense.description)}
-                                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                            Apagar
-                                        </Button>
+                                        <RowActions
+                                            name={expense.description}
+                                            items={[
+                                                { label: 'Editar', icon: Pencil, onSelect: () => onEditExpense(category.id, expense.id, expense) },
+                                                {
+                                                    label: 'Mover para',
+                                                    icon: FolderInput,
+                                                    options: budget.categories
+                                                        .filter((cat) => cat.id !== category.id)
+                                                        .map((cat) => ({ label: cat.name, onSelect: () => onMoveExpense(category.id, expense.id, cat.id) }))
+                                                }
+                                            ]}
+                                            destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onDeleteExpense(category.id, expense.id, expense.description) }}
+                                        />
                                     </CardContent>
                                 </Card>
                             )))
@@ -162,7 +142,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
 
 function getStatusColor(status) {
     if (status === 'pago') return 'border-success/40 text-success bg-success/10'
-    if (status === 'nao_pago') return 'border-destructive/40 text-destructive bg-destructive/10'
+    if (status === 'nao_pago') return 'text-muted-foreground bg-muted'
     return 'border-warning/40 text-warning bg-warning/10'
 }
 
