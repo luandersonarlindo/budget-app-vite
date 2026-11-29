@@ -9,8 +9,8 @@ function ExpenseListBusiness({ expenses, onEdit, onRemove, onAddNew }) {
         return (
             <EmptyState
                 icon={TrendingDown}
-                title="Nenhuma despesa registrada"
-                description="Adicione despesas para manter o controle do período."
+                title="Nenhum gasto ainda"
+                description="Anote o que o negócio gastou: material, embalagem, gás."
                 actionLabel="Adicionar gasto"
                 onAction={onAddNew}
             />

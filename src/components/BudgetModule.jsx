@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ScreenDialog from './patterns/ScreenDialog'
 import { toast } from 'sonner'
 import BudgetForm from './BudgetForm'
 import ExpenseForm from './ExpenseForm'
@@ -77,9 +78,29 @@ function BudgetModule() {
     const [importMessage, setImportMessage] = useState(null)
     const [autoMonthNotice, setAutoMonthNotice] = useState(autoMonth)
 
+    // Formulários abrem num diálogo por cima da tela de onde vieram (docs/DESIGN.md, etapa 3).
+    const base = { formulario: 'lista', formularioDespesa: 'despesas', importarExtrato: 'despesas', formularioCategoria: 'categorias' }[tela] || tela
+
+    const cancelBudgetForm = () => {
+        setBudgetToEdit(null)
+        setEditBudgetId(null)
+        setTela('lista')
+    }
+    const cancelExpenseForm = () => {
+        setExpenseToEdit(null)
+        setEditCategoryId(null)
+        setEditExpenseId(null)
+        setTela('despesas')
+    }
+    const cancelCategoryForm = () => {
+        setCategoryToEdit(null)
+        setCategoryEditId(null)
+        setTela('categorias')
+    }
+
     return (
         <div>
-            {tela === 'lista' && autoMonthNotice && (
+            {base === 'lista' && autoMonthNotice && (
                 <div role="status" className="mb-4 flex flex-col gap-3 rounded-md border border-destaque-borda bg-destaque-suave p-4 sm:flex-row sm:items-center sm:justify-between">
                     <p className="font-medium">
                         {monthName(autoMonthNotice.budget.month)} começou: {autoMonthNotice.fixedCount} conta{autoMonthNotice.fixedCount !== 1 ? 's' : ''} fixa{autoMonthNotice.fixedCount !== 1 ? 's' : ''} ou parcela{autoMonthNotice.fixedCount !== 1 ? 's' : ''} já {autoMonthNotice.fixedCount !== 1 ? 'estão' : 'está'} aí.
@@ -97,11 +118,11 @@ function BudgetModule() {
                 </div>
             )}
 
-            {tela === 'lista' && importMessage && (
+            {base === 'lista' && importMessage && (
                 <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
             )}
 
-            {tela === 'lista' && budgets.length === 0 && (
+            {base === 'lista' && budgets.length === 0 && (
                 <FirstMonth
                     onDetailed={() => setTela('formulario')}
                     onCreate={({ name, value, month }) => {
@@ -122,7 +143,7 @@ function BudgetModule() {
                 />
             )}
 
-            {tela === 'lista' && budgets.length > 0 && (
+            {base === 'lista' && budgets.length > 0 && (
                 <BudgetListView
                     budgets={budgets}
                     onNewBudget={() => setTela('formulario')}
@@ -156,14 +177,11 @@ function BudgetModule() {
             )}
 
             {tela === 'formulario' && (
+                <ScreenDialog open title={budgetToEdit ? 'Editar mês' : 'Novo mês'} onClose={cancelBudgetForm} wide>
                 <BudgetForm
                     availableCategories={categories}
                     budgetToEdit={budgetToEdit}
-                    onCancel={() => {
-                        setBudgetToEdit(null)
-                        setEditBudgetId(null)
-                        setTela('lista')
-                    }}
+                    onCancel={cancelBudgetForm}
                     onSave={(newBudget) => {
                         if (budgetToEdit) {
                             updateBudget(editBudgetId, newBudget)
@@ -179,9 +197,11 @@ function BudgetModule() {
                         setEditBudgetId(null)
                     }}
                 />
+                </ScreenDialog>
             )}
 
             {tela === 'importarExtrato' && selectedBudget && (
+                <ScreenDialog open title="Importar extrato" onClose={() => setTela('despesas')} wide>
                 <StatementImport
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onCancel={() => setTela('despesas')}
@@ -190,9 +210,10 @@ function BudgetModule() {
                         setTela('despesas')
                     }}
                 />
+                </ScreenDialog>
             )}
 
-            {tela === 'despesas' && selectedBudget && (
+            {base === 'despesas' && selectedBudget && (
                 <BudgetDetailView
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onImportStatement={() => setTela('importarExtrato')}
@@ -226,15 +247,11 @@ function BudgetModule() {
             )}
 
             {tela === 'formularioDespesa' && (
+                <ScreenDialog open title={expenseToEdit ? 'Editar gasto' : 'Adicionar gasto'} onClose={cancelExpenseForm}>
                 <ExpenseForm
                     expenseToEdit={expenseToEdit}
                     budget={selectedBudget}
-                    onCancel={() => {
-                        setExpenseToEdit(null)
-                        setEditCategoryId(null)
-                        setEditExpenseId(null)
-                        setTela('despesas')
-                    }}
+                    onCancel={cancelExpenseForm}
                     onSave={({ categoryId, expense }) => {
                         let updatedBudget
                         if (expenseToEdit) {
@@ -260,9 +277,10 @@ function BudgetModule() {
                         setTela('despesas')
                     }}
                 />
+                </ScreenDialog>
             )}
 
-            {tela === 'categorias' && (
+            {base === 'categorias' && (
                 <CategoryManagerView
                     categories={categories}
                     categoryError={categoryError}
@@ -293,13 +311,10 @@ function BudgetModule() {
             )}
 
             {tela === 'formularioCategoria' && (
+                <ScreenDialog open title={categoryToEdit ? 'Editar tipo de gasto' : 'Novo tipo de gasto'} onClose={cancelCategoryForm} wide>
                 <CategoryForm
                     categoryToEdit={categoryToEdit}
-                    onCancel={() => {
-                        setCategoryToEdit(null)
-                        setCategoryEditId(null)
-                        setTela('categorias')
-                    }}
+                    onCancel={cancelCategoryForm}
                     onSave={(newCategory) => {
                         if (categoryEditId !== null) {
                             updateCategory(categoryEditId, newCategory)
@@ -311,6 +326,7 @@ function BudgetModule() {
                         setTela('categorias')
                     }}
                 />
+                </ScreenDialog>
             )}
 
             {budgetToRemove && (

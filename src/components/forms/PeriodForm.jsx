@@ -33,7 +33,10 @@ export default function PeriodForm({ period, onSave, onCancel }) {
                     <FieldError message={error} />
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 justify-end">
+                    <Button variant="outline" onClick={onCancel}>
+                        Cancelar
+                    </Button>
                     <Button
                         onClick={() => {
                             if (!name.trim()) {
@@ -44,9 +47,6 @@ export default function PeriodForm({ period, onSave, onCancel }) {
                         }}
                     >
                         Salvar
-                    </Button>
-                    <Button variant="secondary" onClick={onCancel}>
-                        Cancelar
                     </Button>
                 </div>
             </CardContent>

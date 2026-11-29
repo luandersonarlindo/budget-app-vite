@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
 import PageHeader from './patterns/PageHeader'
+import ScreenDialog from './patterns/ScreenDialog'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
+import { listReceivables } from '../utils/receivables'
 import ChecklistAmico from './showcase/ChecklistAmico'
 import { toast } from 'sonner'
 import { ArrowLeft, ChevronDown, Download, FileText } from 'lucide-react'
@@ -61,6 +64,8 @@ function BusinessModule() {
 
     const [tela, setTela] = useState('listaPeriodos')
     const [selectedPeriodId, setSelectedPeriodId] = useState(null)
+    const [listTab, setListTab] = useState('periodos')
+    const [periodTab, setPeriodTab] = useState('lancamentos')
     const [periodToEdit, setPeriodToEdit] = useState(null)
 
     const [incomeToEdit, setIncomeToEdit] = useState(null)
@@ -179,11 +184,33 @@ function BusinessModule() {
         })
     }, [selectedPeriod])
 
+    const receivableCount = listReceivables(periods).length
+
+    // Formulários abrem num diálogo por cima da tela de onde vieram (docs/DESIGN.md, etapa 3).
+    const base = { formularioPeriodo: 'listaPeriodos', formularioReceita: 'detalhePeriodo', formularioDespesa: 'detalhePeriodo' }[tela] || tela
+    const cancelPeriodForm = () => {
+        setPeriodToEdit(null)
+        setTela('listaPeriodos')
+    }
+    const cancelIncomeForm = () => {
+        setIncomeToEdit(null)
+        setTela('detalhePeriodo')
+    }
+    const cancelExpenseForm = () => {
+        setExpenseToEdit(null)
+        setTela('detalhePeriodo')
+    }
+
     return (
         <div>
-            {tela === 'listaPeriodos' && (
+            {base === 'listaPeriodos' && (
                 <div className="space-y-4">
-                    <PageHeader title="Meu negócio" description="O que vendeu, o que gastou, o fiado e se o mês deu lucro." className="mb-2" />
+                    <PageHeader
+                        title="Meu negócio"
+                        description="O que vendeu, o que gastou, o fiado e se o mês deu lucro."
+                        className="mb-2"
+                        action={periods.length > 0 ? <Button onClick={() => { setPeriodToEdit(null); setTela('formularioPeriodo') }}>Novo período</Button> : null}
+                    />
                     {importMessage && (
                         <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
                     )}
@@ -202,10 +229,6 @@ function BusinessModule() {
                         <>
 
                             <div className="flex flex-wrap gap-2 mb-4">
-                                <Button onClick={() => { setPeriodToEdit(null); setTela('formularioPeriodo') }}>
-                                    Adicionar Período
-                                </Button>
-
                                 <Button variant="outline" onClick={() => setTela('relatorioAnual')}>
                                     <FileText className="h-4 w-4" />
                                     Relatório do ano
@@ -256,44 +279,56 @@ function BusinessModule() {
                                 />
                             </div>
 
-                            <ReceivablesPanel
-                                periods={periods}
-                                onMarkReceived={(periodId, incomeId) => updateIncome(periodId, incomeId, { status: 'recebido' })}
-                            />
+                            <Tabs value={listTab} onValueChange={setListTab}>
+                                <TabsList aria-label="Partes do negócio">
+                                    <TabsTrigger value="periodos">Períodos</TabsTrigger>
+                                    <TabsTrigger value="fiado">Quem me deve{receivableCount > 0 ? ` (${receivableCount})` : ''}</TabsTrigger>
+                                    <TabsTrigger value="graficos">Gráficos</TabsTrigger>
+                                </TabsList>
+                                <TabsContent value="periodos">
+                                <PeriodList
+                                    periods={periods}
+                                    onSelect={(periodId) => {
+                                        setSelectedPeriodId(periodId)
+                                        setPeriodTab('lancamentos')
+                                        setTela('detalhePeriodo')
+                                    }}
+                                    onEdit={(period) => {
+                                        setPeriodToEdit(period)
 
-                            <Card>
-                                <CardContent className="space-y-3 pt-6">
-                                    <AlertsToggle />
-                                    <div className="border-t pt-3">
-                                        <ShareWeekButton getText={() => businessWeekSummary(periods, todayISO())} />
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <PeriodCharts chartData={chartData} />
-
-                            <PeriodList
-                                periods={periods}
-                                onSelect={(periodId) => {
-                                    setSelectedPeriodId(periodId)
-                                    setTela('detalhePeriodo')
-                                }}
-                                onEdit={(period) => {
-                                    setPeriodToEdit(period)
-
-                                    setTela('formularioPeriodo')
-                                }}
-                                onRemove={(period) => setPeriodToRemove(period)}
-                                onCopy={(period) => {
-                                    setCopyTarget(period)
-                                }}
-                            />
+                                        setTela('formularioPeriodo')
+                                    }}
+                                    onRemove={(period) => setPeriodToRemove(period)}
+                                    onCopy={(period) => {
+                                        setCopyTarget(period)
+                                    }}
+                                />
+                                </TabsContent>
+                                <TabsContent value="fiado" className="space-y-4">
+                                <ReceivablesPanel
+                                    periods={periods}
+                                    onMarkReceived={(periodId, incomeId) => updateIncome(periodId, incomeId, { status: 'recebido' })}
+                                />
+                                <Card>
+                                    <CardContent className="space-y-3 pt-6">
+                                        <AlertsToggle />
+                                        <div className="border-t pt-3">
+                                            <ShareWeekButton getText={() => businessWeekSummary(periods, todayISO())} />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                                </TabsContent>
+                                <TabsContent value="graficos">
+                                <PeriodCharts chartData={chartData} />
+                                </TabsContent>
+                            </Tabs>
                         </>
                     )}
                 </div>
             )}
 
             {tela === 'formularioPeriodo' && (
+                <ScreenDialog open title={periodToEdit ? 'Editar período' : 'Novo período'} onClose={cancelPeriodForm}>
                 <PeriodForm
                     period={periodToEdit}
                     onSave={(name) => {
@@ -302,14 +337,12 @@ function BusinessModule() {
                         setPeriodToEdit(null)
                         setTela('listaPeriodos')
                     }}
-                    onCancel={() => {
-                        setPeriodToEdit(null)
-                        setTela('listaPeriodos')
-                    }}
+                    onCancel={cancelPeriodForm}
                 />
+                </ScreenDialog>
             )}
 
-            {tela === 'detalhePeriodo' && selectedPeriod && (
+            {base === 'detalhePeriodo' && selectedPeriod && (
                 <div className="space-y-6">
                     <PageHeader
                         title={selectedPeriod.name}
@@ -343,86 +376,97 @@ function BusinessModule() {
                         </Button>
                     </PageHeader>
 
-                    <QuickAdd
-                        placeholder="Ex.: vendi 3 marmitas de 18 pra Joana fiado"
-                        options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }]}
-                        parse={parseBusinessPhrase}
-                        describe={({ option, fiado, customer }) => [
-                            option === 'gasto' ? 'gasto' : 'venda',
-                            option !== 'gasto' && fiado && 'fiado',
-                            option !== 'gasto' && customer && `cliente ${customer}`
-                        ].filter(Boolean).join(', ')}
-                        onAdd={({ description, value, option, fiado, customer }) => {
-                            const entry = { description, value, date: todayISO() }
-                            if (option === 'gasto') addExpense(selectedPeriod.id, entry)
-                            else addIncome(selectedPeriod.id, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
-                        }}
-                    />
-
-                    <CloseDayCard periods={periods} onSave={(incomes) => addIncomes(selectedPeriod.id, incomes)} />
-
-                    <PeriodSummary totals={totals} />
-
-                    <ProfitByProduct period={selectedPeriod} />
-
-                    <div className="grid gap-4 lg:grid-cols-2">
-                        <ParetoChart
-                            paretoData={paretoDataReceitas}
-                            title="De onde vem mais dinheiro"
-                            subtitle="As vendas que mais trazem dinheiro aparecem primeiro. Poucas costumam somar quase tudo."
-                            emptyMessage="Nenhuma receita registrada para este período."
+                    <Tabs value={periodTab} onValueChange={setPeriodTab}>
+                        <TabsList aria-label="Partes do período">
+                            <TabsTrigger value="lancamentos">Vendas e gastos</TabsTrigger>
+                            <TabsTrigger value="resumo">Resumo e lucro</TabsTrigger>
+                            <TabsTrigger value="graficos">Gráficos</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="lancamentos" className="space-y-6">
+                        <QuickAdd
+                            placeholder="Ex.: vendi 3 marmitas de 18 pra Joana fiado"
+                            options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }]}
+                            parse={parseBusinessPhrase}
+                            describe={({ option, fiado, customer }) => [
+                                option === 'gasto' ? 'gasto' : 'venda',
+                                option !== 'gasto' && fiado && 'fiado',
+                                option !== 'gasto' && customer && `cliente ${customer}`
+                            ].filter(Boolean).join(', ')}
+                            onAdd={({ description, value, option, fiado, customer }) => {
+                                const entry = { description, value, date: todayISO() }
+                                if (option === 'gasto') addExpense(selectedPeriod.id, entry)
+                                else addIncome(selectedPeriod.id, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
+                            }}
                         />
 
-                        <ParetoChart
-                            paretoData={paretoData}
-                            title="Para onde vai mais dinheiro"
-                            subtitle="Os gastos que mais pesam aparecem primeiro. Cortar neles faz mais diferença."
-                            emptyMessage="Nenhuma despesa registrada para este período."
-                        />
-                    </div>
+                        <CloseDayCard periods={periods} onSave={(incomes) => addIncomes(selectedPeriod.id, incomes)} />
 
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Receitas</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <IncomeList
-                                    incomes={selectedPeriod.incomes}
-                                    onAddNew={() => {
-                                        setIncomeToEdit(null)
-                                        setTela('formularioReceita')
-                                    }}
-                                    onEdit={(income) => {
-                                        setIncomeToEdit(income)
-                                        setTela('formularioReceita')
-                                    }}
-                                    onRemove={(income) => setIncomeToRemove({ periodId: selectedPeriod.id, income })}
-                                    onMarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'recebido' })}
-                                />
-                            </CardContent>
-                        </Card>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Vendas</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <IncomeList
+                                        incomes={selectedPeriod.incomes}
+                                        onAddNew={() => {
+                                            setIncomeToEdit(null)
+                                            setTela('formularioReceita')
+                                        }}
+                                        onEdit={(income) => {
+                                            setIncomeToEdit(income)
+                                            setTela('formularioReceita')
+                                        }}
+                                        onRemove={(income) => setIncomeToRemove({ periodId: selectedPeriod.id, income })}
+                                        onMarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'recebido' })}
+                                    />
+                                </CardContent>
+                            </Card>
 
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Despesas</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <ExpenseListBusiness
-                                    expenses={selectedPeriod.expenses}
-                                    onAddNew={() => {
-                                        setExpenseToEdit(null)
-                                        setTela('formularioDespesa')
-                                    }}
-                                    onEdit={(expense) => {
-                                        setExpenseToEdit(expense)
-                                        setTela('formularioDespesa')
-                                    }}
-                                    onRemove={(expense) => setExpenseToRemove({ periodId: selectedPeriod.id, expense })}
-                                />
-                            </CardContent>
-                        </Card>
-                    </div>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Gastos</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <ExpenseListBusiness
+                                        expenses={selectedPeriod.expenses}
+                                        onAddNew={() => {
+                                            setExpenseToEdit(null)
+                                            setTela('formularioDespesa')
+                                        }}
+                                        onEdit={(expense) => {
+                                            setExpenseToEdit(expense)
+                                            setTela('formularioDespesa')
+                                        }}
+                                        onRemove={(expense) => setExpenseToRemove({ periodId: selectedPeriod.id, expense })}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </div>
+                        </TabsContent>
+                        <TabsContent value="resumo" className="space-y-6">
+                        <PeriodSummary totals={totals} />
+
+                        <ProfitByProduct period={selectedPeriod} />
+                        </TabsContent>
+                        <TabsContent value="graficos">
+                        <div className="grid gap-4 lg:grid-cols-2">
+                            <ParetoChart
+                                paretoData={paretoDataReceitas}
+                                title="De onde vem mais dinheiro"
+                                subtitle="As vendas que mais trazem dinheiro aparecem primeiro. Poucas costumam somar quase tudo."
+                                emptyMessage="Nenhuma receita registrada para este período."
+                            />
+
+                            <ParetoChart
+                                paretoData={paretoData}
+                                title="Para onde vai mais dinheiro"
+                                subtitle="Os gastos que mais pesam aparecem primeiro. Cortar neles faz mais diferença."
+                                emptyMessage="Nenhuma despesa registrada para este período."
+                            />
+                        </div>
+                        </TabsContent>
+                    </Tabs>
                 </div>
             )}
 
@@ -431,6 +475,7 @@ function BusinessModule() {
             )}
 
             {tela === 'formularioReceita' && selectedPeriod && (
+                <ScreenDialog open title={incomeToEdit ? 'Editar venda' : 'Adicionar venda'} onClose={cancelIncomeForm}>
                 <IncomeForm
                     income={incomeToEdit}
                     tags={listTags(periods)}
@@ -440,14 +485,13 @@ function BusinessModule() {
                         setIncomeToEdit(null)
                         setTela('detalhePeriodo')
                     }}
-                    onCancel={() => {
-                        setIncomeToEdit(null)
-                        setTela('detalhePeriodo')
-                    }}
+                    onCancel={cancelIncomeForm}
                 />
+                </ScreenDialog>
             )}
 
             {tela === 'formularioDespesa' && selectedPeriod && (
+                <ScreenDialog open title={expenseToEdit ? 'Editar gasto' : 'Adicionar gasto'} onClose={cancelExpenseForm}>
                 <ExpenseFormBusiness
                     expense={expenseToEdit}
                     tags={listTags(periods)}
@@ -457,11 +501,9 @@ function BusinessModule() {
                         setExpenseToEdit(null)
                         setTela('detalhePeriodo')
                     }}
-                    onCancel={() => {
-                        setExpenseToEdit(null)
-                        setTela('detalhePeriodo')
-                    }}
+                    onCancel={cancelExpenseForm}
                 />
+                </ScreenDialog>
             )}
 
             {periodToRemove && (

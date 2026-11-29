@@ -56,11 +56,11 @@ function CategoryForm({ onSave, onCancel, categoryToEdit }) {
             </CardContent>
 
             <CardFooter className="flex justify-end gap-2">
+                <Button variant="outline" onClick={onCancel}>
+                    Cancelar
+                </Button>
                 <Button variant="default" onClick={handleSave}>
                     Salvar
-                </Button>
-                <Button variant="secondary" onClick={onCancel}>
-                    Cancelar
                 </Button>
             </CardFooter>
         </Card>

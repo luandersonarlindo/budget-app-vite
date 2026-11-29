@@ -18,7 +18,7 @@ function AlertsToggle() {
     if (typeof window !== 'undefined' && !window.isSecureContext) {
         return (
             <p className="text-sm text-muted-foreground">
-                Os avisos no celular só funcionam no endereço seguro do site (que começa com https). Por enquanto, use os lembretes na agenda acima.
+                Os avisos no celular só funcionam no endereço seguro do site (que começa com https). Por enquanto, use os lembretes na agenda do celular (em Dinheiro de casa, aba "Dividir e lembrar").
             </p>
         )
     }
@@ -26,7 +26,7 @@ function AlertsToggle() {
     if (!alertsSupported()) {
         return (
             <p className="text-sm text-muted-foreground">
-                Este navegador não mostra avisos do site. Use os lembretes na agenda acima.
+                Este navegador não mostra avisos do site. Use os lembretes na agenda do celular (em Dinheiro de casa, aba "Dividir e lembrar").
             </p>
         )
     }

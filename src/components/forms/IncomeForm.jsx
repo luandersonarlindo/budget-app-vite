@@ -109,7 +109,10 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
                     </div>
                 )}
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 justify-end">
+                    <Button variant="outline" onClick={onCancel}>
+                        Cancelar
+                    </Button>
                     <Button
                         onClick={() => {
                             const val = parseUserValue(valueStr)
@@ -131,9 +134,6 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
                         }}
                     >
                         Salvar
-                    </Button>
-                    <Button variant="secondary" onClick={onCancel}>
-                        Cancelar
                     </Button>
                 </div>
             </CardContent>

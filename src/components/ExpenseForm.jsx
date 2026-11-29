@@ -131,9 +131,9 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                         </div>
                     )}
 
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 justify-end">
+                        <Button variant="outline" onClick={onCancel}>Cancelar</Button>
                         <Button variant={'default'} onClick={handleSalvar}>Salvar</Button>
-                        <Button variant={'destructive'} onClick={onCancel}>Cancelar</Button>
                     </div>
                 </CardContent>
             </Card>
