@@ -21,14 +21,18 @@
 - Novo visual no modelo do Formandos: abas, diálogos e "Opções".
 - Auditoria interna no lugar da revisão externa.
 
-## Temas propostos (a confirmar)
+## Temas
+
+O tema 4 (pessoas idosas) saiu a pedido do responsável em 2026-11-29 e foi trocado por "Celular dividido em casa".
+
+Condição de parada da simulação 1: reprova se 8 ou mais das 16 personas disserem que não usariam.
 
 | # | Tema | Pergunta principal | Ligação com a série 1 e com os requisitos |
 |---|---|---|---|
 | 1 | App inteiro, versão atual | Depois de tudo o que foi entregue, o app é aprovado? | Repete a S1 e a S2 (reprovadas) para medir a diferença |
 | 2 | Entrar e criar a conta | O login obrigatório afasta quem só queria anotar? | Na S10, 4 de 16 não criariam conta; o RNF-09 foi substituído |
 | 3 | Primeiro uso no visual novo | Abas, diálogos e "Opções" ajudam ou confundem quem lê pouco? | S6; uma tela por vez |
-| 4 | Pessoas idosas | Uma pessoa acima de 60 anos consegue lançar o primeiro gasto sozinha? | Na S8, nenhum dos 4 idosos conseguiu |
+| 4 | Celular dividido em casa | Quem divide o celular com o parceiro, os filhos ou os pais se sente seguro com o PIN, o "Sair rápido" e a proteção de outra conta? | Risco R-09 (alto) em `docs/auditoria-direitos/riscos.md`; RF-36; pergunta 6 de "O que validar" (violência patrimonial) |
 | 5 | Hábito em 30 dias | Os avisos, os lembretes e o desafio de domingo seguram a pessoa até o fim do mês? | Na S7, 14 de 16 pararam |
 | 6 | Negócio e MEI hoje | Sem o DAS, com abas, fiado e relatório do ano, o Negócio continua aprovado? | S4; RF-22 descartado; RF-24 a RF-27 pendentes |
 | 7 | Confiança sem revisão externa | A auditoria interna publicada basta para confiar? | Na S10, 8 de 16 condicionaram a adesão à revisão externa (RNF-11) |
