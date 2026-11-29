@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Download, FileText, PiggyBank } from 'lucide-react'
+import PageHeader from './patterns/PageHeader'
+import ChecklistAmico from './showcase/ChecklistAmico'
+import { toast } from 'sonner'
+import { ArrowLeft, ChevronDown, Download, FileText } from 'lucide-react'
 import AnnualReport from './AnnualReport'
 import QuickAdd from './QuickAdd'
 import { todayISO } from '../utils/dates'
@@ -180,15 +183,16 @@ function BusinessModule() {
         <div>
             {tela === 'listaPeriodos' && (
                 <div className="space-y-4">
+                    <PageHeader title="Meu negócio" description="O que vendeu, o que gastou, o fiado e se o mês deu lucro." className="mb-2" />
                     {importMessage && (
                         <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
                     )}
                     {periods.length === 0 ? (
                         <EmptyState
-                            icon={PiggyBank}
-                            title="Nenhum período cadastrado"
-                            description="Crie seu primeiro período para acompanhar receitas e despesas."
-                            actionLabel="Adicionar Período"
+                            illustration={<ChecklistAmico />}
+                            title="Nenhum período ainda"
+                            description="Crie o primeiro período (um mês, por exemplo) para anotar as vendas e os gastos do negócio."
+                            actionLabel="Criar o primeiro período"
                             onAction={() => {
                                 setPeriodToEdit(null)
                                 setTela('formularioPeriodo')
@@ -242,7 +246,8 @@ function BusinessModule() {
                                                 ...prev.map(period => result.toUpdate.find(entry => entry.id === period.id)?.item || period),
                                                 ...result.toAdd
                                             ])
-                                            setImportMessage({ ok: true, text: importSummary(result, 'período', 'períodos') })
+                                            setImportMessage(null)
+                            toast.success(importSummary(result, 'período', 'períodos'))
                                         } catch (err) {
                                             setImportMessage({ ok: false, text: err.message })
                                         }
@@ -306,36 +311,37 @@ function BusinessModule() {
 
             {tela === 'detalhePeriodo' && selectedPeriod && (
                 <div className="space-y-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-2xl font-bold">{selectedPeriod.name}</h2>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
+                    <PageHeader
+                        title={selectedPeriod.name}
+                        description="Vendas e gastos deste período"
+                        className="mb-0"
+                        before={(
+                            <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={() => setTela('listaPeriodos')}>
+                                <ArrowLeft className="h-4 w-4" aria-hidden />
+                                Ver todos os períodos
+                            </Button>
+                        )}
+                        action={(
                             <Button
                                 onClick={() => {
                                     setIncomeToEdit(null)
                                     setTela('formularioReceita')
                                 }}
                             >
-                                Adicionar Receita
+                                Adicionar venda
                             </Button>
-                            <Button
-                                variant="secondary"
-                                onClick={() => {
-                                    setExpenseToEdit(null)
-                                    setTela('formularioDespesa')
-                                }}
-                            >
-                                Adicionar Despesa
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                onClick={() => setTela('listaPeriodos')}
-                            >
-                                Voltar
-                            </Button>
-                        </div>
-                    </div>
+                        )}
+                    >
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                setExpenseToEdit(null)
+                                setTela('formularioDespesa')
+                            }}
+                        >
+                            Adicionar gasto
+                        </Button>
+                    </PageHeader>
 
                     <QuickAdd
                         placeholder="Ex.: vendi 3 marmitas de 18 pra Joana fiado"

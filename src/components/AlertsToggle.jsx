@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Bell, BellOff } from 'lucide-react'
 import { Button } from './ui/button'
 import { alertsEnabled, alertsSupported, backgroundAlertsAvailable, disableAlerts, enableAlerts } from '../utils/alerts'
@@ -35,7 +36,7 @@ function AlertsToggle() {
         const result = await enableAlerts()
         if (result === 'granted') {
             setEnabled(true)
-            setMessage('Avisos ligados.')
+            toast.success('Avisos ligados.')
         } else if (result === 'denied') {
             setMessage('O celular bloqueou os avisos. Para liberar, abra as configurações do navegador, procure "Notificações" e permita este site.')
         }
@@ -44,7 +45,7 @@ function AlertsToggle() {
     async function turnOff() {
         await disableAlerts()
         setEnabled(false)
-        setMessage('Avisos desligados.')
+        toast.success('Avisos desligados.')
     }
 
     return (

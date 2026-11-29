@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RowActions from './patterns/RowActions'
 import { Card, CardContent, CardFooter, CardHeader } from './ui/card'
 import { Button } from './ui/button'
 import { formatCurrency } from '../utils/formatters'
@@ -48,27 +49,30 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                                 </div>
                             </CardContent>
                             <CardFooter className="flex flex-col gap-2 pt-4 border-t">
-                                <Button className="w-full" onClick={() => onSelect(period.id)}>
-                                    Detalhes
-                                </Button>
-                                <div className="flex flex-wrap gap-2 w-full justify-end">
-                                    <Button variant="outline" size="sm" onClick={() => onEdit(period)}>
-                                        <Pencil className="h-4 w-4" />
-                                        Editar
+                                <div className="flex w-full items-center gap-2">
+
+                                    <Button className="flex-1" onClick={() => onSelect(period.id)}>
+
+                                        Abrir o período
+
                                     </Button>
-                                    <Button variant="outline" size="sm" onClick={() => onCopy && onCopy(period)}>
-                                        <Copy className="h-4 w-4" />
-                                        Copiar
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => onRemove(period)}
-                                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                        Apagar
-                                    </Button>
+
+                                    <RowActions
+
+                                        name={period.name}
+
+                                        items={[
+
+                                            { label: 'Editar', icon: Pencil, onSelect: () => onEdit(period) },
+
+                                            { label: 'Copiar', icon: Copy, onSelect: () => onCopy && onCopy(period) }
+
+                                        ]}
+
+                                        destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onRemove(period) }}
+
+                                    />
+
                                 </div>
                             </CardFooter>
                         </Card>

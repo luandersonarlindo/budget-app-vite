@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
 import { Input } from './ui/input'
@@ -28,7 +29,7 @@ function PinSettings({ onChange }) {
         setEditing(false)
         setFirst('')
         setSecond('')
-        setMessage({ ok: true, text: 'PIN ligado. Ele vai ser pedido sempre que o site for aberto.' })
+        toast.success('PIN ligado. Ele vai ser pedido sempre que o site for aberto.')
         refresh()
     }
 
@@ -36,7 +37,7 @@ function PinSettings({ onChange }) {
         if (!(await checkPin(current))) return setMessage({ ok: false, text: 'PIN errado.' })
         removePin()
         setCurrent('')
-        setMessage({ ok: true, text: 'PIN desligado.' })
+        toast.success('PIN desligado.')
         refresh()
     }
 

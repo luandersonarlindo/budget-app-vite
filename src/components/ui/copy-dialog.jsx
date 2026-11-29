@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './alert-dialog'
+import FormDialog from '../patterns/FormDialog'
+import { Label } from './label'
 import { Input } from './input'
 import { maskCurrency, parseUserValue } from '../../utils/formatters'
 
@@ -26,48 +27,36 @@ function CopyDialog({
         setValue(initialValue ?? '')
     }
 
+    const submit = () => {
+        if (!onConfirm) return
+        if (showValueField) {
+            onConfirm({ name, value: parseUserValue(value) })
+            return
+        }
+        onConfirm(name)
+    }
+
     return (
-        <AlertDialog open={open}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>{title}</AlertDialogTitle>
-                    <AlertDialogDescription>{description}</AlertDialogDescription>
-                </AlertDialogHeader>
+        <FormDialog open={open} title={title} description={description} submitLabel="Copiar" onSubmit={submit} onCancel={onCancel}>
+            <div className="grid gap-2">
+                <Label htmlFor="copy-name">Nome da cópia</Label>
+                <Input id="copy-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da cópia" />
+            </div>
 
-                <div className="mt-2">
-                    <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da cópia" />
+            {showValueField && (
+                <div className="grid gap-2">
+                    <Label htmlFor="copy-value">{valueLabel}</Label>
+                    <Input
+                        id="copy-value"
+                        type="text"
+                        inputMode="numeric"
+                        value={value}
+                        onChange={(e) => setValue(maskCurrency(e.target.value))}
+                        placeholder={valuePlaceholder}
+                    />
                 </div>
-
-                {showValueField && (
-                    <div className="mt-2">
-                        <label className="text-sm text-muted-foreground">{valueLabel}</label>
-                        <Input
-                            type="text"
-                            inputMode="numeric"
-                            value={value}
-                            onChange={(e) => setValue(maskCurrency(e.target.value))}
-                            placeholder={valuePlaceholder}
-                        />
-                    </div>
-                )}
-
-                <AlertDialogFooter>
-                    <AlertDialogCancel onClick={onCancel}>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                        onClick={() => {
-                            if (!onConfirm) return
-                            if (showValueField) {
-                                onConfirm({ name, value: parseUserValue(value) })
-                                return
-                            }
-                            onConfirm(name)
-                        }}
-                    >
-                        Copiar
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+            )}
+        </FormDialog>
     )
 }
 

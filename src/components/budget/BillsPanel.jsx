@@ -1,4 +1,5 @@
-import { AlertTriangle, CalendarClock } from 'lucide-react'
+import { AlertTriangle, CalendarClock, PiggyBank, Wallet } from 'lucide-react'
+import SummaryCard from '../patterns/SummaryCard'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { formatCurrency } from '../../utils/formatters'
 import { formatDate, todayISO } from '../../utils/dates'
@@ -27,20 +28,21 @@ function BillsPanel({ budget }) {
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                    <div>
-                        <p className="text-xs text-muted-foreground">Ainda falta pagar</p>
-                        <p className="text-xl font-semibold">{formatCurrency(aPagar)}</p>
-                        <p className="text-xs text-muted-foreground">
-                            {quantidadeAPagar} conta{quantidadeAPagar !== 1 ? 's' : ''} pendente{quantidadeAPagar !== 1 ? 's' : ''}
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-xs text-muted-foreground">Sobra depois de pagar tudo</p>
-                        <p className={`text-xl font-semibold ${sobra < 0 ? 'text-destructive' : 'text-success'}`}>
-                            {formatCurrency(sobra)}
-                        </p>
-                    </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <SummaryCard
+                        icon={Wallet}
+                        className="bg-muted/30 shadow-none"
+                        label="Ainda falta pagar"
+                        value={formatCurrency(aPagar)}
+                        text={`${quantidadeAPagar} conta${quantidadeAPagar !== 1 ? 's' : ''} pendente${quantidadeAPagar !== 1 ? 's' : ''}`}
+                    />
+                    <SummaryCard
+                        icon={PiggyBank}
+                        label="Sobra depois de pagar tudo"
+                        value={formatCurrency(sobra)}
+                        tone={sobra < 0 ? 'destructive' : 'success'}
+                        className="bg-muted/30 shadow-none"
+                    />
                 </div>
 
                 {vencidas.length > 0 && (

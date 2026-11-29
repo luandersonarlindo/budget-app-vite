@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { CloudUpload, KeyRound, Lock, RefreshCw, Smartphone } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
@@ -112,7 +113,7 @@ function VaultCard({ userId }) {
                         run(async () => {
                             await unlockVault(userId, code)
                             setCode('')
-                            setMessage({ ok: true, text: 'Pronto: a cópia da conta chegou neste aparelho.' })
+                            toast.success('Pronto: a cópia da conta chegou neste aparelho.')
                             refresh()
                         })
                     }}>
@@ -161,7 +162,7 @@ function VaultCard({ userId }) {
                         <TrustedPeople userId={userId} />
                         <Button variant="ghost" size="sm" disabled={busy} onClick={() => run(async () => {
                             await disconnectDevice()
-                            setMessage({ ok: true, text: 'Cópia desligada neste aparelho. Os lançamentos continuam aqui e a cópia continua na conta.' })
+                            toast.success('Cópia desligada neste aparelho. Os lançamentos continuam aqui e a cópia continua na conta.')
                             refresh()
                         })}>
                             Desligar neste aparelho

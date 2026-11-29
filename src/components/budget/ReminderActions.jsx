@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { BellRing, CalendarPlus } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Card, CardContent } from '../ui/card'
@@ -19,7 +20,7 @@ function ReminderActions({ budget }) {
 
     async function share(ics, fileName, okText) {
         setMessage(null)
-        if (await shareCalendar(ics, fileName)) setMessage(okText)
+        if (await shareCalendar(ics, fileName)) toast.success(okText)
     }
 
     return (

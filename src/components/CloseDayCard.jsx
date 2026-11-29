@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { CalendarCheck } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent } from './ui/card'
@@ -34,7 +35,7 @@ function CloseDayCard({ periods, onSave }) {
         }
         onSave(incomes)
         const total = incomes.reduce((sum, income) => sum + income.value, 0)
-        setMessage({ ok: true, text: `✓ ${scope === 'semana' ? 'Semana' : 'Dia'} fechado: ${formatCurrency(total)} em vendas.` })
+        toast.success(`${scope === 'semana' ? 'Semana' : 'Dia'} fechado: ${formatCurrency(total)} em vendas.`)
         setOpen(false)
     }
 

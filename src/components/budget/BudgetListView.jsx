@@ -1,4 +1,5 @@
 import { ChevronDown, Download } from 'lucide-react'
+import PageHeader from '../patterns/PageHeader'
 import BudgetList from '../BudgetList'
 import { Button } from '../ui/button'
 import { ButtonGroup } from '../ui/button-group'
@@ -24,6 +25,7 @@ function BudgetListView({
 }) {
     return (
         <div>
+            <PageHeader title="Dinheiro de casa" description="Um mês por vez: quanto entra, para onde vai e quanto sobra." className="mb-4" />
             <div className="flex flex-wrap gap-2 mb-4">
                 <ButtonGroup>
                     <Button variant="default" onClick={onNewBudget}>

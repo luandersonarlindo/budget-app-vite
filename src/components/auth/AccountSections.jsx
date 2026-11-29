@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Download, LogOut, MonitorSmartphone, Trash2 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
@@ -64,7 +65,7 @@ export function DevicesCard({ currentToken }) {
                                     {!current && (
                                         <Button variant="outline" size="sm" onClick={async () => {
                                             const { error } = await authClient.revokeSession({ token: item.token })
-                                            setMessage(error ? { ok: false, text: 'Não deu para desconectar agora.' } : { ok: true, text: 'Aparelho desconectado.' })
+                                            if (error) setMessage({ ok: false, text: 'Não deu para desconectar agora.' }); else toast.success('Aparelho desconectado.')
                                             load()
                                         }}>Desconectar</Button>
                                     )}
@@ -76,7 +77,7 @@ export function DevicesCard({ currentToken }) {
                 {sessions?.length > 1 && (
                     <Button variant="ghost" size="sm" onClick={async () => {
                         const { error } = await authClient.revokeOtherSessions()
-                        setMessage(error ? { ok: false, text: 'Não deu para desconectar agora.' } : { ok: true, text: 'Os outros aparelhos foram desconectados.' })
+                        if (error) setMessage({ ok: false, text: 'Não deu para desconectar agora.' }); else toast.success('Os outros aparelhos foram desconectados.')
                         load()
                     }}>Desconectar todos os outros</Button>
                 )}
@@ -102,7 +103,7 @@ export function AccountDataCard({ email }) {
         }
         const text = JSON.stringify(await response.json(), null, 2)
         const result = await deliverFile(new File([text], 'budget-app-minha-conta.json', { type: 'application/json' }), { title: 'Dados da minha conta' })
-        if (result !== 'cancelled') setMessage({ ok: true, text: 'Pronto: o arquivo tem tudo o que a conta guarda. A cópia dos lançamentos vai trancada, como fica no servidor.' })
+        if (result !== 'cancelled') toast.success('Pronto: o arquivo tem tudo o que a conta guarda. A cópia dos lançamentos vai trancada, como fica no servidor.')
     }
 
     async function remove() {

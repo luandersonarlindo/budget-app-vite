@@ -58,14 +58,15 @@ No Recharts, use `stroke="var(--viz-saida)"`. No texto do tooltip, use `text-viz
 ## Próximas etapas (plano de aproximação com o Formandos)
 
 1. ✅ **Base visual:** tokens de estado e destaque, nenhuma cor fixa no app, contraste medido nos dois temas e este documento.
-2. **Componentes de padrão:**
-   - `CabecalhoPagina`: título com faixa verde à esquerda, uma frase e no máximo uma ação.
-   - `EstadoVazio` com Amico.
-   - `CartaoResumo`.
-   - Menu "⋯" por linha (`MenuAcoes`).
-   - Formulários em diálogo (`FormDialog`).
-   - Toast (Sonner) no lugar das mensagens soltas na tela.
+2. ✅ **Componentes de padrão** (`src/components/patterns/`):
+   - `PageHeader`: título com a faixa verde, uma frase e no máximo uma ação. Está no Início, no Dinheiro de casa, no mês, no Negócio, em "Minha conta" e em "Sobre".
+   - `EmptyState`, com ilustração Amico opcional; o crédito ao Storyset vai junto da ilustração.
+   - `SummaryCard`: número grande com `tabular-nums`. Está em "Contas a pagar".
+   - `RowActions`: o botão "⋯ Opções", com a palavra escrita, porque o ícone sozinho não era reconhecido (RF-05). Editar, Mover e Copiar ficam dentro do menu, e Apagar vai por último. Está nos gastos, nas vendas e nos cartões de mês e de período.
+   - `FormDialog`: formulário num diálogo, com "Cancelar" e o envio à direita; o Enter envia. O diálogo de copiar o mês ou o período já usa.
+   - Toast (Sonner, `ui/sonner.jsx`): confirmações curtas (PIN, avisos, fechar o dia, importar, aparelhos, nome). Erros e instruções longas, como a cópia com senha e os e-mails de login, ficam na tela. O "✓ Anotado" do lançamento rápido também fica na tela, ao lado do campo, como pede o RF-02.
 3. **Telas:**
+   - Formulários de gasto, venda, mês e tipo de gasto em `FormDialog`, em vez de trocar a tela.
    - Listas em linhas dentro de um bloco, em vez de um cartão por item.
    - No máximo 3 cartões por tela.
    - O Negócio dividido em abas.

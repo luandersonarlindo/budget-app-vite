@@ -1,5 +1,5 @@
-import { Button } from './ui/button'
 import { formatCurrency } from '../utils/formatters'
+import RowActions from './patterns/RowActions'
 import { formatDate } from '../utils/dates'
 import { isReceivable } from '../utils/receivables'
 import { Badge } from './ui/badge'
@@ -14,16 +14,16 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
                 icon={TrendingUp}
                 title="Nenhuma receita registrada"
                 description="Adicione receitas para acompanhar o desempenho do período."
-                actionLabel="Adicionar Receita"
+                actionLabel="Adicionar venda"
                 onAction={onAddNew}
             />
         )
     }
 
     return (
-        <div className="space-y-3">
+        <div className="divide-y">
             {incomes.map((income) => (
-                <div key={income.id} className="flex items-center justify-between gap-3">
+                <div key={income.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <div>
                         <div className="font-medium flex items-center gap-2">
                             {income.description}
@@ -43,23 +43,11 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
                         {isReceivable(income) && (
                             <ReceivableActions income={income} onMarkReceived={onMarkReceived} />
                         )}
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => onEdit(income)}
-                        >
-                            <Pencil className="h-4 w-4" />
-                            Editar
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => onRemove(income)}
-                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                        >
-                            <Trash2 className="h-4 w-4" />
-                            Apagar
-                        </Button>
+                        <RowActions
+                            name={income.description}
+                            items={[{ label: 'Editar', icon: Pencil, onSelect: () => onEdit(income) }]}
+                            destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onRemove(income) }}
+                        />
                     </div>
                 </div>
             ))}
