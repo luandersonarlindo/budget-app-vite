@@ -1,0 +1,46 @@
+# Plano de simulações do Budget App — série 2
+
+**Branch:** `simulacoes-usuarios`, criada da `docker-local` em 2026-11-29 (`1d910f7`). Não gera prévia na Vercel (`vercel.json`).
+**Versão testada:** a de produção (https://budget-app-vite-chi.vercel.app), rodando no Docker local (http://localhost:5173), igual à `main` `0b6f08e`.
+**Meta:** 10 simulações com a skill `simular-usuarios` na versão **atual** do app, para comparar com a série 1 (`plano-simulacoes.md`) e decidir os próximos passos anotados em `docs/requisitos.md`.
+
+**Como conduzir cada rodada** (igual à série 1):
+- Usar 16 personas **novas**, com peso no segmento do tema.
+- Fazer 3 fases de entrevista e 3 rodadas de grupo.
+- Perguntar ao responsável só a condição de parada.
+- Em tema de uso, revelar uma tela por vez e perguntar "onde você toca?", sem entregar o roteiro inteiro: na simulação 6 da série 1, isso inflou a taxa de sucesso.
+- Salvar as respostas parciais em arquivo; o limite de uso já interrompeu uma rodada.
+- Fazer o commit ao fim de cada simulação, quando o responsável pedir.
+
+**O que mudou desde a série 1:**
+- Funciona sem internet e pode ser instalado (PWA).
+- Avisa das contas e lembra pela agenda.
+- Tem lançamento rápido com microfone, extrato CSV, parcelas e divisão das contas.
+- No Negócio: fiado com cobrança pelo WhatsApp, fechar o dia, lucro por produto e relatório do ano. O DAS saiu.
+- Login obrigatório com cópia criptografada, pessoa de confiança, baixar e apagar a conta, e PIN.
+- Novo visual no modelo do Formandos: abas, diálogos e "Opções".
+- Auditoria interna no lugar da revisão externa.
+
+## Temas propostos (a confirmar)
+
+| # | Tema | Pergunta principal | Ligação com a série 1 e com os requisitos |
+|---|---|---|---|
+| 1 | App inteiro, versão atual | Depois de tudo o que foi entregue, o app é aprovado? | Repete a S1 e a S2 (reprovadas) para medir a diferença |
+| 2 | Entrar e criar a conta | O login obrigatório afasta quem só queria anotar? | Na S10, 4 de 16 não criariam conta; o RNF-09 foi substituído |
+| 3 | Primeiro uso no visual novo | Abas, diálogos e "Opções" ajudam ou confundem quem lê pouco? | S6; uma tela por vez |
+| 4 | Pessoas idosas | Uma pessoa acima de 60 anos consegue lançar o primeiro gasto sozinha? | Na S8, nenhum dos 4 idosos conseguiu |
+| 5 | Hábito em 30 dias | Os avisos, os lembretes e o desafio de domingo seguram a pessoa até o fim do mês? | Na S7, 14 de 16 pararam |
+| 6 | Negócio e MEI hoje | Sem o DAS, com abas, fiado e relatório do ano, o Negócio continua aprovado? | S4; RF-22 descartado; RF-24 a RF-27 pendentes |
+| 7 | Confiança sem revisão externa | A auditoria interna publicada basta para confiar? | Na S10, 8 de 16 condicionaram a adesão à revisão externa (RNF-11) |
+| 8 | Perder o celular | A pessoa de confiança e o código de recuperação funcionam para quem perdeu tudo? | S10; item 4 de "O que validar com pessoas reais" |
+| 9 | Casal e sócios, proposta de compartilhamento | Com uma proposta concreta (hipotética) de RF-44 a RF-48, quem dividiria? | Na S9, 15 de 16 não dividiriam; serve de base para o plano próprio |
+| 10 | O que falta | Entre os requisitos fora das fases, quais as pessoas sentem falta de verdade? | Prioriza RF-07, RF-09, RF-16, RF-17, RF-18, RF-21, RF-37 e RF-38 |
+
+## Feitas
+
+| # | Data | Pasta | Tema | Versão do app | Resultado | Nota média (F3 → R3) | Bloqueio que reprovou |
+|---|---|---|---|---|---|---|---|
+
+## Ao final
+
+Um levantamento comparando a série 1 com a série 2, com a ordem dos próximos passos atualizada em `docs/requisitos.md`.
