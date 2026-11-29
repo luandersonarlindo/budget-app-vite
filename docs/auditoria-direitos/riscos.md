@@ -16,13 +16,13 @@
 | R-09 | Outra pessoa vê os lançamentos num celular compartilhado | 2 | 3 | 6 **alto** | Mitigar | Lançamentos pertencem à primeira conta que entrou; outra conta não os vê; "Celular de outra pessoa?"; PIN opcional | Médio |
 | R-10 | Deploy quebra o serviço | 2 | 2 | 4 médio | Mitigar | Prévia por branch; `npm test` antes do build; migração idempotente que recusa o pooler | Baixo |
 | R-11 | Dependência de terceiros (Vercel, Neon, Google) | 2 | 2 | 4 médio | Aceitar | Sem alternativa viável para o porte; o app abre sem internet | Médio |
-| R-12 | Sanção da LGPD | 1 | 3 | 3 médio | Mitigar | `legislacao.md`; exportar e apagar conta; canal do DPO; N.04. 🔶 Cidade do responsável e revisão jurídica pendentes | Baixo |
+| R-12 | Sanção da LGPD | 1 | 3 | 3 médio | Mitigar | `legislacao.md`; exportar e apagar conta; canal do DPO; N.04. Cidade do responsável informada; 🔶 revisão jurídica pendente | Baixo |
 | R-13 | Autorrevisão (quem desenvolve audita) | 3 | 2 | 6 **alto** | Mitigar | Testes como evidência objetiva; código aberto; revisão externa recomendada antes de divulgar (RNF-11) | Médio |
 | R-14 | Menor de idade com conta | 2 | 2 | 4 médio | Mitigar | Declaração de 18 anos no cadastro e no Google; Termos e Política; conta de menor identificada é apagada. A idade não é conferida | Médio |
-| R-15 | Credenciais vistas fora do painel do provedor | 2 | 3 | 6 **alto** | Mitigar | Exceção E-02 da PSI: renovar a senha do banco antes de abrir ao público; senha de app do e-mail já renovada | Médio |
+| R-15 | Credenciais vistas fora do painel do provedor | 2 | 3 | 6 **alto** | Mitigar | Senha do banco renovada em 2026-11-28 (E-02 encerrada); senha de app do e-mail já renovada | Baixo |
 
 ## Leituras da matriz
 
-- **Maiores escores:** R-05 (código esquecido), R-09 (celular compartilhado), R-13 (autorrevisão) e R-15 (credenciais), todos com ação aberta.
+- **Maiores escores:** R-05 (código esquecido), R-09 (celular compartilhado), R-13 (autorrevisão), com ação aberta; R-15 (credenciais) foi tratado em 2026-11-28.
 - **PDCA:** planejar (esta matriz e a PSI), executar (controles no código), checar (testes e auditoria) e agir (corrigir o sintoma e a causa: por exemplo, o `SMTP_USER` com `<` `>` ganhou limpeza automática e diagnóstico em `/api/health?smtp=1`).
 - **Revisão:** a cada entrega relevante ou incidente. O risco residual acima é aceito pela direção nesta versão.

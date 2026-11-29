@@ -19,14 +19,13 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - Vendas e gastos por período, frase longa no lançamento rápido ("vendi 3 marmitas de 18 pra Joana fiado").
 - "Fechar o dia" por dinheiro, Pix e cartão, ou o total da semana depois de dias sem anotar.
 - Fiado ("Quem me deve") com cobrança pelo WhatsApp.
-- Painel do DAS (dia 20), com aviso de atraso e "Já paguei".
 - Produto e custo em cada venda, com "Lucro por produto".
 - Relatório do ano para a declaração do MEI (DASN-SIMEI).
 - Gráficos de evolução e Pareto ("de onde vem / para onde vai mais dinheiro").
 
 **Nos dois**
 - Funciona sem internet depois do primeiro acesso e pode ser instalado na tela inicial (PWA).
-- Avisos no celular (conta vencendo, DAS, fiado) e lembretes na agenda (.ics).
+- Avisos no celular (conta vencendo, fiado) e lembretes na agenda (.ics).
 - Resumo da semana para mandar no WhatsApp.
 - Cópia de tudo num arquivo, com senha opcional (AES-GCM), e "Restaurar cópia" que junta lançamento por lançamento.
 - PIN opcional para abrir o site e botão "Sair rápido", para celular dividido.
@@ -284,7 +283,7 @@ src/
     budget/              mês: primeira tela, contas a pagar, parcelas, divisão, lembretes, extrato
     forms/               formulários do negócio
     ui/                  componentes shadcn
-    ...                  lançamento rápido, microfone, fiado, DAS, fechar o dia, lucro por produto,
+    ...                  lançamento rápido, microfone, fiado, fechar o dia, lucro por produto,
                          cópia, PIN, avisos, instalação
   hooks/
     useBudgets.js        meses, tipos de gasto e gastos; mês novo automático
@@ -306,7 +305,7 @@ Alguns arquivos de `src/utils` que valem conhecer:
 | `autoMonth.js` | cria o mês novo com contas fixas e parcelas |
 | `split.js` | acerto do mês entre duas pessoas |
 | `alerts.js` | monta os avisos e grava no IndexedDB para o service worker |
-| `das.js`, `closeDay.js`, `products.js`, `receivables.js` | regras do negócio |
+| `closeDay.js`, `products.js`, `receivables.js` | regras do negócio |
 | `backup.js`, `backupCrypto.js`, `importMerge.js` | cópia, senha e junção de cópias |
 | `pin.js` | PIN (só o hash PBKDF2 fica salvo) e "Sair rápido" |
 | `pwa.js` | registro do service worker e convite de instalação |
@@ -319,7 +318,6 @@ Alguns arquivos de `src/utils` que valem conhecer:
 | `budgets` | meses, com tipos de gasto, gastos, parcelas, divisão e quem pagou |
 | `categories` | tipos de gasto disponíveis |
 | `businessPeriods` | períodos do negócio, com vendas (fiado, produto, custo) e gastos |
-| `dasPaid` | meses em que o DAS foi marcado como pago |
 | `pinLock` | sal e hash do PIN (nunca o PIN) |
 | `theme`, `fontSize`, `activeModule` | preferências de tela |
 | `lastBackupAt`, `autoMonthDone`, `alertsEnabled` e avisos dispensados | controle interno |
@@ -357,11 +355,11 @@ npm test             # roda todos uma vez (Vitest)
 npm run test:watch   # roda de novo a cada mudança
 ```
 
-São 136 testes em 20 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
+São 129 testes em 19 arquivos, ao lado de cada função em `src/utils` e `server` (`*.test.js`). Eles cobrem:
 - a frase longa do lançamento rápido;
 - parcelas e mês automático;
 - o acerto entre duas pessoas;
-- DAS e avisos;
+- avisos;
 - fechar o dia, lucro por produto, fiado e relatório do ano;
 - resumo da semana;
 - cópia com senha, junção de cópias, PIN e IDs sem HTTPS;

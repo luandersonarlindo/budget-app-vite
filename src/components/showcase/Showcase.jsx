@@ -161,7 +161,7 @@ const FEATURES = [
     { icon: CreditCard, title: 'Parcelas sozinhas', text: '“geladeira 3 de 12”: a próxima parcela já aparece no mês seguinte, com o quanto ainda falta.' },
     { icon: Users, title: 'Dividir as contas', text: 'Anote quem pagou cada gasto e veja o acerto do mês: “Thaís deve R$ 80,00 a Rafael”.' },
     { icon: HandCoins, title: 'Fiado e cobrança', text: 'Quem me deve, com cobrança pronta pelo WhatsApp em um toque.' },
-    { icon: Landmark, title: 'DAS do MEI', text: 'Quanto falta para o dia 20, aviso de atraso e o relatório do ano para a declaração.' },
+    { icon: Landmark, title: 'Relatório do ano', text: 'O faturamento de cada mês, pronto para a declaração anual do MEI.' },
     { icon: CalendarCheck, title: 'Fechar o dia', text: 'Dinheiro, Pix e cartão em dois toques. Ficou dias sem anotar? Lance só o total da semana.' },
     { icon: WifiOff, title: 'Funciona sem internet', text: 'Depois da primeira visita, abre e anota mesmo sem sinal. Dá para pôr na tela inicial.' },
     { icon: Type, title: 'Fácil de ler', text: 'Letra grande em quatro tamanhos, tela escura e botões com nome escrito.' }
@@ -247,7 +247,7 @@ function Numbers() {
 function ForWhom() {
     const cards = [
         { icon: House, title: 'Meu dinheiro de casa', items: ['Quanto entra e quanto sobra', 'Contas fixas e parcelas', 'Dividir as contas com quem mora junto'] },
-        { icon: Store, title: 'Meu negócio / vendas', items: ['O que vendi e o que gastei', 'Fiado e cobrança pelo WhatsApp', 'DAS do MEI e lucro por produto'] }
+        { icon: Store, title: 'Meu negócio / vendas', items: ['O que vendi e o que gastei', 'Fiado e cobrança pelo WhatsApp', 'Lucro por produto e relatório do ano'] }
     ]
     return (
         <section id="para-quem" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 md:py-24">
@@ -296,7 +296,7 @@ function Privacy() {
 const REASONS = [
     'Avisa um dia antes de cada conta vencer',
     'Mostra quanto ainda falta das parcelas',
-    'Lembra do DAS e de quem está devendo fiado'
+    'Lembra de quem está devendo fiado'
 ]
 
 // Ilustração "Checklist" da coleção Amico (Storyset), a mesma adaptação de cores usada no Formandos.

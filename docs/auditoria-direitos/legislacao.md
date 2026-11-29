@@ -32,7 +32,7 @@
 - **Segurança e incidentes (arts. 46, 48):** controles na SoA; norma N.04 da PSI (24 h, avaliação de comunicação à ANPD e aos titulares).
 - **Encarregado (art. 41):** nome e canal em `/privacidade`, `/termos`, "Minha conta" e "Sobre e privacidade" (`src/utils/company.js`).
 - **Relatório de impacto (art. 38):** dispensado pelo porte e porque os lançamentos não são legíveis no servidor; reavaliar se a base crescer ou se entrar compartilhamento entre pessoas (RF-44 a RF-48).
-- **Pendente (RNF-10):** a **cidade** do responsável ainda não foi informada. Responsável formal (MEI ou CNPJ) ainda não definido; hoje o controlador é a pessoa física.
+- **Identificação (RNF-10):** ✅ controlador e DPO é a pessoa física Luanderson Arlindo de Oliveira, de Lagoa de Itaenga (PE), informado em `/privacidade`, `/termos` e "Sobre e privacidade". Por decisão do responsável (2026-11-28), não haverá MEI ou CNPJ; o canal de suporte é o e-mail do DPO.
 
 ## 2. Marco Civil da Internet — Lei 12.965/2014
 
@@ -60,4 +60,4 @@ Serviço gratuito. Informação clara em português simples; Termos sem cláusul
 4. ✅ Canal do DPO visível.
 5. ✅ HTTPS, HSTS e CSP (`vercel.json`); trilha `auditoria` com retenção definida.
 6. ✅ Correção do nome pela tela; backup diário do banco com restauração testada.
-7. 🔶 Cidade do responsável; revisão jurídica; revisão de segurança externa.
+7. ✅ Cidade do responsável (2026-11-28). 🔶 Revisão jurídica; revisão de segurança externa.

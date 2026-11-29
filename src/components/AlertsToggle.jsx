@@ -3,7 +3,7 @@ import { Bell, BellOff } from 'lucide-react'
 import { Button } from './ui/button'
 import { alertsEnabled, alertsSupported, backgroundAlertsAvailable, disableAlerts, enableAlerts } from '../utils/alerts'
 
-// Liga os avisos no celular (RF-30): conta vencendo, DAS do MEI e fiado.
+// Liga os avisos no celular (RF-30): conta vencendo e fiado.
 function AlertsToggle() {
     const [enabled, setEnabled] = useState(alertsEnabled)
     const [background, setBackground] = useState(false)
@@ -62,8 +62,8 @@ function AlertsToggle() {
             )}
             <p className="text-sm text-muted-foreground">
                 {enabled && background
-                    ? 'Avisa um dia antes de cada conta vencer, do DAS do MEI e do fiado, mesmo com o site fechado.'
-                    : 'Avisa um dia antes de cada conta vencer, do DAS do MEI e do fiado. Neste aparelho, o aviso aparece quando você abre o site; para receber com o site fechado, use os lembretes na agenda.'}
+                    ? 'Avisa um dia antes de cada conta vencer e do fiado, mesmo com o site fechado.'
+                    : 'Avisa um dia antes de cada conta vencer e do fiado. Neste aparelho, o aviso aparece quando você abre o site; para receber com o site fechado, use os lembretes na agenda.'}
             </p>
             <p role="status" aria-live="polite" className="text-sm font-medium">
                 {message}

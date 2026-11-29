@@ -14,7 +14,7 @@ function PrivacyPage() {
 
             <Section title="1. Quem cuida dos seus dados">
                 <p>
-                    O responsável (controlador) e encarregado pelo tratamento de dados (DPO) é <strong>{CONTROLLER.name}</strong>.
+                    O responsável (controlador) e encarregado pelo tratamento de dados (DPO) é <strong>{CONTROLLER.name}</strong>, pessoa física, de {CONTROLLER.city}.
                     Para qualquer pedido sobre seus dados, escreva para <a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a>.
                     Respondemos em até 15 dias.
                 </p>

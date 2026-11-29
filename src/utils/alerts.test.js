@@ -24,11 +24,11 @@ describe('avisos no celular (RF-30)', () => {
         expect(alerts[0].body).toMatch(/R\$\s120,00, vence em 28\/11\/2026/)
     })
 
-    it('sem negócio não avisa DAS nem fiado', () => {
-        expect(buildAlerts({ budgets }, today).some((a) => /^(das|fiado)/.test(a.id))).toBe(false)
+    it('sem negócio não avisa fiado', () => {
+        expect(buildAlerts({ budgets }, today).some((a) => /^fiado/.test(a.id))).toBe(false)
     })
 
-    it('com negócio avisa DAS deste mês e do próximo, DAS atrasado e o fiado da semana', () => {
+    it('com negócio avisa o fiado da semana', () => {
         const businessPeriods = [{ id: 'p', name: 'Nov', incomes: [
             { id: 'i1', value: 50, status: 'a_receber', description: 'Bolo' },
             { id: 'i2', value: 25, status: 'a_receber', description: 'Doce' },
@@ -36,21 +36,9 @@ describe('avisos no celular (RF-30)', () => {
         ] }]
         const alerts = buildAlerts({ businessPeriods }, today)
         expect(alerts.map((a) => [a.id, a.from, a.until])).toEqual([
-            ['das-2026-11', '2026-11-18', '2026-11-20'],
-            ['das-2026-12', '2026-12-18', '2026-12-20'],
-            ['das-atrasado-2026-11', '2026-11-21', '2026-11-25'],
             ['fiado-2026-11-23', '2026-11-23', '2026-11-29']
         ])
-        expect(alerts[3].title).toMatch(/75,00 a receber/)
-        expect(alerts[3].body).toMatch(/^2 vendas fiado/)
-    })
-
-    it('DAS pago não gera aviso daquele mês', () => {
-        const ids = buildAlerts({ businessPeriods: [{ incomes: [] }], dasPaid: ['2026-11'] }, today).map((a) => a.id)
-        expect(ids).toEqual(['das-2026-12'])
-    })
-
-    it('vira o ano', () => {
-        expect(buildAlerts({ businessPeriods: [{ incomes: [] }] }, '2026-12-27')[1].id).toBe('das-2027-01')
+        expect(alerts[0].title).toMatch(/75,00 a receber/)
+        expect(alerts[0].body).toMatch(/^2 vendas fiado/)
     })
 })

@@ -4,7 +4,6 @@
 import { formatCurrency } from './formatters'
 import { formatDate } from './dates'
 import { listReceivables, sumValues } from './receivables'
-import { DAS_DAY, readDasPaid } from './das'
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const ENABLED_KEY = 'alertsEnabled'
@@ -28,7 +27,7 @@ function weekStart(iso) {
 }
 
 // Cada aviso tem um período (from..until) em que pode aparecer, e aparece uma vez só (pelo id).
-export function buildAlerts({ budgets = [], businessPeriods = [], dasPaid = [] }, today) {
+export function buildAlerts({ budgets = [], businessPeriods = [] }, today) {
     const alerts = []
 
     // Contas pendentes com data: um aviso na véspera e no dia; se passar, um "atrasada" por 3 dias.
@@ -56,33 +55,6 @@ export function buildAlerts({ budgets = [], businessPeriods = [], dasPaid = [] }
             })
         })
     })
-
-    // DAS do MEI: vence todo dia 20. Só para quem usa a parte do negócio.
-    if (businessPeriods.length > 0) {
-        const [year, month] = today.split('-').map(Number)
-        ;[0, 1].forEach((plus) => {
-            const due = toISO(new Date(year, month - 1 + plus, DAS_DAY))
-            if (dasPaid.includes(due.slice(0, 7))) return
-            alerts.push({
-                id: `das-${due.slice(0, 7)}`,
-                from: addDays(due, -2),
-                until: due,
-                title: 'O DAS do MEI vence dia 20',
-                body: 'Pague pelo app do Simples Nacional ou pelo banco. Se já pagou, pode ignorar.'
-            })
-        })
-        const thisMonth = today.slice(0, 7)
-        if (!dasPaid.includes(thisMonth)) {
-            const due = `${thisMonth}-${String(DAS_DAY).padStart(2, '0')}`
-            alerts.push({
-                id: `das-atrasado-${thisMonth}`,
-                from: addDays(due, 1),
-                until: addDays(due, 5),
-                title: 'O DAS do MEI deste mês está atrasado',
-                body: 'Quanto antes pagar, menor a multa. Se já pagou, marque "Já paguei" no Budget App.'
-            })
-        }
-    }
 
     // Fiado: um resumo por semana, se houver algo a receber.
     const receivables = listReceivables(businessPeriods)
@@ -153,7 +125,7 @@ function readData() {
             return []
         }
     }
-    return { budgets: read('budgets'), businessPeriods: read('businessPeriods'), dasPaid: readDasPaid() }
+    return { budgets: read('budgets'), businessPeriods: read('businessPeriods') }
 }
 
 // Recalcula os avisos a partir dos dados salvos e pede ao service worker para mostrar os de hoje.

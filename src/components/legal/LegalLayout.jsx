@@ -26,7 +26,7 @@ function LegalLayout({ title, version, children }) {
                 <div className="legal-texto mt-8 space-y-6 text-[15px] leading-relaxed">{children}</div>
                 <aside className="mt-10 rounded-xl border p-4 text-sm">
                     <p className="font-medium">Fale com o responsável pelos seus dados</p>
-                    <p className="mt-1">{CONTROLLER.name} · {CONTROLLER.role}</p>
+                    <p className="mt-1">{CONTROLLER.name} · {CONTROLLER.role} · {CONTROLLER.city}</p>
                     <p className="mt-1"><a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
                 </aside>
                 <nav className="mt-6 flex flex-wrap gap-4 text-sm text-muted-foreground" aria-label="Documentos">

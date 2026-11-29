@@ -26,7 +26,6 @@ import ParetoChart from './ParetoChart'
 import ReceivablesPanel from './ReceivablesPanel'
 import AlertsToggle from './AlertsToggle'
 import CloseDayCard from './CloseDayCard'
-import DasCard from './DasCard'
 import ProfitByProduct from './ProfitByProduct'
 import { listTags } from '../utils/products'
 import ShareWeekButton from './ShareWeekButton'
@@ -251,8 +250,6 @@ function BusinessModule() {
                                     }}
                                 />
                             </div>
-
-                            <DasCard />
 
                             <ReceivablesPanel
                                 periods={periods}

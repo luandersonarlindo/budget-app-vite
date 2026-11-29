@@ -70,7 +70,7 @@ desenvolveu (ver `auditoria.md`).
 | # | Exceção | Motivo | Prazo | Aceite |
 |---|---|---|---|---|
 | E-01 | SMTP pelo Gmail com senha de app | Sem provedor de e-mail transacional nem domínio próprio | Reavaliar com domínio próprio | Direção, 2026-11-28 |
-| E-02 | Credenciais do banco (Neon) criadas na fase de testes | Ambiente ainda de teste | Renovar a senha do banco antes de abrir ao público | Direção, 2026-11-28 |
+| E-02 | Credenciais do banco (Neon) criadas na fase de testes | Ambiente ainda de teste | ✅ Encerrada: senha renovada e trocada na Vercel em 2026-11-28 | Direção, 2026-11-28 |
 | E-03 | 6 alertas do `npm audit` na ferramenta `shadcn` (só desenvolvimento) | A correção exige a versão 4, que muda o uso | Próxima atualização de componentes | Direção, 2026-11-28 |
 
 ## 8. Descumprimento e revisão

@@ -42,7 +42,7 @@ function TermsPage() {
             <Section title="5. O que o app não é">
                 <ul className="list-disc space-y-1 pl-5">
                     <li>Não é banco, não guarda nem move dinheiro, e não oferece empréstimo ou crédito.</li>
-                    <li>Não é aconselhamento financeiro, contábil ou jurídico. Os avisos de DAS e o relatório do ano são ajudas: confira sempre com o seu contador e no Portal do Empreendedor.</li>
+                    <li>Não é aconselhamento financeiro, contábil ou jurídico. O relatório do ano é uma ajuda: confira sempre com o seu contador e no Portal do Empreendedor.</li>
                     <li>O app não envia nada à Receita Federal.</li>
                 </ul>
             </Section>
