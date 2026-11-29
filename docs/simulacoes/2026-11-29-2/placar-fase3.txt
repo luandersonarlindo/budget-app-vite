@@ -1,0 +1,17 @@
+# Placar Fase 3 (nota · CRIARIA · USARIA)
+P01 4 talvez talvez
+P09 2 só-com-ajuda talvez
+P04 1 só-com-ajuda não
+P12 4 talvez talvez
+P05 5 sim talvez
+P06 4 sim talvez
+P16 1 só-com-ajuda não
+P07 1 só-com-ajuda não
+P08 6 sim talvez
+P14 5 sim talvez
+P10 3 só-com-ajuda talvez
+P13 6 sim talvez
+P03 4 só-com-ajuda talvez
+P02 1 não não
+P15 3 talvez talvez
+P11 5 sim talvez
