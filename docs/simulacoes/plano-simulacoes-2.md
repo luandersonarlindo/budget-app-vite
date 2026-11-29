@@ -44,6 +44,7 @@ Condição de parada da simulação 1: reprova se 8 ou mais das 16 personas diss
 
 | # | Data | Pasta | Tema | Versão do app | Resultado | Nota média (F3 → R3) | Bloqueio que reprovou |
 |---|---|---|---|---|---|---|---|
+| 1 | 2026-11-29 | `2026-11-29/` | App inteiro, versão atual (16 personas novas) | produção (`0b6f08e`) | **REPROVADO** (no limite: 8 de 16 "não") | 3,50 → 3,72 | Conta obrigatória sem testar com exemplo, mais a senha do Gmail que a pessoa não sabe (5 bloqueados); confiança (uma pessoa só, sem revisão de fora, "vercel.app"); digitar tudo. 0 "sim" e 8 "talvez"; o grupo não mudou ninguém |
 
 ## Ao final
 

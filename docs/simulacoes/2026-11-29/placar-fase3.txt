@@ -1,0 +1,17 @@
+# Placar da Fase 3 (nota de 0 a 10 · USARIA)
+P02 2 não
+P03 5 talvez
+P04 2 não
+P05 1 não
+P07 2 não
+P09 2 não
+P15 5 talvez
+P16 2 não
+P06 4 talvez
+P01 6 talvez
+P13 4 talvez
+P08 6 talvez
+P11 3 não
+P14 5 talvez
+P10 4 talvez
+P12 3 não
