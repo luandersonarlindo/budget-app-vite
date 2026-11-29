@@ -78,7 +78,7 @@ function TrustedPeople({ userId }) {
                     <Button type="submit" variant="outline" disabled={busy || !name.trim()}>Criar código</Button>
                 </form>
             )}
-            {message && <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">{message}</p>}
+            {message && <p role="alert" className="text-sm font-medium text-destructive">{message}</p>}
         </div>
     )
 }

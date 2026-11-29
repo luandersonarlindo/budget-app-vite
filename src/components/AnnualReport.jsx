@@ -57,7 +57,7 @@ function AnnualReport({ periods, onBack }) {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {report.undated > 0 && (
-                        <p className="rounded-md border border-yellow-500/50 bg-yellow-500/10 p-2 text-sm">
+                        <p className="rounded-md border border-warning/40 bg-warning/10 p-2 text-sm">
                             {report.undated} lançamento{report.undated !== 1 ? 's' : ''} sem data não entra{report.undated !== 1 ? 'm' : ''} neste
                             relatório. Abra o lançamento, coloque a data e salve.
                         </p>
@@ -84,7 +84,7 @@ function AnnualReport({ periods, onBack }) {
                                             <td className="py-1.5 pr-4 text-right">{formatCurrency(row.vendido)}</td>
                                             <td className="py-1.5 pr-4 text-right">{formatCurrency(row.recebido)}</td>
                                             <td className="py-1.5 pr-4 text-right">{formatCurrency(row.despesas)}</td>
-                                            <td className={`py-1.5 text-right ${row.vendido - row.despesas < 0 ? 'text-red-700 dark:text-red-400' : ''}`}>
+                                            <td className={`py-1.5 text-right ${row.vendido - row.despesas < 0 ? 'text-destructive' : ''}`}>
                                                 {formatCurrency(row.vendido - row.despesas)}
                                             </td>
                                         </tr>

@@ -145,7 +145,7 @@ function Hero({ signedIn }) {
                         <div className="mt-5 flex items-center gap-2 rounded-lg border bg-background p-3 text-sm">
                             <Mic className="h-4 w-4 shrink-0 text-[var(--vitrine-a)]" aria-hidden />
                             <span className="text-muted-foreground">“mercado 52,30”</span>
-                            <span className="ml-auto font-medium text-emerald-700 dark:text-emerald-400">✓ Anotado</span>
+                            <span className="ml-auto font-medium text-success">✓ Anotado</span>
                         </div>
                         <p className="mt-4 text-xs text-muted-foreground">Exemplo ilustrativo.</p>
                     </div>

@@ -19,7 +19,7 @@ function PeriodSummary({ totals }) {
                 <div className="space-y-4">
                     <div>
                         <p className="text-sm text-muted-foreground">Resultado</p>
-                        <p className={`text-4xl font-bold ${isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+                        <p className={`text-4xl font-bold ${isPositive ? 'text-success' : 'text-destructive'}`}>
                             {formatCurrency(totals.result)}
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
@@ -30,20 +30,20 @@ function PeriodSummary({ totals }) {
                     <div className="space-y-2 pt-2 border-t">
                         <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">Receitas</span>
-                            <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                            <span className="font-medium text-success">
                                 {formatCurrency(totals.income)}
                             </span>
                         </div>
                         <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">Despesas</span>
-                            <span className="font-medium text-red-700 dark:text-red-400">
+                            <span className="font-medium text-destructive">
                                 {formatCurrency(totals.expense)}
                             </span>
                         </div>
                         {totals.receivable > 0 && (
                             <div className="flex justify-between text-sm">
                                 <span className="text-muted-foreground">Ainda a receber (fiado)</span>
-                                <span className="font-medium text-yellow-800 dark:text-yellow-400">
+                                <span className="font-medium text-warning">
                                     {formatCurrency(totals.receivable)}
                                 </span>
                             </div>
@@ -59,12 +59,12 @@ function PeriodSummary({ totals }) {
                             <PieChart>
                                 <defs>
                                     <linearGradient id="gradReceitas" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.9} />
-                                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0.5} />
+                                        <stop offset="5%" stopColor="var(--viz-entrada)" stopOpacity={0.9} />
+                                        <stop offset="95%" stopColor="var(--viz-entrada)" stopOpacity={0.5} />
                                     </linearGradient>
                                     <linearGradient id="gradDespesas" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.9} />
-                                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0.5} />
+                                        <stop offset="5%" stopColor="var(--viz-saida)" stopOpacity={0.9} />
+                                        <stop offset="95%" stopColor="var(--viz-saida)" stopOpacity={0.5} />
                                     </linearGradient>
                                 </defs>
                                 <Pie

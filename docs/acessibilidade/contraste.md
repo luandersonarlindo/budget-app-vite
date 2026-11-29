@@ -2,6 +2,8 @@
 
 2026-11-27 · ferramenta: [Adobe Color Contrast Analyzer](https://color.adobe.com/create/color-contrast-analyzer) · critério: WCAG 2.1 AA para texto normal (**4,5:1**)
 
+> **Atualização (2026-11-28):** as cores fixas do Tailwind saíram do app. Agora tudo usa tokens (`--success`, `--warning`, `--destructive`, `--destaque`, `--viz-*`), medidos por `npm run contrast` (78 pares, todos com 4,5:1 ou mais nos dois temas). O botão vermelho sólido virou tingido. Veja `docs/DESIGN.md`. A tabela abaixo registra o teste original.
+
 ## Como foi feito
 
 1. As cores do tema (`src/index.css`, em OKLCH) e as cores fixas do Tailwind usadas em textos (`text-red-500`, `text-emerald-600` etc.) foram convertidas para hexadecimal.

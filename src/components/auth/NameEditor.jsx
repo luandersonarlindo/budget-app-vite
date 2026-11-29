@@ -37,7 +37,7 @@ function NameEditor({ name, onSaved }) {
         }}>
             <Label htmlFor="account-name">Seu nome</Label>
             <Input id="account-name" autoComplete="name" maxLength={80} value={value} onChange={(event) => setValue(event.target.value)} />
-            {message && <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">{message}</p>}
+            {message && <p role="alert" className="text-sm font-medium text-destructive">{message}</p>}
             <div className="flex gap-2">
                 <Button type="submit" size="sm">Salvar</Button>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>Cancelar</Button>

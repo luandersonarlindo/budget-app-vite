@@ -41,7 +41,7 @@ function GoogleButton({ label }) {
                 <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos</a> e a{' '}
                 <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Privacidade</a>.
             </p>
-            {error && <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
         </div>
     )
 }
@@ -153,7 +153,7 @@ export default function AuthForms({ link, onSignedIn }) {
     }
 
     const status = message && (
-        <p role="status" aria-live="polite" className={`text-sm font-medium ${message.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+        <p role="status" aria-live="polite" className={`text-sm font-medium ${message.ok ? 'text-success' : 'text-destructive'}`}>
             {message.text}
         </p>
     )

@@ -27,6 +27,15 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destaque: var(--destaque);
+  --color-destaque-suave: var(--destaque-suave);
+  --color-destaque-borda: var(--destaque-borda);
+  --color-viz-entrada: var(--viz-entrada);
+  --color-viz-saida: var(--viz-saida);
+  --color-viz-serie-1: var(--viz-serie-1);
+  --color-viz-acumulado: var(--viz-acumulado);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -72,6 +81,20 @@
   /* Red - destrutivo */
   --destructive: oklch(0.505 0.213 27.518);
 
+  /* Papéis de estado e destaque (modelo do Formandos, docs/DESIGN.md).
+     Todos medem 4,5:1 ou mais sobre background, card e muted (scripts/contraste.mjs). */
+  --success: oklch(0.508 0.118 165.612);      /* emerald-700: pago, recebido, deu certo */
+  --warning: oklch(0.473 0.137 46.201);       /* amber-800: atenção, pendente */
+  --destaque: oklch(0.432 0.095 166.913);     /* emerald-800: texto e ícone da marca */
+  --destaque-suave: oklch(0.979 0.021 166.113); /* emerald-50: fundo de item ativo ou em destaque */
+  --destaque-borda: oklch(0.905 0.093 164.15);  /* emerald-200: borda do fundo suave (decorativa) */
+
+  /* Gráficos */
+  --viz-entrada: oklch(0.508 0.118 165.612);  /* emerald-700 */
+  --viz-saida: oklch(0.505 0.213 27.518);     /* red-700 */
+  --viz-serie-1: #2a6fc9;
+  --viz-acumulado: oklch(0.553 0.195 38.402); /* orange-700 */
+
   /* Amber - charts/avisos */
   --chart-1: oklch(0.508 0.118 165.612);
   --chart-2: oklch(0.769 0.188 70.08);
@@ -114,6 +137,17 @@
 
   /* Red dark */
   --destructive: oklch(0.704 0.191 22.216);
+
+  --success: oklch(0.765 0.177 163.223);      /* emerald-400 */
+  --warning: oklch(0.828 0.189 84.429);       /* amber-400 */
+  --destaque: oklch(0.845 0.143 164.978);     /* emerald-300 */
+  --destaque-suave: oklch(0.262 0.051 172.552); /* emerald-950 */
+  --destaque-borda: oklch(0.432 0.095 166.913); /* emerald-800 */
+
+  --viz-entrada: oklch(0.765 0.177 163.223);
+  --viz-saida: oklch(0.704 0.191 22.216);
+  --viz-serie-1: #3987e5;
+  --viz-acumulado: oklch(0.75 0.183 55.934);  /* orange-400 */
 
   /* Amber dark */
   --chart-1: oklch(0.627 0.194 149.214);

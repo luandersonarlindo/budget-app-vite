@@ -58,7 +58,7 @@ function ReminderActions({ budget }) {
                         </Button>
                     )}
                 </div>
-                <p role="status" aria-live="polite" className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                <p role="status" aria-live="polite" className="text-sm font-medium text-success">
                     {message}
                 </p>
                 <div className="border-t pt-3">

@@ -149,7 +149,7 @@ function BackupActions() {
                     : 'Você ainda não salvou nenhuma cópia.'}
             </p>
             {message && (
-                <p className={`text-sm ${message.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+                <p className={`text-sm ${message.ok ? 'text-success' : 'text-destructive'}`}>
                     {message.text}
                 </p>
             )}

@@ -8,6 +8,7 @@
     "prebuild": "node server/migrate.mjs",
     "build": "vite build",
     "lint": "eslint .",
+    "contrast": "node scripts/contraste.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

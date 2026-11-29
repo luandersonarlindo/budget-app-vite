@@ -19,9 +19,9 @@ function CustomTooltip({ active, payload }) {
         return (
             <div className="rounded-lg border bg-background p-3 shadow-md text-sm">
                 <p className="font-medium mb-1">{data.description}</p>
-                <p className="text-blue-600 dark:text-blue-400">Valor: {formatCurrency(data.total)}</p>
-                <p className="text-blue-600 dark:text-blue-400">{data.percentual.toFixed(2)}% do total</p>
-                <p className="text-orange-800 dark:text-orange-400">Somando até aqui: {data.cumulativo.toFixed(2)}%</p>
+                <p className="text-viz-serie-1">Valor: {formatCurrency(data.total)}</p>
+                <p className="text-viz-serie-1">{data.percentual.toFixed(2)}% do total</p>
+                <p className="text-viz-acumulado">Somando até aqui: {data.cumulativo.toFixed(2)}%</p>
             </div>
         )
     }
@@ -63,8 +63,8 @@ function ParetoChart({
                         >
                             <defs>
                                 <linearGradient id="gradPareto" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8} />
-                                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.4} />
+                                    <stop offset="5%" stopColor="var(--viz-serie-1)" stopOpacity={0.8} />
+                                    <stop offset="95%" stopColor="var(--viz-serie-1)" stopOpacity={0.4} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" strokeOpacity={0.1} />
@@ -101,12 +101,12 @@ function ParetoChart({
                             <ReferenceLine
                                 yAxisId="right"
                                 y={80}
-                                stroke="#ef4444"
+                                stroke="var(--viz-saida)"
                                 strokeDasharray="5 5"
                                 label={{
                                     value: '80%',
                                     position: 'insideTopLeft',
-                                    fill: '#ef4444',
+                                    fill: 'var(--viz-saida)',
                                     fontSize: 12
                                 }}
                             />
@@ -121,10 +121,10 @@ function ParetoChart({
                                 yAxisId="right"
                                 type="linear"
                                 dataKey="cumulativo"
-                                stroke="#f97316"
+                                stroke="var(--viz-acumulado)"
                                 strokeWidth={2}
                                 name="Somando até aqui (%)"
-                                dot={{ fill: '#f97316', r: 4 }}
+                                dot={{ fill: 'var(--viz-acumulado)', r: 4 }}
                                 activeDot={{ r: 6 }}
                             />
                         </ComposedChart>

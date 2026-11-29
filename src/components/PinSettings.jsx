@@ -102,7 +102,7 @@ function PinSettings({ onChange }) {
                 </div>
             </div>
 
-            <p role="status" aria-live="polite" className={`text-sm font-medium ${message?.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+            <p role="status" aria-live="polite" className={`text-sm font-medium ${message?.ok ? 'text-success' : 'text-destructive'}`}>
                 {message?.text}
             </p>
         </div>

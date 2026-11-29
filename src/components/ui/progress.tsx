@@ -8,6 +8,8 @@ function Progress({
   value,
   ...props
 }: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+  // Gasto acima do limite (ex.: 170%) gerava translateX(--70%), CSS inválido, e a barra sumia.
+  const percent = Math.min(100, Math.max(0, Number(value) || 0))
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
@@ -20,7 +22,7 @@ function Progress({
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
         className="bg-primary h-full w-full flex-1 transition-all"
-        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+        style={{ transform: `translateX(-${100 - percent}%)` }}
       />
     </ProgressPrimitive.Root>
   )

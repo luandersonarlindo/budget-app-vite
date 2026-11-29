@@ -29,9 +29,9 @@ function IosInstallBanner() {
     if (!visible) return null
 
     return (
-        <div role="note" className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-sky-600/50 bg-sky-600/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div role="note" className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-destaque-borda bg-destaque-suave p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2">
-                <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400" />
+                <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-destaque" />
                 <div className="space-y-1">
                     <p className="font-medium">No iPhone, o Safari pode apagar seus dados se você ficar 7 dias sem abrir o site.</p>
                     <p>

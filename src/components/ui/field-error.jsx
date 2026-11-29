@@ -2,7 +2,7 @@
 function FieldError({ id, message }) {
     if (!message) return null
     return (
-        <p id={id} role="alert" className="mt-1 text-sm font-medium text-red-700 dark:text-red-400">
+        <p id={id} role="alert" className="mt-1 text-sm font-medium text-destructive">
             {message}
         </p>
     )

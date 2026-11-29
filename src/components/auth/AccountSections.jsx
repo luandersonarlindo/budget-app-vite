@@ -20,7 +20,7 @@ function formatDate(value) {
 function Status({ message }) {
     if (!message) return null
     return (
-        <p role="status" aria-live="polite" className={`text-sm font-medium ${message.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+        <p role="status" aria-live="polite" className={`text-sm font-medium ${message.ok ? 'text-success' : 'text-destructive'}`}>
             {message.text}
         </p>
     )
@@ -58,7 +58,7 @@ export function DevicesCard({ currentToken }) {
                                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                                     <span>
                                         <span className="font-medium">{describeUserAgent(item.userAgent)}</span>
-                                        {current && <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">este aparelho</span>}
+                                        {current && <span className="ml-2 text-xs font-medium text-success">este aparelho</span>}
                                         <span className="block text-xs text-muted-foreground">Entrou em {formatDate(item.createdAt)}</span>
                                     </span>
                                     {!current && (
@@ -139,7 +139,7 @@ export function AccountDataCard({ email }) {
                         <Trash2 className="h-4 w-4" />Apagar a conta
                     </Button>
                 ) : (
-                    <div className="space-y-3 rounded-lg border border-red-700/50 p-3 dark:border-red-400/50">
+                    <div className="space-y-3 rounded-lg border border-destructive/50 p-3">
                         <p>
                             Isto apaga agora, sem volta, a conta {email}: o login, os aparelhos conectados, a cópia automática e os
                             códigos. Se quiser guardar seus lançamentos, salve uma cópia em arquivo antes (em "Sobre e privacidade").
