@@ -85,7 +85,7 @@ function AboutPage() {
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                     <p>
-                        Responsável pelos dados (DPO): {CONTROLLER.name},{' '}
+                        Responsável pelos dados (DPO): {CONTROLLER.name} ({CONTROLLER.city}),{' '}
                         <a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a>.{' '}
                         Leia a <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a> e os{' '}
                         <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>.

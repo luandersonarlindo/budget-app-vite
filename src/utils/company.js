@@ -3,7 +3,8 @@
 export const CONTROLLER = {
     name: 'Luanderson Arlindo de Oliveira',
     role: 'Responsável pelo Budget App e encarregado pelo tratamento de dados (DPO)',
-    email: 'companysexteto@gmail.com'
+    email: 'companysexteto@gmail.com',
+    city: 'Lagoa de Itaenga, Pernambuco'
 }
 
 export const LEGAL_VERSION = { privacy: '1.0', terms: '1.0', date: '28/11/2026' }
