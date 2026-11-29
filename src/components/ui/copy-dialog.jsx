@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './alert-dialog'
 import { Input } from './input'
 import { maskCurrency, parseUserValue } from '../../utils/formatters'
@@ -18,10 +18,13 @@ function CopyDialog({
     const [name, setName] = useState(initialName)
     const [value, setValue] = useState(initialValue)
 
-    useEffect(() => {
+    // Ao abrir ou ao mudar os valores iniciais, recomeça o formulário (sem useEffect)
+    const [prev, setPrev] = useState({ open, initialName, initialValue })
+    if (prev.open !== open || prev.initialName !== initialName || prev.initialValue !== initialValue) {
+        setPrev({ open, initialName, initialValue })
         setName(initialName || '')
         setValue(initialValue ?? '')
-    }, [initialName, initialValue, open])
+    }
 
     return (
         <AlertDialog open={open}>

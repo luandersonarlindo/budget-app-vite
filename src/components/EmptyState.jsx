@@ -1,7 +1,8 @@
 import { Button } from './ui/button'
 import { Card } from './ui/card'
 
-function EmptyState({ icon: Icon, title, description, actionLabel, onAction }) {
+function EmptyState({ icon, title, description, actionLabel, onAction }) {
+    const Icon = icon
     return (
         <Card className="flex flex-col items-center justify-center p-12 text-center">
             <Icon className="w-16 h-16 text-muted-foreground mb-4" />
