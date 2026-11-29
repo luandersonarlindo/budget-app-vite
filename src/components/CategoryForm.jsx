@@ -11,7 +11,7 @@ function CategoryForm({ onSave, onCancel, categoryToEdit }) {
     const [error, setError] = useState(null);
     const [description, setDescription] = useState(categoryToEdit ? categoryToEdit.description : '');
     const [defaultPercent, setDefaultPercent] = useState(categoryToEdit ? categoryToEdit.defaultPercent : 0);
-    const [isDefault, setIsDefault] = useState(categoryToEdit ? categoryToEdit.isDefault : false);
+    const [isDefault] = useState(categoryToEdit ? categoryToEdit.isDefault : false);
 
     const handleSave = () => {
         const newCategory = { ...categoryToEdit, name, description, defaultPercent, isDefault };
