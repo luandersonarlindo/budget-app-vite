@@ -24,7 +24,7 @@ const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
                                         <CardTitle className="text-base">{cat.name}</CardTitle>
-                                        <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">
+                                        <p className="text-2xl font-bold text-success mt-1">
                                             {cat.defaultPercent}%
                                         </p>
                                     </div>

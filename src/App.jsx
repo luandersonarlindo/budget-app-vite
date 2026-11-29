@@ -90,8 +90,8 @@ function App() {
         <SidebarHeader>
           <div className="px-2 py-2">
             <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600">
-                <Wallet className="h-4 w-4 text-white" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
+                <Wallet className="h-4 w-4 text-primary-foreground" />
               </div>
               <div className="group-data-[collapsible=icon]:hidden">
                 <div className="text-sm font-semibold leading-tight">Budget App</div>

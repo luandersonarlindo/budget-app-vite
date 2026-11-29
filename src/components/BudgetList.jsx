@@ -52,7 +52,7 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                 <div className="space-y-1 mt-1">
                                     <div className="flex justify-between text-xs text-muted-foreground">
                                         <span>{totalExpenses} gasto{totalExpenses !== 1 ? 's' : ''}</span>
-                                        <span className={percentSpent > 100 ? 'text-red-700 dark:text-red-400 font-medium' : ''}>
+                                        <span className={percentSpent > 100 ? 'text-destructive font-medium' : ''}>
                                             {percentSpent.toFixed(1)}% gasto
                                         </span>
                                     </div>
@@ -62,12 +62,12 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                     />
                                 </div>
                                 {vencidas.length > 0 && (
-                                    <p className="mt-2 text-xs font-medium text-red-700 dark:text-red-400">
+                                    <p className="mt-2 text-xs font-medium text-destructive">
                                         {vencidas.length} conta{vencidas.length !== 1 ? 's' : ''} vencida{vencidas.length !== 1 ? 's' : ''}
                                     </p>
                                 )}
                                 {proximas.length > 0 && (
-                                    <p className="mt-1 text-xs font-medium text-yellow-800 dark:text-yellow-400">
+                                    <p className="mt-1 text-xs font-medium text-warning">
                                         {proximas.length} conta{proximas.length !== 1 ? 's' : ''} vence{proximas.length !== 1 ? 'm' : ''} em até 7 dias
                                     </p>
                                 )}

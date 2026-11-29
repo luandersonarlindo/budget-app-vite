@@ -28,7 +28,7 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
                         <div className="font-medium flex items-center gap-2">
                             {income.description}
                             {isReceivable(income) && (
-                                <Badge variant="outline" className="border-yellow-500 text-yellow-800 dark:text-yellow-400">
+                                <Badge variant="outline" className="border-warning/40 text-warning">
                                     Fiado{income.customer ? ` · ${income.customer}` : ''}
                                 </Badge>
                             )}

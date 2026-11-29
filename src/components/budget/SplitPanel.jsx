@@ -74,7 +74,7 @@ function SplitPanel({ budget, onChange }) {
                                 {first || 'A primeira pessoa'} paga {share}% e {second || 'a segunda'} paga {100 - share}% dos gastos do mês.
                             </p>
                         </fieldset>
-                        <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">{error}</p>
+                        <p role="alert" className="text-sm font-medium text-destructive">{error}</p>
                         <div className="flex flex-wrap gap-2">
                             <Button type="submit">Salvar</Button>
                             <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancelar</Button>

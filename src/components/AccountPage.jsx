@@ -24,7 +24,7 @@ function AccountPage({ link, onLinkHandled }) {
     }, [onLinkHandled])
 
     const status = message && (
-        <p role="status" aria-live="polite" className={`text-sm font-medium ${message.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+        <p role="status" aria-live="polite" className={`text-sm font-medium ${message.ok ? 'text-success' : 'text-destructive'}`}>
             {message.text}
         </p>
     )
@@ -65,7 +65,7 @@ function AccountPage({ link, onLinkHandled }) {
                 <CardContent className="space-y-3 text-sm">
                     {status}
                     <p className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                         Você entrou na sua conta.
                     </p>
                     <p className="text-muted-foreground">

@@ -39,7 +39,7 @@ function ProfitByProduct({ period }) {
                                 </td>
                                 <td className="py-1.5 text-right">{formatCurrency(row.sold)}</td>
                                 <td className="py-1.5 text-right">{row.hasCost ? formatCurrency(row.cost) : '—'}</td>
-                                <td className={`py-1.5 text-right font-medium ${row.hasCost && row.profit < 0 ? 'text-red-700 dark:text-red-400' : ''}`}>
+                                <td className={`py-1.5 text-right font-medium ${row.hasCost && row.profit < 0 ? 'text-destructive' : ''}`}>
                                     {row.hasCost
                                         ? <>{formatCurrency(row.profit)}<span className="block text-xs font-normal text-muted-foreground">{Math.round(row.margin)}% do que vendeu</span></>
                                         : <span className="text-xs font-normal text-muted-foreground">informe o custo</span>}

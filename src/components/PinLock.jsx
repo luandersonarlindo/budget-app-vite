@@ -67,7 +67,7 @@ function PinLock({ onUnlock }) {
                                 onChange={(event) => setPin(event.target.value.replace(/\D/g, ''))}
                             />
                         </div>
-                        <p id="pin-error" role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+                        <p id="pin-error" role="alert" className="text-sm font-medium text-destructive">
                             {waiting ? `Espere ${Math.ceil((waitUntil - now) / 1000)} segundos.` : error}
                         </p>
                         <Button type="submit" size="lg" className="w-full" disabled={waiting || pin.length < 4}>Abrir</Button>

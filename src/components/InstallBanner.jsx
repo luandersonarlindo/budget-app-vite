@@ -33,9 +33,9 @@ function InstallBanner() {
     }
 
     return (
-        <div role="note" className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-emerald-600/50 bg-emerald-600/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div role="note" className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-destaque-borda bg-destaque-suave p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2">
-                <Download className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                <Download className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                 <div className="space-y-1">
                     <p className="font-medium">Coloque o Budget App na tela inicial.</p>
                     <p>Ele abre como um aplicativo, funciona sem internet e pode avisar das contas.</p>

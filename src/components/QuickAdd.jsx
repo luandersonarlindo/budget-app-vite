@@ -81,7 +81,7 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                 <p
                     role="status"
                     aria-live="polite"
-                    className={`text-base font-medium ${feedback?.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}
+                    className={`text-base font-medium ${feedback?.ok ? 'text-success' : 'text-destructive'}`}
                 >
                     {feedback?.text}
                 </p>

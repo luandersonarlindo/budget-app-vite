@@ -21,15 +21,15 @@ function BackupBanner() {
     if (!visible) return null
 
     return (
-        <div className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-yellow-500/50 bg-yellow-500/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-yellow-800 dark:text-yellow-400" />
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 <p>
                     {days === null
                         ? 'Você ainda não salvou uma cópia dos seus dados.'
                         : `Sua última cópia foi há ${days} dias.`}{' '}
                     Eles ficam só neste aparelho: se limpar o navegador ou trocar de celular, somem.
-                    {error && <span className="block text-red-700 dark:text-red-400">{error}</span>}
+                    {error && <span className="block text-destructive">{error}</span>}
                 </p>
             </div>
             <div className="flex shrink-0 gap-2">

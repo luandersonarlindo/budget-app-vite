@@ -55,20 +55,20 @@ function PeriodCharts({ chartData }) {
                                 <AreaChart data={filtered}>
                                     <defs>
                                         <linearGradient id="gradIncome" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                                            <stop offset="5%" stopColor="var(--viz-entrada)" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="var(--viz-entrada)" stopOpacity={0} />
                                         </linearGradient>
                                         <linearGradient id="gradExpense" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                                            <stop offset="5%" stopColor="var(--viz-saida)" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="var(--viz-saida)" stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" strokeOpacity={0.1} />
                                     <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
                                     <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12 }} tickFormatter={(v) => formatCurrency(v)} width={90} />
                                     <Tooltip formatter={(value) => formatCurrency(value)} />
-                                    <Area type="monotone" dataKey="income" name="Receitas" stroke="#22c55e" strokeWidth={2} fill="url(#gradIncome)" />
-                                    <Area type="monotone" dataKey="expense" name="Despesas" stroke="#ef4444" strokeWidth={2} fill="url(#gradExpense)" />
+                                    <Area type="monotone" dataKey="income" name="Receitas" stroke="var(--viz-entrada)" strokeWidth={2} fill="url(#gradIncome)" />
+                                    <Area type="monotone" dataKey="expense" name="Despesas" stroke="var(--viz-saida)" strokeWidth={2} fill="url(#gradExpense)" />
                                 </AreaChart>
                             </ResponsiveContainer>
                         </div>
@@ -88,15 +88,15 @@ function PeriodCharts({ chartData }) {
                                 <AreaChart data={filtered}>
                                     <defs>
                                         <linearGradient id="gradResult" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#2563eb" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
+                                            <stop offset="5%" stopColor="var(--viz-serie-1)" stopOpacity={0.3} />
+                                            <stop offset="95%" stopColor="var(--viz-serie-1)" stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" strokeOpacity={0.1} />
                                     <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
                                     <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12 }} tickFormatter={(v) => formatCurrency(v)} width={90} />
                                     <Tooltip formatter={(value) => formatCurrency(value)} />
-                                    <Area type="monotone" dataKey="result" name="Resultado" stroke="#2563eb" strokeWidth={2} fill="url(#gradResult)" />
+                                    <Area type="monotone" dataKey="result" name="Resultado" stroke="var(--viz-serie-1)" strokeWidth={2} fill="url(#gradResult)" />
                                 </AreaChart>
                             </ResponsiveContainer>
                         </div>

@@ -71,9 +71,9 @@ describe('outros utilitários', () => {
     })
 
     it('cor da barra pelo percentual gasto', () => {
-        expect(getProgressColor(95)).toContain('red')
-        expect(getProgressColor(75)).toContain('yellow')
-        expect(getProgressColor(10)).toContain('emerald')
+        expect(getProgressColor(95)).toContain('destructive')
+        expect(getProgressColor(75)).toContain('warning')
+        expect(getProgressColor(10)).toContain('success')
     })
 
     it('renomeia categorias antigas só se a pessoa não mudou o nome', () => {

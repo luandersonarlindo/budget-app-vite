@@ -107,6 +107,7 @@ O caminho base vem da variável `BASE_PATH` (padrão `/`). O workflow do GitHub 
 | `scripts/restore-check.sh <arquivo> [origem]` | restaura a cópia num banco descartável e compara as contagens |
 | `npm test` | testes (Vitest) |
 | `npm run lint` | lint |
+| `npm run contrast` | mede o contraste (WCAG) dos tokens de cor nos dois temas; falha abaixo de 4,5:1 (`docs/DESIGN.md`) |
 
 ## ☁️ Deploy na Vercel
 
@@ -294,6 +295,7 @@ docs/
   requisitos.md          levantamento de requisitos e situação de cada um
   simulacoes/            as 10 simulações de usuários que deram origem aos requisitos
   acessibilidade/        teste de contraste
+  DESIGN.md              sistema de design (tokens, regra dos 4,5, gráficos), no modelo do Formandos
 ```
 
 Alguns arquivos de `src/utils` que valem conhecer:
