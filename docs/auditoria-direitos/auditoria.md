@@ -6,9 +6,20 @@
 ## 1. Independência (limitação declarada)
 
 Uma pessoa só desenvolve o projeto. Auditar o próprio trabalho é **ameaça de autorrevisão**. Medidas:
-1. Evidência objetiva e reproduzível: `npm test` (136 testes; com `TEST_DATABASE_URL`, também os da API com banco).
-2. Esta auditoria é **autoverificação de 1ª linha**. Antes de divulgar para muita gente, pedir revisão de 2ª parte
-   (colega, professor) ou de 3ª parte, como pede o RNF-11.
+1. Evidência objetiva e reproduzível no lugar de julgamento próprio: `npm test` (129 testes; os 12 da API com banco
+   rodam com `TEST_DATABASE_URL`), comandos contra a produção (`curl`, `npm audit`) e consultas ao banco.
+2. Esta auditoria é **autoverificação de 1ª linha**, não de 3ª linha. Como no Formandos, a revisão de 2ª parte
+   (colega, professor) ou de 3ª parte (advogado, certificadora, pentest) é exigida em três casos: certificação,
+   disputa ou incidente relevante, ou o app passar a cobrar ou a compartilhar dados entre pessoas (RF-44 a RF-48).
+   Ela não é condição para publicar (decisão da direção, 2026-11-28).
+
+## 1a. Abordagens usadas
+
+| Abordagem | Como se aplica aqui |
+|---|---|
+| Ao redor do computador | Compara entrada e saída sem olhar o código: `curl` na produção (401 sem sessão, `TERMS_REQUIRED`, cabeçalhos) e teste no navegador |
+| Através do computador | Leitura de `server/auth.js`, `server/app.js` e `src/utils/vaultCrypto.js`: regras de acesso, aceite e criptografia |
+| Com o computador | `psql` no banco (a tabela `vault` só tem `iv` e `ciphertext`), `npm audit`, `scripts/restore-check.sh` e `npm run contrast` |
 
 ## 2. Trilha de auditoria no banco
 
@@ -46,8 +57,13 @@ Retenção de 5 anos; limpeza manual registrada na tabela de achados abaixo.
 | 2026-11-28 | Prévia sem nenhuma variável (`/api/health` → `DATABASE_URL: false`); critério SoA 8.9 | Não conformidade | Variáveis criadas em Preview | Diagnóstico em `/api/health` que mostra só se cada variável existe | Fechado |
 | 2026-11-28 | Restaurar a cópia do Neon num PostgreSQL comum falhava: opção `pg_attver` do Neon em cada coluna; critério SoA 8.13 | Não conformidade | Cópia só do esquema `public` | Restauração em SQL sem as linhas `pg_attver` (`scripts/restore-check.sh`); origem no nome do arquivo para a cópia local não sobrescrever a do Neon | Fechado |
 | 2026-11-28 | `npm audit`: 5 alertas altos em dependências de build | Observação | `npm audit fix` (0 em produção) | Auditoria A-07 mensal | Fechado |
+| 2026-11-28 | Ciclo 1: a rotina diária não copia o Neon. Não existe `.env` com `BACKUP_DATABASE_URL`, e só sai `budget-app-local-*.dump`. Critério: SoA 8.13, R-04 | Não conformidade | Cópia do Neon à mão | Criar o `.env` com a conexão direta (senha nova) e rodar `docker compose up -d backup` | **Aberto** |
 
 ## 5. Relatório
 
 Cada ciclo gera: escopo, critério, amostra (comandos e saídas), achados na tabela acima, conclusão (conformidade e riscos
 residuais) e aceite da direção. Sem relatório, a entrega não conta como auditada.
+
+| Ciclo | Data | Relatório | Resultado |
+|---|---|---|---|
+| 1 | 2026-11-28 | [`relatorios/2026-11-28-ciclo-1.md`](relatorios/2026-11-28-ciclo-1.md) | 7 de 8 conformes; A-08 (backup do Neon) aberto |

@@ -211,9 +211,9 @@ Fases A, B e C entregues. Da fase D, a conta com cópia criptografada, o login, 
 | **Parcial** | RF-10 (o campo pede para somar salário, bicos e benefícios, mas não separa as fontes); RF-49 (o resumo da semana vai em texto pelo WhatsApp; o link só de leitura depende de servidor); RNF-12 (aviso na página Sobre, nas páginas legais e no fim de todo e-mail da conta) |
 | **Feito com servidor (2026-11-28)** | RF-39 (conta com cópia automática criptografada e o mesmo conteúdo em vários aparelhos), RF-41 (baixar tudo e apagar a conta, visíveis antes de criar), RF-42 (ao ligar a cópia, sobe o que já estava no aparelho) |
 | **Parcial com servidor (2026-11-28)** | RF-43 (pessoa de confiança guarda um código que destrava a cópia; "ver os gastos de longe" depende do compartilhamento, RF-45) |
-| **Parcial com servidor** | RF-40 (Google e e-mail com senha; o código por e-mail ficou como melhoria), RNF-11 (criptografia de ponta a ponta com código de recuperação; falta a revisão externa) |
+| **Parcial com servidor** | RF-40 (Google e e-mail com senha; o código por e-mail ficou como melhoria) |
 | **Adiado: depende de servidor** | RF-31 (exige a API paga do WhatsApp), RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51 |
-| **Substituído por decisão do responsável** | RNF-09 (login passou a ser exigido em 2026-11-28) |
+| **Substituído por decisão do responsável** | RNF-09 (login passou a ser exigido em 2026-11-28); RNF-11 em parte (2026-11-28): a criptografia de ponta a ponta com código de recuperação e o código aberto estão feitos, mas a "revisão externa antes do lançamento" foi trocada pelo modelo do Formandos. Ficam a auditoria interna com relatório publicado (`docs/auditoria-direitos/relatorios/`) e a revisão de 2ª ou 3ª parte nos casos de certificação, disputa ou incidente, cobrança ou compartilhamento. Atenção: na S10, 8 de 16 personas condicionaram a adesão à revisão externa |
 | **Descartado pelo responsável (2026-11-28)** | RF-13 (botão "Ouvir": foi feito e retirado), RF-20 (importar relatórios das maquininhas), RF-22 (painel e avisos do DAS do MEI: foi feito e retirado; o relatório do ano continua) |
 | **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 |
 
