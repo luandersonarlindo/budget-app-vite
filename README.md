@@ -127,7 +127,7 @@ O site é estático e a API é uma Function da Vercel (`api/index.js`), que entr
 
 ### Prévias (outras branches)
 
-**A branch `docker-local` não gera prévia** (`vercel.json` > `git.deploymentEnabled`, desde 2026-11-29). Antes de cada build, o `prebuild` roda a migração no banco do `MIGRATION_DATABASE_URL`. Se as variáveis de Preview apontarem para o Neon de produção, uma prévia mexeria no banco de produção com código que ainda não está na `main`. O trabalho do dia a dia fica no Docker local, que usa só o Postgres do container. A exceção é o serviço `backup`, que só lê o Neon para fazer a cópia.
+**As branches `docker-local` e `simulacoes-usuarios` não geram prévia** (`vercel.json` > `git.deploymentEnabled`, desde 2026-11-29). Uma branch nova também precisa entrar nessa lista **antes** do primeiro push. Antes de cada build, o `prebuild` roda a migração no banco do `MIGRATION_DATABASE_URL`. Se as variáveis de Preview apontarem para o Neon de produção, uma prévia mexeria no banco de produção com código que ainda não está na `main`. O trabalho do dia a dia fica no Docker local, que usa só o Postgres do container. A exceção é o serviço `backup`, que só lê o Neon para fazer a cópia.
 
 As outras branches enviadas ao GitHub ganham uma prévia, no endereço `https://budget-app-vite-git-<branch>-luanderson.vercel.app`. A Vercel protege as prévias com login (*Deployment Protection > Vercel Authentication*): só abre para quem está logado na conta. Para testar no celular:
 - entre na Vercel pelo navegador do celular; ou

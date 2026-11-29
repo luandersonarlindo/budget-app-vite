@@ -3,7 +3,8 @@
   "framework": "vite",
   "git": {
     "deploymentEnabled": {
-      "docker-local": false
+      "docker-local": false,
+      "simulacoes-usuarios": false
     }
   },
   "buildCommand": "npm run build",

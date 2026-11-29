@@ -201,7 +201,7 @@ As fases A a C não dependem de servidor e atacam os problemas medidos nas simul
 | **D. Conta (servidor)** | antes: RNF-10, RNF-11, RNF-12; depois: RF-39, RF-40, RF-41, RF-42, RF-43, RF-31 | aprovado na S10, mas com as garantias como condição |
 | **E. Uso compartilhado e atualização dos documentos** | RF-44, depois RF-45, RF-46, RF-47, RF-48, RF-19, RF-49; por fim, atualizar `README.md`, `Gia do projeto.md`, a página "Sobre e privacidade" (`AboutPage.jsx`) e este documento (marcar cada requisito como feito, adiado ou descartado) | reprovado na S9 do jeito que o site é hoje, então a parte privada vem primeiro; a documentação precisa refletir o que foi entregue nas fases A a E |
 
-## Situação em 2026-11-28
+## Situação em 2026-11-29
 
 Fases A, B e C entregues. Da fase D, a conta com cópia criptografada, o login, exportar e apagar a conta e a pessoa de confiança (recuperação) estão no ar em https://budget-app-vite-chi.vercel.app (merge na `main` em 2026-11-28). Da fase E, os documentos foram atualizados; o uso compartilhado (RF-44 a RF-48) precisa de um plano próprio, pelas decisões D2 e D3.
 
@@ -218,6 +218,27 @@ Fases A, B e C entregues. Da fase D, a conta com cópia criptografada, o login, 
 | **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 |
 
 **Mudança de decisão (2026-11-28):** o responsável decidiu exigir login para usar o app (`/dashboard`). Isso substitui o RNF-09 ("a conta nunca é obrigatória") e a decisão D6. A S10 tinha apontado que 4 de 16 personas não criariam conta em nenhuma versão, então vale medir quantas pessoas desistem na tela de entrar. Os lançamentos continuam guardados no aparelho e o app continua abrindo sem internet para quem já entrou.
+
+**Também concluídos em 2026-11-29:**
+- O plano de deploy, etapas 0 a 8 (`docs/plano-deploy.md`).
+- As 3 etapas de design no modelo do Formandos (`docs/DESIGN.md`).
+- O ciclo 1 da auditoria interna, com os 8 itens conformes (`docs/auditoria-direitos/relatorios/`). Falta o aceite da direção no relatório.
+- O backup diário do Neon, com restauração testada.
+
+A partir de 2026-11-29, o trabalho fica só na branch `docker-local` (e nas branches que saem dela), sem prévia na Vercel. A `main` é a produção e não é mais alterada.
+
+### Próximos passos (anotados em 2026-11-29)
+
+1. **Requisitos baratos que ficaram fora das fases:**
+   - RF-09: tipos de gasto da vida real;
+   - RF-16: "quanto posso gastar por dia";
+   - RF-18: "Quem me deve" no Dinheiro de casa;
+   - RF-38: página "como conferir que nada sai do celular";
+   - RNF-13: conferir se o aviso de 60 dias nos Termos e a exportação já bastam.
+2. **Plano próprio para o uso compartilhado** (RF-44 a RF-48, decisões D2 e D3). Ele exige revisão de 2ª ou 3ª parte, pela regra de `docs/auditoria-direitos/auditoria.md` §1.
+3. **Os outros requisitos fora das fases:** RF-07, RF-08, RF-10, RF-17, RF-21, RF-24 a RF-27 e RF-37.
+4. **Validação com pessoas reais** (seção abaixo): nenhum dos 8 testes foi feito.
+5. **Nova série de 10 simulações** na versão atual do app (branch `simulacoes-usuarios`, plano em `docs/simulacoes/plano-simulacoes-2.md`), antes de escolher entre os itens 1 a 3.
 
 Limites conhecidos do que foi entregue:
 - Sem HTTPS (por exemplo, aberto pelo IP da rede), o navegador desliga o modo sem internet, os avisos, a cópia com senha, o PIN e a cópia automática. No endereço publicado (Vercel) tudo funciona.
