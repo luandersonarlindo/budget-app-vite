@@ -1,3 +1,5 @@
+> **Errata (2026-11-29):** este briefing dizia que o gasto do lançamento rápido aparece como "Pendente". Está errado: o lançamento rápido grava "Pago". Só o formulário "Adicionar gasto" começa em "Pendente". Ver a errata em `relatorio.md`.
+
 # Briefing da simulação — 2026-11-29 (série 2, simulação 3: primeiro uso no visual novo)
 
 **Versão do app:** produção (`main` `0b6f08e`), no Docker local, branch `simulacoes-usuarios`.

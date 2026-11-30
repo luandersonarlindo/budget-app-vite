@@ -19,6 +19,20 @@ O resultado precisa de duas ressalvas:
    - **os tipos "Essencial / Reserva / Lazer"** com porcentagem não dizem nada (14 prefeririam "Mercado", "Contas da casa", "Transporte");
    - **o grupo concluiu que não há backup nem senha**, porque esses recursos não aparecem no primeiro uso, e 10 personas baixaram a nota por isso.
 
+## Errata (2026-11-29, depois do commit)
+
+**O briefing desta simulação tinha um erro, e o principal atrito do relatório vem dele.**
+- **O que o briefing dizia:** a Tela 4 e o Bloco 3 diziam que todo gasto novo entra como "Pendente", inclusive o pão anotado pelo lançamento rápido.
+- **O que o código faz:** o lançamento rápido grava o gasto como **"Pago"**, com a data de hoje (`src/components/BudgetModule.jsx:223`). Só o formulário "Adicionar gasto" começa em "Pendente" (`src/components/ExpenseForm.jsx:42`).
+
+**Consequências:**
+- **O atrito nº 1 ("tudo nasce Pendente", 16 personas) vale só para quem usa "Adicionar gasto".** Pelo caminho que 15 de 16 usaram, o lançamento rápido, ele não existe.
+- **Parte da queda da nota no grupo vem de uma informação errada que nós demos.**
+- **A recomendação 1 muda:** no lugar de "gasto novo entra como Pago", fica "o formulário 'Adicionar gasto' começa em 'Pago' quando a data é de hoje ou do passado, e em 'Pendente' quando a data é futura ou a conta é fixa". O que o lançamento rápido já faz fica como está.
+- **A condição de parada não muda:** anotar o pão e achá-lo na lista não depende do status.
+
+Os outros atritos (tela do mês cheia, tipos 50/20/30, o que sobra escondido em aba, backup e senha que ninguém vê) não dependem desse erro.
+
 ## Pré-compromisso
 
 Gravado antes de gerar as personas.
@@ -168,7 +182,7 @@ Nenhuma persona disse "USARIA: sim". A nota média caiu nas rodadas (Fase 3 4,56
 
 | # | Módulo | Mudança sugerida | Tipo | Motivo | Personas | Onde mexer (opcional) |
 |---|---|---|---|---|---|---|
-| 1 | Orçamentos | **Gasto novo entra como "Pago".** Só fica "Pendente" o que tiver data futura, for conta fixa ou parcela | mudar | O atrito mais citado; a lista "mente" | 16 | `BudgetModule.jsx` (`onQuickAdd`), `ExpenseForm.jsx` (status inicial) |
+| 1 | Orçamentos | **(Corrigida na errata.)** O formulário "Adicionar gasto" começa em "Pago" quando a data é de hoje ou do passado, e em "Pendente" quando é futura ou a conta é fixa. O lançamento rápido já grava "Pago" | mudar | O atrito mais citado; a lista "mente" | 16 | `BudgetModule.jsx` (`onQuickAdd`), `ExpenseForm.jsx` (status inicial) |
 | 2 | Orçamentos | **Tipos padrão com nomes concretos**, por exemplo "Contas da casa", "Mercado", "Transporte", "Lazer" e "Guardar". A porcentagem fica opcional, mostrada só como "limite" para quem quiser | mudar | "Essencial 50%" não diz nada para quem usa | 14 | `src/utils/defaultCategories.js`, `FirstMonth.jsx` |
 | 3 | Orçamentos | **Tela do mês enxuta:** em cima, o campo de anotar (com microfone) e "Sobra no mês: R$ X"; embaixo, a lista. "Importar extrato", "Dividir" e "Lembretes" vão para um botão "Mais", sempre no mesmo lugar | mudar | 15 de 16 preferem; P01 desistiu pela tela cheia | 15 | `BudgetDetailView.jsx` |
 | 4 | Orçamentos | **Um só "Adicionar gasto"** na tela do mês (tirar o do cabeçalho ou os de dentro de cada quadro) | remover | "Dois botões iguais" confundiu P01 | 2 | `BudgetDetailView.jsx`, `ExpenseList.jsx` |
