@@ -46,6 +46,7 @@ Condição de parada da simulação 1: reprova se 8 ou mais das 16 personas diss
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-11-29 | `2026-11-29/` | App inteiro, versão atual (16 personas novas) | produção (`0b6f08e`) | **REPROVADO** (no limite: 8 de 16 "não") | 3,50 → 3,72 | Conta obrigatória sem testar com exemplo, mais a senha do Gmail que a pessoa não sabe (5 bloqueados); confiança (uma pessoa só, sem revisão de fora, "vercel.app"); digitar tudo. 0 "sim" e 8 "talvez"; o grupo não mudou ninguém |
 | 2 | 2026-11-29 | `2026-11-29-2/` | Entrar e criar a conta (telas uma por vez) | produção (`0b6f08e`) | **APROVADO** (0 de 16 "não"; 6 "só com ajuda", 4 "talvez") | 3,44 → 3,75 | Não reprovou, mas só 8 de 16 entrariam sozinhos: 6 desistem na vitrine sem exemplo; e-mail feito por parente; medo de link; celular dividido sem o PIN à vista. 0 "usaria: sim" |
+| 3 | 2026-11-29 | `2026-11-29-3/` | Primeiro uso no visual novo (telas uma por vez) | produção (`0b6f08e`) | **APROVADO** (1 de 16 não anotou sozinho), com alerta de viés (94% de sucesso) | 4,56 → 3,81 | Não reprovou. Anotar é fácil pelo lançamento rápido, mas tudo nasce "Pendente", a tela do mês tem coisa demais e os tipos 50/20/30 não dizem nada; o grupo concluiu que não há backup nem senha (existem, mas não aparecem). 0 "usaria: sim" |
 
 ## Ao final
 
