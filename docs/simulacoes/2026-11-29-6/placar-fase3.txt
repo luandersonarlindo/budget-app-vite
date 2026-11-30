@@ -1,0 +1,17 @@
+# Telas e Fase 3 (T1 | T2 fiado | T3 fechar dia | T4 cobrança | T5 lucro | T6 relatório | nota | usaria)
+P15 criei | sim | em-parte | mudando | dúvida | em-parte | 3 | talvez
+P04 criei | sim | em-parte | mudando | dúvida | sim | 4 | talvez
+P13 criei | sim | em-parte | sim | dúvida | em-parte | 2 | não
+P01 criei | sim | sim | sim | dúvida | em-parte | 6 | talvez
+P07 criei | sim | em-parte | mudando | dúvida | sim | 6 | talvez
+P03 criei | sim | sim | mudando | dúvida | não | 4 | talvez
+P14 criei | sim | em-parte | mudando | dúvida | em-parte | 5 | talvez
+P09 criei (com filho) | sim | em-parte | não | dúvida | não | 2 | não
+P11 criei | sim | em-parte | mudando | dúvida | sim | 4 | talvez
+P12 criei | sim | em-parte | mudando | dúvida | sim | 5 | talvez
+P08 criei | sim | em-parte | mudando | dúvida | em-parte | 6 | talvez
+P06 criei | sim (devagar) | em-parte | sim | dúvida | não | 2 | não
+P10 criei | sim | em-parte | sim | dúvida | em-parte | 6 | talvez
+P05 criei | sim | em-parte | mudando | dúvida | em-parte | 3 | talvez
+P02 criei | sim (sinal não) | em-parte | mudando | dúvida | sim | 6 | talvez
+P16 criei | sim | sim | mudando | dúvida | sim | 6 | talvez
