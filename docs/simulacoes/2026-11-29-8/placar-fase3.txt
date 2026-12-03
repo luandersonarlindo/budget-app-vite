@@ -1,0 +1,17 @@
+# T1 ligou | guardou | onde | pessoa | entrou | destravou | recuperou | nota | sozinho | ajuda | usaria
+P01 não | não liguei | caderno (se Renata anotasse) | não vi | com ajuda | não tinha | nada | 5 | não | sim | talvez
+P05 não | não liguei | não sei (o filho) | não vi | com ajuda | não tinha | nada | 5 | não | sim | talvez
+P16 não | não liguei | não sei | não vi | com ajuda | não tinha | nada | 6 | não | sim | talvez
+P12 sim | sim | gerenciador + papel | irmã Nara, papel em mãos | sim | sim | tudo | 8 | sim | sim | sim
+P11 sim | sim | caderno da loja + Drive | esposa, papel em mãos | sim | sim | tudo | 8 | sim | sim | sim
+P06 sim | sim | caderno + mandou pra irmã | irmã Kelly, WhatsApp | sim | sim | tudo | 8 | sim | sim | sim
+P07 não | não liguei | não sei | não vi | com ajuda | não tinha | nada | 6 | não | sim | sim
+P10 não | não liguei | (print, se ligasse) | não vi | com ajuda | não tinha | nada | 6 | não | não | talvez
+P03 sim | sim | print (iCloud) | nenhuma | sim | sim | tudo | 7 | sim | sim | sim
+P15 sim | sim | gerenciador + caderno | irmã, papel em mãos | sim | sim | tudo | 8 | sim | sim | sim
+P08 não | não liguei | (caderno no trabalho, se ligasse) | nenhuma | sim | não tinha | parte | 6 | sim | não | talvez
+P09 não | não liguei | (print pra esposa, se ligasse) | não vi | com ajuda | não tinha | nada | 6 | não | sim | talvez
+P14 sim | sim | Drive + caderno | irmã, papel em mãos | sim | sim | tudo | 8 | sim | sim | sim
+P02 sim | sim | papel na capinha do RG | esposa, papel em mãos | sim | sim | tudo | 7 | sim | sim | sim
+P04 não | não liguei | (caderno, se ligasse) | nenhuma | sim | não tinha | parte | 7 | sim | não | sim
+P13 sim | sim | caderninho no guarda-roupa | irmã Marluce, papel em mãos | sim | sim | tudo | 5 | sim | sim | talvez

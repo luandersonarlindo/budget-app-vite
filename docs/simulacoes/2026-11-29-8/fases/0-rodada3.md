@@ -1,0 +1,1 @@
+Rodada 3 (última): leia /home/luan/Documentos/Projetos/budget-app-vite/docs/simulacoes/2026-11-29-8/fases/6-rodada3.md e siga, como a mesma pessoa. Acrescente no fim do seu arquivo de entrevista o título "## Rodada 3" com a resposta. Na resposta final, devolva só: a nota final, quem convenceu você (uma frase) e as três linhas RECUPERARIA SOZINHO(A) / COM AJUDA DE ALGUÉM / USARIA.
