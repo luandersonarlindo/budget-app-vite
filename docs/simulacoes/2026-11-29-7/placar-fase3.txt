@@ -1,0 +1,17 @@
+# Telas e Fase 3 (confiança T1..T5 | github | termos | acharia auditoria | nota F3 | confiaria sem revisão | usaria)
+P01 3 4 4 4 3 | não | por-cima | não | 2 | não | talvez
+P04 5 5 5 5 5 | não | não | não | 3 | talvez | talvez
+P08 5 6 6 6 6 | não | por-cima | não | 6 | talvez | talvez
+P12 2 3 3 2 1 | não | não | não | 1 | não | não
+P05 3 4 4 4 3 | não | não | não | 2 | não | talvez
+P16 5 6 6 6 6 | não | por-cima | não | 4 | talvez | talvez
+P02 2 3 4 3 3 | não | por-cima | não | 2 | não | não
+P09 3 5 6 6 5 | sim | sim | sim | 5 | não | talvez
+P13 3 4 5 5 5 | sim | por-cima | não | 3 | não | talvez
+P10 3 4 5 4 3 | não | por-cima | não | 3 | não | talvez
+P15 3 4 5 5 4 | não | sim | não | 5 | não | talvez
+P03 5 6 6 7 7 | sim | por-cima | sim | 6 | talvez | sim
+P14 5 6 6 7 6 | sim | sim | sim | 6 | talvez | talvez
+P07 4 5 5 5 5 | não | por-cima | não | 3 | não | talvez
+P06 4 5 6 6 6 | sim | sim | sim | 6 | talvez | sim
+P11 4 6 7 7 7 | sim | sim | sim | 6 | talvez | sim
