@@ -100,7 +100,7 @@ Lentes: 4 pragmáticos, 4 céticos, 4 power users e 4 indiferentes.
 
 ## Atritos (do mais citado ao menos citado)
 
-1. **A cópia vem desligada** (16 de 16 citaram) e a faixa do topo fala da cópia em arquivo, não da automática: "a faixa engana" (P02).
+1. **A cópia vem desligada** (13 de 16 citaram na Fase 3) e a faixa do topo fala da cópia em arquivo, não da automática: "a faixa engana" (P02).
 2. **O celular novo abre vazio sem avisar nada** (13): "isso dá um susto danado" (P02); "eu ia achar que o app perdeu meu fiado" (P10).
 3. **O endereço do site** (6): ninguém de mais de 60 anos lembra "budget-app-vite-chi.vercel.app"; "só tocava no ícone" (P01).
 4. **O código de 32 letras** (7): "32 letra é muito" (P10). Quem tira print descobriu no grupo que "o ladrão acha o código na galeria" (P11).
