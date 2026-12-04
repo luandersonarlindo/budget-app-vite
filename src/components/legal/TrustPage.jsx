@@ -7,9 +7,10 @@ const AUDIT_URL = `${REPO_URL}/blob/main/docs/auditoria-direitos/relatorios/2026
 // Página pública "Quem responde e como levar tudo embora" (RNF-16, com RF-38 e RNF-13).
 // Na série 2 de simulações, a pergunta "quem responde, quem paga, onde ficam os dados" apareceu em 7 de 10.
 // Ao mudar um fato aqui (custo, hospedagem, revisão de fora), confira a Política de Privacidade e os Termos.
-function TrustPage() {
+// O mesmo texto aparece aqui (página pública, para quem ainda não entrou) e em "Sobre e privacidade" (inApp).
+export function TrustContent({ inApp = false }) {
     return (
-        <LegalLayout title="Quem responde pelo Budget App" version="Atualizado em 04/12/2026">
+        <>
             <p>
                 Antes de anotar seu dinheiro num app, é justo saber quem está por trás, quem paga a conta, onde ficam os dados e como
                 levar tudo embora. Aqui está tudo isso, em um lugar só.
@@ -107,17 +108,19 @@ function TrustPage() {
                         "Baixar planilha (Excel)". Abre no Excel e no Google Planilhas, sem o app.
                     </li>
                     <li>
-                        <strong>Cópia de tudo:</strong> em "Sobre e privacidade", botão "Salvar cópia de tudo". Ela volta para o app em
-                        qualquer aparelho, com "Restaurar cópia".
+                        <strong>Cópia de tudo:</strong> {inApp ? 'mais abaixo nesta página' : 'em "Sobre e privacidade"'}, botão "Salvar cópia
+                        de tudo". Ela volta para o app em qualquer aparelho, com "Restaurar cópia".
                     </li>
                     <li>
                         <strong>Apagar a conta:</strong> em "Minha conta". Tudo some do banco na hora; as cópias de segurança são
                         apagadas em até 30 dias.
                     </li>
                 </ul>
-                <p>
-                    <a className="underline" href={href('/dashboard')}>Abrir o app</a>
-                </p>
+                {!inApp && (
+                    <p>
+                        <a className="underline" href={href('/dashboard')}>Abrir o app</a>
+                    </p>
+                )}
             </Section>
 
             <Section title="7. Se o projeto parar">
@@ -127,6 +130,14 @@ function TrustPage() {
                     a planilha abre sem o app.
                 </p>
             </Section>
+        </>
+    )
+}
+
+function TrustPage() {
+    return (
+        <LegalLayout title="Quem responde pelo Budget App" version="Atualizado em 04/12/2026">
+            <TrustContent />
         </LegalLayout>
     )
 }

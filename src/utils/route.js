@@ -43,25 +43,6 @@ export function useRoute() {
     return path
 }
 
-// Quem abre uma página pública pelo menu do app volta para o app, e não para a vitrine.
-const FROM_APP_KEY = 'legalFromApp'
-
-export function markCameFromApp() {
-    try {
-        sessionStorage.setItem(FROM_APP_KEY, '1')
-    } catch {
-        // sem armazenamento: volta para a vitrine
-    }
-}
-
-export function cameFromApp() {
-    try {
-        return sessionStorage.getItem(FROM_APP_KEY) === '1'
-    } catch {
-        return false
-    }
-}
-
 // Endereços usados antes (e links de e-mail antigos, que voltavam para /?conta=...).
 export function legacyRedirect(path, { hasAuthLink = false } = {}) {
     if (path === '/app') return '/dashboard'

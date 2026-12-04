@@ -1,4 +1,4 @@
-import { Home as HomeIcon, Info, LayoutDashboard, Menu, ShieldCheck, Sparkles, TrendingUp, UserRound, Wallet } from 'lucide-react'
+import { Home as HomeIcon, Info, LayoutDashboard, Menu, Sparkles, TrendingUp, UserRound, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import Home from './components/Home'
 import { hasUserData } from './utils/backup'
@@ -10,7 +10,7 @@ import IosInstallBanner from './components/IosInstallBanner'
 import InstallBanner from './components/InstallBanner'
 import MoveNoticeBanner from './components/MoveNoticeBanner'
 import { isOldSite } from './utils/address'
-import { href, markCameFromApp, navigate } from './utils/route'
+import { href, navigate } from './utils/route'
 import PinLock from './components/PinLock'
 import QuickExitButton from './components/QuickExitButton'
 import { clearHidden, isUnlocked, lockNow, markHidden, shouldRelock } from './utils/pin'
@@ -167,17 +167,6 @@ function App() {
                   Sobre e privacidade
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {/* RNF-16: página pública; o "voltar" dela traz de volta para o app. */}
-              {!isOldSite() && (
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <a href={href('/quem-responde')} onClick={(event) => { event.preventDefault(); markCameFromApp(); navigate('/quem-responde') }}>
-                      <ShieldCheck className="h-4 w-4" />
-                      Quem responde
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )}
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
