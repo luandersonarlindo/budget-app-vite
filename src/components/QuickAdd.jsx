@@ -12,10 +12,12 @@ import MicButton from './MicButton'
 // options: [{ value, label }] para escolher categoria (Orçamentos) ou Venda/Gasto (Negócio).
 // parse: troca o interpretador (o Negócio usa a frase longa, RF-12). Se ele devolver `kind`,
 // esse valor vence a opção escolhida; `describe` monta o texto de confirmação.
-function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe }) {
+// guess: palpite da opção pela palavra ("pão" → Mercado), usado enquanto a pessoa não escolhe na lista (RF-09).
+function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, guess }) {
     const [text, setText] = useState('')
     const [option, setOption] = useState(defaultOption ?? options?.[0]?.value ?? '')
     const [feedback, setFeedback] = useState(null)
+    const [chosenByHand, setChosenByHand] = useState(false)
 
     function submit(value = text) {
         const entry = parse(value)
@@ -23,10 +25,12 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
             setFeedback({ ok: false, text: `Escreva o que foi e o valor, por exemplo: ${placeholder.replace(/^Ex\.:\s*/, '')}` })
             return
         }
-        const chosen = entry.kind || option
+        const chosen = entry.kind || (!chosenByHand && guess?.(entry)) || option
         onAdd({ ...entry, option: chosen })
         const detail = describe ? describe({ ...entry, option: chosen }) : ''
-        setFeedback({ ok: true, text: `✓ Anotado: ${entry.description} · ${formatCurrency(entry.value)}${detail ? ` · ${detail}` : ''}` })
+        // Diz onde caiu (simulação 3 da série 2); para trocar, é só escolher na lista ao lado e lançar de novo, ou "Mover para".
+        const where = guess && options?.length > 1 ? ` · em ${options.find((item) => item.value === chosen)?.label}` : ''
+        setFeedback({ ok: true, text: `✓ Anotado: ${entry.description} · ${formatCurrency(entry.value)}${detail ? ` · ${detail}` : ''}${where}` })
         setText('')
     }
 
@@ -51,7 +55,7 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                         onChange={(event) => setText(event.target.value)}
                     />
                     {options?.length > 1 && (
-                        <Select value={option} onValueChange={setOption}>
+                        <Select value={option} onValueChange={(value) => { setOption(value); setChosenByHand(true) }}>
                             <SelectTrigger className="sm:w-48" aria-label="Onde lançar">
                                 <SelectValue />
                             </SelectTrigger>

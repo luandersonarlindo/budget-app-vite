@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { getBillsSummary } from '../../utils/expenseCalculations'
+import { calculateTotalSpent, getBillsSummary } from '../../utils/expenseCalculations'
+import { formatCurrency } from '../../utils/formatters'
+import { guessCategory } from '../../utils/defaultCategories'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { todayISO } from '../../utils/dates'
 import { Button } from '../ui/button'
 import PageHeader from '../patterns/PageHeader'
@@ -74,6 +77,27 @@ function BudgetDetailView({
 }) {
     const [tab, setTab] = useState('gastos')
     const bills = getBillsSummary(budget, todayISO())
+    const expenses = (budget.categories || []).flatMap((category) => category.expenses || [])
+    const spent = calculateTotalSpent(expenses)
+    const paid = expenses.filter((expense) => expense.status === 'pago').reduce((acc, expense) => acc + (Number(expense.value) || 0), 0)
+    const left = (Number(budget.value) || 0) - paid
+
+    // RF-58 (simulação 3 da série 2): em cima, anotar e quanto sobra; o resto num "Mais", sempre no mesmo lugar.
+    const more = (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                    Mais
+                    <ChevronDown className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato do banco</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTab('dividir')}>Dividir as contas com alguém</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTab('dividir')}>Lembretes e avisos</DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    )
 
     return (
         <div>
@@ -90,19 +114,33 @@ function BudgetDetailView({
                 )}
                 action={<Button onClick={onAddExpense}>Adicionar gasto</Button>}
             >
-                <Button variant="outline" onClick={onImportStatement}>
-                    Importar extrato (CSV)
-                </Button>
+                {more}
             </PageHeader>
 
             <QuickAdd
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
                 parse={parseBudgetEntry}
+                guess={({ description }) => guessCategory(description, budget.categories)}
                 describe={({ installment }) => (installment ? `parcela ${installment.number} de ${installment.total}` : '')}
                 onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
             />
 
-            <Tabs value={tab} onValueChange={setTab} className="mt-6">
+            <div className="mb-2 grid gap-3 sm:grid-cols-2" aria-label="Resumo do mês">
+                <div className="rounded-lg border bg-card p-4">
+                    <p className="text-sm text-muted-foreground">Sobra no mês</p>
+                    <p className={`text-2xl font-semibold tabular-nums ${left < 0 ? 'text-destructive' : ''}`}>{formatCurrency(left)}</p>
+                    <p className="text-sm text-muted-foreground tabular-nums">Entrou {formatCurrency(Number(budget.value) || 0)} · já pagou {formatCurrency(paid)}</p>
+                </div>
+                <div className="rounded-lg border bg-card p-4">
+                    <p className="text-sm text-muted-foreground">Depois de pagar o que falta</p>
+                    <p className={`text-2xl font-semibold tabular-nums ${bills.sobra < 0 ? 'text-destructive' : ''}`}>{formatCurrency(bills.sobra)}</p>
+                    <p className="text-sm text-muted-foreground tabular-nums">
+                        {bills.quantidadeAPagar > 0 ? `Falta pagar ${formatCurrency(bills.aPagar)} (${bills.quantidadeAPagar} conta${bills.quantidadeAPagar !== 1 ? 's' : ''})` : 'Nada pendente'} · gasto total {formatCurrency(spent)}
+                    </p>
+                </div>
+            </div>
+
+            <Tabs value={tab} onValueChange={setTab} className="mt-4">
                 <TabsList aria-label="Partes do mês">
                     <TabsTrigger value="gastos">Gastos</TabsTrigger>
                     <TabsTrigger value="contas">
@@ -110,7 +148,7 @@ function BudgetDetailView({
                         {bills.vencidas.length > 0 ? <span className="text-destructive">({bills.vencidas.length} vencida{bills.vencidas.length !== 1 ? 's' : ''})</span>
                             : bills.proximas.length > 0 ? <span className="text-warning">({bills.proximas.length})</span> : null}
                     </TabsTrigger>
-                    <TabsTrigger value="dividir">Dividir e lembrar</TabsTrigger>
+                    {tab === 'dividir' && <TabsTrigger value="dividir">Dividir e lembrar</TabsTrigger>}
                 </TabsList>
                 <TabsContent value="gastos">
                     <ExpenseList

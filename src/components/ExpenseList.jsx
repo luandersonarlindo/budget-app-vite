@@ -1,8 +1,7 @@
-import { Field, FieldLabel } from "@/components/ui/field"
 import { installmentLabel, remainingAfter } from '../utils/installments'
 import { normalizeSplit } from '../utils/split'
 import { Progress } from "@/components/ui/progress"
-import { FolderInput, Pencil, Receipt, Trash2 } from 'lucide-react'
+import { FolderInput, Pencil, Trash2 } from 'lucide-react'
 import {
     Select, SelectContent,
     SelectItem, SelectTrigger, SelectValue
@@ -12,66 +11,46 @@ import { formatDate } from '../utils/dates'
 import { Badge } from './ui/badge'
 import { getProgressColor } from '../utils/progressColor'
 import { calculateTotalSpent } from '../utils/expenseCalculations'
-import EmptyState from './EmptyState'
 import RowActions from './patterns/RowActions'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 
-function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onAddNew, onChangePaidBy }) {
+function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onChangePaidBy }) {
     const split = normalizeSplit(budget?.split)
     return (
         <div>
             {budget.categories.map((category) => {
-                const limite = budget.value * category.percent / 100
+                const limite = budget.value * (Number(category.percent) || 0) / 100
                 const totalGasto = calculateTotalSpent(category.expenses)
-
                 const percentualGasto = limite > 0 ? (totalGasto / limite) * 100 : 0
                 const disponivel = limite - totalGasto
 
+                // RF-58 (simulação 3 da série 2): uma linha por tipo, no lugar das três barrinhas.
                 return (
                     <Card key={category.id} className="mb-6">
                         <CardHeader>
-                            <CardTitle>{category.name} — {category.percent}%</CardTitle>
-                            <CardDescription className="flex flex-wrap md:flex-nowrap lg:flex-nowrap max-w-full gap-4 mt-4">
-                                <Field>
-                                    <FieldLabel>
-                                        Limite: {formatCurrency(limite)}
-                                    </FieldLabel>
+                            <CardTitle>{category.name}</CardTitle>
+                            <CardDescription className="mt-2 space-y-2">
+                                <p className="tabular-nums">
+                                    Gastou <strong className="text-foreground">{formatCurrency(totalGasto)}</strong>
+                                    {limite > 0 && (
+                                        <>
+                                            {' '}de {formatCurrency(limite)} ·{' '}
+                                            {disponivel >= 0 ? `sobra ${formatCurrency(disponivel)}` : `passou ${formatCurrency(-disponivel)}`}
+                                        </>
+                                    )}
+                                </p>
+                                {limite > 0 && (
                                     <Progress
-                                        value={percentualGasto}
-                                        className={`mt-2 ${getProgressColor(percentualGasto)}`}
+                                        value={Math.min(percentualGasto, 100)}
+                                        aria-label={`${category.name}: ${percentualGasto.toFixed(0)}% do limite`}
+                                        className={getProgressColor(percentualGasto)}
                                     />
-                                </Field>
-
-                                <Field>
-                                    <FieldLabel>
-                                        Gasto: {formatCurrency(totalGasto)} ({percentualGasto.toFixed(1)}%)
-                                    </FieldLabel>
-                                    <Progress
-                                        value={percentualGasto}
-                                        className={`mt-2 ${getProgressColor(percentualGasto)}`}
-                                    />
-                                </Field>
-
-                                <Field>
-                                    <FieldLabel>
-                                        Disponível: {formatCurrency(disponivel)} ({(100 - percentualGasto).toFixed(1)}%)
-                                    </FieldLabel>
-                                    <Progress
-                                        value={percentualGasto}
-                                        className={`mt-2 ${getProgressColor(percentualGasto)}`}
-                                    />
-                                </Field>
+                                )}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {category.expenses.length === 0 ? (
-                                <EmptyState
-                                    icon={Receipt}
-                                    title="Nenhum gasto"
-                                    description="Anote o primeiro gasto deste tipo."
-                                    actionLabel="Adicionar gasto"
-                                    onAction={onAddNew}
-                                />
+                                <p className="text-sm text-muted-foreground">Nenhum gasto deste tipo ainda.</p>
                             ) : (
                                 <ul className="divide-y" aria-label={`Gastos de ${category.name}`}>
                                     {category.expenses.map((expense) => (
