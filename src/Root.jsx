@@ -12,7 +12,8 @@ const Showcase = lazy(() => import('./components/showcase/Showcase'))
 const LoginPage = lazy(() => import('./components/auth/LoginPage'))
 const PrivacyPage = lazy(() => import('./components/legal/PrivacyPage'))
 const TermsPage = lazy(() => import('./components/legal/TermsPage'))
-const PAGES = { login: LoginPage, privacy: PrivacyPage, terms: TermsPage, showcase: Showcase }
+const TrustPage = lazy(() => import('./components/legal/TrustPage'))
+const PAGES = { login: LoginPage, privacy: PrivacyPage, terms: TermsPage, trust: TrustPage, showcase: Showcase }
 
 // Se a vitrine ou a tela de entrar não carregarem (sem internet na primeira visita, versão nova no ar),
 // abre o app em vez de deixar a tela quebrada.

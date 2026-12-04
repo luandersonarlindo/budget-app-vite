@@ -53,7 +53,8 @@ function LoginPage() {
                 <p className="text-sm text-muted-foreground">
                     Dinheiro de casa e do seu negócio, sem complicação ·{' '}
                     <a className="underline" href={href('/privacidade')} onClick={(event) => { event.preventDefault(); navigate('/privacidade') }}>Privacidade</a> ·{' '}
-                    <a className="underline" href={href('/termos')} onClick={(event) => { event.preventDefault(); navigate('/termos') }}>Termos</a>
+                    <a className="underline" href={href('/termos')} onClick={(event) => { event.preventDefault(); navigate('/termos') }}>Termos</a> ·{' '}
+                    <a className="underline" href={href('/quem-responde')} onClick={(event) => { event.preventDefault(); navigate('/quem-responde') }}>Quem responde</a>
                 </p>
             </aside>
 

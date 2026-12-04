@@ -89,6 +89,7 @@ function AccountPage({ link, onLinkHandled }) {
                     <p className="flex flex-wrap gap-4">
                         <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
                         <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
+                        <a className="underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
                     </p>
                 </CardContent>
             </Card>

@@ -1,7 +1,7 @@
 // Endereços do site, sem biblioteca de rotas (o app em si continua trocando de tela por estado):
 //   /           a vitrine (sempre)
 //   /entrar     entrar, criar conta, esqueci a senha, nova senha
-//   /privacidade e /termos  documentos públicos (LGPD), sem login
+//   /privacidade, /termos e /quem-responde  documentos públicos (LGPD, RNF-16), sem login
 //   /dashboard  o app (exige login; ver components/auth/AuthGate.jsx)
 //   /app e /conheca são endereços antigos: viram /dashboard e / (ver legacyRedirect).
 // Tudo relativo ao BASE_URL (no GitHub Pages é /budget-app-vite/).
@@ -43,6 +43,25 @@ export function useRoute() {
     return path
 }
 
+// Quem abre uma página pública pelo menu do app volta para o app, e não para a vitrine.
+const FROM_APP_KEY = 'legalFromApp'
+
+export function markCameFromApp() {
+    try {
+        sessionStorage.setItem(FROM_APP_KEY, '1')
+    } catch {
+        // sem armazenamento: volta para a vitrine
+    }
+}
+
+export function cameFromApp() {
+    try {
+        return sessionStorage.getItem(FROM_APP_KEY) === '1'
+    } catch {
+        return false
+    }
+}
+
 // Endereços usados antes (e links de e-mail antigos, que voltavam para /?conta=...).
 export function legacyRedirect(path, { hasAuthLink = false } = {}) {
     if (path === '/app') return '/dashboard'
@@ -58,5 +77,6 @@ export function resolveScreen(path, { oldSite = false } = {}) {
     if (path === '/entrar') return 'login'
     if (path === '/privacidade') return 'privacy'
     if (path === '/termos') return 'terms'
+    if (path === '/quem-responde') return 'trust'
     return 'app'
 }

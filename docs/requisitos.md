@@ -249,8 +249,9 @@ Fases A, B e C entregues. Da fase D, a conta com cópia criptografada, o login, 
 | **Adiado: depende de servidor** | RF-31 (exige a API paga do WhatsApp), RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51 |
 | **Substituído por decisão do responsável** | RNF-09 (login passou a ser exigido em 2026-11-28); RNF-11 em parte (2026-11-28): a criptografia de ponta a ponta com código de recuperação e o código aberto estão feitos, mas a "revisão externa antes do lançamento" foi trocada pelo modelo do Formandos. Ficam a auditoria interna com relatório publicado (`docs/auditoria-direitos/relatorios/`) e a revisão de 2ª ou 3ª parte nos casos de certificação, disputa ou incidente, cobrança ou compartilhamento. Atenção: na S10, 8 de 16 personas condicionaram a adesão à revisão externa |
 | **Descartado pelo responsável (2026-11-28)** | RF-13 (botão "Ouvir": foi feito e retirado), RF-20 (importar relatórios das maquininhas), RF-22 (painel e avisos do DAS do MEI: foi feito e retirado; o relatório do ano continua) |
-| **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 (a ordem está em "Próximos passos (atualizados em 2026-12-04)") |
-| **Novos da série 2 (2026-12-04), pendentes** | RF-52 a RF-63; RNF-16 |
+| **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37 (a ordem está em "Próximos passos (atualizados em 2026-12-04)") |
+| **Feito em 2026-12-04 (série 2)** | RF-52 (o PIN tranca de novo depois de 1 minuto fora, com opção de na hora ou 5 minutos), RF-53 (avisos e lembretes da agenda sem nome nem valor por padrão), RNF-16 (página pública `/quem-responde`, que absorve RF-38 e RNF-13) |
+| **Novos da série 2 (2026-12-04), pendentes** | RF-54 a RF-64 |
 
 **Mudança de decisão (2026-11-28):** o responsável decidiu exigir login para usar o app (`/dashboard`). Isso substitui o RNF-09 ("a conta nunca é obrigatória") e a decisão D6. A S10 tinha apontado que 4 de 16 personas não criariam conta em nenhuma versão, então vale medir quantas pessoas desistem na tela de entrar. Os lançamentos continuam guardados no aparelho e o app continua abrindo sem internet para quem já entrou.
 
@@ -268,8 +269,8 @@ A série 2 (10 simulações na versão de produção) substituiu a lista de 2026
 
 | # | O que entra | Por quê |
 |---|---|---|
-| 1 | **Segurança do celular dividido:** RF-52, RF-53 | Risco R-09 (alto); barato |
-| 2 | **RNF-16** (quem responde e como levar tudo embora), com RF-38 e RNF-13 dentro; **decisão D7** (revisão de 2ª parte) | Em 7 das 10 simulações; reprovou a S2-7 |
+| 1 | ~~**Segurança do celular dividido:** RF-52, RF-53~~ **feito em 2026-12-04** | Risco R-09 (alto); barato |
+| 2 | ~~**RNF-16** (quem responde e como levar tudo embora), com RF-38 e RNF-13 dentro~~ **feito em 2026-12-04**; falta a **decisão D7** (revisão de 2ª parte), adiada pelo responsável | Em 7 das 10 simulações; reprovou a S2-7 |
 | 3 | **Oferecer o que protege:** RF-54 (com RF-37), RF-55 | O PIN, a cópia e os lembretes existem, mas quem mais precisa não os acha |
 | 4 | **A porta e a primeira tela:** RF-07, RF-09, RF-58, RF-40 (código por e-mail) | 6 desistem na vitrine (S2-2); o 50/20/30 "não diz nada" (S2-3) |
 | 5 | **Hábito:** RF-56, RF-57 | Só 1 de 16 anotou com regularidade (S2-5) |

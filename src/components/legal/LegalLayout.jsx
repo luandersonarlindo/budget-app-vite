@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import ThemeToggle from '../ThemeToggle'
-import { href, navigate } from '../../utils/route'
+import { cameFromApp, href, navigate } from '../../utils/route'
 import { CONTROLLER } from '../../utils/company'
 
 const go = (path) => (event) => {
@@ -8,14 +8,15 @@ const go = (path) => (event) => {
     navigate(path)
 }
 
-// Moldura das páginas públicas /privacidade e /termos (abrem sem login).
+// Moldura das páginas públicas /privacidade, /termos e /quem-responde (abrem sem login).
 function LegalLayout({ title, version, children }) {
+    const back = cameFromApp() ? { path: '/dashboard', label: 'Voltar para o app' } : { path: '/', label: 'Budget App' }
     return (
         <div className="min-h-svh">
             <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
                 <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3">
-                    <a href={href('/')} onClick={go('/')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-                        <ArrowLeft className="h-4 w-4" aria-hidden /> Budget App
+                    <a href={href(back.path)} onClick={go(back.path)} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+                        <ArrowLeft className="h-4 w-4" aria-hidden /> {back.label}
                     </a>
                     <ThemeToggle />
                 </div>
@@ -32,6 +33,7 @@ function LegalLayout({ title, version, children }) {
                 <nav className="mt-6 flex flex-wrap gap-4 text-sm text-muted-foreground" aria-label="Documentos">
                     <a className="underline" href={href('/privacidade')} onClick={go('/privacidade')}>Política de Privacidade</a>
                     <a className="underline" href={href('/termos')} onClick={go('/termos')}>Termos de Uso</a>
+                    <a className="underline" href={href('/quem-responde')} onClick={go('/quem-responde')}>Quem responde pelo app</a>
                 </nav>
             </main>
         </div>

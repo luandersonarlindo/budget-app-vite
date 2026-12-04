@@ -40,6 +40,7 @@ O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisi
 | `/` | A **vitrine**, sempre. Quem já tem lançamentos no aparelho ou entrou na conta vê "Abrir o app"; quem chega pela primeira vez vê "Criar conta grátis" (`/entrar?modo=criar`) |
 | `/entrar` | Entrar, criar conta, esqueci a senha e nova senha, com painel da marca ao lado no computador (modelo do Formandos) |
 | `/privacidade` e `/termos` | Política de Privacidade e Termos de Uso (LGPD), públicos, sem login |
+| `/quem-responde` | Quem faz e responde pelo app, quem paga, onde ficam os dados, quem conferiu a segurança e como levar tudo embora (RNF-16), público, sem login |
 | `/dashboard` | O app. **Exige login** (Google ou e-mail e senha). Sem internet, abre para quem já entrou neste aparelho nos últimos 30 dias (`src/utils/sessionCache.js`); a API continua exigindo a sessão de verdade. No site antigo (GitHub Pages, sem API), abre sem login |
 
 Os endereços antigos continuam funcionando: `/app` vira `/dashboard` e `/conheca` vira `/`. O app instalado na tela inicial abre direto em `/dashboard` (`start_url` do manifest). No GitHub Pages, que não tem redirecionamento de rotas, o workflow publica uma cópia do `index.html` como `404.html`.
@@ -342,7 +343,7 @@ No modelo do Formandos, o sistema de gestão de segurança fica em `docs/auditor
 | `auditoria.md` | Plano de auditoria interna, trilha `auditoria` no banco e registro de achados |
 
 O que já está no código:
-- **Páginas públicas:** `/privacidade` e `/termos`.
+- **Páginas públicas:** `/privacidade`, `/termos` e `/quem-responde`.
 - **Aceite no cadastro:** aceite obrigatório com data e hora (`consentAt`) e declaração de 18 anos ou mais.
 - **Responsável pelos dados:** canal do DPO em "Minha conta", "Sobre" e nas páginas legais (`src/utils/company.js`).
 - **Direitos do titular:** baixar tudo e apagar a conta.

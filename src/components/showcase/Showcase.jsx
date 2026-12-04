@@ -288,6 +288,10 @@ function Privacy() {
                 <p data-reveal className="mt-6 rounded-xl border-2 border-[var(--vitrine-a)] bg-background p-4 text-sm">
                     <strong>Cuidado com golpes:</strong> o Budget App nunca liga, nunca manda mensagem no WhatsApp e nunca pede código, senha, PIN ou dados do banco.
                 </p>
+                <p data-reveal className="mt-4 text-sm">
+                    Quem faz o app, quem paga a conta, onde ficam os dados e como levar tudo embora:{' '}
+                    <a className="font-medium underline" href={href('/quem-responde')} onClick={go('/quem-responde')}>veja quem responde pelo Budget App</a>.
+                </p>
             </div>
         </section>
     )
@@ -359,10 +363,11 @@ function Footer() {
     return (
         <footer className="border-t">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                <p>Budget App · projeto pessoal de estudo de Luanderson Arlindo</p>
+                <p>Budget App · projeto independente de Luanderson Arlindo, de Lagoa de Itaenga-PE</p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                     <a className="underline" href={href('/privacidade')} onClick={go('/privacidade')}>Privacidade</a>
                     <a className="underline" href={href('/termos')} onClick={go('/termos')}>Termos</a>
+                    <a className="underline" href={href('/quem-responde')} onClick={go('/quem-responde')}>Quem responde</a>
                     <a className="underline" href={REPO_URL} target="_blank" rel="noreferrer">Código no GitHub</a>
                     {/* Atribuição exigida pelos termos da Freepik para a ilustração Amico. */}
                     <a className="underline" href="https://storyset.com/amico" target="_blank" rel="noreferrer">Ilustração Amico por Storyset</a>

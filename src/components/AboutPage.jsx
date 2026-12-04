@@ -22,8 +22,12 @@ function AboutPage() {
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                     <p>
-                        Feito por <strong>{AUTHOR_NAME}</strong>, como projeto pessoal de estudo.
+                        Projeto independente, feito e mantido por <strong>{AUTHOR_NAME}</strong>, de {CONTROLLER.city}.
                         É gratuito, não tem propaganda e não oferece empréstimo nem crédito.
+                    </p>
+                    <p>
+                        Quem paga a conta, onde ficam os dados, quem conferiu a segurança e como levar tudo embora:{' '}
+                        <a className="font-medium underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>.
                     </p>
                     <p>
                         O código é aberto e pode ser conferido por qualquer pessoa no{' '}
