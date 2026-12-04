@@ -163,6 +163,7 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RF-61 | **Fiado com pagamento parcial** (abate do saldo), que serve também para encomenda com sinal. | S2-6 (2), S2-9 (3), S2-10 (3) | P1 | não |
 | RF-62 | Importar de uma planilha com colunas simples (data, descrição, valor). | S2-10 (3) | P2 | não |
 | RF-63 | Dívidas com juros e plano de quitação ("qual pagar primeiro e em que mês acaba"). | S2-1 (3), S2-10 (1) | P2 | não |
+| RF-64 | **DAS do MEI, mês a mês** (refaz o RF-22, decisão D8): no Negócio, uma área "DAS do MEI" com uma linha por mês (competência e vencimento no dia 20 do mês seguinte) e a situação "Pago em 15/12", "Vence em 20/01" ou "Atrasado desde 20/11"; filtro Todos / Pagos / A vencer / Atrasados; no topo, "2 meses atrasados" ou "Tudo em dia"; botões "Já paguei" (com a data) e "Desfazer"; o mês de início é escolhido pela pessoa. Lembrete opcional na agenda e aviso neutro (RF-53). Sem cálculo de valor ou multa, com link para o Portal do Empreendedor. | S2 (3), S4 (4), S2-6 (3), S2-10 (5) | P1 | não |
 
 ## Requisitos não funcionais
 
@@ -214,9 +215,9 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 - A S2-7 reprovou por isso (9 de 16), e a S2-9 pediu revisão antes do compartilhamento (12 de 16).
 - **Proposta:** uma revisão de 2ª parte (um professor ou colega), com um resumo assinado de uma página, antes de abrir o compartilhamento. **Decisão do responsável.**
 
-**D8. DAS (série 2).**
+**D8. DAS (série 2). Decidido pelo responsável em 2026-12-04: volta (RF-64).**
 - O RF-22 foi descartado em 2026-11-28, mas a S2-6 e a S2-10 pedem de volta (os 5 ligados a negócio na S2-10).
-- **Proposta:** só um lembrete na agenda no dia 20, sem painel e sem cálculo. **Decisão do responsável.**
+- **Decisão:** o DAS volta com uma área no Negócio que mostra, mês a mês, quais foram pagos, quais estão a vencer e quais estão atrasados, com filtro, no mesmo jeito do painel "Contas a pagar". Sem calcular valor nem multa.
 
 **D9. Oferecer, não ligar (série 2).**
 - A cópia, o PIN e os lembretes vêm desligados, por privacidade, e quem mais precisa não os acha.
@@ -272,7 +273,7 @@ A série 2 (10 simulações na versão de produção) substituiu a lista de 2026
 | 3 | **Oferecer o que protege:** RF-54 (com RF-37), RF-55 | O PIN, a cópia e os lembretes existem, mas quem mais precisa não os acha |
 | 4 | **A porta e a primeira tela:** RF-07, RF-09, RF-58, RF-40 (código por e-mail) | 6 desistem na vitrine (S2-2); o 50/20/30 "não diz nada" (S2-3) |
 | 5 | **Hábito:** RF-56, RF-57 | Só 1 de 16 anotou com regularidade (S2-5) |
-| 6 | **Negócio:** RF-59, RF-61, RF-25, RF-60; **decisão D8** (DAS) | Os 16 donos de negócio da S2-6 duvidaram do lucro |
+| 6 | **Negócio:** RF-64 (DAS mês a mês), RF-59, RF-61, RF-25, RF-60 | Os 16 donos de negócio da S2-6 duvidaram do lucro |
 | 7 | **Metas e dados de fora:** RF-17, RF-21, RF-62 | São os itens mais aceitos da S2-10, mas não decidem a adesão |
 | 8 | **Uso compartilhado:** RF-44 a RF-48, com "Só minha" como padrão em casa, depois dos passos 1 e 2 | S2-9 aprovou a proposta por 1 voto; só 5 dividiriam de fato |
 | 9 | **Validação com pessoas reais** (seção abaixo), em paralelo a tudo | Nenhum teste foi feito |
