@@ -71,6 +71,19 @@ export function weeklyReminderICS(appUrl, now = new Date(), { detailed = false }
     })])
 }
 
+// Lembrete diário de anotar, no horário escolhido (RF-54). Texto neutro por padrão (RF-53).
+export function dailyReminderICS(appUrl, hour = 19, now = new Date(), { detailed = false } = {}) {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0)
+    if (start <= now) start.setDate(start.getDate() + 1)
+    return calendar([event({
+        uid: 'lembrete-diario',
+        start,
+        rrule: 'FREQ=DAILY',
+        summary: detailed ? 'Anotar os gastos do dia' : 'Lembrete do Budget App',
+        description: detailed ? `Como foi o dia? Anote em 10 segundos no Budget App: ${appUrl}` : `Abra o Budget App: ${appUrl}`
+    })])
+}
+
 // Um lembrete por conta fixa, todo mês no dia do vencimento, às 9h, avisando 1 dia antes.
 // Por padrão o texto é neutro (RF-53): a agenda aparece na tela bloqueada e pode ser vista por outra pessoa.
 export function billsICS(budget, appUrl, { detailed = false } = {}) {

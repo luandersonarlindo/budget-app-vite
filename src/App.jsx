@@ -13,6 +13,7 @@ import { isOldSite } from './utils/address'
 import { href, navigate } from './utils/route'
 import PinLock from './components/PinLock'
 import QuickExitButton from './components/QuickExitButton'
+import ProtectionOffers from './components/ProtectionOffers'
 import { clearHidden, isUnlocked, lockNow, markHidden, shouldRelock } from './utils/pin'
 import FontSizeToggle from './components/FontSizeToggle'
 import BudgetModule from './components/BudgetModule'
@@ -203,9 +204,10 @@ function App() {
           <>
             <IosInstallBanner />
             <InstallBanner />
-            <BackupBanner />
           </>
         )}
+        {/* Um aviso por vez: a oferta (RF-54/55) tem a vez; sem oferta, o lembrete de salvar cópia. */}
+        <ProtectionOffers onGo={setActiveModule} module={activeModule} fallback={isOldSite() ? null : <BackupBanner />} />
 
         <div className="px-4 pb-6 pt-4">
           {activeModule === 'home' && <Home onChoose={setActiveModule} />}

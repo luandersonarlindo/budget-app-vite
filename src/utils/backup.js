@@ -100,8 +100,18 @@ export function getBackupReminder(now = Date.now()) {
     }
 }
 
+// Com a cópia automática ligada neste aparelho (já copiou ao menos uma vez), o lembrete de arquivo não aparece:
+// os dados não estão mais "só neste aparelho". O estado vem de utils/sync.js (chave 'syncState').
+function autoCopyActive() {
+    try {
+        return Boolean(JSON.parse(localStorage.getItem('syncState') || 'null')?.lastSyncAt)
+    } catch {
+        return false
+    }
+}
+
 export function shouldRemindBackup(now = Date.now()) {
-    if (!hasUserData()) return false
+    if (!hasUserData() || autoCopyActive()) return false
 
     const snoozedUntil = Number(localStorage.getItem(SNOOZE_KEY)) || 0
     if (now < snoozedUntil) return false

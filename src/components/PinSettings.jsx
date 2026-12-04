@@ -8,11 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { checkPin, hasPin, pinSupported, quickExitEnabled, readRelockDelay, RELOCK_OPTIONS, removePin, setPin, setQuickExitEnabled, setRelockDelay, validPin } from '../utils/pin'
 
 // Configuração do PIN e do "Sair rápido" (RF-36), na página "Sobre e privacidade".
-function PinSettings({ onChange }) {
+function PinSettings({ onChange, startEditing = false }) {
     const [active, setActive] = useState(hasPin)
     const [exitOn, setExitOn] = useState(quickExitEnabled)
     const [relock, setRelock] = useState(readRelockDelay)
-    const [editing, setEditing] = useState(false)
+    const [editing, setEditing] = useState(startEditing)
     const [first, setFirst] = useState('')
     const [second, setSecond] = useState('')
     const [current, setCurrent] = useState('')

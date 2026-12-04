@@ -222,6 +222,7 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 **D9. Oferecer, não ligar (série 2).**
 - A cópia, o PIN e os lembretes vêm desligados, por privacidade, e quem mais precisa não os acha.
 - **Proposta:** o app oferece cada um uma vez, com "Agora não" (RF-54). Assim a escolha continua com a pessoa.
+- **Feito em 2026-12-04 com uma regra provisória:** depois do "Agora não", o app não pergunta de novo. Falta o responsável decidir se pergunta uma vez mais depois de 30 dias (`src/utils/offers.js`).
 
 ## Ordem de entrega sugerida
 
@@ -250,8 +251,8 @@ Fases A, B e C entregues. Da fase D, a conta com cópia criptografada, o login, 
 | **Substituído por decisão do responsável** | RNF-09 (login passou a ser exigido em 2026-11-28); RNF-11 em parte (2026-11-28): a criptografia de ponta a ponta com código de recuperação e o código aberto estão feitos, mas a "revisão externa antes do lançamento" foi trocada pelo modelo do Formandos. Ficam a auditoria interna com relatório publicado (`docs/auditoria-direitos/relatorios/`) e a revisão de 2ª ou 3ª parte nos casos de certificação, disputa ou incidente, cobrança ou compartilhamento. Atenção: na S10, 8 de 16 personas condicionaram a adesão à revisão externa |
 | **Descartado pelo responsável (2026-11-28)** | RF-13 (botão "Ouvir": foi feito e retirado), RF-20 (importar relatórios das maquininhas), RF-22 (painel e avisos do DAS do MEI: foi feito e retirado; o relatório do ano continua) |
 | **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37 (a ordem está em "Próximos passos (atualizados em 2026-12-04)") |
-| **Feito em 2026-12-04 (série 2)** | RF-52 (o PIN tranca de novo depois de 1 minuto fora, com opção de na hora ou 5 minutos), RF-53 (avisos e lembretes da agenda sem nome nem valor por padrão), RNF-16 (o mesmo texto em "Sobre e privacidade", dentro do app, e na página pública `/quem-responde`, para quem ainda não entrou; absorve RF-38 e RNF-13) |
-| **Novos da série 2 (2026-12-04), pendentes** | RF-54 a RF-64 |
+| **Feito em 2026-12-04 (série 2)** | RF-52 (o PIN tranca de novo depois de 1 minuto fora, com opção de na hora ou 5 minutos), RF-53 (avisos e lembretes da agenda sem nome nem valor por padrão), RNF-16 (o mesmo texto em "Sobre e privacidade", dentro do app, e na página pública `/quem-responde`, para quem ainda não entrou; absorve RF-38 e RNF-13), RF-54 (oferece o PIN no primeiro uso, a cópia depois do primeiro lançamento e o lembrete diário na agenda no dia seguinte, uma oferta nova por dia; "Agora não" não pergunta de novo, provisório até a D9; a regra de onde guardar o código, do RF-37, foi para a tela do código), RF-55 (aviso "Sua conta tem uma cópia guardada" num aparelho novo) |
+| **Novos da série 2 (2026-12-04), pendentes** | RF-56 a RF-64 |
 
 **Mudança de decisão (2026-11-28):** o responsável decidiu exigir login para usar o app (`/dashboard`). Isso substitui o RNF-09 ("a conta nunca é obrigatória") e a decisão D6. A S10 tinha apontado que 4 de 16 personas não criariam conta em nenhuma versão, então vale medir quantas pessoas desistem na tela de entrar. Os lançamentos continuam guardados no aparelho e o app continua abrindo sem internet para quem já entrou.
 
@@ -271,7 +272,7 @@ A série 2 (10 simulações na versão de produção) substituiu a lista de 2026
 |---|---|---|
 | 1 | ~~**Segurança do celular dividido:** RF-52, RF-53~~ **feito em 2026-12-04** | Risco R-09 (alto); barato |
 | 2 | ~~**RNF-16** (quem responde e como levar tudo embora), com RF-38 e RNF-13 dentro~~ **feito em 2026-12-04**; falta a **decisão D7** (revisão de 2ª parte), adiada pelo responsável | Em 7 das 10 simulações; reprovou a S2-7 |
-| 3 | **Oferecer o que protege:** RF-54 (com RF-37), RF-55 | O PIN, a cópia e os lembretes existem, mas quem mais precisa não os acha |
+| 3 | ~~**Oferecer o que protege:** RF-54 (com RF-37), RF-55~~ **feito em 2026-12-04**, com "Agora não" provisório até a decisão D9 | O PIN, a cópia e os lembretes existem, mas quem mais precisa não os acha |
 | 4 | **A porta e a primeira tela:** RF-07, RF-09, RF-58, RF-40 (código por e-mail) | 6 desistem na vitrine (S2-2); o 50/20/30 "não diz nada" (S2-3) |
 | 5 | **Hábito:** RF-56, RF-57 | Só 1 de 16 anotou com regularidade (S2-5) |
 | 6 | **Negócio:** RF-64 (DAS mês a mês), RF-59, RF-61, RF-25, RF-60 | Os 16 donos de negócio da S2-6 duvidaram do lucro |

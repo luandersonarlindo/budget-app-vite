@@ -25,10 +25,11 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 
 **Nos dois**
 - Funciona sem internet depois do primeiro acesso e pode ser instalado na tela inicial (PWA).
-- Avisos no celular (conta vencendo, fiado) e lembretes na agenda (.ics).
+- Avisos no celular (conta vencendo, fiado) e lembretes na agenda (.ics), com texto neutro por padrão: sem nome nem valor na tela bloqueada.
 - Resumo da semana para mandar no WhatsApp.
 - Cópia de tudo num arquivo, com senha opcional (AES-GCM), e "Restaurar cópia" que junta lançamento por lançamento.
-- PIN opcional para abrir o site e botão "Sair rápido", para celular dividido.
+- PIN opcional para abrir o site, pedido de novo ao voltar de outro app, e botão "Sair rápido", para celular dividido.
+- O app oferece, uma vez cada e sem ligar sozinho, o PIN, a cópia automática e um lembrete diário; num aparelho novo, avisa que a conta tem uma cópia.
 - Letra grande (4 tamanhos), "Tela escura" com nome, botões com texto e contraste WCAG AA.
 
 O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisitos.md) (seção "Situação").

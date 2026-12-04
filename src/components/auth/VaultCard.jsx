@@ -72,8 +72,9 @@ function VaultCard({ userId }) {
                 <CardContent>
                     <CodeBox code={recoveryCode} title="Seu código de recuperação" onDone={() => { setRecoveryCode(null); refresh() }}>
                         <p className="text-sm text-muted-foreground">
-                            Guarde este código num lugar seguro: papel, foto ou arquivo no seu Drive. Ele é o único jeito de abrir a cópia
-                            se você perder todos os aparelhos. <strong>Nós não temos como recuperar.</strong> Ele aparece só agora.
+                            <strong>Escreva no papel e guarde em dois lugares</strong> (por exemplo, em casa e com alguém de confiança). Não
+                            tire print: se o celular sumir, o print vai junto. Ele é o único jeito de abrir a cópia se você perder todos os
+                            aparelhos. <strong>Nós não temos como recuperar.</strong> Ele aparece só agora.
                         </p>
                     </CodeBox>
                 </CardContent>

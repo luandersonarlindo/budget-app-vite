@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isAlreadyInBudget, parseAmount, parseBankStatement, parseStatementDate } from './bankStatement'
-import { billsICS, countFixedBillsWithDate, nextSundayEvening, weeklyReminderICS } from './calendar'
+import { billsICS, countFixedBillsWithDate, dailyReminderICS, nextSundayEvening, weeklyReminderICS } from './calendar'
 
 describe('extrato do banco (CSV)', () => {
     it('lê valores e datas nos formatos dos bancos', () => {
@@ -60,6 +60,14 @@ describe('lembretes na agenda (.ics, RF-29)', () => {
         expect(ics).toContain('SUMMARY:Vence hoje: Aluguel\\, casa')
         expect(ics).toContain('TRIGGER:-P1D')
         expect(billsICS({ categories: [] }, 'x')).toBeNull()
+    })
+
+    it('lembrete diário no horário escolhido, a partir de amanhã se a hora já passou (RF-54)', () => {
+        const ics = dailyReminderICS('https://exemplo/app', 19, new Date(2026, 11, 4, 20))
+        expect(ics).toContain('RRULE:FREQ=DAILY')
+        expect(ics).toContain('DTSTART:20261205T190000')
+        expect(ics).toContain('SUMMARY:Lembrete do Budget App')
+        expect(dailyReminderICS('x', 8, new Date(2026, 11, 4, 7))).toContain('DTSTART:20261204T080000')
     })
 
     it('por padrão o lembrete não diz o nome da conta (RF-53)', () => {
