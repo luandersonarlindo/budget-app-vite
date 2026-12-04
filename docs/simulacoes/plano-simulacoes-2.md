@@ -58,3 +58,5 @@ Condição de parada da simulação 1: reprova se 8 ou mais das 16 personas diss
 ## Ao final
 
 Um levantamento comparando a série 1 com a série 2, com a ordem dos próximos passos atualizada em `docs/requisitos.md`.
+
+Feito em 2026-12-04: `levantamento-series-1-e-2.md`. Em `docs/requisitos.md` entraram RF-52 a RF-63, RNF-16 e as decisões D7 a D9, com prioridades revistas e a nova ordem dos próximos passos.
