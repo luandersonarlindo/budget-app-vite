@@ -1,0 +1,18 @@
+# Fase 3: persona nota USARIA | MAIS IMPORTANTES (resumo) | SEM ISSO EU LARGO
+P01 4 talvez | meta da moto e comparação; fatura do cartão por vencimento, estorno e transferência; exportar | estorno e transferência certos; exportar
+P02 3 talvez | plano de quitação com data; juro que deixa de pagar; quanto posso gastar por dia | um plano, não só o tamanho do buraco
+P03 3 talvez | lucro por dia e por km; separar carro e casa; quanto rodar na semana | digitar muito parado no sinal
+P04 2 não | extrato do BB e do Bradesco; juntar as contas do casal; nome e telefone de quem responde | nome e telefone de quem responde
+P05 3 talvez | abrir rápido sem internet; tipos de gasto da vida real; lembrar o carnê e a luz | abrir rápido sem internet, sem ocupar espaço
+P06 2 talvez | figura grande e tela falando; falar o gasto; quanto posso gastar por dia | usar sem depender do neto
+P07 3 talvez | empréstimo a parente com parcela e lembrete só dele; conferir e apagar tudo; cópia explicada numa frase | pedido de senha ou código por mensagem
+P08 4 talvez | custo por receita; encomenda com sinal; dividir gás, luz e mercado entre casa e negócio | saber quanto sobra por bolo
+P09 2 talvez | lembrete do DAS; somar o fiado e avisar quem deve; anotar rápido | lembrete do DAS
+P10 4 talvez | fiado com saldo, prazo e pagamento parcial; taxa da maquininha; teto do MEI | perder lançamento ou não ter cópia
+P11 3 talvez | puxar Stone e Pix do BNB, lucro depois de peça e taxa; onde fica o servidor, conferir e apagar; teto do MEI e DAS | propaganda, CPF sem explicar, mudar de dono
+P12 3 talvez | importar a planilha e exportar tudo; metas, comparação anual, filtro; subcategoria e Itaú | importar o histórico (e exportar)
+P13 3 talvez | extrato do BB e OFX; dividir com a esposa; garantia escrita, exportar, canal de reclamação | exportar tudo e ter para onde reclamar
+P14 4 talvez | relatório anual em PDF com nota e sem nota; lembrete do DAS; exemplo e mais bancos | cliente usar sozinho; relatório em PDF
+P15 4 talvez | exemplo com primeiro passo guiado; regra única da cópia, ligada de início; metas com desafio | perder dado (cópia desligada)
+P16 3 talvez | lugar para a ajuda ao filho e tipos da vida real; lembrar as contas; reserva para remédio | lugar para a ajuda ao filho
+# Média 3,31. USARIA: 0 sim, 15 talvez, 1 não.
