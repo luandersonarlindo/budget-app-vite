@@ -1,0 +1,18 @@
+# Rodada 3: persona nota(F3→R2→R3) DIVIDIRIA ACEITARIA USARIA
+P01 7→7→7 sim sim sim
+P02 6→6→5 não não talvez
+P03 5→5→5 não sim talvez
+P04 6→6→6 não não sim
+P05 6→6→6 sim não_sei sim
+P06 7→7→7 sim sim sim
+P07 5→5→5 sim não_sei talvez
+P08 5→5→5 não não talvez
+P09 6→7→7 sim sim talvez
+P10 4→5→5 sim não_sei talvez
+P11 6→6→6 sim não_sei talvez
+P12 5→5→5 não não_sei talvez
+P13 6→6→6 sim sim talvez
+P14 3→3→3 não não_sei talvez
+P15 5→5→5 não não_sei talvez
+P16 5→5→5 sim sim talvez
+# Médias: F3 5,44 · R2 5,56 · R3 5,50. DIVIDIRIA: 9 sim / 7 não. ACEITARIA: 6 sim / 3 não / 7 não sei. USARIA: 4 sim / 12 talvez / 0 não.

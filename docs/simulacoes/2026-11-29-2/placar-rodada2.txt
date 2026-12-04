@@ -1,0 +1,17 @@
+# Placar Rodada 2 (nota · CRIARIA · USARIA)
+P04 1 só-com-ajuda não
+P01 5 talvez talvez
+P09 2 só-com-ajuda talvez
+P07 1 só-com-ajuda não
+P03 5 só-com-ajuda talvez
+P05 5 sim talvez
+P06 4 sim talvez
+P12 4 talvez talvez
+P10 3 só-com-ajuda talvez
+P08 6 sim talvez
+P16 1 só-com-ajuda não
+P02 3 talvez não
+P13 6 sim talvez
+P14 5 sim talvez
+P11 4 sim talvez
+P15 3 talvez talvez

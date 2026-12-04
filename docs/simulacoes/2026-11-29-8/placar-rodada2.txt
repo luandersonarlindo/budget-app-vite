@@ -1,0 +1,16 @@
+P01 6 não sim talvez
+P02 8 sim sim sim
+P03 8 sim sim sim
+P04 7 sim não sim
+P05 5 não sim talvez
+P06 9 sim sim sim
+P07 6 não sim sim
+P08 6 sim não talvez
+P09 7 não sim talvez
+P10 7 não não talvez
+P11 8 sim sim sim
+P12 8 sim sim sim
+P13 6 sim sim talvez
+P14 8 sim sim sim
+P15 8 sim sim sim
+P16 6 não sim talvez

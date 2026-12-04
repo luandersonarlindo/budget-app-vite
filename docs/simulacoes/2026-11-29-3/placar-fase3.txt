@@ -1,0 +1,17 @@
+# Placar Fase 3 (nota · ANOTARIA SOZINHO · USARIA)
+P03 6 sim talvez
+P01 1 não não
+P06 5 sim talvez
+P14 5 sim talvez
+P15 7 sim talvez
+P07 6 sim talvez
+P02 5 sim talvez
+P08 3 só-com-ajuda talvez
+P05 5 sim talvez
+P10 4 sim talvez
+P04 5 sim talvez
+P09 5 sim talvez
+P13 4 sim talvez
+P16 4 sim talvez
+P12 4 sim talvez
+P11 4 sim talvez

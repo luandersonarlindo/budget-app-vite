@@ -1,0 +1,17 @@
+# Placar final, Rodada 3 (nota · 2º mês · usaria)
+P01 4 talvez talvez
+P08 1 não não
+P07 6 sim talvez
+P03 4 talvez talvez
+P06 4 talvez talvez
+P02 3 não talvez
+P04 5 talvez talvez
+P05 3 talvez não
+P10 2 não talvez
+P13 4 talvez talvez
+P11 2 talvez não
+P09 5 talvez talvez
+P15 4 sim talvez
+P12 5 talvez talvez
+P14 7 sim sim
+P16 4 talvez talvez

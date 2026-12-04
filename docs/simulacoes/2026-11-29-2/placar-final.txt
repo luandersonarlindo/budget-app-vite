@@ -1,0 +1,17 @@
+# Placar final, Rodada 3 (nota · CRIARIA · USARIA)
+P04 1 só-com-ajuda não
+P09 2 só-com-ajuda talvez
+P12 4 talvez talvez
+P01 5 talvez talvez
+P07 1 só-com-ajuda não
+P05 5 sim talvez
+P08 6 sim talvez
+P06 4 sim talvez
+P03 6 só-com-ajuda talvez
+P14 5 sim talvez
+P16 1 só-com-ajuda não
+P10 3 só-com-ajuda talvez
+P02 4 talvez não
+P13 6 sim talvez
+P11 4 sim talvez
+P15 3 talvez talvez

@@ -1,0 +1,17 @@
+# Fase 3: persona nota DIVIDIRIA ACEITARIA USARIA | T1 convite | T2 só-minha/confia | T3 casa | T4 negócio | T5 saída justa
+P01 7 sim sim sim | sim (Lívia) | sim/em parte | ajuda | n/a | sim
+P02 6 não não talvez | não | sim/em parte | dá briga | n/a | em parte
+P03 5 não sim talvez | não | sim/em parte | dá briga | n/a | em parte
+P04 6 não não sim | não | não/em parte | tanto faz | n/a | sim
+P05 6 sim não_sei sim | sim (Tássia) | sim/em parte | ajuda | n/a | em parte
+P06 7 sim sim sim | sim (Joyce) | sim/em parte | ajuda | n/a | em parte
+P07 5 sim não_sei talvez | sim (Rosineide) | sim/em parte | ajuda | n/a | sim
+P08 5 não não talvez | não | sim/em parte | tanto faz | n/a | sim
+P09 6 sim sim talvez | sim (Gerlane) | sim/em parte | tanto faz | ajuda | em parte
+P10 4 sim não_sei talvez | não | sim/em parte | ajuda | ajuda | em parte
+P11 6 sim não_sei talvez | não | sim/em parte | n/a | ajuda | em parte
+P12 5 não não_sei talvez | não | sim/em parte | dá briga | atrapalha | em parte
+P13 6 sim sim talvez | sim (Mayara) | sim/em parte | ajuda | n/a | em parte
+P14 3 não não_sei talvez | não | sim/em parte | tanto faz | n/a | sim
+P15 5 não não_sei talvez | não | sim/em parte | tanto faz | n/a | em parte
+P16 5 sim sim talvez | sim (esposa; sócios clientes) | sim/em parte | ajuda | ajuda | em parte

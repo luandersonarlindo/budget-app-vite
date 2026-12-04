@@ -2,6 +2,8 @@
 
 2026-11-20 · baseado em 10 simulações de usuários (160 personas sintéticas, 16 por simulação) · relatórios em `docs/simulacoes/`
 
+**Atualizado em 2026-12-04 com a série 2** (mais 10 simulações na versão de produção): requisitos novos RF-52 a RF-63 e RNF-16, prioridades revistas e uma nova ordem dos próximos passos. A comparação entre as séries está em `docs/simulacoes/levantamento-series-1-e-2.md`. Nas tabelas, "S2-N" é a simulação N da série 2.
+
 ## Como ler este documento
 
 - **Tudo aqui é especulação.** As personas são simuladas por modelo de linguagem; elas indicam o que provavelmente importa, não provam. A seção "O que validar com pessoas reais" diz o que precisa ser confirmado antes de investir.
@@ -64,9 +66,9 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RF-04 | Cada campo tem um texto de ajuda visível com exemplo ("Ex.: 1.518,00"). O ícone (i) é removido. | S6 (13) | P1 | não |
 | RF-05 | Na primeira tela há dois cartões grandes: "Meu dinheiro de casa" e "Meu negócio / vendas". O menu tem rótulo escrito. | S6 (4), S8 | P1 | não |
 | RF-06 | "Exportar / Importar" e "Gerenciar categorias" ficam escondidos até haver dados. "Exportar JSON" passa a se chamar "Salvar cópia". | S6 (9), S8 | P1 | não |
-| RF-07 | Modo "testar com exemplo", com dados fictícios e um botão "começar de verdade". | S5 (7), S6 (6) | P1 | não |
+| RF-07 | Modo "testar com exemplo", com dados fictícios e um botão "começar de verdade". | S5 (7), S6 (6), S2-1 (bloqueio para 5), S2-2 (13) | **P0** (era P1) | não |
 | RF-08 | Um vídeo de 1 minuto mostrando o primeiro gasto, com legenda e Libras. | S6 (6), S8 (3) | P2 | não |
-| RF-09 | As categorias padrão são da vida real ("Contas da casa", "Dívidas e parcelas", "Comida", "Transporte"). A regra 50/20/30 vira sugestão opcional. | S1, S3 (9) | P1 | não |
+| RF-09 | As categorias padrão são da vida real ("Contas da casa", "Dívidas e parcelas", "Comida", "Transporte"). A regra 50/20/30 vira sugestão opcional. | S1, S3 (9), S2-1 (6), S2-3 (14), S2-10 (10) | P1 | não |
 | RF-10 | O valor do mês pode ser a soma do que entra (salário, bico, Bolsa Família), para quem tem renda variável. | S3 (4) | P2 | não |
 
 ### Lançar gastos e vendas
@@ -79,8 +81,8 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RF-14 | "Fechar o dia" no Negócio: lançar o total do dia (dinheiro, Pix, cartão) em dois toques. Ao voltar depois de dias sem usar, oferecer "lançar só o total da semana", sem mostrar uma lista de atrasos. | S4 (5), S7 (4) | P1 | não |
 | RF-15 | Compra parcelada ("3 de 12") que se lança sozinha nos meses seguintes. Dívida com saldo devedor. | S3 (6 a 13) | P1 | não |
 | RF-16 | "Quanto posso gastar por dia" até o próximo pagamento. | S3 (3) | P2 | não |
-| RF-17 | Metas de economia e comparação entre meses. | S2 (4), S3 (2 a 7) | P2 | não |
-| RF-18 | "Quem me deve" também no módulo Orçamentos (dinheiro emprestado a parente). | S3 (1 a 3) | P2 | não |
+| RF-17 | Metas de economia ("quanto falta e em que mês chego") e comparação entre meses. | S2 (4), S3 (2 a 7), S2-1 (2), S2-10 (4 "muito"; 12 aceitam) | **P1** (era P2) | não |
+| RF-18 | **Reescrito em 2026-12-04:** "Ajudei / emprestei" no Dinheiro de casa, **sem o botão "Cobrar"**: só para a pessoa ver quanto deu no mês e quanto voltou. | S3 (1 a 3), S2-10 (1 "muito"; P07 e P16 querem sem mensagem ao parente) | P2 | não |
 | RF-19 | "Quem pagou o quê" no mês e acerto ("Rafael deve R$ 80 a Thaís"), com divisão ajustável (50/50, 60/40). Funciona num celular só. | S9 (5) | P2 | não (melhor com servidor) |
 
 ### Importar
@@ -88,7 +90,7 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | ID | Requisito | Fontes | Prioridade | Servidor |
 |---|---|---|---|---|
 | RF-20 | Importar o relatório das maquininhas (Stone, PagBank, InfinitePay, Ton, Mercado Pago) e da Shopee. | S2 (3 a 6), S4 (8), S7 | P1 | não |
-| RF-21 | A tela de importação explica como exportar o CSV em cada banco. Aceitar Itaú e OFX. | S3 (4) | P2 | não |
+| RF-21 | A tela de importação explica como exportar o CSV em cada banco. Aceitar BB, Itaú e OFX. | S3 (4), S2-1 (4), S2-10 (4 "muito") | P2 | não |
 
 ### Negócio / MEI
 
@@ -97,7 +99,7 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RF-22 | Lembrete do DAS no dia 20 e aviso de DAS atrasado no painel. | S2 (3), S4 (4) | P1 | não |
 | RF-23 | Categoria ou etiqueta nas receitas e despesas, e "lucro por produto" (preço menos custo informado). | S4 (6) | P1 | não |
 | RF-24 | Comissão por profissional ("quem atendeu" e %), com gorjeta fora do resultado. | S4 (2), S9 (1) | P2 | não |
-| RF-25 | Tipo da venda (comércio ou serviço) e aviso de que o faturamento está chegando ao teto do MEI. | S2 (2) | P2 | não |
+| RF-25 | Tipo da venda (comércio ou serviço) e aviso de que o faturamento está chegando ao teto do MEI (barra no relatório do ano, aviso aos 80%). | S2 (2), S2-6 (3), S2-10 (2) | **P1** (era P2) | não |
 | RF-26 | Venda parcelada no cartão: mostrar quanto cai em cada mês. | S4 (1 a 2) | P2 | não |
 | RF-27 | Visão semanal do resultado. | S2 (2) | P2 | não |
 | RF-28 | Texto junto do relatório do ano: "este site não envia nada à Receita". | S4 (3), S5 (1) | P2 | não |
@@ -119,15 +121,15 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RF-34 | "Restaurar cópia" junta os lançamentos um a um, em vez de criar "Nov-2026 (importado)" ao lado. | S9 (6) | P1 | não |
 | RF-35 | Cópia com senha opcional: o arquivo é criptografado e não abre sem a senha. | S5 (8) | P1 | não |
 | RF-36 | PIN opcional para abrir o site e botão "sair rápido", para celular compartilhado. | S5 (3), S9 (8) | P1 | não |
-| RF-37 | Uma regra única, escrita no site, de onde guardar a cópia. | S5 (6) | P2 | não |
-| RF-38 | Página "Como conferir que nada sai do seu celular" e botão "Apagar todos os meus dados". | S5 (3 a 4) | P2 | não |
+| RF-37 | Uma regra única, escrita no site, de onde guardar a cópia. **Absorvido pelo RF-54 em 2026-12-04.** | S5 (6), S2-10 (13 aceitam, 1 "muito") | P2 | não |
+| RF-38 | Página "Como conferir que nada sai do seu celular" e botão "Apagar todos os meus dados". **Absorvido pelo RNF-16 em 2026-12-04** ("Apagar a conta" já existe). | S5 (3 a 4), S2-10 (4 "muito") | P2 | não |
 
 ### Conta e sincronização (aprovado na S10)
 
 | ID | Requisito | Fontes | Prioridade | Servidor |
 |---|---|---|---|---|
 | RF-39 | **Conta opcional** com cópia automática e o mesmo conteúdo no celular e no computador. Quem não quiser continua sem conta, só no aparelho. | S1, S2 (bloqueio de parada), S10 (10 a 12) | P0 | sim |
-| RF-40 | **Entrar sem SMS:** código por e-mail ou "Entrar com Google", com e-mail de reserva. | S10 (13) | P0 | sim |
+| RF-40 | **Entrar sem SMS:** código por e-mail ou "Entrar com Google", com e-mail de reserva. | S10 (13), S2-1 (5), S2-2 (6) | P0 | sim |
 | RF-41 | **Exportar tudo e apagar a conta**, visíveis antes de criar. | S9, S10 (6) | P0 | sim |
 | RF-42 | Ao criar a conta, oferecer subir o que já foi lançado no aparelho. | S10 | P1 | sim |
 | RF-43 | **Conta da família:** um filho ou filha cria e guarda a recuperação para o pai ou a mãe, e pode ver os gastos de longe se a pessoa permitir. | S8 (1), S10 (4) | P1 | sim |
@@ -136,7 +138,7 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 
 | ID | Requisito | Fontes | Prioridade | Servidor |
 |---|---|---|---|---|
-| RF-44 | **Parte "só minha"** para cada pessoa, invisível para quem divide e fora de qualquer histórico. É pré-requisito do RF-45. | S9 (11) | P1 | sim |
+| RF-44 | **Parte "só minha"** para cada pessoa, invisível para quem divide e fora de qualquer histórico. É pré-requisito do RF-45. Em casa, "Só minha" é o padrão de cada lançamento (ou a pergunta ao salvar); no Negócio, "Dividido". | S9 (11), S2-9 (15 usariam; 11 pedem o padrão) | P1 | sim |
 | RF-45 | Orçamento ou negócio compartilhado por convite no WhatsApp, com os dois lançando em celulares diferentes. | S2, S3, S4, S9 (15) | P1 | sim |
 | RF-46 | No Negócio, histórico de quem lançou, mudou e apagou, que ninguém consegue apagar e que é igual para todos os sócios. | S9 (6) | P1 | sim |
 | RF-47 | Em casa, "quem lançou" aparece de forma leve, sem destacar exclusões e sem placar de quem gastou mais. | S9 (8) | P1 | sim |
@@ -144,6 +146,24 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RF-49 | Quem não usa o site (marido, avó, ex-marido) recebe um resumo pelo WhatsApp, em texto ou link só de leitura. | S9 (7) | P2 | parcial |
 | RF-50 | Acesso do contador, só de leitura. | S4 (3), S10 (1) | P2 | sim |
 | RF-51 | Registro exportável que sirva de prova (PDF com quem lançou e quando), para pensão e sociedade. | S9 (2) | P2 | sim |
+
+### Novos na série 2 (2026-12-04)
+
+| ID | Requisito | Fontes | Prioridade | Servidor |
+|---|---|---|---|---|
+| RF-52 | **O PIN tranca de novo** quando o app volta a ficar visível depois de 1 minuto fora (ou na hora, se a pessoa escolher). | S2-4 (9) | **P0** (risco R-09) | não |
+| RF-53 | **Avisos e lembretes neutros por padrão** ("Você tem algo para ver"), sem nome nem valor; o detalhe só se a pessoa escolher, com o exemplo à vista. | S2-4 (12) | **P0** (risco R-09) | não |
+| RF-54 | **Oferecer o que protege, uma vez cada, sem ligar sozinho:** o PIN ("Alguém mais usa este celular?") no primeiro uso; a cópia automática e o lembrete diário depois do primeiro lançamento. A cópia vem explicada numa frase, com a regra de onde guardar o código (RF-37). | S2-2 (6), S2-3 (10), S2-4 (16), S2-5 (14), S2-8 (16) | **P0** | não |
+| RF-55 | **Num celular novo**, ao entrar numa conta com cópia: "Sua conta tem uma cópia guardada. Digite o código para trazer seus lançamentos." | S2-8 (13) | P1 | sim |
+| RF-56 | **"Quanto você gastou nesses dias?"** ao voltar depois de 2 ou mais dias sem anotar: um campo só para o total, com "Pular". | S2-5 (15) | P1 | não |
+| RF-57 | **Retrato do mês na virada** (entrou, gastou, sobrou, o tipo de gasto mais alto e o mês anterior), com botão para o WhatsApp. | S2-5 (7) | P1 | não |
+| RF-58 | **Tela do mês enxuta:** o campo de anotar e "Sobra no mês" em cima, depois a lista; importar, dividir e lembretes num "Mais". | S2-3 (15) | P1 | não |
+| RF-59 | **Lucro de verdade no Negócio:** "Retirei para casa" fora dos gastos; "Gastei hoje" no "Fechar o dia"; uma linha "o que falta para o lucro ser real". | S2-6 (6, 13 e 16) | P1 | não |
+| RF-60 | Taxa da maquininha (%) no "Fechar o dia", guardada uma vez e lançada como gasto. | S2-6 (3), S2-10 (2) | P2 | não |
+| RF-61 | **Fiado com pagamento parcial** (abate do saldo), que serve também para encomenda com sinal. | S2-6 (2), S2-9 (3), S2-10 (3) | P1 | não |
+| RF-62 | Importar de uma planilha com colunas simples (data, descrição, valor). | S2-10 (3) | P2 | não |
+| RF-63 | Dívidas com juros e plano de quitação ("qual pagar primeiro e em que mês acaba"). | S2-1 (3), S2-10 (1) | P2 | não |
+| RF-64 | **DAS do MEI, mês a mês** (refaz o RF-22, decisão D8): no Negócio, uma área "DAS do MEI" com uma linha por mês (competência e vencimento no dia 20 do mês seguinte) e a situação "Pago em 15/12", "Vence em 20/01" ou "Atrasado desde 20/11"; filtro Todos / Pagos / A vencer / Atrasados; no topo, "2 meses atrasados" ou "Tudo em dia"; botões "Já paguei" (com a data) e "Desfazer"; o mês de início é escolhido pela pessoa. Lembrete opcional na agenda e aviso neutro (RF-53). Sem cálculo de valor ou multa, com link para o Portal do Empreendedor. | S2 (3), S4 (4), S2-6 (3), S2-10 (5) | P1 | não |
 
 ## Requisitos não funcionais
 
@@ -164,6 +184,7 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RNF-13 | **Continuidade:** se o projeto parar, avisar com 60 dias de antecedência e manter a exportação disponível. | S5, S10 | P1 |
 | RNF-14 | Grátis, sem propaganda e sem venda de dados. | S5, S10 | P0 |
 | RNF-15 | Responsável formal (MEI ou CNPJ), canal de suporte e app na loja (PWA instalável ou Play Store). | S5 (8), S10 (6) | P2 |
+| RNF-16 | **Página "Quem responde e como levar tudo embora"** (2026-12-04): nome e contato do responsável, quem paga a hospedagem e quanto custa, onde ficam os dados, o que foi revisado e por quem, o que acontece se o projeto parar (RNF-13) e os botões de baixar tudo (planilha e cópia) e apagar a conta (RF-38). Ligada na vitrine, no menu e em "Minha conta". | S2-1 (7), S2-2 (7), S2-5 (3), S2-6 (6), S2-7 (9, reprovou), S2-9 (12), S2-10 (9) | **P0** |
 
 ## Decisões e tensões
 
@@ -188,6 +209,19 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 **D5. Canal de aviso (S7).** As pessoas pedem WhatsApp, mas isso exige servidor e API paga. Sem servidor, dá para começar pelo lembrete na agenda (RF-29) e pela notificação local (RF-30).
 
 **D6. Conta opcional (S10).** Quatro de 16 personas não criariam conta em nenhuma versão: idosas que dependem dos filhos e quem já caiu em golpe. O caminho sem conta continua sendo um caminho de primeira classe (RNF-09).
+
+**D7. Revisão externa versus auditoria interna (série 2).**
+- Em 2026-11-28, a revisão externa (RNF-11) foi trocada pela auditoria interna.
+- A S2-7 reprovou por isso (9 de 16), e a S2-9 pediu revisão antes do compartilhamento (12 de 16).
+- **Proposta:** uma revisão de 2ª parte (um professor ou colega), com um resumo assinado de uma página, antes de abrir o compartilhamento. **Decisão do responsável.**
+
+**D8. DAS (série 2). Decidido pelo responsável em 2026-12-04: volta (RF-64).**
+- O RF-22 foi descartado em 2026-11-28, mas a S2-6 e a S2-10 pedem de volta (os 5 ligados a negócio na S2-10).
+- **Decisão:** o DAS volta com uma área no Negócio que mostra, mês a mês, quais foram pagos, quais estão a vencer e quais estão atrasados, com filtro, no mesmo jeito do painel "Contas a pagar". Sem calcular valor nem multa.
+
+**D9. Oferecer, não ligar (série 2).**
+- A cópia, o PIN e os lembretes vêm desligados, por privacidade, e quem mais precisa não os acha.
+- **Proposta:** o app oferece cada um uma vez, com "Agora não" (RF-54). Assim a escolha continua com a pessoa.
 
 ## Ordem de entrega sugerida
 
@@ -215,7 +249,8 @@ Fases A, B e C entregues. Da fase D, a conta com cópia criptografada, o login, 
 | **Adiado: depende de servidor** | RF-31 (exige a API paga do WhatsApp), RF-44, RF-45, RF-46, RF-47, RF-48, RF-50, RF-51 |
 | **Substituído por decisão do responsável** | RNF-09 (login passou a ser exigido em 2026-11-28); RNF-11 em parte (2026-11-28): a criptografia de ponta a ponta com código de recuperação e o código aberto estão feitos, mas a "revisão externa antes do lançamento" foi trocada pelo modelo do Formandos. Ficam a auditoria interna com relatório publicado (`docs/auditoria-direitos/relatorios/`) e a revisão de 2ª ou 3ª parte nos casos de certificação, disputa ou incidente, cobrança ou compartilhamento. Atenção: na S10, 8 de 16 personas condicionaram a adesão à revisão externa |
 | **Descartado pelo responsável (2026-11-28)** | RF-13 (botão "Ouvir": foi feito e retirado), RF-20 (importar relatórios das maquininhas), RF-22 (painel e avisos do DAS do MEI: foi feito e retirado; o relatório do ano continua) |
-| **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 |
+| **Pendente: fora das fases A a E** | RF-07, RF-08, RF-09, RF-16, RF-17, RF-18, RF-21, RF-24, RF-25, RF-26, RF-27, RF-37, RF-38; RNF-13 (a ordem está em "Próximos passos (atualizados em 2026-12-04)") |
+| **Novos da série 2 (2026-12-04), pendentes** | RF-52 a RF-63; RNF-16 |
 
 **Mudança de decisão (2026-11-28):** o responsável decidiu exigir login para usar o app (`/dashboard`). Isso substitui o RNF-09 ("a conta nunca é obrigatória") e a decisão D6. A S10 tinha apontado que 4 de 16 personas não criariam conta em nenhuma versão, então vale medir quantas pessoas desistem na tela de entrar. Os lançamentos continuam guardados no aparelho e o app continua abrindo sem internet para quem já entrou.
 
@@ -227,18 +262,23 @@ Fases A, B e C entregues. Da fase D, a conta com cópia criptografada, o login, 
 
 A partir de 2026-11-29, o trabalho fica só na branch `docker-local` (e nas branches que saem dela), sem prévia na Vercel. A `main` é a produção e não é mais alterada.
 
-### Próximos passos (anotados em 2026-11-29)
+### Próximos passos (atualizados em 2026-12-04, depois da série 2)
 
-1. **Requisitos baratos que ficaram fora das fases:**
-   - RF-09: tipos de gasto da vida real;
-   - RF-16: "quanto posso gastar por dia";
-   - RF-18: "Quem me deve" no Dinheiro de casa;
-   - RF-38: página "como conferir que nada sai do celular";
-   - RNF-13: conferir se o aviso de 60 dias nos Termos e a exportação já bastam.
-2. **Plano próprio para o uso compartilhado** (RF-44 a RF-48, decisões D2 e D3). Ele exige revisão de 2ª ou 3ª parte, pela regra de `docs/auditoria-direitos/auditoria.md` §1.
-3. **Os outros requisitos fora das fases:** RF-07, RF-08, RF-10, RF-17, RF-21, RF-24 a RF-27 e RF-37.
-4. **Validação com pessoas reais** (seção abaixo): nenhum dos 8 testes foi feito.
-5. **Nova série de 10 simulações** na versão atual do app (branch `simulacoes-usuarios`, plano em `docs/simulacoes/plano-simulacoes-2.md`), antes de escolher entre os itens 1 a 3.
+A série 2 (10 simulações na versão de produção) substituiu a lista de 2026-11-29. A comparação com a série 1 está em `docs/simulacoes/levantamento-series-1-e-2.md`.
+
+| # | O que entra | Por quê |
+|---|---|---|
+| 1 | **Segurança do celular dividido:** RF-52, RF-53 | Risco R-09 (alto); barato |
+| 2 | **RNF-16** (quem responde e como levar tudo embora), com RF-38 e RNF-13 dentro; **decisão D7** (revisão de 2ª parte) | Em 7 das 10 simulações; reprovou a S2-7 |
+| 3 | **Oferecer o que protege:** RF-54 (com RF-37), RF-55 | O PIN, a cópia e os lembretes existem, mas quem mais precisa não os acha |
+| 4 | **A porta e a primeira tela:** RF-07, RF-09, RF-58, RF-40 (código por e-mail) | 6 desistem na vitrine (S2-2); o 50/20/30 "não diz nada" (S2-3) |
+| 5 | **Hábito:** RF-56, RF-57 | Só 1 de 16 anotou com regularidade (S2-5) |
+| 6 | **Negócio:** RF-64 (DAS mês a mês), RF-59, RF-61, RF-25, RF-60 | Os 16 donos de negócio da S2-6 duvidaram do lucro |
+| 7 | **Metas e dados de fora:** RF-17, RF-21, RF-62 | São os itens mais aceitos da S2-10, mas não decidem a adesão |
+| 8 | **Uso compartilhado:** RF-44 a RF-48, com "Só minha" como padrão em casa, depois dos passos 1 e 2 | S2-9 aprovou a proposta por 1 voto; só 5 dividiriam de fato |
+| 9 | **Validação com pessoas reais** (seção abaixo), em paralelo a tudo | Nenhum teste foi feito |
+
+**Ficam para depois:** RF-08, RF-10, RF-16, RF-18 (reescrito), RF-24, RF-26, RF-27, RF-63 e os adiados que dependem de servidor (RF-31, o link só de leitura do RF-49, RF-50, RF-51).
 
 Limites conhecidos do que foi entregue:
 - Sem HTTPS (por exemplo, aberto pelo IP da rede), o navegador desliga o modo sem internet, os avisos, a cópia com senha, o PIN e a cópia automática. No endereço publicado (Vercel) tudo funciona.
@@ -247,6 +287,7 @@ Limites conhecidos do que foi entregue:
 
 ## O que validar com pessoas reais
 
+0. **Nota da série 2 (2026-12-04):** as 20 simulações (320 personas) ainda não foram confirmadas por nenhuma pessoa real. Os testes 1, 2, 4 e 5 continuam os mais importantes, e entram dois novos (10 e 11).
 1. **Primeiro uso:** 5 pessoas acima de 60 anos e 5 que leem pouco tentam lançar um gasto sozinhas, antes e depois da fase A. Na S8, nenhum dos 4 idosos conseguiu.
 2. **Retenção:** quantas pessoas continuam usando depois de 30 dias com o lembrete na agenda (RF-29) e com notificação (RF-30). Na S7, 14 de 16 pararam antes de completar o mês.
 3. **Criação de conta:** colocar o botão "Criar conta (opcional)" e medir quantas pessoas criam em 30 dias. A simulação estima de 62% a 75%, e o número real tende a ser bem menor.
@@ -256,6 +297,8 @@ Limites conhecidos do que foi entregue:
 7. ~~**Maquininhas:**~~ descartado (RF-20 saiu do planejamento em 2026-11-28).
 8. **Leitor de tela e contraste:** TalkBack e VoiceOver testados pelo responsável em 2026-11-28; falta medir o contraste (WCAG) nos dois temas e testar com quem usa leitor de tela no dia a dia.
 9. **Custo do servidor:** quanto custa manter o serviço grátis para mil usuários com cópia diária, e quem faria a revisão de segurança.
+10. **Celular dividido (S2-4):** com 3 pessoas que dividem o celular, conferir se o PIN e os avisos neutros (RF-52, RF-53) bastam. Fazer junto do teste 6.
+11. **O que já existe e não é visto (S2-10):** num celular simples e cheio, sem ajuda, abrir o app no modo avião, criar o lembrete na agenda e lançar um gasto pelo microfone.
 
 ## Limitações
 

@@ -1,0 +1,17 @@
+# Placar final, Rodada 3 (nota · SEGURO · USARIA)
+P07 6 talvez talvez
+P03 2 talvez não
+P08 3 não talvez
+P16 3 talvez talvez
+P11 3 talvez talvez
+P10 3 talvez talvez
+P01 3 talvez talvez
+P02 5 talvez talvez
+P09 6 talvez talvez
+P05 4 talvez talvez
+P04 7 talvez sim
+P06 4 talvez talvez
+P14 6 talvez sim
+P12 4 talvez talvez
+P13 6 talvez talvez
+P15 6 talvez talvez

@@ -1,0 +1,16 @@
+P01 7 talvez
+P02 2 não
+P03 4,5 talvez
+P04 3 não
+P05 1 não
+P06 4 talvez
+P07 2 não
+P08 6 talvez
+P09 2 não
+P10 4 talvez
+P11 3 não
+P12 4 não
+P13 4 talvez
+P14 6 talvez
+P15 5 talvez
+P16 2 não
