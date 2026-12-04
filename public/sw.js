@@ -141,7 +141,7 @@ async function showDueAlerts() {
     for (const alert of due) {
         await self.registration.showNotification(alert.title, {
             body: alert.body,
-            tag: alert.id,
+            tag: alert.tag || alert.id,
             icon: `${SCOPE}icons/icon-192.png`,
             badge: `${SCOPE}icons/icon-192.png`,
             lang: 'pt-BR'

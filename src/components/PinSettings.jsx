@@ -4,12 +4,14 @@ import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
-import { checkPin, hasPin, pinSupported, quickExitEnabled, removePin, setPin, setQuickExitEnabled, validPin } from '../utils/pin'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
+import { checkPin, hasPin, pinSupported, quickExitEnabled, readRelockDelay, RELOCK_OPTIONS, removePin, setPin, setQuickExitEnabled, setRelockDelay, validPin } from '../utils/pin'
 
 // Configuração do PIN e do "Sair rápido" (RF-36), na página "Sobre e privacidade".
 function PinSettings({ onChange }) {
     const [active, setActive] = useState(hasPin)
     const [exitOn, setExitOn] = useState(quickExitEnabled)
+    const [relock, setRelock] = useState(readRelockDelay)
     const [editing, setEditing] = useState(false)
     const [first, setFirst] = useState('')
     const [second, setSecond] = useState('')
@@ -29,7 +31,7 @@ function PinSettings({ onChange }) {
         setEditing(false)
         setFirst('')
         setSecond('')
-        toast.success('PIN ligado. Ele vai ser pedido sempre que o site for aberto.')
+        toast.success('PIN ligado. Ele vai ser pedido ao abrir o site e quando você voltar depois de sair do app.')
         refresh()
     }
 
@@ -56,6 +58,26 @@ function PinSettings({ onChange }) {
             ) : active ? (
                 <div className="space-y-2">
                     <p className="text-sm">O PIN está ligado.</p>
+                    <div className="max-w-xs">
+                        <Label className="mb-2" htmlFor="pin-relock">Pedir o PIN de novo</Label>
+                        <Select
+                            value={String(relock)}
+                            onValueChange={(value) => {
+                                setRelockDelay(Number(value))
+                                setRelock(Number(value))
+                            }}
+                        >
+                            <SelectTrigger id="pin-relock" className="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {RELOCK_OPTIONS.map((option) => (
+                                    <SelectItem key={option.value} value={String(option.value)}>{option.label}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <p className="mt-1 text-xs text-muted-foreground">Vale quando você vai para outro app (como o WhatsApp) ou bloqueia a tela.</p>
+                    </div>
                     <div className="flex flex-wrap items-end gap-2">
                         {pinInput('pin-current', 'PIN atual', current, setCurrent)}
                         <Button variant="outline" onClick={turnOff}>Desligar o PIN</Button>

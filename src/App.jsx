@@ -13,7 +13,7 @@ import { isOldSite } from './utils/address'
 import { href, navigate } from './utils/route'
 import PinLock from './components/PinLock'
 import QuickExitButton from './components/QuickExitButton'
-import { isUnlocked } from './utils/pin'
+import { clearHidden, isUnlocked, lockNow, markHidden, shouldRelock } from './utils/pin'
 import FontSizeToggle from './components/FontSizeToggle'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
@@ -68,6 +68,21 @@ function App() {
   const [unlocked, setUnlocked] = useState(isUnlocked)
   const [authLink] = useState(readAuthLink)
   const handleAuthLink = useCallback(() => clearAuthLink(), [])
+  // RF-52: saiu do app (WhatsApp, tela bloqueada) e voltou depois do tempo escolhido: pede o PIN de novo.
+  useEffect(() => {
+    function onVisibility() {
+      if (document.visibilityState === 'hidden') {
+        markHidden()
+      } else if (shouldRelock()) {
+        lockNow()
+        setUnlocked(false)
+      } else {
+        clearHidden()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
   // Tira o ?tela=sobre do endereço depois de abrir a página.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('tela')) clearAuthLink()

@@ -53,12 +53,21 @@ describe('lembretes na agenda (.ics, RF-29)', () => {
             { id: 'b', description: 'Mercado', date: '2026-11-03' },
             { id: 'c', description: 'Sem data', recurring: true }
         ] }] }
-        const ics = billsICS(budget, 'https://exemplo/app')
+        const ics = billsICS(budget, 'https://exemplo/app', { detailed: true })
         expect(countFixedBillsWithDate(budget)).toBe(1)
         expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1)
         expect(ics).toContain('RRULE:FREQ=MONTHLY;BYMONTHDAY=10')
         expect(ics).toContain('SUMMARY:Vence hoje: Aluguel\\, casa')
         expect(ics).toContain('TRIGGER:-P1D')
         expect(billsICS({ categories: [] }, 'x')).toBeNull()
+    })
+
+    it('por padrão o lembrete não diz o nome da conta (RF-53)', () => {
+        const budget = { categories: [{ expenses: [{ id: 'a', description: 'Aluguel', recurring: true, date: '2026-11-10' }] }] }
+        const ics = billsICS(budget, 'https://exemplo/app')
+        expect(ics).toContain('SUMMARY:Lembrete do Budget App')
+        expect(ics).not.toContain('Aluguel')
+        expect(weeklyReminderICS('https://exemplo/app')).not.toContain('gastos')
+        expect(weeklyReminderICS('https://exemplo/app', new Date(), { detailed: true })).toContain('SUMMARY:Anotar os gastos da semana')
     })
 })

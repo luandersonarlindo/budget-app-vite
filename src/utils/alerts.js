@@ -7,6 +7,29 @@ import { listReceivables, sumValues } from './receivables'
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const ENABLED_KEY = 'alertsEnabled'
+const DETAIL_KEY = 'alertsDetail'
+
+// RF-53 (simulação 4 da série 2): o aviso aparece na tela bloqueada, então por padrão ele não diz
+// o nome da conta nem o valor. Quem quiser os detalhes escolhe, vendo antes como fica.
+export const NEUTRAL_ALERT = { title: 'Budget App', body: 'Você tem algo para ver no Budget App.' }
+
+export function alertsDetailed() {
+    try {
+        return localStorage.getItem(DETAIL_KEY) === '1'
+    } catch {
+        return false
+    }
+}
+
+export function setAlertsDetailed(detailed) {
+    if (detailed) localStorage.setItem(DETAIL_KEY, '1')
+    else localStorage.removeItem(DETAIL_KEY)
+}
+
+// Neutro: todos os avisos com o mesmo texto e a mesma etiqueta, para aparecer um só na tela.
+export function neutralize(alerts) {
+    return alerts.map((alert) => ({ ...alert, ...NEUTRAL_ALERT, tag: 'budget-app' }))
+}
 const DB_NAME = 'budget-app-alerts'
 
 function toISO(date) {
@@ -133,7 +156,8 @@ export async function refreshAlerts() {
     if (!alertsEnabled()) return
     try {
         const today = toISO(new Date())
-        await saveAlerts(buildAlerts(readData(), today), today)
+        const alerts = buildAlerts(readData(), today)
+        await saveAlerts(alertsDetailed() ? alerts : neutralize(alerts), today)
         const registration = await navigator.serviceWorker.ready
         registration.active?.postMessage({ type: 'show-due-alerts' })
     } catch {

@@ -2,10 +2,56 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Bell, BellOff } from 'lucide-react'
 import { Button } from './ui/button'
-import { alertsEnabled, alertsSupported, backgroundAlertsAvailable, disableAlerts, enableAlerts } from '../utils/alerts'
+import { Checkbox } from './ui/checkbox'
+import { Label } from './ui/label'
+import { alertsDetailed, alertsEnabled, alertsSupported, backgroundAlertsAvailable, disableAlerts, enableAlerts, NEUTRAL_ALERT, refreshAlerts, setAlertsDetailed } from '../utils/alerts'
+
+// RF-53: por padrão, aviso e lembrete não dizem nome nem valor. A pessoa vê os dois textos antes de escolher.
+function DetailChoice() {
+    const [detailed, setDetailed] = useState(alertsDetailed)
+    return (
+        <div className="space-y-2 rounded-md border p-3">
+            <div className="flex items-start gap-2">
+                <Checkbox
+                    id="alerts-detail"
+                    checked={detailed}
+                    onCheckedChange={(value) => {
+                        setAlertsDetailed(value === true)
+                        setDetailed(value === true)
+                        refreshAlerts()
+                    }}
+                />
+                <div className="grid gap-1">
+                    <Label htmlFor="alerts-detail">Mostrar o nome da conta e o valor nos avisos e na agenda</Label>
+                    <p className="text-xs text-muted-foreground">
+                        O aviso aparece com o celular bloqueado: quem pegar o celular pode ler. Deixe desmarcado se outra pessoa usa ou mexe no seu celular.
+                    </p>
+                </div>
+            </div>
+            <div className="grid gap-1 text-sm">
+                <p className={detailed ? 'text-muted-foreground' : 'font-medium'}>
+                    Sem detalhes{detailed ? '' : ' (agora)'}: “{NEUTRAL_ALERT.body}”
+                </p>
+                <p className={detailed ? 'font-medium' : 'text-muted-foreground'}>
+                    Com detalhes{detailed ? ' (agora)' : ''}: “Conta vencendo: Aluguel. R$ 800,00, vence em 10/12.”
+                </p>
+            </div>
+            <p className="text-xs text-muted-foreground">Lembretes que já estão na agenda não mudam; para trocar o texto, apague-os na agenda e coloque de novo.</p>
+        </div>
+    )
+}
 
 // Liga os avisos no celular (RF-30): conta vencendo e fiado.
 function AlertsToggle() {
+    return (
+        <div className="space-y-3">
+            <AlertsSwitch />
+            <DetailChoice />
+        </div>
+    )
+}
+
+function AlertsSwitch() {
     const [enabled, setEnabled] = useState(alertsEnabled)
     const [background, setBackground] = useState(false)
     const [message, setMessage] = useState(null)

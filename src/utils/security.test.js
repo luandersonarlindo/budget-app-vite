@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decryptText, encryptText, isEncryptedBackup } from './backupCrypto'
 import { buildBackup, parseBackup } from './backup'
-import { checkPin, hasPin, isUnlocked, lockNow, quickExitEnabled, readFails, registerFail, removePin, setPin, validPin } from './pin'
+import { checkPin, clearHidden, hasPin, isUnlocked, lockNow, markHidden, quickExitEnabled, readFails, readRelockDelay, registerFail, removePin, setPin, setRelockDelay, shouldRelock, validPin } from './pin'
 import { newId } from './id'
 
 describe('cópia com senha (RF-35)', () => {
@@ -65,6 +65,29 @@ describe('PIN (RF-36)', () => {
         expect(isUnlocked()).toBe(false)
         removePin()
         expect(isUnlocked()).toBe(true)
+    })
+
+    it('tranca de novo depois de 1 minuto fora do app (RF-52)', async () => {
+        markHidden(0)
+        expect(shouldRelock(999999)).toBe(false)
+        await setPin('4321')
+        expect(readRelockDelay()).toBe(60000)
+        markHidden(1000)
+        expect(shouldRelock(60999)).toBe(false)
+        expect(shouldRelock(61000)).toBe(true)
+        markHidden(60000)
+        expect(shouldRelock(61000)).toBe(true)
+        clearHidden()
+        expect(shouldRelock(999999)).toBe(false)
+    })
+
+    it('com "na hora", qualquer saída tranca; ao destravar, esquece a saída', async () => {
+        await setPin('4321')
+        setRelockDelay(0)
+        markHidden(Date.now())
+        expect(isUnlocked()).toBe(false)
+        setRelockDelay(123)
+        expect(readRelockDelay()).toBe(60000)
     })
 
     it('espera 30 segundos a partir do 5º erro', () => {

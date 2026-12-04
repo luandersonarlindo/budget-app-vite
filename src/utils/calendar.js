@@ -61,18 +61,19 @@ export function nextSundayEvening(now = new Date()) {
     return date
 }
 
-export function weeklyReminderICS(appUrl, now = new Date()) {
+export function weeklyReminderICS(appUrl, now = new Date(), { detailed = false } = {}) {
     return calendar([event({
         uid: 'lembrete-semanal',
         start: nextSundayEvening(now),
         rrule: 'FREQ=WEEKLY;BYDAY=SU',
-        summary: 'Anotar os gastos da semana',
-        description: `Abra o Budget App e anote o que gastou na semana: ${appUrl}`
+        summary: detailed ? 'Anotar os gastos da semana' : 'Lembrete do Budget App',
+        description: detailed ? `Abra o Budget App e anote o que gastou na semana: ${appUrl}` : `Abra o Budget App: ${appUrl}`
     })])
 }
 
 // Um lembrete por conta fixa, todo mês no dia do vencimento, às 9h, avisando 1 dia antes.
-export function billsICS(budget, appUrl) {
+// Por padrão o texto é neutro (RF-53): a agenda aparece na tela bloqueada e pode ser vista por outra pessoa.
+export function billsICS(budget, appUrl, { detailed = false } = {}) {
     const events = []
     ;(budget?.categories || []).forEach((category) => {
         ;(category.expenses || []).forEach((expense) => {
@@ -82,8 +83,8 @@ export function billsICS(budget, appUrl) {
                 uid: `conta-${expense.id}`,
                 start: new Date(year, month - 1, day, 9, 0, 0),
                 rrule: `FREQ=MONTHLY;BYMONTHDAY=${day}`,
-                summary: `Vence hoje: ${expense.description}`,
-                description: `Conta fixa anotada no Budget App: ${appUrl}`,
+                summary: detailed ? `Vence hoje: ${expense.description}` : 'Lembrete do Budget App',
+                description: detailed ? `Conta fixa anotada no Budget App: ${appUrl}` : `Abra o Budget App: ${appUrl}`,
                 alarm: '-P1D'
             }))
         })

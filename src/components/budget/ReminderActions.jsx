@@ -8,6 +8,7 @@ import ShareWeekButton from '../ShareWeekButton'
 import { budgetWeekSummary } from '../../utils/weekSummary'
 import { todayISO } from '../../utils/dates'
 import { billsICS, countFixedBillsWithDate, shareCalendar, weeklyReminderICS } from '../../utils/calendar'
+import { alertsDetailed } from '../../utils/alerts'
 
 function appUrl() {
     return `${window.location.origin}${window.location.pathname}`
@@ -37,7 +38,7 @@ function ReminderActions({ budget }) {
                     <Button
                         variant="outline"
                         onClick={() => share(
-                            weeklyReminderICS(appUrl()),
+                            weeklyReminderICS(appUrl(), new Date(), { detailed: alertsDetailed() }),
                             'lembrete-semanal.ics',
                             'Abra o arquivo na agenda e confirme: todo domingo às 19h ela vai lembrar você de anotar a semana.'
                         )}
@@ -49,7 +50,7 @@ function ReminderActions({ budget }) {
                         <Button
                             variant="outline"
                             onClick={() => share(
-                                billsICS(budget, appUrl()),
+                                billsICS(budget, appUrl(), { detailed: alertsDetailed() }),
                                 'contas-fixas.ics',
                                 `Abra o arquivo na agenda e confirme: ${fixedCount} conta${fixedCount !== 1 ? 's' : ''} fixa${fixedCount !== 1 ? 's' : ''} com aviso um dia antes de vencer.`
                             )}
