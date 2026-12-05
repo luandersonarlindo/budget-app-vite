@@ -12,6 +12,7 @@ import ConfirmDialog from '../ui/confirm-dialog'
 import { formatCurrency, maskCurrency, parseUserValue } from '../../utils/formatters'
 import { formatDate, todayISO } from '../../utils/dates'
 import { goalForecast, useGoals } from '../../utils/goals'
+import { isDebt } from '../../utils/debts'
 
 function forecastText(forecast) {
     if (forecast.done) return 'Meta batida! 🎉'
@@ -129,7 +130,9 @@ function GoalCard({ goal, today, canLogInMonth, onDeposit, onRemoveDeposit, onRe
 
 // RF-17: metas de economia, começando simples (S2-10): quanto falta e em que mês chego.
 function GoalsView({ onBack, canLogInMonth, onLogInMonth, onUnlogInMonth }) {
-    const { goals, addGoal, removeGoal, addDeposit, removeDeposit } = useGoals()
+    const { goals: saved, addGoal, removeGoal, addDeposit, removeDeposit } = useGoals()
+    // As dívidas (RF-63) moram na mesma chave; aqui só as metas.
+    const goals = saved.filter((goal) => !isDebt(goal))
     const [creating, setCreating] = useState(false)
     const [toRemove, setToRemove] = useState(null)
     const today = todayISO()

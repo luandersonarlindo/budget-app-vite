@@ -14,6 +14,7 @@ import CategoryManagerView from './budget/CategoryManagerView'
 import FirstMonth from './budget/FirstMonth'
 import MonthPortrait from './budget/MonthPortrait'
 import GoalsView from './budget/GoalsView'
+import DebtsView from './budget/DebtsView'
 import { markPortraitSeen, portraitToShow } from '../utils/habit'
 import { DEFAULT_CATEGORIES } from '../utils/defaultCategories'
 import { addMonthsKey, budgetMonth, monthKey, monthLabel, monthName } from '../utils/months'
@@ -147,6 +148,23 @@ function BudgetModule() {
                 )
             })()}
 
+            {tela === 'dividas' && (() => {
+                // "Paguei" pode entrar também no mês de hoje, no tipo "Dívidas e parcelas".
+                const current = budgets.find((budget) => budgetMonth(budget) === monthKey())
+                const debtType = current?.categories?.find((category) => category.id === 'dividas' || /d[ií]vida|parcela/i.test(category.name))
+                return (
+                    <DebtsView
+                        onBack={() => setTela('lista')}
+                        canLogInMonth={Boolean(current && debtType)}
+                        onLogInMonth={(name, value) => {
+                            const expenseId = newId()
+                            addExpense(current.id, debtType.id, { id: expenseId, description: `Dívida: ${name}`, value, date: todayISO(), status: 'pago' })
+                            return { budgetId: current.id, categoryId: debtType.id, expenseId }
+                        }}
+                    />
+                )
+            })()}
+
             {base === 'lista' && importMessage && (
                 <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
             )}
@@ -178,6 +196,7 @@ function BudgetModule() {
                     onNewBudget={() => setTela('formulario')}
                     onManageCategories={() => setTela('categorias')}
                     onGoals={() => setTela('metas')}
+                    onDebts={() => setTela('dividas')}
                     onExportJSON={() => exportJSON(budgets, 'orcamentos.json')}
                     onExportCSV={() => exportCSVBudgets(budgets, 'orcamentos.csv')}
                     onImportJSON={async (file) => {
