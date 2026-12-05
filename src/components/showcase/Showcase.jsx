@@ -120,7 +120,7 @@ function MonthWindow({ compact = false, quick = false }) {
                         {[['Luz', 'Vencida', 'text-destructive', 'R$ 148,00'], ['Geladeira 4 de 12', 'Falta pagar', 'text-warning', 'R$ 219,00'], ['Água', 'Falta pagar', 'text-warning', 'R$ 100,00'], ['Aluguel', 'Paga', 'text-success', 'R$ 900,00'], ['Internet', 'Paga', 'text-success', 'R$ 99,90']].map(([name, state, tone, value]) => (
                             <li key={name} className="flex items-center justify-between gap-3 px-3 py-2.5">
                                 <span><span className="block font-semibold">{name}</span><span className={`font-semibold ${tone}`}>{state}</span></span>
-                                <span className="font-bold tabular-nums">{value}</span>
+                                <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span>
                             </li>
                         ))}
                     </ul>
@@ -226,7 +226,7 @@ function MonthSection() {
                             {[['Luz', 'Venceu 05/12', 'Vencida', 'R$ 148,00', 'text-destructive'], ['Água', 'Vence 15/12', 'Falta pagar', 'R$ 100,00', 'text-warning'], ['Geladeira 4 de 12', 'Vence 10/12', 'Falta pagar', 'R$ 219,00', 'text-warning'], ['Aluguel', 'Paguei 01/12', 'Paga', 'R$ 900,00', 'text-success']].map(([name, when, state, value, tone]) => (
                                 <li key={name} className="flex items-center justify-between gap-3 px-4 py-3">
                                     <span><span className="block font-semibold">{name}</span><span className="text-sm text-muted-foreground">{when} · <span className={`font-semibold ${tone}`}>{state}</span></span></span>
-                                    <span className="font-bold tabular-nums">{value}</span>
+                                    <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span>
                                 </li>
                             ))}
                         </ul>
@@ -236,7 +236,7 @@ function MonthSection() {
                         <ul className="space-y-3">
                             {bars.map(([label, value]) => (
                                 <li key={label}>
-                                    <div className="flex justify-between text-sm"><span>{label}</span><span className="font-semibold tabular-nums">R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
+                                    <div className="flex justify-between text-sm"><span>{label}</span><span className="shrink-0 font-semibold whitespace-nowrap tabular-nums">R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
                                     <div className="mt-1 h-3 rounded-r-[4px] bg-viz-serie-1" style={{ width: `${(value / 640.3) * 100}%` }} />
                                 </li>
                             ))}
@@ -259,7 +259,7 @@ function BusinessSection() {
                     </p>
                     <ul className="mt-8 space-y-px overflow-hidden rounded-lg border border-[var(--nota-linha)] bg-[var(--nota-linha)]">
                         {['Quem me deve, com a cobrança pronta no WhatsApp', 'Dinheiro, Pix e cartão ao fechar o dia', 'O faturamento do ano para a declaração do MEI'].map((item) => (
-                            <li key={item} className="bg-nota px-4 py-3.5 font-medium">{item}</li>
+                            <li key={item} className="bg-nota px-4 py-3.5 font-medium text-pretty">{item}</li>
                         ))}
                     </ul>
                 </div>
@@ -274,12 +274,12 @@ function BusinessSection() {
                             </div>
                             {[['Vendi', 'R$ 414,00', 'bg-viz-entrada', 100], ['Gastei', 'R$ 215,00', 'bg-viz-saida', 52]].map(([label, value, fill, width]) => (
                                 <div key={label}>
-                                    <div className="flex justify-between"><span>{label}</span><span className="font-bold tabular-nums">{value}</span></div>
+                                    <div className="flex justify-between"><span>{label}</span><span className="shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span></div>
                                     <div className={`mt-1 h-3 rounded-r-[4px] ${fill}`} style={{ width: `${width}%` }} />
                                 </div>
                             ))}
                             <div className="flex items-center justify-between rounded-lg border bg-card px-4 py-3">
-                                <span><span className="block font-semibold">Rita · bolo de pote</span><span className="text-sm text-warning font-semibold">Fiado: R$ 90,00</span></span>
+                                <span><span className="block font-semibold">Rita · bolo de pote</span><span className="text-sm text-warning font-semibold">Fiado: R$&nbsp;90,00</span></span>
                                 <span className="rounded-md border border-input px-3 py-2 text-sm font-semibold">Cobrar no WhatsApp</span>
                             </div>
                         </div>
@@ -330,12 +330,12 @@ function BillsSection() {
                     </p>
                     <div aria-hidden className="mt-8 divide-y rounded-lg border bg-card">
                         <div className="flex items-center justify-between gap-3 px-4 py-3">
-                            <span><span className="block font-semibold">Geladeira</span><span className="text-sm text-muted-foreground">Parcela 4 de 12 · faltam R$ 1.971,00</span></span>
-                            <span className="font-bold tabular-nums">R$ 219,00</span>
+                            <span><span className="block font-semibold">Geladeira</span><span className="text-sm text-muted-foreground">Parcela 4 de 12 · faltam R$&nbsp;1.971,00</span></span>
+                            <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">R$ 219,00</span>
                         </div>
                         <div className="flex items-center justify-between gap-3 px-4 py-3">
                             <span><span className="block font-semibold">Luz</span><span className="text-sm font-semibold text-warning">Vence amanhã</span></span>
-                            <span className="font-bold tabular-nums">R$ 148,00</span>
+                            <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">R$ 148,00</span>
                         </div>
                     </div>
                 </div>
