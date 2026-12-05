@@ -200,14 +200,14 @@ function MonthSection() {
         <Section id="mes" label="O mês">
             <div className="grid gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-6">
-                    <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">O mês: quanto sobra e as contas</h2>
+                    <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">Cada mês mostra quanto sobra e para onde foi</h2>
                     <p className="mt-3 max-w-[36rem] text-lg text-muted-foreground text-pretty">
-                        Quanto sobra fica no topo, também em notas e moedas. Embaixo, as contas que faltam e para onde foi o dinheiro.
+                        Os meses ficam lado a lado, com a sobra de cada um. Dentro do mês, os últimos gastos e quanto foi para cada tipo.
                     </p>
                 </div>
             </div>
             {/* A janela do app grande: a lista de meses ao lado do mês aberto. */}
-            <div aria-hidden data-ui className="app-frame mt-10 grid items-start overflow-hidden rounded-xl border bg-card md:grid-cols-[17rem_1fr]">
+            <div aria-hidden data-ui className="app-frame mt-10 grid overflow-hidden rounded-xl border bg-card md:grid-cols-[17rem_1fr]">
                 <div className="hidden border-r bg-background p-5 md:block">
                     <p className="font-bold">Meses</p>
                     <ul className="mt-3 space-y-px overflow-hidden rounded-lg border bg-border">
@@ -221,11 +221,12 @@ function MonthSection() {
                 </div>
                 <div className="grid items-start gap-6 p-5 lg:grid-cols-2 lg:p-8">
                     <div className="space-y-3">
-                        <p className="font-bold">Contas do mês</p>
+                        <p className="font-bold">Últimos gastos</p>
+                        {/* Gastos do dia a dia, não as contas: as contas já aparecem no herói e na seção seguinte. */}
                         <ul className="divide-y rounded-lg border bg-background">
-                            {[['Luz', 'Venceu 05/12', 'Vencida', 'R$ 148,00', 'text-destructive'], ['Água', 'Vence 15/12', 'Falta pagar', 'R$ 100,00', 'text-warning'], ['Geladeira 4 de 12', 'Vence 10/12', 'Falta pagar', 'R$ 219,00', 'text-warning'], ['Aluguel', 'Paguei 01/12', 'Paga', 'R$ 900,00', 'text-success']].map(([name, when, state, value, tone]) => (
+                            {[['Mercado', 'Ontem · Mercado e comida', 'R$ 86,40'], ['Farmácia', '03/12 · Remédio', 'R$ 42,90'], ['Botijão de gás', '02/12 · Gás', 'R$ 115,00'], ['Padaria', '02/12 · Mercado e comida', 'R$ 12,50']].map(([name, when, value]) => (
                                 <li key={name} className="flex items-center justify-between gap-3 px-4 py-3">
-                                    <span><span className="block font-semibold">{name}</span><span className="text-sm text-muted-foreground">{when} · <span className={`font-semibold ${tone}`}>{state}</span></span></span>
+                                    <span><span className="block font-semibold">{name}</span><span className="text-sm text-muted-foreground">{when}</span></span>
                                     <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span>
                                 </li>
                             ))}
@@ -324,19 +325,21 @@ function BillsSection() {
         <Section id="contas" label="Contas e parcelas">
             <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-5">
-                    <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">Contas e parcelas em dia</h2>
+                    <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">Aviso um dia antes de a conta vencer</h2>
                     <p className="mt-3 text-lg text-muted-foreground text-pretty">
-                        Marque a conta como fixa ou parcelada uma vez. O app avisa um dia antes de vencer e mostra quanto ainda falta das parcelas.
+                        Marque a conta como fixa ou parcelada uma vez. Ela aparece logo abaixo da sobra, com o botão Paguei, e a parcela mostra quanto ainda falta.
                     </p>
-                    <div aria-hidden className="mt-8 divide-y rounded-lg border bg-card">
-                        <div className="flex items-center justify-between gap-3 px-4 py-3">
-                            <span><span className="block font-semibold">Geladeira</span><span className="text-sm text-muted-foreground">Parcela 4 de 12 · faltam R$&nbsp;1.971,00</span></span>
-                            <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">R$ 219,00</span>
-                        </div>
-                        <div className="flex items-center justify-between gap-3 px-4 py-3">
-                            <span><span className="block font-semibold">Luz</span><span className="text-sm font-semibold text-warning">Vence amanhã</span></span>
-                            <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">R$ 148,00</span>
-                        </div>
+                    {/* O bloco "Falta pagar" do app, com contas que não aparecem no herói (crítica de 2026-12-05). */}
+                    <div aria-hidden className="mt-8 rounded-lg border bg-card p-4">
+                        <p className="font-bold">Falta pagar</p>
+                        <ul className="mt-2 divide-y">
+                            {[['Celular', 'R$ 45,00 · vence amanhã', 'text-warning'], ['Fogão', 'R$ 219,00 · parcela 4 de 12, faltam R$\u00a01.971,00', 'text-muted-foreground']].map(([name, when, tone]) => (
+                                <li key={name} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 last:pb-0">
+                                    <span className="min-w-[9rem] flex-1"><span className="block font-semibold">{name}</span><span className={`text-sm font-semibold ${tone}`}>{when}</span></span>
+                                    <span className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-success/50 bg-success/10 px-4 font-semibold text-success"><Check className="size-4" />Paguei</span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </div>
                 <div className="w-full lg:col-span-6 lg:col-start-7">
