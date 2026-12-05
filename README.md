@@ -19,9 +19,15 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
   - **Lucro de verdade:** "Retirei para casa" fica fora dos gastos; o resumo mostra quanto ficou no negócio e o que falta para o lucro ser real.
   - **Fiado pago em partes** e encomenda com sinal: cobra só o que falta.
   - **Fechar o dia** com o gasto do dia e a taxa da maquininha (guardada uma vez).
+  - **Quem atendeu e comissão:** a venda guarda quem atendeu e a gorjeta (que não entra nas vendas); "Quem atendeu" calcula a comissão de cada um e anota como gasto com um toque.
+  - **Cartão parcelado:** venda em 2 a 12 vezes; "Quem me deve" mostra quanto ainda cai em cada mês.
+  - **Semana a semana:** vendas menos gastos de cada semana, de segunda a domingo.
   - **Teto do MEI** no relatório do ano (aviso a partir de 80%, proporcional no ano em que abriu) e faturamento separado em comércio e serviço para a declaração anual.
-- **Dividir com alguém** (em "Minha conta"): a casa com quem mora junto ou o negócio com sócio e caixa, cada um no próprio celular, por convite no WhatsApp. Em casa, todo gasto é "Só meu" até a pessoa escolher "Dividido"; no negócio, um histórico que ninguém apaga mostra quem lançou, mudou e apagou; o caixa só lança vendas. A parte dividida sobe trancada (o servidor não lê). Ainda sem revisão de segurança de fora.
+- **Dividir com alguém** (em "Minha conta"): a casa com quem mora junto ou o negócio com sócio e caixa, cada um no próprio celular, por convite no WhatsApp. Em casa, todo gasto é "Só meu" até a pessoa escolher "Dividido"; no negócio, um histórico que ninguém apaga mostra quem lançou, mudou e apagou; o caixa só lança vendas; o contador só lê e baixa a planilha. O histórico e os gastos divididos da casa saem em planilha e em PDF, com quem lançou e quando. A parte dividida sobe trancada (o servidor não lê). Ainda sem revisão de segurança de fora.
 - **Metas** (em "Dinheiro de casa", botão "Metas"): quanto falta e em que mês chega, pelo valor que a pessoa pretende guardar por mês ou pelo ritmo de verdade; "Guardei" pode entrar também no mês, em "Guardar".
+- **Dívidas** (botão "Dívidas"): qual pagar primeiro (juros mais alto), em que mês cada uma acaba e aviso quando os juros passam do que se paga; "Paguei" pode entrar também no mês.
+- **O que entrou no mês** com várias fontes (salário, bico, benefício) e o dia do pagamento; mostra quanto dá para gastar por dia até lá.
+- **Ajudei ou emprestei:** entra como gasto, e o que voltar diminui o gasto. Sem cobrança.
 - **Trazer o extrato ou uma planilha:** CSV do Nubank, Inter, BB e Itaú, OFX de qualquer banco e planilha com data, descrição e valor, com o passo a passo de cada banco.
 - Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".
 - Contas a pagar com vencimento e conta fixa que se repete.
