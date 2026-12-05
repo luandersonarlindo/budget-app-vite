@@ -1,10 +1,12 @@
 // Cliente do login (Better Auth) no navegador: conversa com /api/auth no mesmo endereço do site.
 // O app exige login (decisão de 2026-11-28; antes a conta era opcional, RNF-09).
 import { createAuthClient } from 'better-auth/react'
+import { emailOTPClient } from 'better-auth/client/plugins'
 
 export const authClient = createAuthClient({
     baseURL: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173',
-    basePath: '/api/auth'
+    basePath: '/api/auth',
+    plugins: [emailOTPClient()]
 })
 
 // O Better Auth responde em inglês; a tela mostra o motivo em português pelo código do erro.
@@ -19,6 +21,9 @@ const MESSAGES = {
     INVALID_TOKEN: 'O link não vale mais. Peça um novo.',
     TOKEN_EXPIRED: 'O link venceu (vale 1 hora). Peça um novo.',
     EMAIL_ALREADY_VERIFIED: 'Este e-mail já está confirmado. Pode entrar.',
+    INVALID_OTP: 'O código não confere. Confira os 6 números do e-mail mais recente.',
+    OTP_EXPIRED: 'O código venceu (vale 10 minutos). Peça outro.',
+    TOO_MANY_ATTEMPTS: 'Foram muitas tentativas com este código. Peça um novo.',
     TERMS_REQUIRED: 'Para criar a conta, marque que tem 18 anos ou mais e aceita os Termos e a Privacidade.'
 }
 

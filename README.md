@@ -11,6 +11,7 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - Lançamento rápido numa linha ("mercado 52,30"), digitado ou falado.
 - Tipos de gasto da vida real (Contas da casa, Mercado e comida, Transporte, Dívidas e parcelas, Lazer, Guardar, ou os seus), com limite opcional; o lançamento rápido adivinha o tipo pela palavra ("pão" vai para Mercado). Quem já usava fica com os tipos de antes.
 - "Ver um exemplo antes, sem criar conta" na vitrine: abre o app com um mês e um negócio de mentira, só num aparelho sem lançamentos. Ao sair ou criar a conta, o exemplo é apagado.
+- Entrar sem senha: "Não lembro a senha: receber um código no e-mail" manda 6 números que valem 10 minutos (só para contas que já existem; o código fica embaralhado no banco).
 - Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".
 - Contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.

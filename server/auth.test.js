@@ -36,6 +36,14 @@ describe('e-mails', () => {
         expect(html).toContain('href="https://x/verify?token=a&amp;b=1"')
         expect(html).not.toContain('<b>!')
     })
+
+    it('o e-mail do código de entrar (RF-40) mostra os 6 números e não tem link', () => {
+        const { text, html } = buildEmail({ intro: 'Digite este código.', code: '070094', outro: 'Não passe este código para ninguém.' })
+        expect(text).toContain('Seu código: 070094')
+        expect(text).not.toContain('http')
+        expect(html).toContain('>070094</p>')
+        expect(html).not.toContain('<a ')
+    })
 })
 
 describe('credenciais do SMTP coladas no painel', () => {
