@@ -2,6 +2,7 @@ import { formatCurrency } from '../utils/formatters'
 import RowActions from './patterns/RowActions'
 import { formatDate } from '../utils/dates'
 import EmptyState from './EmptyState'
+import { Badge } from './ui/badge'
 import { TrendingDown, Pencil, Trash2 } from 'lucide-react'
 
 function ExpenseListBusiness({ expenses, onEdit, onRemove, onAddNew }) {
@@ -22,7 +23,11 @@ function ExpenseListBusiness({ expenses, onEdit, onRemove, onAddNew }) {
             {expenses.map((expense) => (
                 <div key={expense.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <div>
-                        <div className="font-medium">{expense.description}</div>
+                        <div className="font-medium flex flex-wrap items-center gap-2">
+                            {expense.description}
+                            {expense.kind === 'retirada' && <Badge variant="outline">Para casa · não é gasto</Badge>}
+                            {expense.kind === 'taxa' && <Badge variant="outline">Taxa da maquininha</Badge>}
+                        </div>
                         <div className="text-sm text-muted-foreground">
                             {formatCurrency(Number(expense.value) || 0)}
                             {expense.date && ` · ${formatDate(expense.date)}`}

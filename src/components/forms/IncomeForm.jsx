@@ -16,6 +16,8 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
     const [fiado, setFiado] = useState(() => income?.status === 'a_receber')
     const [customer, setCustomer] = useState(() => income?.customer || '')
     const [phone, setPhone] = useState(() => income?.phone || '')
+    const [signalStr, setSignalStr] = useState('')
+    const hasPayments = (income?.payments || []).length > 0
     const [tag, setTag] = useState(() => income?.tag || '')
     const [costStr, setCostStr] = useState(() => (Number(income?.cost) > 0 ? maskCurrency(Number(income.cost).toFixed(2)) : ''))
 
@@ -106,6 +108,13 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
                                 onChange={(e) => setPhone(e.target.value)}
                             />
                         </div>
+                        {/* RF-61: encomenda com sinal = fiado com a primeira parte já recebida. */}
+                        {!hasPayments && (
+                            <div>
+                                <Label className="mb-2" htmlFor="incomeSignal">Já recebeu uma parte? (sinal, opcional)</Label>
+                                <Input id="incomeSignal" inputMode="numeric" placeholder="0,00" value={signalStr} onChange={(e) => setSignalStr(maskCurrency(e.target.value))} />
+                            </div>
+                        )}
                     </div>
                 )}
 
@@ -119,6 +128,8 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
                             const nextErrors = {}
                             if (!description.trim()) nextErrors.description = 'Escreva o que foi. Ex.: Venda de bolo, Corte de cabelo'
                             if (Number.isNaN(val) || !(val > 0)) nextErrors.value = 'Escreva o valor. Ex.: 52,30'
+                            const signal = fiado && !hasPayments ? parseUserValue(signalStr) || 0 : 0
+                            if (signal >= val) nextErrors.value = 'O sinal é igual ou maior que o valor: então já recebeu tudo. Desmarque "fiado".'
                             setErrors(nextErrors)
                             if (Object.keys(nextErrors).length > 0) return
                             onSave({
@@ -129,7 +140,8 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
                                 customer: fiado ? customer.trim() : '',
                                 phone: fiado ? phone.trim() : '',
                                 tag: tag.trim(),
-                                cost: parseUserValue(costStr) > 0 ? parseUserValue(costStr) : 0
+                                cost: parseUserValue(costStr) > 0 ? parseUserValue(costStr) : 0,
+                                ...(signal > 0 ? { payments: [{ date: date || todayISO(), value: Math.round(signal * 100) / 100 }] } : {})
                             })
                         }}
                     >

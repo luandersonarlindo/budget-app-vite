@@ -39,7 +39,8 @@ import ProfitByProduct from './ProfitByProduct'
 import { listTags } from '../utils/products'
 import ShareWeekButton from './ShareWeekButton'
 import { businessWeekSummary } from '../utils/weekSummary'
-import { isReceivable, sumValues } from '../utils/receivables'
+import { receivePart } from '../utils/receivables'
+import { businessExpenses, periodTotals, profitGaps } from '../utils/businessMath'
 import PeriodCharts from './PeriodCharts'
 import PeriodList from './PeriodList'
 import PeriodSummary from './PeriodSummary'
@@ -89,22 +90,12 @@ function BusinessModule() {
     }, [periods, selectedPeriodId])
 
     const totals = useMemo(() => {
-        if (!selectedPeriod) {
-            return { income: 0, expense: 0, result: 0, margin: 0 }
-        }
-        const totalIncome = selectedPeriod.incomes.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
-        const totalExpense = selectedPeriod.expenses.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
-        const result = totalIncome - totalExpense
-        const margin = totalIncome > 0 ? (result / totalIncome) * 100 : 0
-        const receivable = sumValues(selectedPeriod.incomes.filter(isReceivable))
-        return { income: totalIncome, expense: totalExpense, result, margin, receivable }
+        return periodTotals(selectedPeriod)
     }, [selectedPeriod])
 
     const chartData = useMemo(() => {
         return periods.map(period => {
-            const income = period.incomes.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
-            const expense = period.expenses.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
-            const result = income - expense
+            const { income, expense, result } = periodTotals(period)
 
             return {
                 name: period.name,
@@ -116,12 +107,13 @@ function BusinessModule() {
     }, [periods])
 
     const paretoData = useMemo(() => {
-        if (!selectedPeriod || selectedPeriod.expenses.length === 0) {
+        const expensesOnly = businessExpenses(selectedPeriod?.expenses)
+        if (expensesOnly.length === 0) {
             return []
         }
 
-        // 1. Agrupar despesas por descrição
-        const grouped = selectedPeriod.expenses.reduce((acc, expense) => {
+        // 1. Agrupar despesas por descrição (a retirada para casa não é gasto, RF-59)
+        const grouped = expensesOnly.reduce((acc, expense) => {
             const key = expense.description.toLowerCase().trim()
             if (!acc[key]) {
                 acc[key] = {
@@ -314,6 +306,10 @@ function BusinessModule() {
                                 <ReceivablesPanel
                                     periods={periods}
                                     onMarkReceived={(periodId, incomeId) => updateIncome(periodId, incomeId, { status: 'recebido' })}
+                                    onReceivePart={(periodId, income, value) => {
+                                        const patch = receivePart(income, value, todayISO())
+                                        if (patch) updateIncome(periodId, income.id, patch)
+                                    }}
                                 />
                                 <Card>
                                     <CardContent className="space-y-3 pt-6">
@@ -386,7 +382,7 @@ function BusinessModule() {
                     </PageHeader>
 
                     <Tabs value={periodTab} onValueChange={setPeriodTab}>
-                        <TabsList aria-label="Partes do período">
+                        <TabsList aria-label="Partes do período" className="flex-wrap">
                             <TabsTrigger value="lancamentos">Vendas e gastos</TabsTrigger>
                             <TabsTrigger value="resumo">Resumo e lucro</TabsTrigger>
                             <TabsTrigger value="graficos">Gráficos</TabsTrigger>
@@ -394,21 +390,30 @@ function BusinessModule() {
                         <TabsContent value="lancamentos" className="space-y-6">
                         <QuickAdd
                             placeholder="Ex.: vendi 3 marmitas de 18 pra Joana fiado"
-                            options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }]}
+                            options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }, { value: 'retirada', label: 'Retirei para casa' }]}
                             parse={parseBusinessPhrase}
                             describe={({ option, fiado, customer }) => [
-                                option === 'gasto' ? 'gasto' : 'venda',
+                                option === 'retirada' ? 'retirada para casa (não é gasto)' : option === 'gasto' ? 'gasto' : 'venda',
                                 option !== 'gasto' && fiado && 'fiado',
                                 option !== 'gasto' && customer && `cliente ${customer}`
                             ].filter(Boolean).join(', ')}
                             onAdd={({ description, value, option, fiado, customer }) => {
                                 const entry = { description, value, date: todayISO() }
-                                if (option === 'gasto') addExpense(selectedPeriod.id, entry)
+                                if (option === 'retirada') addExpense(selectedPeriod.id, { ...entry, kind: 'retirada' })
+                                else if (option === 'gasto') addExpense(selectedPeriod.id, entry)
                                 else addIncome(selectedPeriod.id, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
                             }}
                         />
 
-                        <CloseDayCard periods={periods} onSave={(incomes) => addIncomes(selectedPeriod.id, incomes)} />
+                        <CloseDayCard
+                            periods={periods}
+                            cardFee={Number(settings.cardFee) || 0}
+                            onChangeFee={(cardFee) => updateSettings({ cardFee })}
+                            onSave={(incomes, expenses = []) => {
+                                if (incomes.length) addIncomes(selectedPeriod.id, incomes)
+                                expenses.forEach((expense) => addExpense(selectedPeriod.id, expense))
+                            }}
+                        />
 
                         <div className="grid gap-4 md:grid-cols-2">
                             <Card>
@@ -428,6 +433,10 @@ function BusinessModule() {
                                         }}
                                         onRemove={(income) => setIncomeToRemove({ periodId: selectedPeriod.id, income })}
                                         onMarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'recebido' })}
+                                        onReceivePart={(income, value) => {
+                                            const patch = receivePart(income, value, todayISO())
+                                            if (patch) updateIncome(selectedPeriod.id, income.id, patch)
+                                        }}
                                     />
                                 </CardContent>
                             </Card>
@@ -454,7 +463,7 @@ function BusinessModule() {
                         </div>
                         </TabsContent>
                         <TabsContent value="resumo" className="space-y-6">
-                        <PeriodSummary totals={totals} />
+                        <PeriodSummary totals={totals} gaps={profitGaps(selectedPeriod, settings)} />
 
                         <ProfitByProduct period={selectedPeriod} />
                         </TabsContent>

@@ -1,4 +1,5 @@
 import { downloadFile } from './fileDelivery'
+import { paidPart, remainingOf } from './receivables'
 
 export function exportJSON(data, filename) {
     downloadFile(new File([JSON.stringify(data, null, 2)], filename, { type: 'application/json' }))
@@ -40,10 +41,10 @@ export function exportCSVBusiness(periods, filename) {
 
     periods.forEach(period => {
         (period.incomes || []).forEach(income => {
-            rows.push([period.name, 'receita', income.description, income.value, income.date || '', income.status === 'a_receber' ? 'a receber' : 'recebido', income.customer || ''])
+            rows.push([period.name, 'receita', income.description, income.value, income.date || '', income.status === 'a_receber' ? (paidPart(income) > 0 ? `a receber (falta ${remainingOf(income).toFixed(2).replace('.', ',')})` : 'a receber') : 'recebido', income.customer || ''])
         })
             ; (period.expenses || []).forEach(expense => {
-                rows.push([period.name, 'despesa', expense.description, expense.value, expense.date || '', '', ''])
+                rows.push([period.name, expense.kind === 'retirada' ? 'retirada para casa' : 'despesa', expense.description, expense.value, expense.date || '', '', ''])
             })
     })
 

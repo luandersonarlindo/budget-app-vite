@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { businessExpenses } from '../utils/businessMath'
 import RowActions from './patterns/RowActions'
 import { Card, CardContent, CardFooter, CardHeader } from './ui/card'
 import { Button } from './ui/button'
@@ -17,7 +18,7 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {pageItems.map((period) => {
                     const totalIncome = period.incomes.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
-                    const totalExpense = period.expenses.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
+                    const totalExpense = businessExpenses(period.expenses).reduce((sum, item) => sum + (Number(item.value) || 0), 0)
                     const result = totalIncome - totalExpense
                     const margin = totalIncome > 0 ? (result / totalIncome) * 100 : 0
                     const isPositive = result >= 0

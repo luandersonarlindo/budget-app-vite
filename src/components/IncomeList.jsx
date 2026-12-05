@@ -1,13 +1,13 @@
 import { formatCurrency } from '../utils/formatters'
 import RowActions from './patterns/RowActions'
 import { formatDate } from '../utils/dates'
-import { isReceivable } from '../utils/receivables'
+import { isReceivable, paidPart, remainingOf } from '../utils/receivables'
 import { Badge } from './ui/badge'
 import ReceivableActions from './ReceivableActions'
 import EmptyState from './EmptyState'
 import { TrendingUp, Pencil, Trash2 } from 'lucide-react'
 
-function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
+function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived, onReceivePart }) {
     if (!incomes?.length) {
         return (
             <EmptyState
@@ -23,9 +23,9 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
     return (
         <div className="divide-y">
             {incomes.map((income) => (
-                <div key={income.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <div key={income.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <div>
-                        <div className="font-medium flex items-center gap-2">
+                        <div className="font-medium flex flex-wrap items-center gap-2">
                             {income.description}
                             {isReceivable(income) && (
                                 <Badge variant="outline" className="border-warning/40 text-warning">
@@ -37,11 +37,12 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
                             {formatCurrency(Number(income.value) || 0)}
                             {income.date && ` · ${formatDate(income.date)}`}
                             {income.tag && ` · ${income.tag}`}
+                            {isReceivable(income) && paidPart(income) > 0 && ` · já recebeu ${formatCurrency(paidPart(income))}, falta ${formatCurrency(remainingOf(income))}`}
                         </div>
                     </div>
-                    <div className="flex flex-wrap justify-end gap-2">
+                    <div className="flex flex-wrap gap-2 sm:justify-end">
                         {isReceivable(income) && (
-                            <ReceivableActions income={income} onMarkReceived={onMarkReceived} />
+                            <ReceivableActions income={income} onMarkReceived={onMarkReceived} onReceivePart={onReceivePart} />
                         )}
                         <RowActions
                             name={income.description}

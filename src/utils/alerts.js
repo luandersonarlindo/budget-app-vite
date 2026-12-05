@@ -5,7 +5,7 @@ import { formatCurrency } from './formatters'
 import { dasAlerts } from './das'
 import { readSettings } from './businessSettings'
 import { formatDate } from './dates'
-import { listReceivables, sumValues } from './receivables'
+import { listReceivables, sumRemaining } from './receivables'
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const ENABLED_KEY = 'alertsEnabled'
@@ -93,7 +93,7 @@ export function buildAlerts({ budgets = [], businessPeriods = [], businessSettin
             id: `fiado-${start}`,
             from: start,
             until: addDays(start, 6),
-            title: `Você tem ${formatCurrency(sumValues(receivables))} a receber`,
+            title: `Você tem ${formatCurrency(sumRemaining(receivables))} a receber`,
             body: `${count} venda${count !== 1 ? 's' : ''} fiado. Abra o Budget App para cobrar pelo WhatsApp.`
         })
     }

@@ -48,6 +48,12 @@ function capitalize(text) {
 export function parseBusinessPhrase(text) {
     let clean = wordsToDigits(String(text || '').trim())
     let kind = null
+    // RF-59: "retirei 200 pra casa" / "tirei 150 pra mim" -> retirada, que não é gasto do negócio.
+    const withdrawal = clean.match(/\b(retirei|tirei|retirada)\b/i)
+    if (withdrawal) {
+        const value = parseQuickEntry(clean.replace(/\b(retirei|tirei|retirada|pra casa|para casa|pra mim|para mim|do caixa)\b/gi, ' ').replace(/^\s*(de|do)\s+/i, '')).value
+        return { kind: 'retirada', description: 'Retirei para casa', value, fiado: false, customer: '' }
+    }
     if (/\b(vendi|vendemos|vendeu|venda|recebi)\b/i.test(clean)) kind = 'venda'
     else if (/\b(gastei|paguei|comprei|gasto)\b/i.test(clean)) kind = 'gasto'
     clean = clean.replace(/\b(vendi|vendemos|vendeu|venda|recebi|gastei|paguei|comprei|gasto)\b/gi, ' ')

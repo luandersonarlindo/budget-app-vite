@@ -7,21 +7,27 @@ import { Input } from './ui/input'
 import { Label } from './ui/label'
 import { formatCurrency, maskCurrency, parseUserValue } from '../utils/formatters'
 import { todayISO } from '../utils/dates'
-import { PAYMENT_METHODS, closeDayIncomes, daysSinceLastSale, shouldOfferWeek } from '../utils/closeDay'
+import { PAYMENT_METHODS, closeDayExpenses, closeDayIncomes, daysSinceLastSale, parseFee, shouldOfferWeek } from '../utils/closeDay'
 
 // RF-14: o total do dia em dois toques. Depois de dias sem anotar, oferece o total da semana
 // (sem mostrar lista do que ficou para trás: na simulação 7, a lista de atrasos fazia a pessoa desistir).
-function CloseDayCard({ periods, onSave }) {
+function CloseDayCard({ periods, onSave, cardFee = 0, onChangeFee }) {
     const today = todayISO()
     const offerWeek = shouldOfferWeek(periods, today)
     const [open, setOpen] = useState(false)
     const [scope, setScope] = useState('dia')
     const [values, setValues] = useState({})
     const [message, setMessage] = useState(null)
+    const [spent, setSpent] = useState('')
+    const [feeText, setFeeText] = useState('')
+    const [editingFee, setEditingFee] = useState(false)
 
     function start(nextScope) {
         setScope(nextScope)
         setValues({})
+        setSpent('')
+        setFeeText(cardFee > 0 ? String(cardFee).replace('.', ',') : '')
+        setEditingFee(false)
         setMessage(null)
         setOpen(true)
     }
@@ -29,13 +35,21 @@ function CloseDayCard({ periods, onSave }) {
     function save() {
         const numbers = Object.fromEntries(Object.entries(values).map(([key, text]) => [key, parseUserValue(text) || 0]))
         const incomes = closeDayIncomes(numbers, today, scope)
-        if (incomes.length === 0) {
+        const fee = feeText.trim() ? parseFee(feeText) : 0
+        if (fee === null) {
+            setMessage({ ok: false, text: 'A taxa é um número de 0 a 30, por exemplo 3,5.' })
+            return
+        }
+        const expenses = closeDayExpenses({ cardSales: numbers.cartao, cardFee: fee, spentToday: parseUserValue(spent) || 0 }, today, scope)
+        if (incomes.length === 0 && expenses.length === 0) {
             setMessage({ ok: false, text: 'Escreva pelo menos um valor.' })
             return
         }
-        onSave(incomes)
+        if (fee !== cardFee) onChangeFee?.(fee)
+        onSave(incomes, expenses)
         const total = incomes.reduce((sum, income) => sum + income.value, 0)
-        toast.success(`${scope === 'semana' ? 'Semana' : 'Dia'} fechado: ${formatCurrency(total)} em vendas.`)
+        const out = expenses.reduce((sum, expense) => sum + expense.value, 0)
+        toast.success(`${scope === 'semana' ? 'Semana' : 'Dia'} fechado: ${formatCurrency(total)} em vendas${out > 0 ? ` e ${formatCurrency(out)} em gastos` : ''}.`)
         setOpen(false)
     }
 
@@ -85,6 +99,28 @@ function CloseDayCard({ periods, onSave }) {
                                     />
                                 </div>
                             ))}
+                        </div>
+                        {Number(parseUserValue(values.cartao || '')) > 0 && (
+                            <div className="rounded-md border p-3 text-sm">
+                                {cardFee > 0 && !editingFee ? (
+                                    <p>
+                                        Taxa da maquininha: {String(cardFee).replace('.', ',')}% ={' '}
+                                        <strong>{formatCurrency(Math.round(parseUserValue(values.cartao) * cardFee) / 100)}</strong>, lançada como gasto.{' '}
+                                        <button type="button" className="underline" onClick={() => setEditingFee(true)}>Mudar a taxa</button>
+                                    </p>
+                                ) : (
+                                    <div>
+                                        <Label className="mb-1" htmlFor="close-fee">Taxa da maquininha (%), se souber</Label>
+                                        <Input id="close-fee" className="w-28" inputMode="decimal" placeholder="Ex.: 3,5" value={feeText} onChange={(e) => setFeeText(e.target.value)} />
+                                        <p className="mt-1 text-xs text-muted-foreground">Fica guardada para os próximos dias. A taxa sai do lucro e entra como gasto.</p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                        <div>
+                            <Label className="mb-2" htmlFor="close-spent">Gastei {scope === 'semana' ? 'na semana' : 'hoje'} no negócio (R$)</Label>
+                            <Input id="close-spent" className="sm:w-48" inputMode="numeric" placeholder="0,00" value={spent} onChange={(e) => setSpent(maskCurrency(e.target.value))} />
+                            <p className="mt-1 text-xs text-muted-foreground">Ingrediente, gás, embalagem, passagem. Dinheiro para casa não entra aqui: use "Retirei para casa".</p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <Button type="submit">{scope === 'semana' ? 'Salvar a semana' : 'Salvar o dia'}</Button>

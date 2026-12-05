@@ -1,7 +1,8 @@
 // Resumo da semana para mandar no WhatsApp (RF-32): desafio em grupo, dupla de cobrança.
 import { formatCurrency } from './formatters'
 import { formatDate } from './dates'
-import { listReceivables, sumValues } from './receivables'
+import { listReceivables, sumRemaining } from './receivables'
+import { businessExpenses } from './businessMath'
 import { calculateTotalSpent, isExpenseCounted } from './expenseCalculations'
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
@@ -52,10 +53,10 @@ export function budgetWeekSummary(budget, today) {
 export function businessWeekSummary(periods, today) {
     const range = weekRange(today)
     const incomes = (periods || []).flatMap((period) => (period.incomes || []).filter((income) => inWeek(income, range)))
-    const expenses = (periods || []).flatMap((period) => (period.expenses || []).filter((expense) => inWeek(expense, range)))
+    const expenses = (periods || []).flatMap((period) => businessExpenses(period.expenses).filter((expense) => inWeek(expense, range)))
     const sold = sum(incomes)
     const spent = sum(expenses)
-    const fiado = sumValues(listReceivables(periods))
+    const fiado = sumRemaining(listReceivables(periods))
 
     return [
         `🏪 Meu negócio na semana (${formatDate(range.start).slice(0, 5)} a ${formatDate(range.end).slice(0, 5)})`,
