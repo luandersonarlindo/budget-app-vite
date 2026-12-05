@@ -128,7 +128,7 @@ function GoalCard({ goal, today, canLogInMonth, onDeposit, onRemoveDeposit, onRe
 }
 
 // RF-17: metas de economia, começando simples (S2-10): quanto falta e em que mês chego.
-function GoalsView({ onBack, canLogInMonth, onLogInMonth }) {
+function GoalsView({ onBack, canLogInMonth, onLogInMonth, onUnlogInMonth }) {
     const { goals, addGoal, removeGoal, addDeposit, removeDeposit } = useGoals()
     const [creating, setCreating] = useState(false)
     const [toRemove, setToRemove] = useState(null)
@@ -171,11 +171,16 @@ function GoalsView({ onBack, canLogInMonth, onLogInMonth }) {
                         today={today}
                         canLogInMonth={canLogInMonth}
                         onDeposit={(value, inMonth) => {
-                            addDeposit(goal.id, value, today)
-                            if (inMonth) onLogInMonth?.(goal.name, value)
+                            const link = inMonth ? onLogInMonth?.(goal.name, value) : null
+                            addDeposit(goal.id, value, today, link || null)
                             toast.success(`Guardado: ${formatCurrency(value)} para ${goal.name}.`)
                         }}
-                        onRemoveDeposit={(depositId) => removeDeposit(goal.id, depositId)}
+                        onRemoveDeposit={(depositId) => {
+                            // "Desfazer" tira dos dois lugares: da meta e do gasto "Meta: ..." no mês.
+                            const deposit = (goal.deposits || []).find((d) => d.id === depositId)
+                            if (deposit?.link) onUnlogInMonth?.(deposit.link)
+                            removeDeposit(goal.id, depositId)
+                        }}
                         onRemove={() => setToRemove(goal)}
                     />
                 ))}

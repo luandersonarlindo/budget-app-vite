@@ -135,7 +135,12 @@ function BudgetModule() {
                     <GoalsView
                         onBack={() => setTela('lista')}
                         canLogInMonth={Boolean(current && keep)}
-                        onLogInMonth={(name, value) => addExpenses(current.id, keep.id, [{ description: `Meta: ${name}`, value, date: todayISO(), status: 'pago' }])}
+                        onLogInMonth={(name, value) => {
+                            const expenseId = newId()
+                            addExpense(current.id, keep.id, { id: expenseId, description: `Meta: ${name}`, value, date: todayISO(), status: 'pago' })
+                            return { budgetId: current.id, categoryId: keep.id, expenseId }
+                        }}
+                        onUnlogInMonth={({ budgetId, categoryId, expenseId }) => removeExpense(budgetId, categoryId, expenseId)}
                     />
                 )
             })()}

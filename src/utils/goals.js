@@ -86,7 +86,8 @@ export function useGoals() {
         addGoal: ({ name, target, monthly }) => save((prev) => [...prev, { id: newId(), name, target, monthly: monthly || 0, deposits: [] }]),
         updateGoal: (id, patch) => save((prev) => prev.map((goal) => (goal.id === id ? { ...goal, ...patch } : goal))),
         removeGoal: (id) => save((prev) => prev.filter((goal) => goal.id !== id)),
-        addDeposit: (id, value, date) => save((prev) => prev.map((goal) => (goal.id === id ? { ...goal, deposits: [...(goal.deposits || []), { id: newId(), date, value: round(value) }] } : goal))),
+        // link: { budgetId, categoryId, expenseId } quando o depósito também foi anotado no mês.
+        addDeposit: (id, value, date, link = null) => save((prev) => prev.map((goal) => (goal.id === id ? { ...goal, deposits: [...(goal.deposits || []), { id: newId(), date, value: round(value), ...(link ? { link } : {}) }] } : goal))),
         removeDeposit: (id, depositId) => save((prev) => prev.map((goal) => (goal.id === id ? { ...goal, deposits: (goal.deposits || []).filter((d) => d.id !== depositId) } : goal)))
     }
 }
