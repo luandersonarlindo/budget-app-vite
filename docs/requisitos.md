@@ -280,7 +280,7 @@ A série 2 (10 simulações na versão de produção) substituiu a lista de 2026
 | 6 | ~~**Negócio:** RF-64 (DAS mês a mês), RF-59, RF-61, RF-25, RF-60~~ **feito em 2026-12-05** | Os 16 donos de negócio da S2-6 duvidaram do lucro |
 | 7 | ~~**Metas e dados de fora:** RF-17, RF-21, RF-62~~ **feito em 2026-12-05** | São os itens mais aceitos da S2-10, mas não decidem a adesão |
 | 8 | ~~**Uso compartilhado:** RF-44 a RF-48, com "Só minha" como padrão em casa, depois dos passos 1 e 2~~ **feito em 2026-12-05, revisão de fora depois (D7)** | S2-9 aprovou a proposta por 1 voto; só 5 dividiriam de fato |
-| 9 | **Validação com pessoas reais** (seção abaixo), em paralelo a tudo | Nenhum teste foi feito |
+| 9 | **Validação com pessoas reais** (seção abaixo), em paralelo a tudo; kit pronto em `docs/validacao/roteiro.md` (2026-12-05) | Nenhum teste foi feito |
 
 **Ficam para depois:** RF-08, RF-10, RF-16, RF-18 (reescrito), RF-24, RF-26, RF-27, RF-63 e os adiados que dependem de servidor (RF-31, o link só de leitura do RF-49, RF-50, RF-51).
 
@@ -291,12 +291,14 @@ Limites conhecidos do que foi entregue:
 
 ## O que validar com pessoas reais
 
+**Kit pronto (2026-12-05):** `docs/validacao/roteiro.md` traz, para cada teste, quem chamar, as tarefas uma por vez, o que conta como "conseguiu", o que as simulações previram, o consentimento, a mensagem de convite, a ficha de observação e a tabela de resultados. Antes, decidir qual versão testar: a produção está atrás da `docker-local` (passos 4 a 8).
+
 0. **Nota da série 2 (2026-12-04):** as 20 simulações (320 personas) ainda não foram confirmadas por nenhuma pessoa real. Os testes 1, 2, 4 e 5 continuam os mais importantes, e entram dois novos (10 e 11).
 1. **Primeiro uso:** 5 pessoas acima de 60 anos e 5 que leem pouco tentam lançar um gasto sozinhas, antes e depois da fase A. Na S8, nenhum dos 4 idosos conseguiu.
 2. **Retenção:** quantas pessoas continuam usando depois de 30 dias com o lembrete na agenda (RF-29) e com notificação (RF-30). Na S7, 14 de 16 pararam antes de completar o mês.
-3. **Criação de conta:** colocar o botão "Criar conta (opcional)" e medir quantas pessoas criam em 30 dias. A simulação estima de 62% a 75%, e o número real tende a ser bem menor.
-4. **Recuperação da conta:** comparar a frase de 12 palavras com a pessoa de confiança, testando com pessoas acima de 50 anos.
-5. **Casais e sócios:** entrevistar os dois lados, separadamente. A parte "só minha" gera confiança ou briga?
+3. **Ligar a cópia:** a conta passou a ser exigida (2026-11-28). Agora a medida é quantas pessoas aceitam ligar a cópia quando o app oferece (RF-54) e como guardam o código de recuperação. Na S2-8, só 8 de 16 ligariam.
+4. **Recuperação da conta:** num aparelho novo, trazer os lançamentos de volta com o código de recuperação ou com a pessoa de confiança (RF-43), testando com pessoas acima de 50 anos.
+5. **Casais e sócios:** o dividir já existe (passo 8). Entrevistar os dois lados, separadamente, antes de usar; depois medir quantos lançamentos vão para o lado errado e se continuam dividindo depois de uma semana. Fazer depois da decisão sobre a revisão de fora (D7).
 6. **Violência patrimonial:** conversar com assistentes sociais reais sobre o risco do orçamento compartilhado.
 7. ~~**Maquininhas:**~~ descartado (RF-20 saiu do planejamento em 2026-11-28).
 8. **Leitor de tela e contraste:** TalkBack e VoiceOver testados pelo responsável em 2026-11-28; falta medir o contraste (WCAG) nos dois temas e testar com quem usa leitor de tela no dia a dia.
