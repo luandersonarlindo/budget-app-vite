@@ -1,6 +1,6 @@
 import { installmentLabel, remainingAfter } from '../utils/installments'
 import { Progress } from "@/components/ui/progress"
-import { Ban, Check, FolderInput, Pencil, Trash2, Undo2 } from 'lucide-react'
+import { Ban, Check, ChevronRight, FolderInput, Pencil, Trash2, Undo2 } from 'lucide-react'
 import { Button } from './ui/button'
 import useJustPaid from '../hooks/useJustPaid'
 import { formatCurrency } from '../utils/formatters'
@@ -53,7 +53,13 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                             {category.expenses.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">Nenhum gasto deste tipo ainda.</p>
                             ) : (
-                                <ul className="divide-y" aria-label={`Gastos de ${category.name}`}>
+                                // A lista por tipo fica recolhida: o que falta pagar já aparece no bloco "Falta pagar" acima.
+                                <details className="group">
+                                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-destaque [&::-webkit-details-marker]:hidden">
+                                    <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
+                                    {summaryLabel(category.expenses, today)}
+                                </summary>
+                                <ul className="mt-2 divide-y" aria-label={`Gastos de ${category.name}`}>
                                     {category.expenses.map((expense) => {
                                         const state = expenseState(expense, today)
                                         const unpaid = state === 'falta' || state === 'vencida'
@@ -141,6 +147,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                         )
                                     })}
                                 </ul>
+                                </details>
                             )}
                         </CardContent>
                     </Card>
@@ -154,6 +161,20 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
             )}
         </div>
     )
+}
+
+// "Ver os 3 gastos (2 pagos, 1 falta pagar)"
+function summaryLabel(expenses, today) {
+    const count = { paga: 0, falta: 0, vencida: 0, cancelada: 0 }
+    expenses.forEach((expense) => { count[expenseState(expense, today)] += 1 })
+    const parts = [
+        count.paga && `${count.paga} paga${count.paga !== 1 ? 's' : ''}`,
+        count.falta && `${count.falta} falta${count.falta !== 1 ? 'm' : ''} pagar`,
+        count.vencida && `${count.vencida} vencida${count.vencida !== 1 ? 's' : ''}`,
+        count.cancelada && `${count.cancelada} cancelada${count.cancelada !== 1 ? 's' : ''}`
+    ].filter(Boolean)
+    const total = expenses.length
+    return `Ver ${total === 1 ? 'o gasto' : `os ${total} gastos`}${parts.length ? ` (${parts.join(', ')})` : ''}`
 }
 
 export default ExpenseList

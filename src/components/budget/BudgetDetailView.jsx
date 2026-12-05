@@ -25,6 +25,7 @@ import HomeShared from '../sharing/HomeShared'
 import { IncomeDialog } from './HouseholdDialogs'
 import { dailyAllowance, isCurrentMonth } from '../../utils/household'
 import { homeSpace, useSpaces } from '../../utils/spaces'
+import { installmentLabel } from '../../utils/installments'
 import { dataOwner } from '../../utils/sync'
 
 /**
@@ -85,6 +86,7 @@ function BudgetDetailView({
     budgets = []
 }) {
     const [tab, setTab] = useState('gastos')
+    const hasInstallments = (budget.categories || []).some((category) => (category.expenses || []).some((expense) => installmentLabel(expense)))
     const [, setSkipped] = useState(0)
     const [dialog, setDialog] = useState(null)
     const today = todayISO()
@@ -184,6 +186,9 @@ function BudgetDetailView({
                 )}
             </dl>
 
+            {/* O que falta pagar vem logo abaixo da faixa, antes do anotar, do gráfico e da lista por tipo: é o gesto do dia (crítica de 2026-12-05). */}
+            <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
+
             {gap && (
                 <GapPrompt
                     key={gap.end}
@@ -214,11 +219,7 @@ function BudgetDetailView({
             <Tabs value={tab} onValueChange={setTab} className="mt-6">
                 <TabsList aria-label="Partes do mês" className="flex-wrap">
                     <TabsTrigger value="gastos">Gastos</TabsTrigger>
-                    <TabsTrigger value="contas">
-                        Contas e parcelas
-                        {bills.vencidas.length > 0 ? <span className="text-destructive">({bills.vencidas.length} vencida{bills.vencidas.length !== 1 ? 's' : ''})</span>
-                            : bills.proximas.length > 0 ? <span className="text-warning">({bills.proximas.length})</span> : null}
-                    </TabsTrigger>
+                    {hasInstallments && <TabsTrigger value="contas">Parcelas</TabsTrigger>}
                     {home && <TabsTrigger value="casa">Dividido na casa</TabsTrigger>}
                 </TabsList>
                 <TabsContent value="gastos">
@@ -231,10 +232,11 @@ function BudgetDetailView({
                         onAddNew={onAddExpense}
                     />
                 </TabsContent>
-                <TabsContent value="contas">
-                    <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
-                    <InstallmentsPanel budget={budget} />
-                </TabsContent>
+                {hasInstallments && (
+                    <TabsContent value="contas">
+                        <InstallmentsPanel budget={budget} />
+                    </TabsContent>
+                )}
                 {home && (
                     <TabsContent value="casa">
                         <HomeShared entries={shared.home} month={budgetMonth(budget)} userId={dataOwner()} others={home.others} />

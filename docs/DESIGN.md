@@ -97,7 +97,7 @@ Refeita em 2026-12-05 com a taste-skill, no mesmo mundo do app. Uma seção por 
 3. ✅ **Telas:**
    - Os formulários (gasto, venda, gasto do negócio, mês, período, tipo de gasto e importar extrato) abrem num diálogo (`patterns/ScreenDialog.jsx`) por cima da tela de onde vieram. "Cancelar" fica contornado e à esquerda, "Salvar" à direita, e o Esc cancela.
    - Abas no modelo do Formandos (`ui/tabs.tsx`, pílulas que rolam no celular):
-     - no mês: "Gastos", "Contas e parcelas" (com a contagem de contas vencidas) e "Dividir e lembrar";
+     - no mês: "Gastos" (cada tipo recolhido em "Ver os N gastos") e "Parcelas" (só se houver parcela); as contas que faltam pagar ficam fora das abas, no bloco "Falta pagar" logo abaixo da faixa, com "Paguei" e "Desfazer";
      - na lista do Negócio: "Períodos", "Quem me deve (n)" e "Gráficos";
      - no período: "Vendas e gastos", "Detalhes do lucro" (a nota do lucro fica acima das abas).
    - Os gastos de cada tipo são linhas num bloco só (`divide-y`), com o status visível e o resto em "Opções". As vendas e os gastos do negócio também.

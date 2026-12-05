@@ -42,17 +42,19 @@ function BillGroup({ title, tone, icon: Icon, list, late, onPay }) {
 }
 
 function BillsPanel({ budget, onPay, onUnpay }) {
-    const { vencidas, proximas, depois, aPagar, quantidadeAPagar } = getBillsSummary(budget, todayISO())
+    const { vencidas, proximas, depois, quantidadeAPagar } = getBillsSummary(budget, todayISO())
     // A conta paga sai da lista; a confirmação fica no topo do cartão, com Desfazer.
     const [justPaid, setJustPaid] = useJustPaid()
     const pay = onPay && ((expense) => { onPay(expense); setJustPaid(expense) })
+    // Sem nada a pagar, o bloco some; fica só enquanto mostra a confirmação da última conta paga.
+    if (quantidadeAPagar === 0 && !justPaid) return null
 
     return (
         <Card className="mb-6">
             <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <CalendarClock className="h-4 w-4" />
-                    Contas a pagar
+                    Falta pagar
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -72,19 +74,11 @@ function BillsPanel({ budget, onPay, onUnpay }) {
                         </div>
                     )}
                 </div>
-                {quantidadeAPagar > 0 && (
-                    <p className="text-sm text-muted-foreground tabular-nums">
-                        Falta pagar {formatCurrency(aPagar)} em {quantidadeAPagar} conta{quantidadeAPagar !== 1 ? 's' : ''}.
-                    </p>
-                )}
 
                 <BillGroup title="Vencidas" tone="text-destructive" icon={AlertTriangle} list={vencidas} late onPay={pay} />
                 <BillGroup title="Vencem nos próximos 7 dias" list={proximas} onPay={pay} />
                 <BillGroup title="Mais para frente" list={depois} onPay={pay} />
 
-                {quantidadeAPagar === 0 && (
-                    <p className="text-sm text-muted-foreground">Nenhuma conta falta pagar neste mês.</p>
-                )}
             </CardContent>
         </Card>
     )
