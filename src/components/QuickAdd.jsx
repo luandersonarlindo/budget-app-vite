@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Undo2, Zap } from 'lucide-react'
+import { PenLine, Plus, Undo2 } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent } from './ui/card'
 import { Input } from './ui/input'
@@ -8,14 +8,14 @@ import { formatCurrency } from '../utils/formatters'
 import { parseQuickEntry } from '../utils/quickEntry'
 import MicButton from './MicButton'
 
-// Lançamento rápido numa linha: "mercado 52,30" + Enter, ou falando no microfone.
+// Anotar numa linha (antes "Lançamento rápido"; o verbo do produto é Anotar, crítica de 2026-12-05): "mercado 52,30" + Enter, ou falando no microfone.
 // options: [{ value, label }] para escolher categoria (Orçamentos) ou Venda/Gasto (Negócio).
 // parse: troca o interpretador (o Negócio usa a frase longa, RF-12). Se ele devolver `kind`,
 // esse valor vence a opção escolhida; `describe` monta o texto de confirmação.
 // guess: palpite da opção pela palavra ("pão" → Mercado), usado enquanto a pessoa não escolhe na lista (RF-09).
 //   A lista mostra o palpite enquanto a pessoa digita: o que a tela mostra é onde vai cair (crítica de 2026-12-05).
 // onAdd pode devolver uma função de desfazer; aí a confirmação ganha o botão "Desfazer".
-function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, guess }) {
+function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, guess }) {
     const [text, setText] = useState('')
     const [option, setOption] = useState(defaultOption ?? options?.[0]?.value ?? '')
     const [feedback, setFeedback] = useState(null)
@@ -37,7 +37,7 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
         const chosen = target(entry)
         const undoAdd = onAdd({ ...entry, option: chosen })
         const detail = describe ? describe({ ...entry, option: chosen }) : ''
-        // Diz onde caiu (simulação 3 da série 2); para trocar, é só escolher na lista ao lado e lançar de novo, ou "Mover para".
+        // Diz onde caiu (simulação 3 da série 2); para trocar, é só escolher na lista ao lado e anotar de novo, ou "Mover para".
         const where = guess && options?.length > 1 ? ` · em ${options.find((item) => item.value === chosen)?.label}` : ''
         setFeedback({ ok: true, text: `✓ Anotado: ${entry.description} · ${formatCurrency(entry.value)}${detail ? ` · ${detail}` : ''}${where}` })
         setUndo(typeof undoAdd === 'function' ? () => () => {
@@ -53,8 +53,8 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
         <Card className="mb-6">
             <CardContent className="space-y-2">
                 <p className="flex items-center gap-2 text-sm font-medium">
-                    <Zap className="h-4 w-4" />
-                    Lançamento rápido
+                    <PenLine className="h-4 w-4" aria-hidden />
+                    {title}
                 </p>
                 <form
                     className="flex flex-col gap-2 sm:flex-row"
@@ -66,12 +66,12 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                     <Input
                         value={text}
                         placeholder={placeholder}
-                        aria-label="Lançamento rápido"
+                        aria-label={title}
                         onChange={(event) => setText(event.target.value)}
                     />
                     {options?.length > 1 && (
                         <Select value={shown} onValueChange={(value) => { setOption(value); setChosenByHand(true) }}>
-                            <SelectTrigger className="sm:w-48" aria-label="Onde lançar">
+                            <SelectTrigger className="sm:w-48" aria-label="Onde anotar">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -83,16 +83,16 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                     )}
                     <div className="flex gap-2">
                         <MicButton
-                            label="Falar o lançamento"
+                            label="Falar o que anotar"
                             onText={(spoken) => {
                                 setText(spoken)
-                                setFeedback({ ok: true, text: `Ouvi: "${spoken}". Confira e toque em Lançar.` })
+                                setFeedback({ ok: true, text: `Ouvi: "${spoken}". Confira e toque em Anotar.` })
                             }}
                             onError={(message) => setFeedback({ ok: false, text: message })}
                         />
                         <Button type="submit" className="flex-1 sm:flex-none">
                             <Plus className="h-4 w-4" />
-                            Lançar
+                            Anotar
                         </Button>
                     </div>
                 </form>

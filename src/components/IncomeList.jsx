@@ -13,7 +13,7 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
             <EmptyState
                 icon={TrendingUp}
                 title="Nenhuma venda ainda"
-                description="Anote a primeira venda deste período, ou use o lançamento rápido acima."
+                description="Anote a primeira venda deste período, ou use o “Anotar venda ou gasto” acima."
                 actionLabel="Adicionar venda"
                 onAction={onAddNew}
             />

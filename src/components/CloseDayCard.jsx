@@ -70,7 +70,7 @@ function CloseDayCard({ periods, onSave, cardFee = 0, onChangeFee }) {
                         <div className="flex flex-wrap gap-2">
                             <Button onClick={() => start('dia')}>Fechar o dia de hoje</Button>
                             {offerWeek && (
-                                <Button variant="outline" onClick={() => start('semana')}>Lançar o total da semana</Button>
+                                <Button variant="outline" onClick={() => start('semana')}>Anotar o total da semana</Button>
                             )}
                         </div>
                     </>

@@ -284,6 +284,7 @@ function BusinessModule() {
                         </TabsList>
                         <TabsContent value="lancamentos" className="space-y-6">
                         <QuickAdd
+                            title="Anotar venda ou gasto"
                             placeholder="Ex.: vendi 3 marmitas de 18 pra Joana fiado"
                             options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }, { value: 'retirada', label: 'Retirei para casa' }]}
                             parse={parseBusinessPhrase}

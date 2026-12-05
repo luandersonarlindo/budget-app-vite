@@ -93,7 +93,7 @@ Refeita em 2026-12-05 com a taste-skill, no mesmo mundo do app. Uma seção por 
    - ~~`SummaryCard`~~: saiu em 2026-12-05. O mês mostra um número só ("Sobra depois de pagar tudo"), e cartão dentro de cartão não entra.
    - `RowActions`: o botão "⋯ Opções", com a palavra escrita, porque o ícone sozinho não era reconhecido (RF-05). Editar, Mover e Copiar ficam dentro do menu, e Apagar vai por último. Está nos gastos, nas vendas e nos cartões de mês e de período.
    - `FormDialog`: formulário num diálogo, com "Cancelar" e o envio à direita; o Enter envia. O diálogo de copiar o mês ou o período já usa.
-   - Toast (Sonner, `ui/sonner.jsx`): confirmações curtas (PIN, avisos, fechar o dia, importar, aparelhos, nome). Erros e instruções longas, como a cópia com senha e os e-mails de login, ficam na tela. O "✓ Anotado" do lançamento rápido também fica na tela, ao lado do campo, como pede o RF-02.
+   - Toast (Sonner, `ui/sonner.jsx`): confirmações curtas (PIN, avisos, fechar o dia, importar, aparelhos, nome). Erros e instruções longas, como a cópia com senha e os e-mails de login, ficam na tela. O "✓ Anotado" do "Anotar um gasto" (antes "Lançamento rápido") também fica na tela, ao lado do campo, como pede o RF-02.
 3. ✅ **Telas:**
    - Os formulários (gasto, venda, gasto do negócio, mês, período, tipo de gasto e importar extrato) abrem num diálogo (`patterns/ScreenDialog.jsx`) por cima da tela de onde vieram. "Cancelar" fica contornado e à esquerda, "Salvar" à direita, e o Esc cancela.
    - Abas no modelo do Formandos (`ui/tabs.tsx`, pílulas que rolam no celular):
