@@ -159,3 +159,12 @@ O resto aparece só para quem precisa.
   - a biblioteca de gráficos saiu do app.
 - **Dados num lugar só:** a cópia e as duas planilhas ficam em "Sobre e privacidade". Os menus "Cópia e planilha" dos módulos saíram, e uma cópia antiga de um módulo só ainda pode ser juntada.
 - **O que não mudou:** os dois "dividir" continuam com nomes diferentes. O do mês ("Dividir as contas e lembretes") fica à vista; o por convite fica nos recursos em teste.
+
+## Removido depois, a pedido do responsável (2026-12-05)
+
+- **Metas (RF-17):** a tela saiu, e as metas não vão mais na cópia nem na sincronia.
+- **Dívidas e parcelas (RF-63):** a tela saiu. A compra parcelada ("3 de 12") continua no mês, na aba "Contas e parcelas".
+- **Dividir e lembrar:** saíram o "quem pagou" e o acerto (RF-19) e os lembretes de contas fixas na agenda.
+  - Continuam o lembrete diário de anotar e os avisos do app.
+  - O botão dos avisos foi para "Sobre e privacidade".
+  - Com isso, o "dividir" do mês sumiu, e o único dividir que sobra é o por convite, nos recursos em teste.

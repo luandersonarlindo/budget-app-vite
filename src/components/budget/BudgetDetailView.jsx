@@ -19,8 +19,6 @@ import { budgetMonth } from '../../utils/months'
 import { parseQuickEntry } from '../../utils/quickEntry'
 import { extractInstallment } from '../../utils/installments'
 import InstallmentsPanel from './InstallmentsPanel'
-import SplitPanel from './SplitPanel'
-import ReminderActions from './ReminderActions'
 import HomeShared from '../sharing/HomeShared'
 import { IncomeDialog } from './HouseholdDialogs'
 import { dailyAllowance, isCurrentMonth } from '../../utils/household'
@@ -81,8 +79,6 @@ function BudgetDetailView({
     onClearError,
     onImportStatement,
     onQuickAdd,
-    onChangeSplit,
-    onChangePaidBy,
     onChangeIncome,
     budgets = []
 }) {
@@ -113,7 +109,6 @@ function BudgetDetailView({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato ou uma planilha</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTab('dividir')}>Dividir as contas e lembretes</DropdownMenuItem>
                 {portrait && portrait.spent > 0 && (
                     <DropdownMenuItem onClick={() => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')}>
                         Mandar o retrato do mês no WhatsApp
@@ -200,7 +195,6 @@ function BudgetDetailView({
                             : bills.proximas.length > 0 ? <span className="text-warning">({bills.proximas.length})</span> : null}
                     </TabsTrigger>
                     {home && <TabsTrigger value="casa">Dividido na casa</TabsTrigger>}
-                    {tab === 'dividir' && <TabsTrigger value="dividir">Dividir e lembrar</TabsTrigger>}
                 </TabsList>
                 <TabsContent value="gastos">
                     <ExpenseList
@@ -210,7 +204,6 @@ function BudgetDetailView({
                         onMoveExpense={onMoveExpense}
                         onUpdateStatus={onUpdateStatus}
                         onAddNew={onAddExpense}
-                        onChangePaidBy={onChangePaidBy}
                     />
                 </TabsContent>
                 <TabsContent value="contas">
@@ -222,10 +215,6 @@ function BudgetDetailView({
                         <HomeShared entries={shared.home} month={budgetMonth(budget)} userId={dataOwner()} others={home.others} />
                     </TabsContent>
                 )}
-                <TabsContent value="dividir">
-                    <SplitPanel budget={budget} onChange={onChangeSplit} />
-                    <ReminderActions budget={budget} />
-                </TabsContent>
             </Tabs>
             <IncomeDialog
                 open={dialog === 'entrou'}

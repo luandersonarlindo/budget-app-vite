@@ -3,7 +3,6 @@ import { formatCurrency } from './formatters'
 import { formatDate } from './dates'
 import { listReceivables, sumRemaining } from './receivables'
 import { businessExpenses } from './businessMath'
-import { calculateTotalSpent, isExpenseCounted } from './expenseCalculations'
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 
@@ -26,29 +25,6 @@ function inWeek(item, range) {
 }
 
 const sum = (items) => items.reduce((acc, item) => acc + (Number(item.value) || 0), 0)
-
-export function budgetWeekSummary(budget, today) {
-    const range = weekRange(today)
-    const expenses = (budget?.categories || []).flatMap((category) => (category.expenses || [])
-        .filter((expense) => inWeek(expense, range) && isExpenseCounted(expense))
-        .map((expense) => ({ ...expense, category: category.name })))
-    const byCategory = {}
-    expenses.forEach((expense) => { byCategory[expense.category] = (byCategory[expense.category] || 0) + (Number(expense.value) || 0) })
-    const top = Object.entries(byCategory).sort((a, b) => b[1] - a[1]).slice(0, 3)
-    const spentMonth = calculateTotalSpent((budget?.categories || []).flatMap((category) => category.expenses || []))
-    const left = (Number(budget?.value) || 0) - spentMonth
-
-    return [
-        `📒 Minha semana (${formatDate(range.start).slice(0, 5)} a ${formatDate(range.end).slice(0, 5)})`,
-        expenses.length > 0
-            ? `Gastei ${formatCurrency(sum(expenses))} em ${expenses.length} anotaç${expenses.length !== 1 ? 'ões' : 'ão'}.`
-            : 'Não anotei gastos nesta semana.',
-        ...top.map(([name, value]) => `• ${name}: ${formatCurrency(value)}`),
-        left >= 0 ? `Ainda sobram ${formatCurrency(left)} no mês.` : `Passei ${formatCurrency(-left)} do que entra no mês.`,
-        '',
-        'Anotado no Budget App'
-    ].join('\n')
-}
 
 export function businessWeekSummary(periods, today) {
     const range = weekRange(today)

@@ -1,8 +1,5 @@
 import { useRef } from 'react'
-import {
-    ArrowRight, BellRing, CalendarCheck, Check, CreditCard, Eye, HandCoins, House, Landmark, Lock, Mic, PiggyBank,
-    ShieldCheck, Sparkles, Store, Type, Users, Wallet, WifiOff
-} from 'lucide-react'
+import { ArrowRight, BellRing, CalendarCheck, Check, CreditCard, Eye, HandCoins, House, Landmark, Lock, Mic, PiggyBank, ShieldCheck, Sparkles, Store, Type, Wallet, WifiOff, TrendingUp } from 'lucide-react'
 import ChecklistAmico from './ChecklistAmico'
 import { Button } from '../ui/button'
 import ThemeToggle from '../ThemeToggle'
@@ -170,9 +167,9 @@ function Hero({ signedIn }) {
 
 const FEATURES = [
     { icon: Mic, title: 'Fale ou digite numa linha', text: '“mercado 52,30” ou “vendi 3 marmitas de 18 pra Joana fiado”: o app entende e anota.' },
-    { icon: BellRing, title: 'Avisa das contas', text: 'Aviso no celular um dia antes de vencer e lembrete na agenda, também com o site fechado.' },
+    { icon: BellRing, title: 'Avisa das contas', text: 'Aviso no celular um dia antes de vencer e um lembrete diário na agenda para anotar.' },
     { icon: CreditCard, title: 'Parcelas sozinhas', text: '“geladeira 3 de 12”: a próxima parcela já aparece no mês seguinte, com o quanto ainda falta.' },
-    { icon: Users, title: 'Dividir as contas', text: 'Anote quem pagou cada gasto e veja o acerto do mês: “Thaís deve R$ 80,00 a Rafael”.' },
+    { icon: TrendingUp, title: 'Lucro de verdade', text: '“Retirei para casa” não conta como gasto: o lucro do negócio fica certo.' },
     { icon: HandCoins, title: 'Fiado e cobrança', text: 'Quem me deve, com cobrança pronta pelo WhatsApp em um toque.' },
     { icon: Landmark, title: 'Relatório do ano', text: 'O faturamento de cada mês, pronto para a declaração anual do MEI.' },
     { icon: CalendarCheck, title: 'Fechar o dia', text: 'Dinheiro, Pix e cartão em dois toques. Ficou dias sem anotar? Lance só o total da semana.' },
@@ -259,7 +256,7 @@ function Numbers() {
 
 function ForWhom() {
     const cards = [
-        { icon: House, title: 'Meu dinheiro de casa', items: ['Quanto entra e quanto sobra', 'Contas fixas e parcelas', 'Dividir as contas com quem mora junto'] },
+        { icon: House, title: 'Meu dinheiro de casa', items: ['Quanto entra e quanto sobra', 'Contas fixas e parcelas', 'Quanto dá para gastar por dia'] },
         { icon: Store, title: 'Meu negócio / vendas', items: ['O que vendi e o que gastei', 'Fiado e cobrança pelo WhatsApp', 'Lucro por produto e relatório do ano'] }
     ]
     return (

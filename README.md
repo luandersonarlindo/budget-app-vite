@@ -21,16 +21,13 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
   - **Fechar o dia** com o gasto do dia e a taxa da maquininha (guardada uma vez).
   - **Teto do MEI** no relatório do ano (aviso a partir de 80%, proporcional no ano em que abriu) e faturamento separado em comércio e serviço para a declaração anual.
 - **Recursos em teste** (interruptor em "Sobre e privacidade", desligado): comissão e gorjeta, venda parcelada no cartão, semana a semana e **dividir por convite** (em "Minha conta"): a casa com quem mora junto ou o negócio com sócio e caixa, cada um no próprio celular, por convite no WhatsApp. Em casa, todo gasto é "Só meu" até a pessoa escolher "Dividido"; no negócio, um histórico que ninguém apaga mostra quem lançou, mudou e apagou; o caixa só lança vendas; o contador só lê e baixa a planilha. O histórico e os gastos divididos da casa saem em planilha e em PDF, com quem lançou e quando. A parte dividida sobe trancada (o servidor não lê). Ainda sem revisão de segurança de fora.
-- **Metas** (em "Dinheiro de casa", "Mais" > "Metas"): quanto falta e em que mês chega, pelo valor que a pessoa pretende guardar por mês ou pelo ritmo de verdade; "Guardei" pode entrar também no mês, em "Guardar".
-- **Dívidas e parcelas** ("Mais" > "Dívidas e parcelas"): as compras parceladas do mês e as dívidas com juros; com duas ou mais, qual pagar primeiro (juros mais alto), em que mês cada uma acaba e aviso quando os juros passam do que se paga; "Paguei" pode entrar também no mês.
 - **O que entrou no mês** (tocando em "Entrou R$ …") com várias fontes e o dia do pagamento; mostra quanto dá para gastar por dia até lá.
 - **Cópia e planilha num lugar só**, em "Sobre e privacidade".
 - **Trazer o extrato ou uma planilha:** CSV do Nubank, Inter, BB e Itaú, OFX de qualquer banco e planilha com data, descrição e valor, com o passo a passo de cada banco.
-- Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".
+- Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato e retrato do mês) no botão "Mais". As compras parceladas ficam na aba "Contas e parcelas".
 - Contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.
 - Mês novo automático no primeiro acesso do mês, já com as contas fixas e as parcelas.
-- "Dividir as contas": quem pagou o quê e o acerto do mês entre duas pessoas ("Thaís deve R$ 80,00 a Rafael").
 
 **Meu negócio**
 - Vendas e gastos por período, frase longa no lançamento rápido ("vendi 3 marmitas de 18 pra Joana fiado").
@@ -42,7 +39,7 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 
 **Nos dois**
 - Funciona sem internet depois do primeiro acesso e pode ser instalado na tela inicial (PWA).
-- Avisos no celular (conta vencendo, fiado) e lembretes na agenda (.ics), com texto neutro por padrão: sem nome nem valor na tela bloqueada.
+- Avisos no celular (conta vencendo, fiado) e lembrete diário na agenda (.ics), com texto neutro por padrão: sem nome nem valor na tela bloqueada.
 - Resumo da semana para mandar no WhatsApp.
 - Cópia de tudo num arquivo, com senha opcional (AES-GCM), e "Restaurar cópia" que junta lançamento por lançamento.
 - PIN opcional para abrir o site, pedido de novo ao voltar de outro app, e botão "Sair rápido", para celular dividido.
@@ -301,7 +298,7 @@ src/
   components/
     BudgetModule.jsx     telas do dinheiro de casa
     BusinessModule.jsx   telas do negócio
-    budget/              mês: primeira tela, contas a pagar, parcelas, divisão, lembretes, extrato
+    budget/              mês: primeira tela, contas a pagar, parcelas, extrato
     forms/               formulários do negócio
     ui/                  componentes shadcn
     ...                  lançamento rápido, microfone, fiado, fechar o dia, lucro por produto,

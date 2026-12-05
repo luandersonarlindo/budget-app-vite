@@ -12,11 +12,9 @@ import { todayISO } from '../utils/dates'
 import CategoryManagerView from './budget/CategoryManagerView'
 import FirstMonth from './budget/FirstMonth'
 import MonthPortrait from './budget/MonthPortrait'
-import GoalsView from './budget/GoalsView'
-import DebtsView from './budget/DebtsView'
 import { markPortraitSeen, portraitToShow } from '../utils/habit'
 import { DEFAULT_CATEGORIES } from '../utils/defaultCategories'
-import { addMonthsKey, budgetMonth, monthKey, monthLabel, monthName } from '../utils/months'
+import { addMonthsKey, budgetMonth, monthLabel, monthName } from '../utils/months'
 import { Button } from './ui/button'
 import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
@@ -125,42 +123,6 @@ function BudgetModule() {
                 <MonthPortrait portrait={portrait} onClose={() => { markPortraitSeen(portrait.month); setPortraitClosed((n) => n + 1) }} />
             )}
 
-            {tela === 'metas' && (() => {
-                // "Guardei" pode entrar também no mês de hoje, no tipo "Guardar" (ou no primeiro tipo que tiver esse nome).
-                const current = budgets.find((budget) => budgetMonth(budget) === monthKey())
-                const keep = current?.categories?.find((category) => category.id === 'guardar' || /guardar|reserva/i.test(category.name))
-                return (
-                    <GoalsView
-                        onBack={() => setTela('lista')}
-                        canLogInMonth={Boolean(current && keep)}
-                        onLogInMonth={(name, value) => {
-                            const expenseId = newId()
-                            addExpense(current.id, keep.id, { id: expenseId, description: `Meta: ${name}`, value, date: todayISO(), status: 'pago' })
-                            return { budgetId: current.id, categoryId: keep.id, expenseId }
-                        }}
-                        onUnlogInMonth={({ budgetId, categoryId, expenseId }) => removeExpense(budgetId, categoryId, expenseId)}
-                    />
-                )
-            })()}
-
-            {tela === 'dividas' && (() => {
-                // "Paguei" pode entrar também no mês de hoje, no tipo "Dívidas e parcelas".
-                const current = budgets.find((budget) => budgetMonth(budget) === monthKey())
-                const debtType = current?.categories?.find((category) => category.id === 'dividas' || /d[ií]vida|parcela/i.test(category.name))
-                return (
-                    <DebtsView
-                        budget={current || [...budgets].sort((a, b) => String(budgetMonth(b)).localeCompare(String(budgetMonth(a))))[0]}
-                        onBack={() => setTela('lista')}
-                        canLogInMonth={Boolean(current && debtType)}
-                        onLogInMonth={(name, value) => {
-                            const expenseId = newId()
-                            addExpense(current.id, debtType.id, { id: expenseId, description: `Dívida: ${name}`, value, date: todayISO(), status: 'pago' })
-                            return { budgetId: current.id, categoryId: debtType.id, expenseId }
-                        }}
-                    />
-                )
-            })()}
-
             {base === 'lista' && budgets.length === 0 && (
                 <FirstMonth
                     onDetailed={() => setTela('formulario')}
@@ -187,8 +149,6 @@ function BudgetModule() {
                     budgets={budgets}
                     onNewBudget={() => setTela('formulario')}
                     onManageCategories={() => setTela('categorias')}
-                    onGoals={() => setTela('metas')}
-                    onDebts={() => setTela('dividas')}
                     onSelectBudget={openBudget}
                     onDeleteBudget={(budgetId) => setBudgetToRemove(budgets.find((budget) => budget.id === budgetId) || null)}
                     onEditBudget={(budgetId) => {
@@ -245,9 +205,7 @@ function BudgetModule() {
                 <BudgetDetailView
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onImportStatement={() => setTela('importarExtrato')}
-                    onChangeSplit={(split) => patchBudget(selectedBudgetId, { split })}
                     onChangeIncome={(patch) => patchBudget(selectedBudgetId, patch)}
-                    onChangePaidBy={(categoryId, expenseId, paidBy) => updateExpense(selectedBudgetId, categoryId, expenseId, { paidBy })}
                     budgets={budgets}
                     onQuickAdd={(categoryId, { description, value, installment, date }) => {
                         addExpenses(selectedBudgetId, categoryId, [{ description, value, installment, date: date || todayISO(), status: 'pago' }])

@@ -62,9 +62,10 @@ A análise em `docs/analise-essencia.md` mostrou que o app cresceu 4,6 vezes em 
   - RF-24, RF-26 e RF-27;
   - todo o dividir por convite: RF-44 a RF-48, RF-50 e RF-51.
 - **Juntados:**
-  - RF-63 com o RF-15, numa tela "Dívidas e parcelas";
   - cópia e planilhas num lugar só, em "Sobre e privacidade".
-- **Removido:** RF-18 ("Ajudei ou emprestei").
+- **Removidos:**
+  - RF-18 ("Ajudei ou emprestei");
+  - depois, a pedido do responsável: RF-17 (Metas), RF-63 (a tela "Dívidas e parcelas"; a compra parcelada do RF-15 continua no mês) e a aba "Dividir e lembrar". Essa aba tinha o RF-19 (quem pagou e o acerto) e os lembretes de cada conta fixa na agenda. O lembrete diário de anotar (RF-54) e os avisos do app (RF-30) continuam; o botão dos avisos foi para "Sobre e privacidade".
 - **Só para MEI:** RF-25, RF-64 e o relatório do ano. O app pergunta uma vez "Você é MEI?".
 - **Simplificado:** os gráficos de Pareto e de evolução viraram duas listas.
 - **Regra para o que entra:** uma função nova só entra se o responsável decidir, pelo próprio uso, ou se for um risco de segurança, e vai para o "Mais" ou tira outra da tela. Os testes com pessoas reais (passo 9) ficam para depois do lançamento: hoje só o responsável tem acesso.
@@ -96,9 +97,9 @@ A análise em `docs/analise-essencia.md` mostrou que o app cresceu 4,6 vezes em 
 | RF-14 | "Fechar o dia" no Negócio: lançar o total do dia (dinheiro, Pix, cartão) em dois toques. Ao voltar depois de dias sem usar, oferecer "lançar só o total da semana", sem mostrar uma lista de atrasos. | S4 (5), S7 (4) | P1 | não |
 | RF-15 | Compra parcelada ("3 de 12") que se lança sozinha nos meses seguintes. Dívida com saldo devedor. | S3 (6 a 13) | P1 | não |
 | RF-16 | "Quanto posso gastar por dia" até o próximo pagamento. | S3 (3) | P2 | feito (2026-12-05) |
-| RF-17 | Metas de economia ("quanto falta e em que mês chego") e comparação entre meses. | S2 (4), S3 (2 a 7), S2-1 (2), S2-10 (4 "muito"; 12 aceitam) | **P1** (era P2) | não |
+| RF-17 | Metas de economia ("quanto falta e em que mês chego") e comparação entre meses. | S2 (4), S3 (2 a 7), S2-1 (2), S2-10 (4 "muito"; 12 aceitam) | **P1** (era P2) | removido (2026-12-05) |
 | RF-18 | **Reescrito em 2026-12-04:** "Ajudei / emprestei" no Dinheiro de casa, **sem o botão "Cobrar"**: só para a pessoa ver quanto deu no mês e quanto voltou. | S3 (1 a 3), S2-10 (1 "muito"; P07 e P16 querem sem mensagem ao parente) | P2 | removido (2026-12-05) |
-| RF-19 | "Quem pagou o quê" no mês e acerto ("Rafael deve R$ 80 a Thaís"), com divisão ajustável (50/50, 60/40). Funciona num celular só. | S9 (5) | P2 | não (melhor com servidor) |
+| RF-19 | "Quem pagou o quê" no mês e acerto ("Rafael deve R$ 80 a Thaís"), com divisão ajustável (50/50, 60/40). Funciona num celular só. | S9 (5) | P2 | removido (2026-12-05) |
 
 ### Importar
 
@@ -177,7 +178,7 @@ A análise em `docs/analise-essencia.md` mostrou que o app cresceu 4,6 vezes em 
 | RF-60 | Taxa da maquininha (%) no "Fechar o dia", guardada uma vez e lançada como gasto. | S2-6 (3), S2-10 (2) | P2 | não |
 | RF-61 | **Fiado com pagamento parcial** (abate do saldo), que serve também para encomenda com sinal. | S2-6 (2), S2-9 (3), S2-10 (3) | P1 | não |
 | RF-62 | Importar de uma planilha com colunas simples (data, descrição, valor). | S2-10 (3) | P2 | não |
-| RF-63 | Dívidas com juros e plano de quitação ("qual pagar primeiro e em que mês acaba"). | S2-1 (3), S2-10 (1) | P2 | feito, junto com o RF-15 (2026-12-05) |
+| RF-63 | Dívidas com juros e plano de quitação ("qual pagar primeiro e em que mês acaba"). | S2-1 (3), S2-10 (1) | P2 | removido (2026-12-05) |
 | RF-64 | **DAS do MEI, mês a mês** (refaz o RF-22, decisão D8): no Negócio, uma área "DAS do MEI" com uma linha por mês (competência e vencimento no dia 20 do mês seguinte) e a situação "Pago em 15/12", "Vence em 20/01" ou "Atrasado desde 20/11"; filtro Todos / Pagos / A vencer / Atrasados; no topo, "2 meses atrasados" ou "Tudo em dia"; botões "Já paguei" (com a data) e "Desfazer"; o mês de início é escolhido pela pessoa. Lembrete opcional na agenda e aviso neutro (RF-53). Sem cálculo de valor ou multa, com link para o Portal do Empreendedor. | S2 (3), S4 (4), S2-6 (3), S2-10 (5) | P1 | não |
 
 ## Requisitos não funcionais

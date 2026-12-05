@@ -64,7 +64,7 @@ function AlertsSwitch() {
     if (typeof window !== 'undefined' && !window.isSecureContext) {
         return (
             <p className="text-sm text-muted-foreground">
-                Os avisos no celular só funcionam no endereço seguro do site (que começa com https). Por enquanto, use os lembretes na agenda do celular (em Dinheiro de casa, aba "Dividir e lembrar").
+                Os avisos no celular só funcionam no endereço seguro do site (que começa com https). Por enquanto, use o lembrete diário na agenda do celular, que o app oferece no topo da tela.
             </p>
         )
     }
@@ -72,7 +72,7 @@ function AlertsSwitch() {
     if (!alertsSupported()) {
         return (
             <p className="text-sm text-muted-foreground">
-                Este navegador não mostra avisos do site. Use os lembretes na agenda do celular (em Dinheiro de casa, aba "Dividir e lembrar").
+                Este navegador não mostra avisos do site. Use o lembrete diário na agenda do celular, que o app oferece no topo da tela.
             </p>
         )
     }
@@ -110,7 +110,7 @@ function AlertsSwitch() {
             <p className="text-sm text-muted-foreground">
                 {enabled && background
                     ? 'Avisa um dia antes de cada conta vencer e do fiado, mesmo com o site fechado.'
-                    : 'Avisa um dia antes de cada conta vencer e do fiado. Neste aparelho, o aviso aparece quando você abre o site; para receber com o site fechado, use os lembretes na agenda.'}
+                    : 'Avisa um dia antes de cada conta vencer e do fiado. Neste aparelho, o aviso aparece quando você abre o site; para lembrar com o site fechado, use o lembrete diário na agenda.'}
             </p>
             <p role="status" aria-live="polite" className="text-sm font-medium">
                 {message}

@@ -1,6 +1,5 @@
 import { newId } from './id'
 import { SETTINGS_KEY, mergeSettings } from './businessSettings'
-import { GOALS_KEY, mergeGoals } from './goals'
 
 // Importar sem duplicar (simulação 2026-11-17, recomendação #12) e juntando lançamento por lançamento
 // (fase A, RF-34). Antes, um mês com o mesmo nome e algum gasto diferente entrava ao lado, como
@@ -160,8 +159,7 @@ export function mergeBackupData(current, incoming) {
             budgets: apply(current.budgets || [], budgets),
             businessPeriods: apply(current.businessPeriods || [], periods),
             categories: [...(current.categories || []), ...(incoming.categories || []).filter((category) => !categoryIds.has(category.id))],
-            [SETTINGS_KEY]: settings,
-            [GOALS_KEY]: mergeGoals(current[GOALS_KEY], incoming[GOALS_KEY])
+            [SETTINGS_KEY]: settings
         },
         summary: [
             (incoming.budgets || []).length > 0 && `Casa: ${importSummary(budgets, 'mês', 'meses')}`,

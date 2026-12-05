@@ -10,6 +10,7 @@ import { Label } from './ui/label'
 import { Switch } from './ui/switch'
 import { exportCSVBudgets, exportCSVBusiness } from '../utils/exportImport'
 import { setLabs, useLabs } from '../utils/features'
+import AlertsToggle from './AlertsToggle'
 
 const readList = (key) => {
     try {
@@ -91,6 +92,15 @@ function AboutPage() {
                     <div className="border-t pt-4">
                         <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
                     </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Avisos deste aparelho</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm">
+                    <AlertsToggle />
                 </CardContent>
             </Card>
 

@@ -1,5 +1,4 @@
 import { installmentLabel, remainingAfter } from '../utils/installments'
-import { normalizeSplit } from '../utils/split'
 import { Progress } from "@/components/ui/progress"
 import { FolderInput, Pencil, Trash2 } from 'lucide-react'
 import {
@@ -14,8 +13,7 @@ import { calculateTotalSpent } from '../utils/expenseCalculations'
 import RowActions from './patterns/RowActions'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 
-function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onChangePaidBy }) {
-    const split = normalizeSplit(budget?.split)
+function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus }) {
     const empty = budget.categories.filter((category) => category.expenses.length === 0 && !(Number(category.percent) > 0))
     return (
         <div>
@@ -83,20 +81,6 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                         <SelectItem value="nao_pago">Cancelado</SelectItem>
                                                     </SelectContent>
                                                 </Select>
-                                                {split && (
-                                                    <Select
-                                                        value={String(expense.paidBy === 1 ? 1 : 0)}
-                                                        onValueChange={(value) => onChangePaidBy?.(category.id, expense.id, Number(value))}
-                                                    >
-                                                        <SelectTrigger className="w-40" aria-label="Quem pagou">
-                                                            <SelectValue />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            <SelectItem value="0">Pagou: {split.people[0]}</SelectItem>
-                                                            <SelectItem value="1">Pagou: {split.people[1]}</SelectItem>
-                                                        </SelectContent>
-                                                    </Select>
-                                                )}
                                                 <RowActions
                                                     name={expense.description}
                                                     items={[
