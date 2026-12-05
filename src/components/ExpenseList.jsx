@@ -1,12 +1,11 @@
 import { installmentLabel, remainingAfter } from '../utils/installments'
 import { Progress } from "@/components/ui/progress"
-import { FolderInput, Pencil, Trash2 } from 'lucide-react'
-import {
-    Select, SelectContent,
-    SelectItem, SelectTrigger, SelectValue
-} from '../components/ui/select'
+import { Ban, Check, FolderInput, Pencil, Trash2, Undo2 } from 'lucide-react'
+import { Button } from './ui/button'
 import { formatCurrency } from '../utils/formatters'
-import { formatDate } from '../utils/dates'
+import { formatDate, todayISO } from '../utils/dates'
+import { expenseState } from '../utils/expenseState'
+import StateWord from './patterns/StateWord'
 import { Badge } from './ui/badge'
 import { getProgressColor } from '../utils/progressColor'
 import { calculateTotalSpent } from '../utils/expenseCalculations'
@@ -14,6 +13,7 @@ import RowActions from './patterns/RowActions'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 
 function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus }) {
+    const today = todayISO()
     const empty = budget.categories.filter((category) => category.expenses.length === 0 && !(Number(category.percent) > 0))
     return (
         <div>
@@ -52,52 +52,63 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                 <p className="text-sm text-muted-foreground">Nenhum gasto deste tipo ainda.</p>
                             ) : (
                                 <ul className="divide-y" aria-label={`Gastos de ${category.name}`}>
-                                    {category.expenses.map((expense) => (
-                                        <li key={expense.id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                                            <div className="min-w-0">
-                                                <p className="flex flex-wrap items-center gap-2 font-medium">
-                                                    {expense.description}
-                                                    {expense.recurring && <Badge variant="secondary">Fixa</Badge>}
-                                                    {expense.shared && <Badge variant="outline">Dividido</Badge>}
-                                                    {installmentLabel(expense) && <Badge variant="secondary">Parcela {installmentLabel(expense)}</Badge>}
-                                                </p>
-                                                <p className="text-sm text-muted-foreground tabular-nums">
-                                                    {formatCurrency(expense.value)}
-                                                    {expense.date && ` · ${formatDate(expense.date)}`}
-                                                    {remainingAfter(expense) > 0 && ` · faltam ${formatCurrency(remainingAfter(expense))}`}
-                                                </p>
-                                            </div>
-                                            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                                                <Select
-                                                    value={expense.status || 'pendente'}
-                                                    onValueChange={(value) => onUpdateStatus(category.id, expense.id, value)}
-                                                >
-                                                    <SelectTrigger className={`w-36 ${getStatusColor(expense.status || 'pendente')}`}>
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="pendente">Pendente</SelectItem>
-                                                        <SelectItem value="pago">Pago</SelectItem>
-                                                        <SelectItem value="nao_pago">Cancelado</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                                <RowActions
-                                                    name={expense.description}
-                                                    items={[
-                                                        { label: 'Editar', icon: Pencil, onSelect: () => onEditExpense(category.id, expense.id, expense) },
-                                                        {
-                                                            label: 'Mover para',
-                                                            icon: FolderInput,
-                                                            options: budget.categories
-                                                                .filter((cat) => cat.id !== category.id)
-                                                                .map((cat) => ({ label: cat.name, onSelect: () => onMoveExpense(category.id, expense.id, cat.id) }))
-                                                        }
-                                                    ]}
-                                                    destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onDeleteExpense(category.id, expense.id, expense.description) }}
-                                                />
-                                            </div>
-                                        </li>
-                                    ))}
+                                    {category.expenses.map((expense) => {
+                                        const state = expenseState(expense, today)
+                                        const unpaid = state === 'falta' || state === 'vencida'
+                                        const statusItem = unpaid
+                                            ? { label: 'Não vou pagar (cancelar)', icon: Ban, onSelect: () => onUpdateStatus(category.id, expense.id, 'nao_pago') }
+                                            : { label: 'Marcar como falta pagar', icon: Undo2, onSelect: () => onUpdateStatus(category.id, expense.id, 'pendente') }
+                                        const actions = (
+                                            <RowActions
+                                                name={expense.description}
+                                                items={[
+                                                    { label: 'Editar', icon: Pencil, onSelect: () => onEditExpense(category.id, expense.id, expense) },
+                                                    {
+                                                        label: 'Mover para',
+                                                        icon: FolderInput,
+                                                        options: budget.categories
+                                                            .filter((cat) => cat.id !== category.id)
+                                                            .map((cat) => ({ label: cat.name, onSelect: () => onMoveExpense(category.id, expense.id, cat.id) }))
+                                                    },
+                                                    statusItem
+                                                ]}
+                                                destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onDeleteExpense(category.id, expense.id, expense.description) }}
+                                            />
+                                        )
+                                        return (
+                                            <li key={expense.id} className="py-3 first:pt-0 last:pb-0">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="min-w-0">
+                                                        <p className="flex flex-wrap items-center gap-2 font-medium">
+                                                            {expense.description}
+                                                            {expense.recurring && <Badge variant="secondary">Fixa</Badge>}
+                                                            {expense.shared && <Badge variant="outline">Dividido</Badge>}
+                                                            {installmentLabel(expense) && <Badge variant="secondary">Parcela {installmentLabel(expense)}</Badge>}
+                                                        </p>
+                                                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
+                                                            {expense.date && <span>{formatDate(expense.date)}</span>}
+                                                            {remainingAfter(expense) > 0 && <span>faltam {formatCurrency(remainingAfter(expense))}</span>}
+                                                            <StateWord state={state} />
+                                                        </p>
+                                                    </div>
+                                                    <div className="flex shrink-0 flex-col items-end gap-1">
+                                                        <p className={`font-semibold tabular-nums ${state === 'cancelada' ? 'text-muted-foreground line-through' : ''}`}>{formatCurrency(expense.value)}</p>
+                                                        {!unpaid && actions}
+                                                    </div>
+                                                </div>
+                                                {/* Uma conta só tem um gesto útil: "Paguei". O resto fica em Opções (crítica de 2026-12-05). */}
+                                                {unpaid && (
+                                                    <div className="mt-2 flex items-center gap-2">
+                                                        <Button className="min-h-11 flex-1 sm:flex-none" onClick={() => onUpdateStatus(category.id, expense.id, 'pago')} aria-label={`Paguei: ${expense.description}`}>
+                                                            <Check className="size-4" aria-hidden />
+                                                            Paguei
+                                                        </Button>
+                                                        {actions}
+                                                    </div>
+                                                )}
+                                            </li>
+                                        )
+                                    })}
                                 </ul>
                             )}
                         </CardContent>
@@ -107,17 +118,11 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
             {/* Tipos sem gasto e sem limite: uma linha só, para a tela não ficar comprida (RF-58). */}
             {empty.length > 0 && (
                 <p className="mb-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                    Sem gastos ainda: {empty.map((category) => category.name).join(', ')}.
+                    Nenhum gasto ainda em: {empty.map((category) => category.name).join(', ')}.
                 </p>
             )}
         </div>
     )
-}
-
-function getStatusColor(status) {
-    if (status === 'pago') return 'border-success/40 text-success bg-success/10'
-    if (status === 'nao_pago') return 'text-muted-foreground bg-muted'
-    return 'border-warning/40 text-warning bg-warning/10'
 }
 
 export default ExpenseList

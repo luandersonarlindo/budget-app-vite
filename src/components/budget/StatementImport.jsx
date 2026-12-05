@@ -54,7 +54,7 @@ function StatementImport({ budget, onImport, onCancel }) {
                 <CardTitle>Trazer o extrato ou uma planilha</CardTitle>
                 <CardDescription>
                     Escolha o arquivo do extrato (CSV ou OFX) ou a sua planilha. Nada sai do seu aparelho.
-                    Os gastos entram como "Pago", com a data do arquivo, e você confere antes.
+                    Os gastos entram como "Paga", com a data do arquivo, e você confere antes.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

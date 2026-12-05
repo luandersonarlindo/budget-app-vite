@@ -377,7 +377,7 @@ function BudgetModule() {
                     open={true}
                     title={hasRecurringExpenses(copyTarget) ? 'Criar o mês seguinte' : 'Copiar mês'}
                     description={hasRecurringExpenses(copyTarget)
-                        ? 'As contas fixas vêm junto, como Pendente e com a data no mês seguinte. Gastos avulsos ficam de fora.'
+                        ? 'As contas fixas vêm junto, como "Falta pagar" e com a data no mês seguinte. Gastos avulsos ficam de fora.'
                         : 'Escreva o nome da cópia. Dica: marque os gastos como "Conta fixa" para que só eles sejam levados ao mês seguinte.'}
                     initialName={budgetMonth(copyTarget) ? monthLabel(addMonthsKey(budgetMonth(copyTarget), 1)) : `${copyTarget.name} (cópia)`}
                     initialValue={copyTarget.value ?? ''}
