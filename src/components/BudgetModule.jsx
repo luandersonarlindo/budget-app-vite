@@ -248,6 +248,9 @@ function BudgetModule() {
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onImportStatement={() => setTela('importarExtrato')}
                     onChangeSplit={(split) => patchBudget(selectedBudgetId, { split })}
+                    onChangeIncome={(patch) => patchBudget(selectedBudgetId, patch)}
+                    onAddLent={(categoryId, expense) => addExpense(selectedBudgetId, categoryId, expense)}
+                    onUpdateAnyExpense={(budgetId, categoryId, expenseId, patch) => updateExpense(budgetId, categoryId, expenseId, patch)}
                     onChangePaidBy={(categoryId, expenseId, paidBy) => updateExpense(selectedBudgetId, categoryId, expenseId, { paidBy })}
                     budgets={budgets}
                     onQuickAdd={(categoryId, { description, value, installment, date }) => {

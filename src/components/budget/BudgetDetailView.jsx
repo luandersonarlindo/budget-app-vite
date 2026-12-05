@@ -22,6 +22,8 @@ import InstallmentsPanel from './InstallmentsPanel'
 import SplitPanel from './SplitPanel'
 import ReminderActions from './ReminderActions'
 import HomeShared from '../sharing/HomeShared'
+import { IncomeDialog, LentDialog } from './HouseholdDialogs'
+import { dailyAllowance, isCurrentMonth } from '../../utils/household'
 import { homeSpace, useSpaces } from '../../utils/spaces'
 import { dataOwner } from '../../utils/sync'
 
@@ -81,10 +83,14 @@ function BudgetDetailView({
     onQuickAdd,
     onChangeSplit,
     onChangePaidBy,
+    onChangeIncome,
+    onAddLent,
+    onUpdateAnyExpense,
     budgets = []
 }) {
     const [tab, setTab] = useState('gastos')
     const [, setSkipped] = useState(0)
+    const [dialog, setDialog] = useState(null)
     const today = todayISO()
     const gap = gapToFill(budget, budgets, today)
     const portrait = monthPortrait(budgets.some((item) => item.id === budget.id) ? budgets : [...budgets, budget], budgetMonth(budget))
@@ -92,6 +98,11 @@ function BudgetDetailView({
     const expenses = (budget.categories || []).flatMap((category) => category.expenses || [])
     const paid = expenses.filter((expense) => expense.status === 'pago').reduce((acc, expense) => acc + (Number(expense.value) || 0), 0)
     const left = (Number(budget.value) || 0) - paid
+    // RF-16: o que sobra depois de pagar o que falta, por dia, até o dinheiro entrar de novo.
+    const daily = isCurrentMonth(budget, today) && (Number(budget.value) || 0) > 0
+        ? dailyAllowance({ available: bills.sobra, todayISO: today, payDay: budget.payDay })
+        : null
+    const untilLabel = daily && (budget.payDay ? `até o dia ${Number(daily.until.slice(8, 10))}` : 'até o fim do mês')
 
     // RF-58 (simulação 3 da série 2): em cima, anotar e quanto sobra; o resto num "Mais", sempre no mesmo lugar.
     const more = (
@@ -103,6 +114,8 @@ function BudgetDetailView({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setDialog('entrou')}>O que entrou no mês</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setDialog('ajudei')}>Ajudei ou emprestei</DropdownMenuItem>
                 <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato ou uma planilha</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setTab('dividir')}>Dividir as contas com alguém</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setTab('dividir')}>Lembretes e avisos</DropdownMenuItem>
@@ -160,7 +173,17 @@ function BudgetDetailView({
                 <div className="rounded-lg border bg-card p-4">
                     <p className="text-sm text-muted-foreground">Sobra no mês</p>
                     <p className={`text-2xl font-semibold tabular-nums ${left < 0 ? 'text-destructive' : ''}`}>{formatCurrency(left)}</p>
-                    <p className="text-sm text-muted-foreground tabular-nums">Entrou {formatCurrency(Number(budget.value) || 0)} · já pagou {formatCurrency(paid)}</p>
+                    <p className="text-sm text-muted-foreground tabular-nums">
+                        <button type="button" className="underline underline-offset-2" onClick={() => setDialog('entrou')}>Entrou {formatCurrency(Number(budget.value) || 0)}</button>
+                        {' '}· já pagou {formatCurrency(paid)}
+                    </p>
+                    {daily && (
+                        <p className={`mt-1 text-sm font-medium ${daily.over ? 'text-destructive' : ''}`}>
+                            {daily.over
+                                ? 'O que falta pagar já passa do que entrou.'
+                                : `Dá para gastar ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
+                        </p>
+                    )}
                 </div>
                 {bills.quantidadeAPagar > 0 && (
                     <div className="rounded-lg border bg-card p-4">
@@ -209,6 +232,20 @@ function BudgetDetailView({
                     <ReminderActions budget={budget} />
                 </TabsContent>
             </Tabs>
+            <IncomeDialog
+                open={dialog === 'entrou'}
+                budget={budget}
+                onClose={() => setDialog(null)}
+                onSave={(patch) => { onChangeIncome?.(patch); setDialog(null) }}
+            />
+            <LentDialog
+                open={dialog === 'ajudei'}
+                budget={budget}
+                budgets={budgets}
+                onClose={() => setDialog(null)}
+                onAdd={(categoryId, expense) => onAddLent?.(categoryId, expense)}
+                onUpdate={onUpdateAnyExpense}
+            />
         </div>
     )
 }
