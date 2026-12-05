@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import ScreenDialog from './patterns/ScreenDialog'
-import { toast } from 'sonner'
 import BudgetForm from './BudgetForm'
 import ExpenseForm from './ExpenseForm'
 import CategoryForm from './CategoryForm'
@@ -21,9 +20,6 @@ import { addMonthsKey, budgetMonth, monthKey, monthLabel, monthName } from '../u
 import { Button } from './ui/button'
 import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
-import { exportJSON, exportCSVBudgets, importJSON } from '../utils/exportImport'
-import { importSummary, mergeImported } from '../utils/importMerge'
-import ImportMessage from './ImportMessage'
 import { newId } from '../utils/id'
 import { homeSpace, useSpaces } from '../utils/spaces'
 
@@ -81,7 +77,6 @@ function BudgetModule() {
 
     const [expenseError, setExpenseError] = useState(null)
     const [categoryError, setCategoryError] = useState(null)
-    const [importMessage, setImportMessage] = useState(null)
     const [autoMonthNotice, setAutoMonthNotice] = useState(autoMonth)
     const [, setPortraitClosed] = useState(0)
     const portrait = portraitToShow(budgets, todayISO())
@@ -154,6 +149,7 @@ function BudgetModule() {
                 const debtType = current?.categories?.find((category) => category.id === 'dividas' || /d[ií]vida|parcela/i.test(category.name))
                 return (
                     <DebtsView
+                        budget={current || [...budgets].sort((a, b) => String(budgetMonth(b)).localeCompare(String(budgetMonth(a))))[0]}
                         onBack={() => setTela('lista')}
                         canLogInMonth={Boolean(current && debtType)}
                         onLogInMonth={(name, value) => {
@@ -164,10 +160,6 @@ function BudgetModule() {
                     />
                 )
             })()}
-
-            {base === 'lista' && importMessage && (
-                <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
-            )}
 
             {base === 'lista' && budgets.length === 0 && (
                 <FirstMonth
@@ -197,19 +189,6 @@ function BudgetModule() {
                     onManageCategories={() => setTela('categorias')}
                     onGoals={() => setTela('metas')}
                     onDebts={() => setTela('dividas')}
-                    onExportJSON={() => exportJSON(budgets, 'orcamentos.json')}
-                    onExportCSV={() => exportCSVBudgets(budgets, 'orcamentos.csv')}
-                    onImportJSON={async (file) => {
-                        try {
-                            const result = mergeImported(budgets, await importJSON(file), 'budgets')
-                            result.toAdd.forEach(addBudget)
-                            result.toUpdate.forEach(({ id, item }) => updateBudget(id, item))
-                            setImportMessage(null)
-                            toast.success(importSummary(result, 'mês', 'meses'))
-                        } catch (e) {
-                            setImportMessage({ ok: false, text: e.message })
-                        }
-                    }}
                     onSelectBudget={openBudget}
                     onDeleteBudget={(budgetId) => setBudgetToRemove(budgets.find((budget) => budget.id === budgetId) || null)}
                     onEditBudget={(budgetId) => {
@@ -268,8 +247,6 @@ function BudgetModule() {
                     onImportStatement={() => setTela('importarExtrato')}
                     onChangeSplit={(split) => patchBudget(selectedBudgetId, { split })}
                     onChangeIncome={(patch) => patchBudget(selectedBudgetId, patch)}
-                    onAddLent={(categoryId, expense) => addExpense(selectedBudgetId, categoryId, expense)}
-                    onUpdateAnyExpense={(budgetId, categoryId, expenseId, patch) => updateExpense(budgetId, categoryId, expenseId, patch)}
                     onChangePaidBy={(categoryId, expenseId, paidBy) => updateExpense(selectedBudgetId, categoryId, expenseId, { paidBy })}
                     budgets={budgets}
                     onQuickAdd={(categoryId, { description, value, installment, date }) => {

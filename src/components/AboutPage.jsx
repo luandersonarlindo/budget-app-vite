@@ -4,6 +4,58 @@ import BackupActions from './BackupActions'
 import { TrustContent } from './legal/TrustPage'
 import PinSettings from './PinSettings'
 import { PIN_SETTINGS_EVENT } from './QuickExitButton'
+import { FileDown } from 'lucide-react'
+import { Button } from './ui/button'
+import { Label } from './ui/label'
+import { Switch } from './ui/switch'
+import { exportCSVBudgets, exportCSVBusiness } from '../utils/exportImport'
+import { setLabs, useLabs } from '../utils/features'
+
+const readList = (key) => {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]')
+        return Array.isArray(value) ? value : []
+    } catch {
+        return []
+    }
+}
+
+// Planilhas da casa e do negócio, no mesmo lugar da cópia (docs/analise-essencia.md).
+function Spreadsheets() {
+    const budgets = readList('budgets')
+    const periods = readList('businessPeriods')
+    if (budgets.length === 0 && periods.length === 0) return null
+    return (
+        <div className="space-y-2 border-t pt-4">
+            <p>A planilha abre no Excel e no Google Planilhas, sem o app.</p>
+            <div className="flex flex-wrap gap-2">
+                {budgets.length > 0 && (
+                    <Button variant="outline" onClick={() => exportCSVBudgets(budgets, 'dinheiro-de-casa.csv')}><FileDown className="h-4 w-4" />Planilha da casa</Button>
+                )}
+                {periods.length > 0 && (
+                    <Button variant="outline" onClick={() => exportCSVBusiness(periods, 'meu-negocio.csv')}><FileDown className="h-4 w-4" />Planilha do negócio</Button>
+                )}
+            </div>
+        </div>
+    )
+}
+
+// O que foi congelado em 2026-12-05 continua aqui, desligado por padrão.
+function LabsToggle() {
+    const on = useLabs()
+    return (
+        <div className="flex items-start gap-3">
+            <Switch id="labs" checked={on} onCheckedChange={setLabs} />
+            <div className="grid gap-1">
+                <Label htmlFor="labs">Recursos em teste</Label>
+                <p className="text-xs text-muted-foreground">
+                    Dividir com outra pessoa por convite (casa, sócio, caixa e contador), comissão e gorjeta, venda parcelada no
+                    cartão e semana a semana. Ainda em teste e sem revisão de segurança de fora.
+                </p>
+            </div>
+        </div>
+    )
+}
 
 function AboutPage() {
     return (
@@ -21,7 +73,7 @@ function AboutPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Cópia e senha deste aparelho</CardTitle>
+                    <CardTitle>Seus dados: cópia, planilha e senha</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                     <p>
@@ -35,9 +87,16 @@ function AboutPage() {
                         aparelho, use "Restaurar cópia" para trazer tudo de volta.
                     </p>
                     <BackupActions />
+                    <Spreadsheets />
                     <div className="border-t pt-4">
                         <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
                     </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardContent className="pt-6 text-sm">
+                    <LabsToggle />
                 </CardContent>
             </Card>
 

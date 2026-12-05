@@ -74,6 +74,14 @@ export function parseBackup(text) {
     } catch {
         throw new Error('Esse arquivo não é uma cópia do Budget App.')
     }
+    // Cópia antiga de um módulo só ("Salvar cópia dos meses" ou "dos períodos", que saíram em 2026-12-05):
+    // só pode ser juntada, nunca trocar tudo, para não apagar o outro módulo.
+    if (Array.isArray(backup)) {
+        const key = backup.some((item) => Array.isArray(item?.incomes)) ? 'businessPeriods'
+            : backup.some((item) => Array.isArray(item?.categories)) ? 'budgets' : null
+        if (!key) throw new Error('Esse arquivo não é uma cópia do Budget App.')
+        return { app: 'budget-app', partial: true, createdAt: null, data: { budgets: [], categories: [], businessPeriods: [], [key]: backup } }
+    }
     if (backup?.app !== 'budget-app' || !backup.data || !DATA_KEYS.every((key) => Array.isArray(backup.data[key]))) {
         throw new Error('Esse arquivo não é uma cópia completa do Budget App. Use o botão "Salvar cópia de tudo" para gerar uma.')
     }

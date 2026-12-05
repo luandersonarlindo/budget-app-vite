@@ -7,6 +7,8 @@ import { authClient, authErrorMessage } from '../utils/authClient'
 import { navigate } from '../utils/route'
 import VaultCard from './auth/VaultCard'
 import SharingCard from './sharing/SharingCard'
+import { sharingVisible, useSpaces } from '../utils/spaces'
+import { useLabs } from '../utils/features'
 import NameEditor from './auth/NameEditor'
 import { AccountDataCard, DevicesCard, SignOutButtons } from './auth/AccountSections'
 import { CONTROLLER } from '../utils/company'
@@ -15,6 +17,9 @@ import { href } from '../utils/route'
 // "Minha conta" dentro do app. Entrar e criar conta ficam na tela /entrar (LoginPage).
 function AccountPage({ link, onLinkHandled }) {
     const { data: session, isPending, refetch } = authClient.useSession()
+    const { list: spaceList } = useSpaces()
+    const labs = useLabs()
+    const showSharing = labs || sharingVisible(spaceList)
     const [message] = useState(() => {
         if (link?.verified) return { ok: true, text: 'E-mail confirmado. Sua conta está pronta.' }
         if (link?.error) return { ok: false, text: authErrorMessage({ code: link.error }) }
@@ -77,7 +82,7 @@ function AccountPage({ link, onLinkHandled }) {
                     <SignOutButtons />
                 </CardContent>
             </Card>
-            <SharingCard userId={session.user.id} userName={session.user.name} />
+            {showSharing && <SharingCard userId={session.user.id} userName={session.user.name} />}
             <VaultCard userId={session.user.id} />
             <DevicesCard currentToken={session.session?.token} />
             <AccountDataCard email={session.user.email} />

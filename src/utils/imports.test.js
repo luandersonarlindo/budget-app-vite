@@ -119,3 +119,13 @@ describe('mais bancos e planilha (RF-21, RF-62)', () => {
         expect(parseStatementDate('5/1/26')).toBe('2026-01-05')
     })
 })
+
+describe('cópia antiga de um módulo só', () => {
+    it('vira uma cópia parcial, que só junta', async () => {
+        const { parseBackup } = await import('./backup')
+        const periods = parseBackup(JSON.stringify([{ id: 'p', name: 'Dez', incomes: [], expenses: [] }]))
+        expect(periods).toMatchObject({ partial: true, data: { businessPeriods: [{ id: 'p' }], budgets: [] } })
+        expect(parseBackup(JSON.stringify([{ id: 'b', categories: [] }])).data.budgets).toHaveLength(1)
+        expect(() => parseBackup('[{"x":1}]')).toThrow()
+    })
+})

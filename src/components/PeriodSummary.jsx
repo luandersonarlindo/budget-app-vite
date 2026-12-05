@@ -1,13 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { formatCurrency } from '../utils/formatters'
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 
 function PeriodSummary({ totals, gaps = [] }) {
-    const pieData = [
-        { name: 'Receitas', value: totals.income },
-        { name: 'Gastos', value: totals.expense }
-    ]
-
     const isPositive = totals.result >= 0
 
     return (
@@ -15,7 +9,7 @@ function PeriodSummary({ totals, gaps = [] }) {
             <CardHeader className="pb-2">
                 <CardTitle>Resumo do período</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-6 md:grid-cols-2">
+            <CardContent>
                 <div className="space-y-4">
                     <div>
                         <p className="text-sm text-muted-foreground">Lucro (vendas menos gastos)</p>
@@ -72,55 +66,6 @@ function PeriodSummary({ totals, gaps = [] }) {
                                 </ul>
                             )}
                         </div>
-                    )}
-                </div>
-
-                <div className="h-64">
-                    {totals.income === 0 && totals.expense === 0 ? (
-                        <p className="text-sm text-muted-foreground">Nenhum dado para exibir.</p>
-                    ) : (
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <defs>
-                                    <linearGradient id="gradReceitas" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="var(--viz-entrada)" stopOpacity={0.9} />
-                                        <stop offset="95%" stopColor="var(--viz-entrada)" stopOpacity={0.5} />
-                                    </linearGradient>
-                                    <linearGradient id="gradDespesas" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="var(--viz-saida)" stopOpacity={0.9} />
-                                        <stop offset="95%" stopColor="var(--viz-saida)" stopOpacity={0.5} />
-                                    </linearGradient>
-                                </defs>
-                                <Pie
-                                    data={pieData}
-                                    dataKey="value"
-                                    nameKey="name"
-                                    innerRadius={60}
-                                    outerRadius={90}
-                                    paddingAngle={3}
-                                    strokeWidth={0}
-                                >
-                                    <Cell fill="url(#gradReceitas)" />
-                                    <Cell fill="url(#gradDespesas)" />
-                                </Pie>
-                                <Tooltip
-                                    formatter={(value) => formatCurrency(value)}
-                                    contentStyle={{
-                                        borderRadius: '8px',
-                                        border: '1px solid var(--border)',
-                                        background: 'var(--background)',
-                                        fontSize: '13px'
-                                    }}
-                                />
-                                <Legend
-                                    iconType="circle"
-                                    iconSize={8}
-                                    formatter={(value) => (
-                                        <span style={{ fontSize: '13px' }}>{value}</span>
-                                    )}
-                                />
-                            </PieChart>
-                        </ResponsiveContainer>
                     )}
                 </div>
             </CardContent>

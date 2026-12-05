@@ -96,17 +96,17 @@ export function TrustContent({ inApp = false }) {
                     a mesma pessoa que confere.
                 </p>
                 <p>
-                    <strong>O app já deixa dividir a casa ou o negócio com outra pessoa, e essa parte também não foi revisada por
-                    ninguém de fora.</strong> A revisão por uma pessoa de fora (um colega ou professor) ainda vai ser feita, e o
-                    resultado vai aparecer aqui. Até lá, pense nisso antes de dividir.
+                    <strong>Dividir a casa ou o negócio com outra pessoa, por convite, está em teste e vem desligado</strong> (em
+                    "Recursos em teste"). Essa parte também não foi revisada por ninguém de fora. A revisão por uma pessoa de fora
+                    (um colega ou professor) ainda vai ser feita, e o resultado vai aparecer aqui.
                 </p>
             </Section>
 
             <Section title="6. Como levar tudo embora">
                 <ul className="list-disc space-y-1 pl-5">
                     <li>
-                        <strong>Planilha:</strong> em "Dinheiro de casa" e em "Meu negócio", botão "Cópia e planilha", depois
-                        "Baixar planilha (Excel)". Abre no Excel e no Google Planilhas, sem o app.
+                        <strong>Planilha:</strong> {inApp ? 'mais abaixo nesta página' : 'em "Sobre e privacidade"'}, botões "Planilha da casa"
+                        e "Planilha do negócio". Abre no Excel e no Google Planilhas, sem o app.
                     </li>
                     <li>
                         <strong>Cópia de tudo:</strong> {inApp ? 'mais abaixo nesta página' : 'em "Sobre e privacidade"'}, botão "Salvar cópia

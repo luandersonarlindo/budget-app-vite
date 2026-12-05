@@ -22,7 +22,7 @@ import InstallmentsPanel from './InstallmentsPanel'
 import SplitPanel from './SplitPanel'
 import ReminderActions from './ReminderActions'
 import HomeShared from '../sharing/HomeShared'
-import { IncomeDialog, LentDialog } from './HouseholdDialogs'
+import { IncomeDialog } from './HouseholdDialogs'
 import { dailyAllowance, isCurrentMonth } from '../../utils/household'
 import { homeSpace, useSpaces } from '../../utils/spaces'
 import { dataOwner } from '../../utils/sync'
@@ -84,8 +84,6 @@ function BudgetDetailView({
     onChangeSplit,
     onChangePaidBy,
     onChangeIncome,
-    onAddLent,
-    onUpdateAnyExpense,
     budgets = []
 }) {
     const [tab, setTab] = useState('gastos')
@@ -114,11 +112,8 @@ function BudgetDetailView({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setDialog('entrou')}>O que entrou no mês</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setDialog('ajudei')}>Ajudei ou emprestei</DropdownMenuItem>
                 <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato ou uma planilha</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTab('dividir')}>Dividir as contas com alguém</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTab('dividir')}>Lembretes e avisos</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTab('dividir')}>Dividir as contas e lembretes</DropdownMenuItem>
                 {portrait && portrait.spent > 0 && (
                     <DropdownMenuItem onClick={() => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')}>
                         Mandar o retrato do mês no WhatsApp
@@ -237,14 +232,6 @@ function BudgetDetailView({
                 budget={budget}
                 onClose={() => setDialog(null)}
                 onSave={(patch) => { onChangeIncome?.(patch); setDialog(null) }}
-            />
-            <LentDialog
-                open={dialog === 'ajudei'}
-                budget={budget}
-                budgets={budgets}
-                onClose={() => setDialog(null)}
-                onAdd={(categoryId, expense) => onAddLent?.(categoryId, expense)}
-                onUpdate={onUpdateAnyExpense}
             />
         </div>
     )

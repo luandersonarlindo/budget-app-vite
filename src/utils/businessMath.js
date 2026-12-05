@@ -44,3 +44,21 @@ export function profitGaps(period, settings = {}) {
     if (totals.withdrawn === 0) gaps.push('Tirou dinheiro do caixa para casa? Anote como "Retirei para casa": não é gasto, mas mostra quanto ficou no negócio.')
     return gaps
 }
+
+// "De onde vem / para onde vai mais dinheiro": no lugar dos gráficos de Pareto (docs/analise-essencia.md).
+// Junta pela descrição, do maior para o menor, com a parte de cada um no total.
+export function topGroups(items, limit = 5) {
+    const groups = new Map()
+    ;(items || []).forEach((item) => {
+        const key = String(item.description || '').trim().toLowerCase()
+        if (!key) return
+        const group = groups.get(key) || { name: key.charAt(0).toUpperCase() + key.slice(1), total: 0 }
+        group.total = Math.round((group.total + (Number(item.value) || 0)) * 100) / 100
+        groups.set(key, group)
+    })
+    const list = [...groups.values()].sort((a, b) => b.total - a.total)
+    const total = list.reduce((acc, group) => acc + group.total, 0)
+    const top = list.slice(0, limit).map((group) => ({ ...group, share: total > 0 ? Math.round((group.total / total) * 100) : 0 }))
+    const rest = Math.round(list.slice(limit).reduce((acc, group) => acc + group.total, 0) * 100) / 100
+    return { top, rest, others: Math.max(0, list.length - limit) }
+}

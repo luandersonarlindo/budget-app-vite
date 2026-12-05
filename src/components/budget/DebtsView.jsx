@@ -12,6 +12,7 @@ import FieldError from '../ui/field-error'
 import { formatCurrency, maskCurrency, parseUserValue } from '../../utils/formatters'
 import { todayISO } from '../../utils/dates'
 import { debtPlan, useDebts } from '../../utils/debts'
+import InstallmentsPanel from './InstallmentsPanel'
 
 const money = (value) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(Number(value) || 0)
 const parseRate = (text) => Number(String(text || '').replace(',', '.')) || 0
@@ -60,7 +61,7 @@ function DebtForm({ debt, onSave, onCancel }) {
     )
 }
 
-function DebtCard({ item, canLogInMonth, onPay, onEdit, onRemove }) {
+function DebtCard({ item, ranked, canLogInMonth, onPay, onEdit, onRemove }) {
     const { debt } = item
     const [paying, setPaying] = useState(false)
     const [value, setValue] = useState(money(debt.payment))
@@ -69,7 +70,7 @@ function DebtCard({ item, canLogInMonth, onPay, onEdit, onRemove }) {
         <Card>
             <CardHeader className="flex flex-row items-start justify-between gap-2">
                 <CardTitle className="text-base">
-                    <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground" aria-label={`${item.position}ª a pagar`}>{item.position}º</span>
+                    {ranked && <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground" aria-label={`${item.position}ª a pagar`}>{item.position}º</span>}
                     {debt.name}
                 </CardTitle>
                 <div className="flex shrink-0">
@@ -120,7 +121,9 @@ function DebtCard({ item, canLogInMonth, onPay, onEdit, onRemove }) {
 }
 
 // RF-63: dívidas com plano de quitação. Ordem: juros mais altos primeiro; o que fica livre vai para a próxima.
-function DebtsView({ onBack, canLogInMonth, onLogInMonth }) {
+// Dívidas e parcelas num lugar só (docs/analise-essencia.md): as compras parceladas do mês vêm do próprio mês;
+// a ordem "qual pagar primeiro" só aparece quando há duas ou mais dívidas com juros.
+function DebtsView({ onBack, canLogInMonth, onLogInMonth, budget }) {
     const { debts, addDebt, updateDebt, removeDebt, pay } = useDebts()
     const [creating, setCreating] = useState(false)
     const [editing, setEditing] = useState(null)
@@ -132,8 +135,8 @@ function DebtsView({ onBack, canLogInMonth, onLogInMonth }) {
     return (
         <div className="space-y-4">
             <PageHeader
-                title="Dívidas"
-                description="Qual pagar primeiro e em que mês cada uma acaba."
+                title="Dívidas e parcelas"
+                description="Quanto ainda falta e em que mês cada uma acaba."
                 className="mb-2"
                 before={(
                     <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
@@ -148,20 +151,23 @@ function DebtsView({ onBack, canLogInMonth, onLogInMonth }) {
                 <Card><CardContent className="pt-6"><DebtForm onCancel={() => setCreating(false)} onSave={(debt) => { addDebt(debt); setCreating(false) }} /></CardContent></Card>
             )}
 
+            {budget && <InstallmentsPanel budget={budget} />}
+
             {plan.items.length === 0 && !creating && (
                 <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                    Nenhuma dívida anotada. Anote o cartão, o carnê ou o empréstimo, com os juros e quanto paga por mês, para ver em que mês acaba.
+                    Compra parcelada se anota no mês, como "geladeira 3 de 12 250", e aparece aqui. Aqui você anota a dívida com juros
+                    (cartão rotativo, empréstimo, carnê atrasado), com quanto paga por mês, para ver em que mês acaba.
                 </p>
             )}
 
             {plan.items.length > 0 && (
                 <div className="rounded-lg border bg-card p-4 text-sm">
-                    <p>Deve ao todo <strong>{formatCurrency(plan.total)}</strong> e paga {formatCurrency(plan.monthly)} por mês.</p>
-                    <p className="mt-1">
+                    <p>Dívidas com juros: deve <strong>{formatCurrency(plan.total)}</strong> e paga {formatCurrency(plan.monthly)} por mês.</p>
+                    {plan.items.length > 1 && <p className="mt-1">
                         {plan.allEndsLabel
                             ? `Pagando nesta ordem, tudo acaba em ${plan.allEndsLabel}${plan.savedMonths > 0 ? `, ${plan.savedMonths} ${plan.savedMonths === 1 ? 'mês' : 'meses'} antes do que pagando cada uma no seu canto` : ''}.`
                             : 'Do jeito que está, alguma dívida não acaba. Veja o aviso no cartão dela.'}
-                    </p>
+                    </p>}
                     {plan.items.length > 1 && (
                         <p className="mt-1 text-muted-foreground">
                             Pague o combinado em todas. Quando uma acabar, ponha o que pagava nela na próxima da lista: a primeira é a de juros mais alto, a que mais cresce.
@@ -179,6 +185,7 @@ function DebtsView({ onBack, canLogInMonth, onLogInMonth }) {
                     <DebtCard
                         key={item.debt.id}
                         item={item}
+                        ranked={plan.items.length > 1}
                         canLogInMonth={canLogInMonth}
                         onEdit={() => setEditing(item.debt.id)}
                         onRemove={() => setToRemove(item.debt)}

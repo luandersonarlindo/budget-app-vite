@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { periodTotals, profitGaps } from './businessMath'
+import { periodTotals, profitGaps, topGroups } from './businessMath'
 import { listReceivables, paidPart, receivePart, remainingOf, sumRemaining, whatsappChargeLink } from './receivables'
 import { parseBusinessPhrase } from './quickEntry'
 import { closeDayExpenses, parseFee } from './closeDay'
@@ -84,5 +84,16 @@ describe('taxa da maquininha e gasto do dia (RF-60, RF-59)', () => {
         expect(parseFee('4.99%')).toBe(4.99)
         expect(parseFee('50')).toBeNull()
         expect(parseFee('abc')).toBeNull()
+    })
+})
+
+describe('de onde vem e para onde vai (no lugar do Pareto)', () => {
+    it('junta pela descrição, ordena e mostra a parte de cada um', () => {
+        const result = topGroups([
+            { description: 'Marmita', value: 60 }, { description: ' marmita ', value: 40 },
+            { description: 'Bolo', value: 50 }, { description: 'Suco', value: 30 }, { description: 'Pão', value: 20 }
+        ], 2)
+        expect(result.top).toEqual([{ name: 'Marmita', total: 100, share: 50 }, { name: 'Bolo', total: 50, share: 25 }])
+        expect(result).toMatchObject({ rest: 50, others: 2 })
     })
 })

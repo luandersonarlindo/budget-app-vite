@@ -4,6 +4,7 @@
 // - Negócio (dono e sócio): os períodos e os ajustes sobem inteiros, com a mesma regra da cópia
 //   (planSync); cada mudança vira uma linha no histórico, que ninguém apaga (RF-46).
 // - Caixa: só manda vendas trancadas; quem tem o negócio as recebe na próxima sincronização.
+import { labsOn } from './features'
 import { useEffect, useState } from 'react'
 import { applySales, buildHomeDoc, businessChanges, inviteLink, mergePeriods, myEntries, sameEntries } from './sharing'
 import { newInboxKeys, newSpaceKey, openInbox, openKey, sealForInbox, sealKey } from './spaceCrypto'
@@ -47,6 +48,12 @@ async function api(path, init = {}) {
 }
 
 // ---- o que a tela lê ----
+// Congelado em 2026-12-05 (docs/analise-essencia.md): só aparece com "Recursos em teste" ligado,
+// para quem já divide algo ou para quem abriu um convite.
+export function sharingVisible(list = readSpaces()) {
+    return labsOn() || list.length > 0 || Boolean(readPendingInvite())
+}
+
 export function readSpaces() {
     return readJSON(SPACES_KEY, [])
 }

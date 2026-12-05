@@ -1,5 +1,6 @@
 // Dinheiro de casa, itens que ficaram para depois (2026-12-05):
-// RF-10 (o que entrou, somado por fonte), RF-16 (quanto dá para gastar por dia) e RF-18 (ajudei / emprestei).
+// RF-10 (o que entrou, somado por fonte) e RF-16 (quanto dá para gastar por dia).
+// O RF-18 (ajudei / emprestei) saiu em 2026-12-05: é um gasto comum (docs/analise-essencia.md).
 import { budgetMonth } from './months'
 
 const round = (value) => Math.round(Number(value || 0) * 100) / 100
@@ -44,41 +45,4 @@ export function dailyAllowance({ available, todayISO, payDay }) {
 
 export function isCurrentMonth(budget, todayISO) {
     return budgetMonth(budget) === todayISO.slice(0, 7)
-}
-
-// ---- RF-18: ajudei / emprestei, sem "Cobrar" ----
-// É um gasto do mês com { lent: { person, kind: 'ajuda' | 'emprestimo', given, back } }.
-// O valor do gasto é o que não voltou: assim a sobra fica certa em todas as telas.
-export function lentExpense({ person, value, kind, date }) {
-    const name = String(person || '').trim().slice(0, 60)
-    return {
-        description: kind === 'emprestimo' ? `Emprestei para ${name}` : `Ajudei ${name}`,
-        value: round(value),
-        date,
-        status: 'pago',
-        lent: { person: name, kind: kind === 'emprestimo' ? 'emprestimo' : 'ajuda', given: round(value), back: 0 }
-    }
-}
-
-export function giveBack(expense, amount) {
-    const lent = expense.lent
-    const back = round(Math.min(lent.given, round(lent.back) + round(amount)))
-    return { lent: { ...lent, back }, value: round(lent.given - back) }
-}
-
-// Todos os lançamentos de ajuda e empréstimo, com o mês e o tipo onde estão.
-export function listLent(budgets) {
-    const out = []
-    ;(budgets || []).forEach((budget) => (budget.categories || []).forEach((category) => (category.expenses || []).forEach((expense) => {
-        if (expense.lent) out.push({ budgetId: budget.id, month: budgetMonth(budget), categoryId: category.id, expense })
-    })))
-    return out.sort((a, b) => String(b.expense.date || '').localeCompare(String(a.expense.date || '')))
-}
-
-export function lentSummary(items, month) {
-    const inMonth = items.filter((item) => item.month === month)
-    const given = round(inMonth.reduce((sum, item) => sum + Number(item.expense.lent.given || 0), 0))
-    const back = round(inMonth.reduce((sum, item) => sum + Number(item.expense.lent.back || 0), 0))
-    const waiting = items.filter((item) => item.expense.lent.kind === 'emprestimo' && item.expense.lent.back < item.expense.lent.given)
-    return { given, back, waiting, waitingTotal: round(waiting.reduce((sum, item) => sum + item.expense.lent.given - item.expense.lent.back, 0)) }
 }

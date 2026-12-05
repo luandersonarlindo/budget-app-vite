@@ -47,3 +47,11 @@ export function useBusinessSettings() {
 }
 
 export { notifyDataReplaced }
+
+// DAS, teto e relatório do ano só para quem é MEI (docs/analise-essencia.md).
+// true / false: a pessoa respondeu; null: ainda não perguntado. Quem já usava o DAS conta como MEI.
+export function meiAnswer(settings = {}) {
+    if (settings.mei === true || settings.mei === false) return settings.mei
+    const usedDas = Object.keys(settings.dasPaid || {}).length > 0 || Boolean(settings.meiOpened) || Boolean(settings.activity)
+    return usedDas ? true : null
+}

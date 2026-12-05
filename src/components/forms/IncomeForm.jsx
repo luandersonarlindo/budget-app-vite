@@ -9,7 +9,7 @@ import { todayISO } from '../../utils/dates'
 import { Checkbox } from '../ui/checkbox'
 import FieldError from '../ui/field-error';
 
-export default function IncomeForm({ income, tags = [], staffNames = [], onSave, onCancel, askKind = false }) {
+export default function IncomeForm({ income, tags = [], staffNames = [], extras = false, onSave, onCancel, askKind = false }) {
     const [description, setDescription] = useState(() => income?.description || '')
     const [valueStr, setValueStr] = useState(() => (Number(income?.value) > 0 ? maskCurrency(Number(income.value).toFixed(2)) : ''))
     const [date, setDate] = useState(() => income?.date || todayISO())
@@ -88,7 +88,8 @@ export default function IncomeForm({ income, tags = [], staffNames = [], onSave,
                     </div>
                 </div>
 
-                <details className="rounded-md border p-3" open={Boolean(staff || tipStr || payment)}>
+                {/* Congelado (docs/analise-essencia.md): só com "Recursos em teste" ligado. */}
+                {extras && <details className="rounded-md border p-3" open={Boolean(staff || tipStr || payment)}>
                     <summary className="cursor-pointer text-sm font-medium">Mais detalhes: quem atendeu, gorjeta, cartão</summary>
                     <div className="mt-3 grid gap-4 sm:grid-cols-2">
                         <div>
@@ -130,7 +131,7 @@ export default function IncomeForm({ income, tags = [], staffNames = [], onSave,
                             </div>
                         )}
                     </div>
-                </details>
+                </details>}
 
                 <div className="flex items-start gap-2">
                     <Checkbox id="incomeFiado" checked={fiado} onCheckedChange={(value) => setFiado(value === true)} />
