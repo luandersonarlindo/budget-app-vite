@@ -2,6 +2,25 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("./assets/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("./assets/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -32,6 +51,14 @@
   --color-destaque: var(--destaque);
   --color-destaque-suave: var(--destaque-suave);
   --color-destaque-borda: var(--destaque-borda);
+  --color-nota: var(--nota);
+  --color-nota-foreground: var(--nota-foreground);
+  --color-nota-suave: var(--nota-suave);
+  --color-cedula: var(--cedula);
+  --color-cedula-foreground: var(--cedula-foreground);
+  --color-moeda: var(--moeda);
+  --color-moeda-foreground: var(--moeda-foreground);
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --color-viz-entrada: var(--viz-entrada);
   --color-viz-saida: var(--viz-saida);
   --color-viz-serie-1: var(--viz-serie-1);
@@ -55,116 +82,129 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  /* Mundo "A cédula" (2026-12-05, .impeccable/surfaces/src-app-jsx.md): papel de algodão
+     levemente verde, tinta verde-escura e o verde de uma nota como marca. */
+  --radius: 0.5rem;
 
-  /* Zinc - backgrounds e estrutura */
-  --background: oklch(0.985 0.002 286.375);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --muted: oklch(0.967 0.003 286.375);
-  --muted-foreground: oklch(0.42 0.016 285.938);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
+  --background: oklch(0.968 0.012 145);          /* papel */
+  --foreground: oklch(0.235 0.032 158);          /* tinta */
+  --card: oklch(0.988 0.007 145);                /* papel claro dos blocos */
+  --card-foreground: oklch(0.235 0.032 158);
+  --popover: oklch(0.988 0.007 145);
+  --popover-foreground: oklch(0.235 0.032 158);
+  --muted: oklch(0.958 0.014 148);
+  --muted-foreground: oklch(0.43 0.03 158);
+  --border: oklch(0.865 0.025 148);              /* filete */
+  --input: oklch(0.6 0.03 155);                  /* borda de campo: visível */
 
-  /* Emerald - primário */
-  --primary: oklch(0.508 0.118 165.612);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.940 0.028 162.169);
-  --secondary-foreground: oklch(0.374 0.104 162.536);
-  --accent: oklch(0.940 0.028 162.169);
-  --accent-foreground: oklch(0.374 0.104 162.536);
-  --ring: oklch(0.508 0.118 165.612);
+  --primary: oklch(0.47 0.105 160);              /* verde da nota */
+  --primary-foreground: oklch(0.985 0.008 145);
+  --secondary: oklch(0.915 0.035 152);
+  --secondary-foreground: oklch(0.33 0.07 160);
+  --accent: oklch(0.915 0.035 152);
+  --accent-foreground: oklch(0.33 0.07 160);
+  --ring: oklch(0.47 0.105 160);
 
-  /* Red - destrutivo */
-  --destructive: oklch(0.505 0.213 27.518);
+  --destructive: oklch(0.5 0.18 27);
 
-  /* Papéis de estado e destaque (modelo do Formandos, docs/DESIGN.md).
-     Todos medem 4,5:1 ou mais sobre background, card e muted (scripts/contraste.mjs). */
-  --success: oklch(0.508 0.118 165.612);      /* emerald-700: pago, recebido, deu certo */
-  --warning: oklch(0.473 0.137 46.201);       /* amber-800: atenção, pendente */
-  --destaque: oklch(0.432 0.095 166.913);     /* emerald-800: texto e ícone da marca */
-  --destaque-suave: oklch(0.979 0.021 166.113); /* emerald-50: fundo de item ativo ou em destaque */
-  --destaque-borda: oklch(0.905 0.093 164.15);  /* emerald-200: borda do fundo suave (decorativa) */
+  /* Estado e destaque: 4,5:1 ou mais sobre background, card e muted (scripts/contraste.mjs). */
+  --success: oklch(0.47 0.105 160);
+  --warning: oklch(0.473 0.12 55);
+  --destaque: oklch(0.4 0.09 160);
+  --destaque-suave: oklch(0.94 0.03 152);
+  --destaque-borda: oklch(0.82 0.06 155);
+
+  /* A nota: o número principal de cada tela. */
+  --nota: oklch(0.43 0.095 160);
+  --nota-foreground: oklch(0.975 0.012 145);
+  --nota-suave: oklch(0.88 0.04 150);            /* texto secundário dentro da nota */
+  --nota-falta: oklch(0.46 0.15 27);             /* a nota quando passou do que entrou */
+  --nota-linha: oklch(0.975 0.012 145 / 0.16);   /* guilhoché, decorativo */
+  --cedula: oklch(0.975 0.012 145);              /* selo "notas" dentro da nota */
+  --cedula-foreground: oklch(0.36 0.08 160);
+  --moeda: oklch(0.82 0.09 88);                  /* selo "moedas" */
+  --moeda-foreground: oklch(0.3 0.05 80);
 
   /* Gráficos */
-  --viz-entrada: oklch(0.508 0.118 165.612);  /* emerald-700 */
-  --viz-saida: oklch(0.505 0.213 27.518);     /* red-700 */
-  --viz-serie-1: #2a6fc9;
-  --viz-acumulado: oklch(0.553 0.195 38.402); /* orange-700 */
+  --viz-entrada: #047857;  /* separa do vermelho para daltônicos (validate_palette: ΔE 9,9) */
+  --viz-saida: #c92a2a;
+  --viz-serie-1: #2865bf;
+  --viz-acumulado: oklch(0.553 0.195 38.402);
 
-  /* Amber - charts/avisos */
-  --chart-1: oklch(0.508 0.118 165.612);
+  --chart-1: oklch(0.47 0.105 160);
   --chart-2: oklch(0.769 0.188 70.08);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.705 0.213 47.604);
 
-  /* Sidebar */
-  --sidebar: oklch(0.967 0.003 286.375);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.508 0.118 165.612);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.940 0.028 162.169);
-  --sidebar-accent-foreground: oklch(0.374 0.104 162.536);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.508 0.118 165.612);
+  --sidebar: oklch(0.945 0.016 147);
+  --sidebar-foreground: oklch(0.235 0.032 158);
+  --sidebar-primary: oklch(0.47 0.105 160);
+  --sidebar-primary-foreground: oklch(0.985 0.008 145);
+  --sidebar-accent: oklch(0.9 0.04 152);
+  --sidebar-accent-foreground: oklch(0.3 0.07 160);
+  --sidebar-border: oklch(0.865 0.025 148);
+  --sidebar-ring: oklch(0.47 0.105 160);
 }
 
 .dark {
-  /* Zinc dark */
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0.002 286.375);
-  --card: oklch(0.179 0.006 285.823);
-  --card-foreground: oklch(0.985 0.002 286.375);
-  --popover: oklch(0.179 0.006 285.823);
-  --popover-foreground: oklch(0.985 0.002 286.375);
-  --muted: oklch(0.228 0.007 285.823);
-  --muted-foreground: oklch(0.82 0.015 286.375);
-  --border: oklch(0.274 0.006 285.823);
-  --input: oklch(0.274 0.006 285.823);
+  /* À noite, em casa e com pouca luz: papel verde-escuro, nunca preto puro. */
+  --background: oklch(0.185 0.02 160);
+  --foreground: oklch(0.95 0.014 145);
+  --card: oklch(0.215 0.022 160);
+  --card-foreground: oklch(0.95 0.014 145);
+  --popover: oklch(0.215 0.022 160);
+  --popover-foreground: oklch(0.95 0.014 145);
+  --muted: oklch(0.222 0.022 160);
+  --muted-foreground: oklch(0.8 0.022 150);
+  --border: oklch(0.33 0.025 160);
+  --input: oklch(0.55 0.03 155);
 
-  /* Emerald dark */
-  --primary: oklch(0.627 0.194 149.214);
-  --primary-foreground: oklch(0.141 0.005 285.823);
-  --secondary: oklch(0.228 0.028 162.169);
-  --secondary-foreground: oklch(0.840 0.088 162.536);
-  --accent: oklch(0.228 0.028 162.169);
-  --accent-foreground: oklch(0.840 0.088 162.536);
-  --ring: oklch(0.627 0.194 149.214);
+  --primary: oklch(0.74 0.14 155);
+  --primary-foreground: oklch(0.185 0.02 160);
+  --secondary: oklch(0.28 0.035 160);
+  --secondary-foreground: oklch(0.88 0.06 152);
+  --accent: oklch(0.28 0.035 160);
+  --accent-foreground: oklch(0.88 0.06 152);
+  --ring: oklch(0.74 0.14 155);
 
-  /* Red dark */
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(0.72 0.16 24);
 
-  --success: oklch(0.765 0.177 163.223);      /* emerald-400 */
-  --warning: oklch(0.828 0.189 84.429);       /* amber-400 */
-  --destaque: oklch(0.845 0.143 164.978);     /* emerald-300 */
-  --destaque-suave: oklch(0.262 0.051 172.552); /* emerald-950 */
-  --destaque-borda: oklch(0.432 0.095 166.913); /* emerald-800 */
+  --success: oklch(0.76 0.14 158);
+  --warning: oklch(0.82 0.14 80);
+  --destaque: oklch(0.83 0.11 158);
+  --destaque-suave: oklch(0.26 0.04 162);
+  --destaque-borda: oklch(0.42 0.07 162);
 
-  --viz-entrada: #059669;   /* emerald-600. O 400 de antes saía da faixa de luz e, para quem não distingue vermelho de verde, quase igualava o vermelho */
-  --viz-saida: #f04848;     /* entre o red-500 e o 400: separa do verde (ΔE 9,4) e passa no 4,5 sobre o muted */
+  --nota: oklch(0.36 0.075 160);
+  --nota-foreground: oklch(0.975 0.012 145);
+  --nota-suave: oklch(0.86 0.04 150);
+  --nota-falta: oklch(0.42 0.13 27);
+  --nota-linha: oklch(0.975 0.012 145 / 0.12);
+  --cedula: oklch(0.93 0.03 148);
+  --cedula-foreground: oklch(0.3 0.07 160);
+  --moeda: oklch(0.82 0.09 88);
+  --moeda-foreground: oklch(0.3 0.05 80);
+
+  --viz-entrada: #059669;
+  --viz-saida: #f04848;
   --viz-serie-1: #3987e5;
-  --viz-acumulado: oklch(0.75 0.183 55.934);  /* orange-400 */
+  --viz-acumulado: oklch(0.75 0.183 55.934);
 
-  /* Amber dark */
-  --chart-1: oklch(0.627 0.194 149.214);
+  --chart-1: oklch(0.74 0.14 155);
   --chart-2: oklch(0.828 0.189 84.429);
   --chart-3: oklch(0.488 0.243 264.376);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.769 0.213 47.604);
 
-  /* Sidebar dark */
-  --sidebar: oklch(0.179 0.006 285.823);
-  --sidebar-foreground: oklch(0.985 0.002 286.375);
-  --sidebar-primary: oklch(0.627 0.194 149.214);
-  --sidebar-primary-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-accent: oklch(0.228 0.028 162.169);
-  --sidebar-accent-foreground: oklch(0.840 0.088 162.536);
-  --sidebar-border: oklch(0.274 0.006 285.823);
-  --sidebar-ring: oklch(0.627 0.194 149.214);
+  --sidebar: oklch(0.205 0.022 160);
+  --sidebar-foreground: oklch(0.95 0.014 145);
+  --sidebar-primary: oklch(0.74 0.14 155);
+  --sidebar-primary-foreground: oklch(0.185 0.02 160);
+  --sidebar-accent: oklch(0.28 0.035 160);
+  --sidebar-accent-foreground: oklch(0.88 0.06 152);
+  --sidebar-border: oklch(0.33 0.025 160);
+  --sidebar-ring: oklch(0.74 0.14 155);
 }
 
 @layer base {
@@ -174,6 +214,58 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 28%, transparent);
+    color: var(--foreground);
+  }
+  input, textarea {
+    caret-color: var(--primary);
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  h1, h2, h3 {
+    font-weight: 750;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Mundo "A cédula": títulos e números pesados e um pouco largos, como o valor escrito numa nota. */
+@layer components {
+  .titulo {
+    font-weight: 800;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+  }
+  .numeral {
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  /* A nota: o número principal da tela. O guilhoché (círculos finos a partir do canto) só aparece aqui. */
+  .nota {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--nota);
+    color: var(--nota-foreground);
+  }
+  .nota[data-tom="falta"] {
+    background-color: var(--nota-falta);
+  }
+  .nota::before {
+    content: "";
+    position: absolute;
+    inset: 0.375rem;
+    z-index: -1;
+    border: 1px solid var(--nota-linha);
+    border-radius: calc(var(--radius) - 2px);
+    background: repeating-radial-gradient(circle at 100% 0, transparent 0 7px, var(--nota-linha) 7px 8px);
+    mask-image: linear-gradient(225deg, #000 10%, transparent 65%);
+    pointer-events: none;
   }
 }
 /* Vitrine (/) e tela de entrar (/entrar), no modelo do Formandos.

@@ -55,7 +55,7 @@ function CloseDayCard({ periods, onSave, cardFee = 0, onChangeFee }) {
 
     return (
         <Card>
-            <CardContent className="space-y-3 pt-6">
+            <CardContent className="space-y-3">
                 <p className="flex items-center gap-2 font-medium">
                     <CalendarCheck className="h-4 w-4" />
                     Fechar o dia

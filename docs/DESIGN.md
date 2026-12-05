@@ -2,9 +2,15 @@
 
 Baseado no sistema do Formandos: shadcn, tokens semânticos e a regra dos 4,5. A diferença é a cor da marca, que aqui é **verde (emerald)**.
 
-## Ideia geral
+## Ideia geral: "A cédula" (desde 2026-12-05)
 
-Um caderno de contas claro e calmo. A tela registra; não enfeita. A cor verde aparece pouco e sempre com sentido: ação principal, item ativo, dinheiro que entrou. Vermelho, âmbar e verde de estado servem para dizer algo (atrasado, atenção, pago), nunca para decorar.
+O dinheiro aparece como a pessoa o conhece, em notas e moedas. O público (PRODUCT.md) conta dinheiro na mão; a tela fala essa língua, e não a de um painel de banco.
+
+- **Fundo:** papel de algodão levemente verde. **Texto:** tinta verde-escura. **Marca:** o verde de uma nota.
+- **A nota** (`patterns/Nota.jsx`): o número principal de cada tela, num bloco verde cheio, com numeral largo e pesado e um filete de guilhoché só no canto. **Uma por tela, no máximo:** a sobra do mês (com as notas e moedas embaixo, `utils/cash.js`) e o lucro do período. Quando passa do que entrou ou dá prejuízo, a nota fica vermelho-escura (`tone="falta"`).
+- **Filete único:** os blocos se separam por uma borda fina (`border`), nunca por cartão dentro de cartão nem por faixa lateral.
+- **Estado com palavra fixa:** Paga, Falta pagar, Vencida. A cor acompanha a palavra, nunca vem sozinha.
+- A direção foi sorteada pela skill impeccable (seed `ae38d6dbadebc04b`) e escolhida pelo responsável; o contrato está em `.impeccable/surfaces/src-app-jsx.md`. Referências de acabamento: Wise e NerdWallet (`awesome-design-md`), sem copiar a identidade de nenhuma.
 
 ## Cores
 
@@ -12,13 +18,21 @@ Toda cor do app vem de um token em `src/index.css`. **Não use** utilitários fi
 
 | Papel | Token (classe) | Claro | Escuro | Quando usar |
 |---|---|---|---|---|
-| Ação principal | `bg-primary` + `text-primary-foreground` | emerald-700 + branco | green-500 + quase preto | botão principal, logo |
-| Texto e ícone da marca | `text-destaque` | emerald-800 | emerald-300 | links, ícones de item pendente, títulos em destaque |
-| Fundo em destaque | `bg-destaque-suave` + `border-destaque-borda` | emerald-50 / 200 | emerald-950 / 800 | avisos neutros, item ativo, faixas de instalação |
-| Deu certo | `text-success`, `bg-success/10` | emerald-700 | emerald-400 | pago, recebido, "salvo" |
-| Atenção | `text-warning`, `bg-warning/10` | amber-800 | amber-400 | pendente, cópia antiga, perto do limite |
-| Erro ou perigo | `text-destructive`, `bg-destructive/10` | red-700 | red-400 | atrasado, erro, apagar |
-| Texto secundário | `text-muted-foreground` | zinc 0.42 | zinc 0.82 | descrições, dicas |
+| Fundo (papel) | `bg-background` | verde-papel `oklch(0.968 0.012 145)` | verde-noite `oklch(0.185 0.02 160)` | a página |
+| Bloco | `bg-card` | papel claro | um tom acima do fundo | listas, formulários |
+| Texto (tinta) | `text-foreground` | verde-tinta `oklch(0.235 0.032 158)` | papel `oklch(0.95 0.014 145)` | texto |
+| Ação principal | `bg-primary` + `text-primary-foreground` | verde da nota `oklch(0.47 0.105 160)` + papel | verde claro + verde-noite | botão principal, logo |
+| A nota | `nota` (classe) / `--nota` | `oklch(0.43 0.095 160)` | `oklch(0.36 0.075 160)` | o número principal da tela |
+| A nota em falta | `--nota-falta` | `oklch(0.46 0.15 27)` | `oklch(0.42 0.13 27)` | passou do que entrou, prejuízo |
+| Notas e moedas | `bg-cedula`, `bg-moeda` | papel / dourado | papel / dourado | selos dentro da nota |
+| Texto e ícone da marca | `text-destaque` | `oklch(0.4 0.09 160)` | `oklch(0.83 0.11 158)` | links, ícones de item pendente |
+| Fundo em destaque | `bg-destaque-suave` + `border-destaque-borda` | verde claro | verde-escuro | avisos neutros, item ativo |
+| Deu certo | `text-success`, `bg-success/10` | verde da nota | verde claro | pago, recebido, "salvo" |
+| Atenção | `text-warning`, `bg-warning/10` | âmbar escuro | âmbar claro | pendente, cópia antiga |
+| Erro ou perigo | `text-destructive`, `bg-destructive/10` | vermelho escuro | vermelho claro | vencida, erro, apagar |
+| Texto secundário | `text-muted-foreground` | `oklch(0.43 0.03 158)` | `oklch(0.8 0.022 150)` | descrições, dicas |
+
+O escuro foi escolhido pela cena de uso (em casa, à noite, com pouca luz): verde muito escuro, nunca preto puro.
 
 Regras práticas:
 - **Estado sobre fundo tingido:** texto na cor do estado sobre 10% dela (`text-warning bg-warning/10 border-warning/40`). Nunca texto branco sobre âmbar ou verde claro.
@@ -35,9 +49,9 @@ Para conferir, rode `node scripts/contraste.mjs`. O script lê os tokens do `ind
 
 | Série | Token | Claro | Escuro |
 |---|---|---|---|
-| Entradas, vendas, valor positivo | `--viz-entrada` | emerald-700 | emerald-600 (#059669) |
-| Gastos quando comparados com entradas, valor negativo | `--viz-saida` | red-700 | #f04848 (entre o red-500 e o 400) |
-| Série única (para onde foi, de onde vem) | `--viz-serie-1` | #2a6fc9 | #3987e5 |
+| Entradas, vendas, valor positivo | `--viz-entrada` | emerald-700 (#047857) | emerald-600 (#059669) |
+| Gastos quando comparados com entradas, valor negativo | `--viz-saida` | #c92a2a | #f04848 (entre o red-500 e o 400) |
+| Série única (para onde foi, de onde vem) | `--viz-serie-1` | #2865bf (passa 4,5 sobre o papel) | #3987e5 |
 | Acumulado (Pareto) | `--viz-acumulado` | orange-700 | orange-400 |
 
 Os gráficos são barras horizontais feitas à mão (`patterns/BarList.jsx`), sem biblioteca. Voltaram em 2026-12-05, dentro das telas e sem aba própria:
@@ -53,22 +67,24 @@ Regras:
 
 ## Tipografia
 
-- Um título por tela (`h1`), em semibold e `tracking-tight`.
-- Títulos de cartão em medium.
-- Texto corrido em `text-sm`, e dicas em `text-xs` com `muted-foreground`.
-- Valores em dinheiro com `tabular-nums`, para os números alinharem.
+- **Letra:** Archivo, hospedada no app (`src/assets/fonts`, variável em peso e largura), para funcionar sem internet.
+- **Três tamanhos** no app: o título da tela (`h1`, 28 px, classe `titulo`: peso 800 e um pouco largo), o texto (16 px, `text-base`) e o apoio (14 px, `text-sm`). Os números grandes usam a classe `numeral` (peso 800, largura 112%, `tabular-nums`).
+- A hierarquia vem do peso antes do tamanho: títulos de bloco em 700 a 800, texto em 400.
+- Os números da lista de meses e de períodos têm a mesma escala (`numeral text-[min(2.25rem,10vw)]`), para comparar de olho.
+- Valores em dinheiro sempre com `tabular-nums`.
 
 ## Formas e profundidade
 
-- Cartões com 10px de canto (`rounded-xl`), controles com 8px (`rounded-lg`), selos e filtros redondos.
-- Tudo plano em repouso; a sombra aparece só ao passar o mouse, em diálogos ou no foco.
-- A vitrine é a exceção: lá os cartões sobem ao passar o mouse (`vitrine-cartao`), e o título usa degradê (`vitrine-texto-gradiente`). Essas classes não entram no app.
+- Canto de 8 px nos blocos (`rounded-lg`) e 6 px nos controles (`rounded-md`); a moeda é redonda e a nota de papel tem canto pequeno (`rounded-sm`).
+- Tudo plano: sem sombra em repouso. Profundidade só nos diálogos e menus.
+- Botões em 16 px e semibold, 44 px de altura; ao apertar, descem 1 px.
+- Campos com 44 px de altura e borda visível (`--input`, 3:1 sobre o bloco).
 
 ## Próximas etapas (plano de aproximação com o Formandos)
 
 1. ✅ **Base visual:** tokens de estado e destaque, nenhuma cor fixa no app, contraste medido nos dois temas e este documento.
 2. ✅ **Componentes de padrão** (`src/components/patterns/`):
-   - `PageHeader`: título com a faixa verde, uma frase e no máximo uma ação. Está no Início, no Dinheiro de casa, no mês, no Negócio, em "Minha conta" e em "Sobre".
+   - `PageHeader`: título pesado (classe `titulo`; a faixa verde lateral saiu em 2026-12-05), uma frase e no máximo uma ação. Está no Início, no Dinheiro de casa, no mês, no Negócio, em "Minha conta" e em "Sobre".
    - `EmptyState`, com ilustração Amico opcional; o crédito ao Storyset vai junto da ilustração.
    - ~~`SummaryCard`~~: saiu em 2026-12-05. O mês mostra um número só ("Sobra depois de pagar tudo"), e cartão dentro de cartão não entra.
    - `RowActions`: o botão "⋯ Opções", com a palavra escrita, porque o ícone sozinho não era reconhecido (RF-05). Editar, Mover e Copiar ficam dentro do menu, e Apagar vai por último. Está nos gastos, nas vendas e nos cartões de mês e de período.

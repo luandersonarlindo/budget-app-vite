@@ -1,26 +1,23 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { formatCurrency } from '../utils/formatters'
 import BarList from './patterns/BarList'
+import Nota from './patterns/Nota'
 
 function PeriodSummary({ totals, gaps = [] }) {
     const isPositive = totals.result >= 0
 
     return (
+        <div className="space-y-4">
+        {/* A nota do período: o lucro é o número principal (mundo "A cédula"). */}
+        <Nota label={isPositive ? 'Lucrei (vendi menos gastei)' : 'Gastei mais do que vendi'} value={totals.result} tone={isPositive ? undefined : 'falta'}>
+            <p>De cada R$ 100 que entraram, {totals.margin >= 0 ? 'sobraram' : 'faltaram'} {formatCurrency(Math.abs(totals.margin))}.</p>
+        </Nota>
         <Card>
-            <CardHeader className="pb-2">
+            <CardHeader className="pb-0">
                 <CardTitle>Resumo do período</CardTitle>
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
-                    <div>
-                        <p className="text-sm text-muted-foreground">Lucro (vendas menos gastos)</p>
-                        <p className={`text-[min(2.25rem,11vw)] font-bold tabular-nums ${isPositive ? 'text-success' : 'text-destructive'}`}>
-                            {formatCurrency(totals.result)}
-                        </p>
-                        <p className="text-sm text-muted-foreground mt-1">
-                            De cada R$ 100 que entraram, {totals.margin >= 0 ? 'sobraram' : 'faltaram'} {formatCurrency(Math.abs(totals.margin))}
-                        </p>
-                    </div>
 
                     {(totals.income > 0 || totals.expense > 0) && (
                         <BarList rows={[{ key: 'v', label: 'Vendi', value: totals.income, tone: 'entrada' }, { key: 'g', label: 'Gastei', value: totals.expense, tone: 'saida' }]} />
@@ -63,6 +60,7 @@ function PeriodSummary({ totals, gaps = [] }) {
                 </div>
             </CardContent>
         </Card>
+        </div>
     )
 }
 

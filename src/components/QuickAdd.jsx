@@ -36,7 +36,7 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
 
     return (
         <Card className="mb-6">
-            <CardContent className="space-y-2 pt-6">
+            <CardContent className="space-y-2">
                 <p className="flex items-center gap-2 text-sm font-medium">
                     <Zap className="h-4 w-4" />
                     Lançamento rápido

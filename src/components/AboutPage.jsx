@@ -126,7 +126,7 @@ function AboutPage() {
             </Card>
 
             <Card>
-                <CardContent className="pt-6 text-sm">
+                <CardContent className="text-sm">
                     <LabsToggle />
                 </CardContent>
             </Card>

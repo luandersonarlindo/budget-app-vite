@@ -141,7 +141,7 @@ function BusinessModule() {
                     {/* Pergunta uma vez: quem não é MEI não vê DAS, teto nem relatório do ano. */}
                     {meiAsked === null && periods.length > 0 && (
                         <Card>
-                            <CardContent className="flex flex-col gap-3 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+                            <CardContent className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                                 <p><strong>Você é MEI?</strong> Se for, o app mostra o DAS de cada mês, o teto do ano e o relatório para a declaração.</p>
                                 <div className="flex shrink-0 gap-2">
                                     <Button size="sm" onClick={() => updateSettings({ mei: true })}>Sou MEI</Button>
@@ -187,7 +187,7 @@ function BusinessModule() {
                                 <TabsContent value="periodos" className="space-y-4">
                                 {periods.length > 1 && (
                                     <Card>
-                                        <CardContent className="pt-6">
+                                        <CardContent>
                                             <BarList title="Lucro de cada período" hint="Vendas menos gastos. Barra vermelha: gastou mais do que vendeu." rows={profitByPeriod(periods)} tone="sinal" />
                                         </CardContent>
                                     </Card>

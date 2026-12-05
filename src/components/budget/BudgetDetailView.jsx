@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { calculateTotalSpent, getBillsSummary } from '../../utils/expenseCalculations'
 import BarList from '../patterns/BarList'
+import Nota from '../patterns/Nota'
 import { formatCurrency } from '../../utils/formatters'
 import { guessCategory } from '../../utils/defaultCategories'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
@@ -145,43 +146,43 @@ function BudgetDetailView({
             />
 
             {/* Um número só, o que responde "quanto sobra": já desconta as contas que ainda vão sair. */}
-            <section className="mb-5 rounded-xl border bg-card p-4" aria-label="Quanto sobra">
-                <p className="text-sm text-muted-foreground">{bills.sobra < 0 ? 'Passou do que entrou' : 'Sobra depois de pagar tudo'}</p>
-                <p className={`text-[min(2.25rem,11vw)] font-semibold tracking-tight tabular-nums ${bills.sobra < 0 ? 'text-destructive' : ''}`}>
-                    {formatCurrency(Math.abs(bills.sobra))}
-                </p>
+            <Nota
+                label={bills.sobra < 0 ? 'Passou do que entrou' : 'Sobra depois de pagar tudo'}
+                value={bills.sobra}
+                tone={bills.sobra < 0 ? 'falta' : undefined}
+                cash
+            >
                 {daily && (
-                    <p className={`mt-1 font-medium ${daily.over ? 'text-destructive' : ''}`}>
+                    <p>
                         {daily.over
                             ? 'O que falta pagar já passa do que entrou.'
-                            : `Dá para gastar ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
+                            : `Dá ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
                     </p>
                 )}
-                <dl className="mt-3 grid gap-1 border-t pt-3 text-sm tabular-nums">
-                    <div className="flex flex-wrap items-center justify-between gap-x-3">
-                        <dt className="text-muted-foreground">Entrou</dt>
-                        <dd>
-                            <Button variant="link" className="h-auto min-h-11 px-0 text-sm text-foreground underline underline-offset-4" onClick={() => setDialog('entrou')}>
-                                {formatCurrency(Number(budget.value) || 0)}
-                                <span className="sr-only"> (mudar)</span>
-                            </Button>
-                        </dd>
+            </Nota>
+
+            {/* Filete único: três colunas que quebram com a letra grande; o flex-grow fecha a linha, sem buraco. */}
+            <dl className="mt-3 mb-5 flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-0 [&>div]:flex-1 [&>div]:basis-[6.5rem]">
+                <div className="bg-card px-3 py-2.5">
+                    <dt className="text-sm text-muted-foreground">Entrou</dt>
+                    <dd>
+                        <Button variant="link" className="h-auto min-h-11 justify-start px-0 text-lg font-bold text-foreground" onClick={() => setDialog('entrou')}>
+                            {formatCurrency(Number(budget.value) || 0)}
+                            <span className="sr-only"> (mudar)</span>
+                        </Button>
+                    </dd>
+                </div>
+                <div className="bg-card px-3 py-2.5">
+                    <dt className="text-sm text-muted-foreground">Já paguei</dt>
+                    <dd className="flex min-h-11 items-center text-lg font-bold">{formatCurrency(paid)}</dd>
+                </div>
+                {bills.quantidadeAPagar > 0 && (
+                    <div className="bg-card px-3 py-2.5">
+                        <dt className="text-sm text-muted-foreground">Falta pagar ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})</dt>
+                        <dd className="flex min-h-11 items-center text-lg font-bold text-destructive">{formatCurrency(bills.aPagar)}</dd>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3">
-                        <dt className="text-muted-foreground">Já paguei</dt>
-                        <dd>{formatCurrency(paid)}</dd>
-                    </div>
-                    {bills.quantidadeAPagar > 0 && (
-                        <div className="flex flex-wrap justify-between gap-x-3">
-                            <dt className="text-muted-foreground">Falta pagar ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})</dt>
-                            <dd>{formatCurrency(bills.aPagar)}</dd>
-                        </div>
-                    )}
-                </dl>
-                {whereRows.length > 1 && (
-                    <BarList className="mt-4 border-t pt-4" title="Para onde foi o dinheiro" rows={whereRows} tone="serie" />
                 )}
-            </section>
+            </dl>
 
             {gap && (
                 <GapPrompt
@@ -206,7 +207,11 @@ function BudgetDetailView({
                 {more}
             </div>
 
-            <Tabs value={tab} onValueChange={setTab} className="mt-4">
+            {whereRows.length > 1 && (
+                <BarList className="mt-6 border-t pt-5" title="Para onde foi o dinheiro" rows={whereRows} tone="serie" />
+            )}
+
+            <Tabs value={tab} onValueChange={setTab} className="mt-6">
                 <TabsList aria-label="Partes do mês" className="flex-wrap">
                     <TabsTrigger value="gastos">Gastos</TabsTrigger>
                     <TabsTrigger value="contas">

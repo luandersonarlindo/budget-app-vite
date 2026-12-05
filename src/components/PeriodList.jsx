@@ -27,7 +27,7 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                             <CardHeader className="pb-2">
                                 <h2 className="text-lg font-semibold">{period.name}</h2>
                                 <p className="text-sm text-muted-foreground">{isPositive ? 'Lucrei' : 'Gastei mais do que vendi'}</p>
-                                <p className={`text-[min(1.875rem,10vw)] font-bold tabular-nums ${isPositive ? 'text-success' : 'text-destructive'}`}>
+                                <p className={`numeral mt-1 text-[min(2.25rem,10vw)] ${isPositive ? 'text-success' : 'text-destructive'}`}>
                                     {formatCurrency(Math.abs(result))}
                                 </p>
                             </CardHeader>

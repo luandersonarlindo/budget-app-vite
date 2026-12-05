@@ -35,7 +35,7 @@ function Home({ onChoose }) {
                         onClick={() => onChoose(option.module)}
                     >
                         <Card className="h-full transition-shadow hover:shadow-md">
-                            <CardContent className="flex flex-col gap-3 pt-6">
+                            <CardContent className="flex flex-col gap-3">
                                 <option.icon className="h-10 w-10 text-primary" aria-hidden="true" />
                                 <span className="text-xl font-semibold">{option.title}</span>
                                 <span className="text-muted-foreground">{option.text}</span>
