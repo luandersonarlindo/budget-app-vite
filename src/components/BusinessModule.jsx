@@ -333,6 +333,7 @@ function BusinessModule() {
                                         }}
                                         onRemove={(income) => setIncomeToRemove({ periodId: selectedPeriod.id, income })}
                                         onMarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'recebido' })}
+                                        onUnmarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'a_receber' })}
                                     />
                                 </CardContent>
                             </Card>

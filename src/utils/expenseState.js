@@ -11,5 +11,8 @@ export const STATE_WORDS = {
     paga: 'Paga',
     falta: 'Falta pagar',
     vencida: 'Vencida',
-    cancelada: 'Cancelada (não conta)'
+    cancelada: 'Cancelada (não conta)',
+    // Vendas do negócio (fiado): a mesma gramática, do lado de quem recebe.
+    recebida: 'Recebida',
+    receber: 'Falta receber'
 }

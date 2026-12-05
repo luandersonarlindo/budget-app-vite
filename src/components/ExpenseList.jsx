@@ -107,10 +107,10 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                 </div>
                                                 {/* Uma conta só tem um gesto útil: "Paguei". O resto fica em Opções (crítica de 2026-12-05). */}
                                                 {unpaid && (
-                                                    <div className="mt-2 flex items-center gap-2">
+                                                    <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                                                         <Button
                                                             variant="outline"
-                                                            className="min-h-11 flex-1 border-success/50 bg-success/10 text-success hover:bg-success/15 hover:text-success sm:flex-none"
+                                                            className="min-h-11 flex-[1_0_auto] whitespace-nowrap border-success/50 bg-success/10 text-success hover:bg-success/15 hover:text-success sm:flex-none"
                                                             onClick={() => {
                                                                 onUpdateStatus(category.id, expense.id, 'pago')
                                                                 setJustPaid(expense.id)
@@ -125,7 +125,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                 )}
                                                 {/* Logo depois do "Paguei": confirma no mesmo lugar, com Desfazer; o "Opções" fica onde estava. */}
                                                 {!unpaid && justPaid === expense.id && (
-                                                    <div className="mt-2 flex items-center gap-2">
+                                                    <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                                                         <p role="status" aria-label={`${expense.description}: paga.`} className="flex min-h-11 flex-1 items-center gap-1.5 font-semibold text-success">
                                                             <Check className="size-4 shrink-0" aria-hidden />
                                                             Feito.

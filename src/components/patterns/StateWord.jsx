@@ -7,7 +7,9 @@ const LOOK = {
     paga: { icon: Check, className: 'text-success' },
     falta: { icon: Clock, className: 'text-warning' },
     vencida: { icon: AlertTriangle, className: 'text-destructive' },
-    cancelada: { icon: Ban, className: 'text-muted-foreground' }
+    cancelada: { icon: Ban, className: 'text-muted-foreground' },
+    recebida: { icon: Check, className: 'text-success' },
+    receber: { icon: Clock, className: 'text-warning' }
 }
 
 export default function StateWord({ state, className }) {
