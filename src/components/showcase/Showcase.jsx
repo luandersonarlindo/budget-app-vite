@@ -84,7 +84,7 @@ function Header({ signedIn }) {
 
 // A janela do app (imagem feita de HTML, com dados de exemplo). Fica fora da árvore de leitura:
 // o leitor de tela recebe a descrição.
-function MonthWindow({ compact = false }) {
+function MonthWindow({ compact = false, quick = false }) {
     return (
         <div data-ui className="app-frame overflow-hidden rounded-lg border bg-background shadow-[0_24px_48px_-24px_oklch(0.235_0.032_158/0.35)]">
             <div className="flex items-center justify-between border-b bg-card px-4 py-2.5 text-sm">
@@ -93,6 +93,7 @@ function MonthWindow({ compact = false }) {
             </div>
             <div className="space-y-3 p-4">
                 <p className="titulo text-2xl">Dezembro 2026</p>
+                {quick && <QuickRow />}
                 <div className="nota rounded-lg px-4 pt-3 pb-4">
                     <p className="text-sm font-semibold text-nota-suave">Sobra depois de pagar tudo</p>
                     <p className="numeral mt-1.5 text-5xl"><span className="mr-1 align-[0.9em] text-[0.4em] font-bold">R$</span>413,00</p>
@@ -129,21 +130,21 @@ function MonthWindow({ compact = false }) {
     )
 }
 
-// O cartão pequeno do herói: anota "mercado 52,30" e mostra o resultado. Roda uma vez ao abrir
-// e de novo quando o ponteiro entra; parado em quem pede menos movimento (CSS).
-function QuickCard() {
+// A linha de anotar dentro da janela do herói (antes era um cartão solto que cobria a lista e sumia
+// no celular; crítica de 2026-12-05): digita "mercado 52,30" e mostra onde caiu. Roda ao abrir e
+// de novo quando o ponteiro entra; parada em quem pede menos movimento (CSS).
+function QuickRow() {
     const [run, setRun] = useState(0)
     return (
-        <div key={run} onPointerEnter={() => setRun((n) => n + 1)} className="vitrine-anotar w-[300px] rounded-lg border bg-card p-4 shadow-[0_16px_32px_-16px_oklch(0.235_0.032_158/0.4)]">
-            <p className="text-sm font-semibold">Lançamento rápido</p>
-            <div className="mt-2 flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2.5">
+        <div key={run} onPointerEnter={() => setRun((n) => n + 1)} className="vitrine-anotar flex min-h-11 items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm">
+            <span className="flex min-w-0 items-center gap-2">
                 <Mic className="h-4 w-4 shrink-0 text-destaque" aria-hidden />
                 <span className="vitrine-digitar inline-block overflow-hidden align-bottom whitespace-nowrap">mercado 52,30</span>
-            </div>
-            <p className="vitrine-anotado mt-3 flex items-center gap-2 text-sm font-semibold text-success">
-                <span className="grid size-5 place-items-center rounded-full bg-success text-primary-foreground"><Check className="h-3.5 w-3.5" aria-hidden /></span>
-                Anotado em Mercado e comida
-            </p>
+            </span>
+            <span className="vitrine-anotado flex shrink-0 items-center gap-1.5 font-semibold text-success">
+                <Check className="h-4 w-4" aria-hidden />
+                Mercado e comida
+            </span>
         </div>
     )
 }
@@ -181,13 +182,10 @@ function Hero({ signedIn }) {
 
                 {/* A arte: fundo verde-claro com uma luz suave; a janela passa da borda direita e de baixo. */}
                 <div className="vitrine-entra relative min-h-[200px] overflow-hidden rounded-xl bg-secondary lg:col-span-6 lg:col-start-7 lg:h-full [animation-delay:120ms]">
-                    <p className="sr-only">Imagem do app: o mês de dezembro com R$ 413,00 de sobra, mostrados também em notas e moedas.</p>
+                    <p className="sr-only">Imagem do app: anotando "mercado 52,30", que cai em Mercado e comida, e o mês de dezembro com R$ 413,00 de sobra, mostrados também em notas e moedas.</p>
                     <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_60%_at_80%_10%,oklch(0.99_0.02_140/0.75),transparent_70%)] dark:opacity-10" />
                     <div aria-hidden className="absolute top-6 left-6 w-[calc(100%-24px+28px)] sm:top-10 sm:left-10 lg:top-16 lg:left-16 lg:w-[calc(100%-64px+28px)]">
-                        <div className="max-w-[560px]"><MonthWindow /></div>
-                    </div>
-                    <div aria-hidden className="absolute bottom-8 left-8 hidden lg:block xl:bottom-10">
-                        <QuickCard />
+                        <div className="max-w-[560px]"><MonthWindow quick /></div>
                     </div>
                 </div>
             </Wrap>
