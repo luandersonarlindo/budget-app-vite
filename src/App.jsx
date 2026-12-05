@@ -1,4 +1,4 @@
-import { House, Info, LayoutGrid, Menu, Sparkles, Store, UserRound, Wallet } from 'lucide-react'
+import { House, Info, LayoutGrid, Menu, Store, UserRound, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import Home from './components/Home'
 import { hasUserData } from './utils/backup'
@@ -11,9 +11,7 @@ import IosInstallBanner from './components/IosInstallBanner'
 import InstallBanner from './components/InstallBanner'
 import MoveNoticeBanner from './components/MoveNoticeBanner'
 import { isOldSite } from './utils/address'
-import { href, navigate } from './utils/route'
 import PinLock from './components/PinLock'
-import QuickExitButton from './components/QuickExitButton'
 import DemoBar from './components/DemoBar'
 import ProtectionOffers from './components/ProtectionOffers'
 import { clearHidden, isUnlocked, lockNow, markHidden, shouldRelock } from './utils/pin'
@@ -180,18 +178,6 @@ function App({ demo = false }) {
         </SidebarContent>
 
         <SidebarSeparator />
-        {!isOldSite() && (
-          <SidebarMenu className="p-2">
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a href={href('/')} onClick={(event) => { event.preventDefault(); navigate('/') }}>
-                  <Sparkles className="h-4 w-4" />
-                  Conhecer o Budget App
-                </a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        )}
         {/* "Tela escura" fica aqui: é uma escolha feita uma vez, e o topo de toda tela ficava com três botões. */}
         <SidebarFooter className="group-data-[collapsible=icon]:hidden">
           <ThemeToggle />
@@ -203,7 +189,6 @@ function App({ demo = false }) {
         <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b">
           <MenuButton />
           <div className="flex flex-wrap items-center gap-2">
-            <QuickExitButton />
             <FontSizeToggle />
           </div>
         </div>

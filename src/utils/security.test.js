@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { decryptText, encryptText, isEncryptedBackup } from './backupCrypto'
 import { buildBackup, parseBackup, restoreBackup } from './backup'
 import { mergeSettings } from './businessSettings'
-import { checkPin, clearHidden, hasPin, isUnlocked, lockNow, markHidden, quickExitEnabled, readFails, readRelockDelay, registerFail, removePin, setPin, setRelockDelay, shouldRelock, validPin } from './pin'
+import { checkPin, clearHidden, hasPin, isUnlocked, lockNow, markHidden, readFails, readRelockDelay, registerFail, removePin, setPin, setRelockDelay, shouldRelock, validPin } from './pin'
 import { newId } from './id'
 
 describe('cópia com senha (RF-35)', () => {
@@ -71,7 +71,6 @@ describe('PIN (RF-36)', () => {
         await setPin('4321')
         expect(localStorage.getItem('pinLock')).not.toContain('4321')
         expect(hasPin()).toBe(true)
-        expect(quickExitEnabled()).toBe(true)
         expect(await checkPin('4321')).toBe(true)
         expect(await checkPin('1111')).toBe(false)
         lockNow()

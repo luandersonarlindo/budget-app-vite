@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from './ui/button'
-import { Checkbox } from './ui/checkbox'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
-import { checkPin, hasPin, pinSupported, quickExitEnabled, readRelockDelay, RELOCK_OPTIONS, removePin, setPin, setQuickExitEnabled, setRelockDelay, validPin } from '../utils/pin'
+import { checkPin, hasPin, pinSupported, readRelockDelay, RELOCK_OPTIONS, removePin, setPin, setRelockDelay, validPin } from '../utils/pin'
 
-// Configuração do PIN e do "Sair rápido" (RF-36), na página "Sobre e privacidade".
+// Configuração do PIN (RF-36), na página "Sobre e privacidade".
 function PinSettings({ onChange, startEditing = false }) {
     const [active, setActive] = useState(hasPin)
-    const [exitOn, setExitOn] = useState(quickExitEnabled)
     const [relock, setRelock] = useState(readRelockDelay)
     const [editing, setEditing] = useState(startEditing)
     const [first, setFirst] = useState('')
@@ -20,7 +18,6 @@ function PinSettings({ onChange, startEditing = false }) {
 
     function refresh() {
         setActive(hasPin())
-        setExitOn(quickExitEnabled())
         onChange?.()
     }
 
@@ -106,24 +103,6 @@ function PinSettings({ onChange, startEditing = false }) {
             <p className="text-xs text-muted-foreground">
                 O PIN impede que outra pessoa abra o site neste celular. Se esquecer o PIN, só dá para voltar limpando os dados do site; por isso, salve uma cópia antes.
             </p>
-
-            <div className="flex items-start gap-2">
-                <Checkbox
-                    id="quick-exit"
-                    checked={exitOn}
-                    disabled={active}
-                    onCheckedChange={(value) => {
-                        setQuickExitEnabled(value === true)
-                        refresh()
-                    }}
-                />
-                <div className="grid gap-1">
-                    <Label htmlFor="quick-exit">Mostrar o botão "Sair rápido" no topo</Label>
-                    <p className="text-xs text-muted-foreground">
-                        Um toque troca a tela por uma busca da previsão do tempo{active ? ' e trava o site com o PIN' : ''}. Com o PIN ligado, o botão aparece sempre.
-                    </p>
-                </div>
-            </div>
 
             <p role="status" aria-live="polite" className={`text-sm font-medium ${message?.ok ? 'text-success' : 'text-destructive'}`}>
                 {message?.text}

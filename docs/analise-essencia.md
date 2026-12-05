@@ -111,7 +111,7 @@ Os veredictos:
 | Função | Veredicto | Por quê |
 |---|---|---|
 | Funcionar sem internet (RNF-01), conta opcional e cópia automática (RF-39 e seguintes) | **Núcleo** | Remove o bloqueio número 1, perder os dados |
-| PIN que tranca de novo, avisos neutros e saída rápida (RF-36, RF-52, RF-53) | **Núcleo** | É segurança, não gosto. Ocupa pouco: é oferecido uma vez |
+| PIN que tranca de novo e avisos neutros (RF-36, RF-52, RF-53) | **Núcleo** | É segurança, não gosto. Ocupa pouco: é oferecido uma vez. A saída rápida saiu em 2026-12-05, por decisão do responsável |
 | Oferecer o que protege, uma vez (RF-54) e celular novo (RF-55) | **Núcleo** | É um cartão por vez |
 | "Quem responde" (RNF-16), privacidade e termos | **Núcleo** | Ficam fora do caminho, na página "Sobre" |
 | Três formas de cópia (arquivo, automática e planilha) | **Juntar** | Para quem tem conta, a cópia automática basta. O arquivo e a planilha podem virar um item só: "Levar meus dados" |

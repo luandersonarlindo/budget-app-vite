@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Label } from './ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import PinSettings from './PinSettings'
-import { PIN_SETTINGS_EVENT } from './QuickExitButton'
+import { PIN_SETTINGS_EVENT } from '../utils/pin'
 import { authClient } from '../utils/authClient'
 import { isOldSite } from '../utils/address'
 import { hasUserData } from '../utils/backup'

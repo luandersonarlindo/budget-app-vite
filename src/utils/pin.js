@@ -1,16 +1,16 @@
-// PIN para abrir o site e "Sair rápido" (RF-36), para celular compartilhado.
+// PIN para abrir o site (RF-36), para celular compartilhado. O "Sair rápido" saiu em 2026-12-05.
 // O PIN fica só como hash (PBKDF2 com sal). Ele impede que alguém abra o site no aparelho;
 // não criptografa os dados guardados no navegador.
 import { canEncrypt } from './backupCrypto'
 
 const PIN_KEY = 'pinLock'
-const EXIT_KEY = 'quickExitEnabled'
 const UNLOCK_KEY = 'pinUnlocked'
 const FAIL_KEY = 'pinFails'
 const RELOCK_KEY = 'pinRelockAfter'
 const HIDDEN_KEY = 'pinHiddenAt'
 const ITERATIONS = 150000
-export const QUICK_EXIT_URL = 'https://www.google.com/search?q=previs%C3%A3o+do+tempo'
+// Avisa as telas quando o PIN liga ou desliga.
+export const PIN_SETTINGS_EVENT = 'budget-pin-settings'
 
 function toHex(bytes) {
     return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('')
@@ -158,23 +158,4 @@ export function registerFail(now = Date.now()) {
     const next = { count: count + 1, until: count + 1 >= 5 ? now + 30000 : 0 }
     localStorage.setItem(FAIL_KEY, JSON.stringify(next))
     return next
-}
-
-export function quickExitEnabled() {
-    try {
-        return hasPin() || localStorage.getItem(EXIT_KEY) === '1'
-    } catch {
-        return false
-    }
-}
-
-export function setQuickExitEnabled(enabled) {
-    if (enabled) localStorage.setItem(EXIT_KEY, '1')
-    else localStorage.removeItem(EXIT_KEY)
-}
-
-// Troca a página por uma busca comum, sem deixar o site no "voltar" desta aba, e trava com o PIN.
-export function quickExit() {
-    lockNow()
-    window.location.replace(QUICK_EXIT_URL)
 }

@@ -65,5 +65,5 @@ Um caderno de contas no celular para quem nunca usou planilha nem app de banco p
 ## Accessibility & Inclusion
 
 - Contraste de 4,5:1 em tudo que carrega sentido, nos dois temas (`scripts/contraste.mjs`).
-- Letra grande até 175%, sem nada transbordar a 360 px.
+- Letra grande até 150% (o 175% saiu em 2026-12-05), sem nada transbordar a 360 px.
 - Alvos de toque de 44 px, leitor de tela (TalkBack e VoiceOver), modo escuro escolhido e não invertido.

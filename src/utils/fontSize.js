@@ -4,8 +4,8 @@
 export const FONT_SIZES = [
     { id: 'normal', label: 'Normal', value: '100%' },
     { id: 'grande', label: 'Grande', value: '125%' },
-    { id: 'maior', label: 'Maior', value: '150%' },
-    { id: 'enorme', label: 'Enorme', value: '175%' }
+    { id: 'maior', label: 'Maior', value: '150%' }
+    // "Enorme" (175%) saiu em 2026-12-05, por decisão do responsável; quem tinha escolhido volta ao Normal.
 ]
 
 function findSize(id) {

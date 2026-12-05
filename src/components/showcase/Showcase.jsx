@@ -349,7 +349,7 @@ const QUESTIONS = [
     ['Pede CPF ou dados do banco?', 'Não. Para entrar, basta e-mail ou Google. Também dá para usar sem conta, só neste aparelho.'],
     ['Onde ficam os meus lançamentos?', 'No seu aparelho. Na cópia automática, eles saem trancados com uma chave que só os seus aparelhos têm.'],
     ['O app liga ou manda mensagem?', 'Nunca. O Budget App não liga, não manda WhatsApp e não pede código, senha ou PIN. Se alguém pedir, é golpe.'],
-    ['Dá para ler com letra grande?', 'Sim: são quatro tamanhos de letra e tela escura, e todo botão tem o nome escrito.']
+    ['Dá para ler com letra grande?', 'Sim: são três tamanhos de letra e tela escura, e todo botão tem o nome escrito.']
 ]
 
 function Questions() {

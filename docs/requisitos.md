@@ -136,7 +136,7 @@ A análise em `docs/analise-essencia.md` mostrou que o app cresceu 4,6 vezes em 
 | RF-33 | No iPhone, avisar no primeiro uso que os dados podem sumir depois de 7 dias sem abrir, e ensinar a "Adicionar à Tela de Início". | S7 (4) | P0 | não |
 | RF-34 | "Restaurar cópia" junta os lançamentos um a um, em vez de criar "Nov-2026 (importado)" ao lado. | S9 (6) | P1 | não |
 | RF-35 | Cópia com senha opcional: o arquivo é criptografado e não abre sem a senha. | S5 (8) | P1 | não |
-| RF-36 | PIN opcional para abrir o site e botão "sair rápido", para celular compartilhado. | S5 (3), S9 (8) | P1 | não |
+| RF-36 | PIN opcional para abrir o site, para celular compartilhado. O botão "sair rápido" saiu em 2026-12-05, por decisão do responsável. | S5 (3), S9 (8) | P1 | não |
 | RF-37 | Uma regra única, escrita no site, de onde guardar a cópia. **Absorvido pelo RF-54 em 2026-12-04.** | S5 (6), S2-10 (13 aceitam, 1 "muito") | P2 | não |
 | RF-38 | Página "Como conferir que nada sai do seu celular" e botão "Apagar todos os meus dados". **Absorvido pelo RNF-16 em 2026-12-04** ("Apagar a conta" já existe). | S5 (3 a 4), S2-10 (4 "muito") | P2 | não |
 
@@ -187,7 +187,7 @@ A análise em `docs/analise-essencia.md` mostrou que o app cresceu 4,6 vezes em 
 |---|---|---|---|
 | RNF-01 | **Funcionar sem internet** depois do primeiro acesso e ser instalável na tela inicial (PWA com service worker). Com conta, sincronizar quando o sinal voltar. | S2 (11), S3, S4, S7 (15), S8 (12), S10 | P0 |
 | RNF-02 | **Contraste:** nenhum texto importante em cinza-claro; atender WCAG AA nos dois temas. | S6 (1), S8 (13) | P0 |
-| RNF-03 | **"Letra grande" escrito por extenso** também no celular, com 2 ou 3 tamanhos (125%, 150%, 175%). | S8 (10) | P0 |
+| RNF-03 | **"Letra grande" escrito por extenso** também no celular, com 2 ou 3 tamanhos (125% e 150%; o 175% saiu em 2026-12-05, por decisão do responsável). | S8 (10) | P0 |
 | RNF-04 | **Botões com texto** (Editar, Copiar, Apagar), área de toque de pelo menos 48 px, mais espaço entre eles e confirmação antes de apagar. | S8 (14), S9 | P0 |
 | RNF-05 | **Linguagem do dia a dia:** sem "orçamento", "categoria", "status", "exportar", "CSV" nem "percentual" nas telas principais; nada em inglês. | S1, S6 (14), S8 (11) | P0 |
 | RNF-06 | Tema escuro com nome ("Tela escura"), não só o ícone da lua. | S8 (5) | P1 |

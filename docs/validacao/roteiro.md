@@ -91,7 +91,7 @@ Cada teste diz quem chamar, o que pedir, o que conta como "conseguiu" e o que as
 ### Teste 6. Violência patrimonial
 
 - **Quem:** 2 ou 3 assistentes sociais (CRAS ou CREAS).
-- **Como:** mostre o PIN, a saída rápida, o "Só meu", o convite e o "Sair" (que não avisa ninguém). Pergunte: "Em que situação isso ajuda uma mulher? Em que situação isso pode ser usado contra ela?"
+- **Como:** mostre o PIN, o "Só meu", o convite e o "Sair" (que não avisa ninguém). Pergunte: "Em que situação isso ajuda uma mulher? Em que situação isso pode ser usado contra ela?"
 - **Previsto:** na S2-9, a persona assistente social (P15) só indicaria com saída em segredo, convite sem rastro, PIN ligado, "Só meu" como padrão, apagar a conta de verdade e uma auditoria de fora. Desses, só a auditoria de fora ainda falta.
 
 ### Teste 7. Celular dividido
