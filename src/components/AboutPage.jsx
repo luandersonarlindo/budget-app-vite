@@ -61,31 +61,17 @@ function LabsToggle() {
 function AboutPage() {
     return (
         <div className="mx-auto max-w-2xl space-y-4">
-            <PageHeader title="Sobre o Budget App" description="Quem responde pelo app, onde ficam seus dados, como levar tudo embora e as configurações deste aparelho." className="mb-0" />
+            <PageHeader title="Sobre e privacidade" description="Primeiro, como não perder seus lançamentos. Depois, quem responde pelo app." />
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Quem responde pelo Budget App</CardTitle>
+                    <CardTitle>Proteger meus dados</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4 text-sm [&_h2]:text-base">
-                    <TrustContent inApp />
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Seus dados: cópia, planilha e senha</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
+                <CardContent className="space-y-3 text-sm">
                     <p>
-                        Depois de aberto uma vez, o site funciona sem internet. Se você ligar os avisos, eles são
-                        montados no próprio celular, também sem enviar nada.
-                    </p>
-                    <p>
-                        Sem a cópia automática, se você limpar os dados do navegador, usar aba anônima ou trocar de
-                        celular, os lançamentos somem. Para não perder, salve uma cópia de tudo e guarde o
-                        arquivo (no celular dá para mandar direto para o seu WhatsApp ou Drive). Em outro
-                        aparelho, use "Restaurar cópia" para trazer tudo de volta.
+                        Seus lançamentos ficam neste celular. Se você limpar os dados do navegador, usar aba anônima ou trocar de
+                        celular, eles somem. Salve uma cópia de tudo e guarde o arquivo (dá para mandar para o seu WhatsApp ou
+                        Drive). Em outro aparelho, "Restaurar cópia" traz tudo de volta.
                     </p>
                     <BackupActions />
                     <Spreadsheets />
@@ -105,12 +91,6 @@ function AboutPage() {
             </Card>
 
             <Card>
-                <CardContent className="pt-6 text-sm">
-                    <LabsToggle />
-                </CardContent>
-            </Card>
-
-            <Card>
                 <CardHeader>
                     <CardTitle>Cuidado com golpes</CardTitle>
                 </CardHeader>
@@ -122,6 +102,32 @@ function AboutPage() {
                         Não temos atendimento por telefone. Se alguém disser que é do Budget App e pedir qualquer código ou dinheiro,
                         é golpe: desligue e não passe nada. A senha da cópia e o PIN são só seus; não conte para ninguém.
                     </p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Quem responde pelo Budget App</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                    <p>
+                        Um projeto de uma pessoa só, sem propaganda e sem venda de dados. O site funciona sem internet depois de aberto
+                        uma vez, e os avisos são montados no próprio celular.
+                    </p>
+                    <details className="group">
+                        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-destaque underline underline-offset-4">
+                            Ler tudo: quem paga, onde ficam os dados e como levar tudo embora
+                        </summary>
+                        <div className="mt-3 space-y-4 [&_h2]:text-base">
+                            <TrustContent inApp />
+                        </div>
+                    </details>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardContent className="pt-6 text-sm">
+                    <LabsToggle />
                 </CardContent>
             </Card>
         </div>

@@ -7,6 +7,8 @@ import { maskCurrency, parseUserValue } from '../utils/formatters'
 import { whatsappChargeLink } from '../utils/receivables'
 
 // Botões "Cobrar" (abre o WhatsApp com a mensagem pronta), "Recebi uma parte" (RF-61) e "Recebi tudo".
+// Na lista de vendas do período vai sem "Recebi uma parte" (sem onReceivePart): ela fica em "Quem me deve",
+// para a linha da venda não ter quatro botões.
 function ReceivableActions({ income, onMarkReceived, onReceivePart }) {
     const [open, setOpen] = useState(false)
     const [value, setValue] = useState('')

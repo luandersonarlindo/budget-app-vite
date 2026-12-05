@@ -1,4 +1,4 @@
-import { Home as HomeIcon, Info, LayoutDashboard, Menu, Sparkles, TrendingUp, UserRound, Wallet } from 'lucide-react'
+import { House, Info, LayoutGrid, Menu, Sparkles, Store, UserRound, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import Home from './components/Home'
 import { hasUserData } from './utils/backup'
@@ -24,6 +24,7 @@ import ThemeToggle from './components/ThemeToggle'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -117,7 +118,7 @@ function App({ demo = false }) {
               </div>
               <div className="group-data-[collapsible=icon]:hidden">
                 <div className="text-sm font-semibold leading-tight">Budget App</div>
-                <div className="text-xs text-muted-foreground">Controle financeiro</div>
+                <div className="text-xs text-muted-foreground">Dinheiro da casa e do negócio</div>
               </div>
             </div>
           </div>
@@ -131,7 +132,7 @@ function App({ demo = false }) {
                   isActive={activeModule === 'home'}
                   onClick={() => setActiveModule('home')}
                 >
-                  <HomeIcon className="h-4 w-4" />
+                  <LayoutGrid className="h-4 w-4" />
                   Início
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -140,7 +141,7 @@ function App({ demo = false }) {
                   isActive={activeModule === 'budget'}
                   onClick={() => setActiveModule('budget')}
                 >
-                  <LayoutDashboard className="h-4 w-4" />
+                  <House className="h-4 w-4" />
                   Dinheiro de casa
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -149,7 +150,7 @@ function App({ demo = false }) {
                   isActive={activeModule === 'business'}
                   onClick={() => setActiveModule('business')}
                 >
-                  <TrendingUp className="h-4 w-4" />
+                  <Store className="h-4 w-4" />
                   Meu negócio
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -191,6 +192,10 @@ function App({ demo = false }) {
             </SidebarMenuItem>
           </SidebarMenu>
         )}
+        {/* "Tela escura" fica aqui: é uma escolha feita uma vez, e o topo de toda tela ficava com três botões. */}
+        <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+          <ThemeToggle />
+        </SidebarFooter>
         <SidebarRail />
       </Sidebar>
 
@@ -200,7 +205,6 @@ function App({ demo = false }) {
           <div className="flex flex-wrap items-center gap-2">
             <QuickExitButton />
             <FontSizeToggle />
-            <ThemeToggle />
           </div>
         </div>
 

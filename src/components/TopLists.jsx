@@ -12,15 +12,15 @@ function Group({ title, hint, items, empty }) {
             </CardHeader>
             <CardContent>
                 {top.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : (
-                    <ul className="divide-y rounded-md border text-sm">
+                    <ul className="divide-y text-sm">
                         {top.map((group) => (
-                            <li key={group.name} className="flex items-baseline justify-between gap-2 p-3">
-                                <span className="min-w-0 break-words">{group.name}</span>
-                                <span className="shrink-0 tabular-nums">{formatCurrency(group.total)} <span className="text-muted-foreground">({group.share}%)</span></span>
+                            <li key={group.name} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2.5 first:pt-0">
+                                <span className="min-w-0 [overflow-wrap:anywhere]">{group.name}</span>
+                                <span className="tabular-nums">{formatCurrency(group.total)} <span className="text-muted-foreground">({group.share}%)</span></span>
                             </li>
                         ))}
                         {others > 0 && (
-                            <li className="flex justify-between gap-2 p-3 text-muted-foreground">
+                            <li className="flex flex-wrap justify-between gap-x-3 py-2.5 text-muted-foreground">
                                 <span>Outros {others}</span>
                                 <span className="tabular-nums">{formatCurrency(rest)}</span>
                             </li>
@@ -35,7 +35,7 @@ function Group({ title, hint, items, empty }) {
 // De onde vem e para onde vai mais dinheiro no período: duas listas simples (docs/analise-essencia.md).
 function TopLists({ period }) {
     return (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <Group title="De onde vem mais dinheiro" hint="As vendas que mais trazem dinheiro." items={period?.incomes} empty="Nenhuma venda neste período." />
             <Group title="Para onde vai mais dinheiro" hint="Os gastos que mais pesam. Cortar neles faz mais diferença." items={businessExpenses(period?.expenses)} empty="Nenhum gasto neste período." />
         </div>

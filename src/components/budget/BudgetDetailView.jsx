@@ -91,7 +91,6 @@ function BudgetDetailView({
     const bills = getBillsSummary(budget, todayISO())
     const expenses = (budget.categories || []).flatMap((category) => category.expenses || [])
     const paid = expenses.filter((expense) => expense.status === 'pago').reduce((acc, expense) => acc + (Number(expense.value) || 0), 0)
-    const left = (Number(budget.value) || 0) - paid
     // RF-16: o que sobra depois de pagar o que falta, por dia, até o dinheiro entrar de novo.
     const daily = isCurrentMonth(budget, today) && (Number(budget.value) || 0) > 0
         ? dailyAllowance({ available: bills.sobra, todayISO: today, payDay: budget.payDay })
@@ -128,17 +127,49 @@ function BudgetDetailView({
 
             <PageHeader
                 title={budget.name}
-                description="Gastos do mês"
                 before={(
                     <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
                         <ArrowLeft className="h-4 w-4" aria-hidden />
                         Ver todos os meses
                     </Button>
                 )}
-                action={<Button onClick={onAddExpense}>Adicionar gasto</Button>}
-            >
-                {more}
-            </PageHeader>
+            />
+
+            {/* Um número só, o que responde "quanto sobra": já desconta as contas que ainda vão sair. */}
+            <section className="mb-5 rounded-xl border bg-card p-4" aria-label="Quanto sobra">
+                <p className="text-sm text-muted-foreground">{bills.sobra < 0 ? 'Passou do que entrou' : 'Sobra depois de pagar tudo'}</p>
+                <p className={`text-[min(2.25rem,11vw)] font-semibold tracking-tight tabular-nums ${bills.sobra < 0 ? 'text-destructive' : ''}`}>
+                    {formatCurrency(Math.abs(bills.sobra))}
+                </p>
+                {daily && (
+                    <p className={`mt-1 font-medium ${daily.over ? 'text-destructive' : ''}`}>
+                        {daily.over
+                            ? 'O que falta pagar já passa do que entrou.'
+                            : `Dá para gastar ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
+                    </p>
+                )}
+                <dl className="mt-3 grid gap-1 border-t pt-3 text-sm tabular-nums">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3">
+                        <dt className="text-muted-foreground">Entrou</dt>
+                        <dd>
+                            <Button variant="link" className="h-auto min-h-11 px-0 text-sm text-foreground underline underline-offset-4" onClick={() => setDialog('entrou')}>
+                                {formatCurrency(Number(budget.value) || 0)}
+                                <span className="sr-only"> (mudar)</span>
+                            </Button>
+                        </dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-x-3">
+                        <dt className="text-muted-foreground">Já paguei</dt>
+                        <dd>{formatCurrency(paid)}</dd>
+                    </div>
+                    {bills.quantidadeAPagar > 0 && (
+                        <div className="flex flex-wrap justify-between gap-x-3">
+                            <dt className="text-muted-foreground">Falta pagar ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})</dt>
+                            <dd>{formatCurrency(bills.aPagar)}</dd>
+                        </div>
+                    )}
+                </dl>
+            </section>
 
             {gap && (
                 <GapPrompt
@@ -158,32 +189,9 @@ function BudgetDetailView({
                 onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
             />
 
-            {/* Um cartão só quando não há nada pendente; com contas a pagar, mostra também o que sobra depois delas. */}
-            <div className={`mb-2 grid gap-3 ${bills.quantidadeAPagar > 0 ? 'sm:grid-cols-2' : ''}`} aria-label="Resumo do mês">
-                <div className="rounded-lg border bg-card p-4">
-                    <p className="text-sm text-muted-foreground">Sobra no mês</p>
-                    <p className={`text-2xl font-semibold tabular-nums ${left < 0 ? 'text-destructive' : ''}`}>{formatCurrency(left)}</p>
-                    <p className="text-sm text-muted-foreground tabular-nums">
-                        <button type="button" className="underline underline-offset-2" onClick={() => setDialog('entrou')}>Entrou {formatCurrency(Number(budget.value) || 0)}</button>
-                        {' '}· já pagou {formatCurrency(paid)}
-                    </p>
-                    {daily && (
-                        <p className={`mt-1 text-sm font-medium ${daily.over ? 'text-destructive' : ''}`}>
-                            {daily.over
-                                ? 'O que falta pagar já passa do que entrou.'
-                                : `Dá para gastar ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
-                        </p>
-                    )}
-                </div>
-                {bills.quantidadeAPagar > 0 && (
-                    <div className="rounded-lg border bg-card p-4">
-                        <p className="text-sm text-muted-foreground">Depois de pagar o que falta</p>
-                        <p className={`text-2xl font-semibold tabular-nums ${bills.sobra < 0 ? 'text-destructive' : ''}`}>{formatCurrency(bills.sobra)}</p>
-                        <p className="text-sm text-muted-foreground tabular-nums">
-                            Falta pagar {formatCurrency(bills.aPagar)} ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})
-                        </p>
-                    </div>
-                )}
+            <div className="mb-2 flex flex-wrap gap-2">
+                <Button variant="outline" onClick={onAddExpense}>Adicionar gasto com detalhes</Button>
+                {more}
             </div>
 
             <Tabs value={tab} onValueChange={setTab} className="mt-4">

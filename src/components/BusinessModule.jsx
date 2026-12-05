@@ -17,7 +17,6 @@ import IncomeForm from './forms/IncomeForm'
 import PeriodForm from './forms/PeriodForm'
 import IncomeList from './IncomeList'
 import ReceivablesPanel from './ReceivablesPanel'
-import AlertsToggle from './AlertsToggle'
 import CloseDayCard from './CloseDayCard'
 import DasPanel from './DasPanel'
 import MeiLimit from './MeiLimit'
@@ -208,14 +207,7 @@ function BusinessModule() {
                                     }}
                                 />
                                 {labs && <CardSchedulePanel periods={periods} />}
-                                <Card>
-                                    <CardContent className="space-y-3 pt-6">
-                                        <AlertsToggle />
-                                        <div className="border-t pt-3">
-                                            <ShareWeekButton getText={() => businessWeekSummary(periods, todayISO())} />
-                                        </div>
-                                    </CardContent>
-                                </Card>
+                                <ShareWeekButton getText={() => businessWeekSummary(periods, todayISO())} />
                                 </TabsContent>
                                 {mei && (
                                     <TabsContent value="das" className="space-y-3">
@@ -256,8 +248,8 @@ function BusinessModule() {
                 <div className="space-y-6">
                     <PageHeader
                         title={selectedPeriod.name}
-                        description="Vendas e gastos deste período"
-                        className="mb-0"
+                        description={`Vendi ${formatCurrency(totals.income)} · gastei ${formatCurrency(totals.expense)} · ${totals.result >= 0 ? 'lucrei' : 'faltou'} ${formatCurrency(Math.abs(totals.result))}`}
+                       
                         before={(
                             <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={() => setTela('listaPeriodos')}>
                                 <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -265,26 +257,12 @@ function BusinessModule() {
                             </Button>
                         )}
                         action={(
-                            <Button
-                                onClick={() => {
-                                    setIncomeToEdit(null)
-                                    setTela('formularioReceita')
-                                }}
-                            >
-                                Adicionar venda
-                            </Button>
+                            <>
+                                <Button onClick={() => { setIncomeToEdit(null); setTela('formularioReceita') }}>Adicionar venda</Button>
+                                <Button variant="outline" onClick={() => { setExpenseToEdit(null); setTela('formularioDespesa') }}>Adicionar gasto</Button>
+                            </>
                         )}
-                    >
-                        <Button
-                            variant="outline"
-                            onClick={() => {
-                                setExpenseToEdit(null)
-                                setTela('formularioDespesa')
-                            }}
-                        >
-                            Adicionar gasto
-                        </Button>
-                    </PageHeader>
+                    />
 
                     <Tabs value={periodTab} onValueChange={setPeriodTab}>
                         <TabsList aria-label="Partes do período" className="flex-wrap">
@@ -319,7 +297,7 @@ function BusinessModule() {
                             }}
                         />
 
-                        <div className="grid gap-4 md:grid-cols-2">
+                        <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Vendas</CardTitle>
@@ -337,10 +315,6 @@ function BusinessModule() {
                                         }}
                                         onRemove={(income) => setIncomeToRemove({ periodId: selectedPeriod.id, income })}
                                         onMarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'recebido' })}
-                                        onReceivePart={(income, value) => {
-                                            const patch = receivePart(income, value, todayISO())
-                                            if (patch) updateIncome(selectedPeriod.id, income.id, patch)
-                                        }}
                                     />
                                 </CardContent>
                             </Card>

@@ -53,7 +53,8 @@ export function nextOffer(state, env) {
     if (state.answeredDay === today) return null
     const answers = state.answers || {}
     const open = {
-        pin: pinSupported && !pinOn,
+        // O PIN espera o primeiro lançamento: abrir o app com "alguém mais usa este celular?" assustava (crítica de 2026-12-05).
+        pin: hasData && pinSupported && !pinOn,
         vault: hasData && vault === 'needs-setup',
         reminder: hasData && Boolean(state.firstDataDay) && state.firstDataDay < today
     }

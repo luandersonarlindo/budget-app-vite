@@ -61,7 +61,7 @@ No Recharts, use `stroke="var(--viz-saida)"`. No texto do tooltip, use `text-viz
 2. ✅ **Componentes de padrão** (`src/components/patterns/`):
    - `PageHeader`: título com a faixa verde, uma frase e no máximo uma ação. Está no Início, no Dinheiro de casa, no mês, no Negócio, em "Minha conta" e em "Sobre".
    - `EmptyState`, com ilustração Amico opcional; o crédito ao Storyset vai junto da ilustração.
-   - `SummaryCard`: número grande com `tabular-nums`. Está em "Contas a pagar".
+   - ~~`SummaryCard`~~: saiu em 2026-12-05. O mês mostra um número só ("Sobra depois de pagar tudo"), e cartão dentro de cartão não entra.
    - `RowActions`: o botão "⋯ Opções", com a palavra escrita, porque o ícone sozinho não era reconhecido (RF-05). Editar, Mover e Copiar ficam dentro do menu, e Apagar vai por último. Está nos gastos, nas vendas e nos cartões de mês e de período.
    - `FormDialog`: formulário num diálogo, com "Cancelar" e o envio à direita; o Enter envia. O diálogo de copiar o mês ou o período já usa.
    - Toast (Sonner, `ui/sonner.jsx`): confirmações curtas (PIN, avisos, fechar o dia, importar, aparelhos, nome). Erros e instruções longas, como a cópia com senha e os e-mails de login, ficam na tela. O "✓ Anotado" do lançamento rápido também fica na tela, ao lado do campo, como pede o RF-02.

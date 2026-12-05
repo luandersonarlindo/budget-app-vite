@@ -44,20 +44,21 @@ function Home({ onChoose }) {
                     </button>
                 ))}
             </div>
-            {/* Endereço novo, ainda sem dados: pode ser quem usava o site antigo (etapa 2 do plano de deploy). */}
+            {/* Endereço novo, ainda sem dados: pode ser quem usava o site antigo. Fica recolhido para quem é novo. */}
             {!isOldSite() && !hasUserData() && (
-                <Card>
-                    <CardContent className="flex flex-col gap-3 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <details className="rounded-xl border bg-card px-4 text-sm">
+                    <summary className="flex min-h-11 cursor-pointer items-center py-2 font-medium">Já tenho uma cópia ou usava outro endereço</summary>
+                    <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between">
                         <p>
-                            <strong>Já usava o Budget App em {OLD_ADDRESS}?</strong> Seus lançamentos ficaram lá.
-                            Abra o endereço antigo, toque em "Salvar cópia agora" e traga o arquivo para cá.
+                            Se você usava o Budget App em {OLD_ADDRESS}, seus lançamentos ficaram lá. Abra o endereço antigo,
+                            toque em "Salvar cópia agora" e traga o arquivo para cá.
                         </p>
-                        <Button variant="outline" className="shrink-0" onClick={() => onChoose('about')}>
+                        <Button variant="outline" onClick={() => onChoose('about')}>
                             <Upload className="h-4 w-4" />
                             Restaurar cópia
                         </Button>
-                    </CardContent>
-                </Card>
+                    </div>
+                </details>
             )}
         </div>
     )

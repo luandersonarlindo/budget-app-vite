@@ -5,8 +5,9 @@ import { shouldRemindBackup } from './backup'
 const base = { pinSupported: true, pinOn: false, hasData: false, vault: 'needs-setup' }
 
 describe('oferecer o que protege (RF-54)', () => {
-    it('começa pelo PIN, no primeiro uso', () => {
-        expect(nextOffer(readOffers(), { ...base, today: '2026-12-04' })).toBe('pin')
+    it('começa pelo PIN, mas só depois do primeiro lançamento', () => {
+        expect(nextOffer(readOffers(), { ...base, today: '2026-12-04' })).toBeNull()
+        expect(nextOffer(readOffers(), { ...base, hasData: true, today: '2026-12-04' })).toBe('pin')
     })
 
     it('uma oferta nova por dia, na ordem PIN → cópia → lembrete', () => {

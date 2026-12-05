@@ -35,26 +35,24 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {pageItems.map((budget) => {
                     const allExpenses = budget.categories?.flatMap(c => c.expenses || []) ?? []
-                    const totalExpenses = allExpenses.length
                     const totalSpent = calculateTotalSpent(allExpenses)
                     const percentSpent = budget.value > 0 ? (totalSpent / budget.value) * 100 : 0
                     const { vencidas, proximas } = getBillsSummary(budget, today)
+                    const left = (Number(budget.value) || 0) - totalSpent
 
                     return (
                         <Card key={budget.id} className="flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                             <CardHeader className="pb-2">
-                                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                                    Mês
-                                </p>
                                 <CardTitle className="text-lg">{budget.name}</CardTitle>
-                                <p className="text-3xl font-bold text-foreground">
-                                    {formatCurrency(budget.value)}
+                                <p className="text-sm text-muted-foreground">{left >= 0 ? 'Sobra depois de pagar tudo' : 'Passou do que entrou'}</p>
+                                <p className={`text-[min(1.875rem,10vw)] font-bold tabular-nums ${left >= 0 ? 'text-foreground' : 'text-destructive'}`}>
+                                    {formatCurrency(Math.abs(left))}
                                 </p>
                                 <div className="space-y-1 mt-1">
-                                    <div className="flex justify-between text-xs text-muted-foreground">
-                                        <span>{totalExpenses} gasto{totalExpenses !== 1 ? 's' : ''}</span>
+                                    <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
+                                        <span>Entrou {formatCurrency(budget.value)}</span>
                                         <span className={percentSpent > 100 ? 'text-destructive font-medium' : ''}>
-                                            {percentSpent.toFixed(1)}% gasto
+                                            {Math.round(percentSpent)}% gasto
                                         </span>
                                     </div>
                                     <Progress
@@ -74,9 +72,9 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                                 )}
                             </CardHeader>
                             <CardFooter className="flex flex-col gap-2 pt-4 border-t">
-                                <div className="flex w-full items-center gap-2">
+                                <div className="flex w-full flex-wrap items-center gap-2">
 
-                                    <Button className="flex-1" onClick={() => onSelect(budget)}>
+                                    <Button className="flex-1 basis-40" onClick={() => onSelect(budget)}>
 
                                         Abrir o mês
 

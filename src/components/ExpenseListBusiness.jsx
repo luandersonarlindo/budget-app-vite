@@ -21,19 +21,19 @@ function ExpenseListBusiness({ expenses, onEdit, onRemove, onAddNew }) {
     return (
         <div className="divide-y">
             {expenses.map((expense) => (
-                <div key={expense.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                    <div>
-                        <div className="font-medium flex flex-wrap items-center gap-2">
+                <div key={expense.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                    <div className="min-w-0">
+                        <div className="font-medium flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
                             {expense.description}
-                            {expense.kind === 'retirada' && <Badge variant="outline">Para casa · não é gasto</Badge>}
-                            {expense.kind === 'taxa' && <Badge variant="outline">Taxa da maquininha</Badge>}
+                            {expense.kind === 'retirada' && <Badge variant="outline" className="max-w-full whitespace-normal">Para casa · não é gasto</Badge>}
+                            {expense.kind === 'taxa' && <Badge variant="outline" className="max-w-full whitespace-normal">Taxa da maquininha</Badge>}
                         </div>
                         <div className="text-sm text-muted-foreground">
                             {formatCurrency(Number(expense.value) || 0)}
                             {expense.date && ` · ${formatDate(expense.date)}`}
                         </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2 sm:justify-end">
                         <RowActions
                             name={expense.description}
                             items={[{ label: 'Editar', icon: Pencil, onSelect: () => onEdit(expense) }]}

@@ -41,7 +41,7 @@ function AccountPage({ link, onLinkHandled }) {
     if (!session?.user) {
         return (
             <div className="mx-auto max-w-md space-y-4">
-                <PageHeader title="Minha conta" className="mb-0" />
+                <PageHeader title="Minha conta" />
                 <Card>
                     <CardHeader>
                         <CardTitle>Entre na sua conta</CardTitle>
@@ -63,7 +63,7 @@ function AccountPage({ link, onLinkHandled }) {
 
     return (
         <div className="mx-auto max-w-md space-y-4">
-            <PageHeader title="Minha conta" description="Login, cópia automática, aparelhos e seus dados." className="mb-0" />
+            <PageHeader title="Minha conta" description="Login, cópia automática, aparelhos e seus dados." />
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><UserRound className="h-5 w-5" />{session.user.name}</CardTitle>
@@ -92,7 +92,7 @@ function AccountPage({ link, onLinkHandled }) {
                     <CardDescription>{CONTROLLER.name} · {CONTROLLER.role}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
-                    <p>Dúvida, correção ou pedido sobre seus dados: <a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a> (resposta em até 15 dias).</p>
+                    <p>Dúvida, correção ou pedido sobre seus dados: <a className="underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a> (resposta em até 15 dias).</p>
                     <p className="flex flex-wrap gap-4">
                         <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
                         <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>

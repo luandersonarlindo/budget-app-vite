@@ -27,7 +27,7 @@ function LoginPage() {
     }, [isPending, session])
 
     return (
-        <main id="conteudo" className="grid min-h-svh lg:grid-cols-2">
+        <main id="conteudo" className="grid min-h-svh grid-cols-1 lg:grid-cols-2">
             <aside className="vitrine-fundo hidden flex-col justify-between border-r p-12 lg:flex">
                 <a href={href('/')} onClick={(event) => { event.preventDefault(); navigate('/') }} className="text-lg font-semibold tracking-tight">
                     Budget App
@@ -58,7 +58,7 @@ function LoginPage() {
                 </p>
             </aside>
 
-            <section className="flex flex-col p-4 md:p-10">
+            <section className="flex min-w-0 flex-col p-4 md:p-10">
                 <div className="flex items-center gap-2">
                     <a
                         href={href('/')}

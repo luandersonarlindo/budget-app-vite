@@ -189,7 +189,7 @@ export default function AuthForms({ link, onSignedIn }) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-2xl">
+                <CardTitle className="text-2xl" role="heading" aria-level={1}>
                     {{ entrar: 'Entrar', codigo: 'Entrar com um código', criar: 'Criar conta', esqueci: 'Esqueci a senha', 'nova-senha': 'Definir nova senha' }[view]}
                 </CardTitle>
                 {intro}
@@ -209,10 +209,10 @@ export default function AuthForms({ link, onSignedIn }) {
                                 <Button type="button" variant="outline" disabled={busy} onClick={resend}>Mandar o link de confirmação de novo</Button>
                             )}
                             <Button type="submit" className="w-full" disabled={busy}><LogIn className="h-4 w-4" />Entrar</Button>
-                            <Button type="button" variant="outline" className="w-full" onClick={() => go('codigo')}>Não lembro a senha: receber um código no e-mail</Button>
+                            <Button type="button" variant="outline" className="w-full" onClick={() => go('codigo')}>Entrar sem senha, com um código no e-mail</Button>
                             <div className="flex flex-wrap justify-between gap-2 text-sm">
                                 <Button type="button" variant="link" className="px-0" onClick={() => go('criar')}>Criar uma conta</Button>
-                                <Button type="button" variant="link" className="px-0" onClick={() => go('esqueci')}>Esqueci a senha</Button>
+                                <Button type="button" variant="link" className="px-0" onClick={() => go('esqueci')}>Esqueci a senha: criar outra</Button>
                             </div>
                         </form>
                     )}

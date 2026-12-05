@@ -10,7 +10,7 @@ import { alertsDetailed, alertsEnabled, alertsSupported, backgroundAlertsAvailab
 function DetailChoice() {
     const [detailed, setDetailed] = useState(alertsDetailed)
     return (
-        <div className="space-y-2 rounded-md border p-3">
+        <div className="space-y-2 border-t pt-3">
             <div className="flex items-start gap-2">
                 <Checkbox
                     id="alerts-detail"

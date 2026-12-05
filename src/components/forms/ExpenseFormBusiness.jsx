@@ -20,7 +20,7 @@ export default function ExpenseFormBusiness({ expense, tags = [], onSave, onCanc
         <Card className="max-w-xl">
             <CardHeader>
                 <div className="flex items-center gap-2">
-                    <CardTitle>{expense ? 'Editar Despesa' : 'Nova Despesa'}</CardTitle>
+                    <CardTitle>{expense ? 'Editar gasto' : 'Adicionar gasto'}</CardTitle>
                 </div>
             </CardHeader>
 

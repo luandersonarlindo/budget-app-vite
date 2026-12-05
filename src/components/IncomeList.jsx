@@ -7,7 +7,7 @@ import ReceivableActions from './ReceivableActions'
 import EmptyState from './EmptyState'
 import { TrendingUp, Pencil, Trash2 } from 'lucide-react'
 
-function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived, onReceivePart }) {
+function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived }) {
     if (!incomes?.length) {
         return (
             <EmptyState
@@ -24,11 +24,11 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived, onRec
         <div className="divide-y">
             {incomes.map((income) => (
                 <div key={income.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                    <div>
-                        <div className="font-medium flex flex-wrap items-center gap-2">
+                    <div className="min-w-0">
+                        <div className="font-medium flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
                             {income.description}
                             {isReceivable(income) && (
-                                <Badge variant="outline" className="border-warning/40 text-warning">
+                                <Badge variant="outline" className="max-w-full whitespace-normal border-warning/40 text-warning">
                                     Fiado{income.customer ? ` · ${income.customer}` : ''}
                                 </Badge>
                             )}
@@ -42,7 +42,7 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived, onRec
                     </div>
                     <div className="flex flex-wrap gap-2 sm:justify-end">
                         {isReceivable(income) && (
-                            <ReceivableActions income={income} onMarkReceived={onMarkReceived} onReceivePart={onReceivePart} />
+                            <ReceivableActions income={income} onMarkReceived={onMarkReceived} />
                         )}
                         <RowActions
                             name={income.description}

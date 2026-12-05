@@ -25,7 +25,7 @@ export function TrustContent({ inApp = false }) {
                 <ul className="list-disc space-y-1 pl-5">
                     <li>
                         <strong>Dúvida ou pedido sobre seus dados:</strong>{' '}
-                        <a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a>, com resposta em até 15 dias.
+                        <a className="underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a>, com resposta em até 15 dias.
                     </li>
                     <li>
                         <strong>Erro ou sugestão:</strong> abra um pedido no{' '}
@@ -105,11 +105,11 @@ export function TrustContent({ inApp = false }) {
             <Section title="6. Como levar tudo embora">
                 <ul className="list-disc space-y-1 pl-5">
                     <li>
-                        <strong>Planilha:</strong> {inApp ? 'mais abaixo nesta página' : 'em "Sobre e privacidade"'}, botões "Planilha da casa"
+                        <strong>Planilha:</strong> {inApp ? 'no topo desta página' : 'em "Sobre e privacidade"'}, botões "Planilha da casa"
                         e "Planilha do negócio". Abre no Excel e no Google Planilhas, sem o app.
                     </li>
                     <li>
-                        <strong>Cópia de tudo:</strong> {inApp ? 'mais abaixo nesta página' : 'em "Sobre e privacidade"'}, botão "Salvar cópia
+                        <strong>Cópia de tudo:</strong> {inApp ? 'no topo desta página' : 'em "Sobre e privacidade"'}, botão "Salvar cópia
                         de tudo". Ela volta para o app em qualquer aparelho, com "Restaurar cópia".
                     </li>
                     <li>

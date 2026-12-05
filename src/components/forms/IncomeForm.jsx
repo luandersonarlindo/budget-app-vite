@@ -32,7 +32,7 @@ export default function IncomeForm({ income, tags = [], staffNames = [], extras 
         <Card className="max-w-xl">
             <CardHeader>
                 <div className="flex items-center gap-2">
-                    <CardTitle>{income ? 'Editar Receita' : 'Nova Receita'}</CardTitle>
+                    <CardTitle>{income ? 'Editar venda' : 'Adicionar venda'}</CardTitle>
                 </div>
             </CardHeader>
 

@@ -11,9 +11,9 @@ function DemoBar() {
         navigate(path)
     }
     return (
-        <div role="region" aria-label="Modo exemplo" className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div role="region" aria-label="Modo exemplo" className="mx-4 mt-4 flex flex-col gap-3 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2">
-                <Eye className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden />
+                <Eye className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
                 <div className="space-y-1">
                     <p className="font-medium">Você está vendo um exemplo.</p>
                     <p>Os números são de mentira e ficam só neste aparelho. Pode mexer à vontade: ao sair, tudo some.</p>

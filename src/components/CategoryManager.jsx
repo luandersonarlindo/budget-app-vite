@@ -1,10 +1,9 @@
-import { Tag, Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card'
-import EmptyState from './EmptyState'
 import { Badge } from './ui/badge'
 
-const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
+const CategoryManager = ({ categories, onEdit, onRemove }) => {
     const hasCategories = Array.isArray(categories) && categories.length > 0
     const hasCustomCategories = categories.some(cat => !cat.isDefault)
 
@@ -18,18 +17,20 @@ const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
                     return (
                         <Card
                             key={key}
-                            className={`hover:shadow-md transition-shadow duration-200 ${!isCustom ? 'opacity-75' : ''}`}
+                            className="hover:shadow-md transition-shadow duration-200"
                         >
                             <CardHeader className="pb-2">
                                 <div className="flex items-start justify-between gap-2">
-                                    <div>
-                                        <CardTitle className="text-base">{cat.name}</CardTitle>
-                                        <p className="text-2xl font-bold text-success mt-1">
-                                            {cat.defaultPercent}%
-                                        </p>
+                                    <div className="min-w-0">
+                                        <CardTitle className="text-base [overflow-wrap:anywhere]">{cat.name}</CardTitle>
+                                        {Number(cat.defaultPercent) > 0 && (
+                                            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                                                Sugestão: {cat.defaultPercent}% do que entra
+                                            </p>
+                                        )}
                                     </div>
                                     <Badge variant={isCustom ? 'secondary' : 'outline'}>
-                                        {isCustom ? 'Personalizada' : 'Padrão'}
+                                        {isCustom ? 'Meu' : 'Do app'}
                                     </Badge>
                                 </div>
                                 {cat.description && (
@@ -66,13 +67,9 @@ const CategoryManager = ({ categories, onEdit, onRemove, onAddNew }) => {
             </div>
 
             {!hasCustomCategories && (
-                <EmptyState
-                    icon={Tag}
-                    title="Nenhuma categoria personalizada"
-                    description="Crie tipos de gasto seus, como Saúde ou Pets."
-                    actionLabel="Novo tipo de gasto"
-                    onAction={onAddNew}
-                />
+                <p className="text-sm text-muted-foreground">
+                    Os tipos do app não mudam. Para ter um seu, como Saúde ou Pets, toque em "Novo tipo de gasto".
+                </p>
             )}
         </div>
     )

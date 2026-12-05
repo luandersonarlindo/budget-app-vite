@@ -14,7 +14,7 @@ export default function PageHeader({ title, description, action, before, childre
                     <h1 className="text-2xl font-semibold tracking-tight text-balance md:text-3xl">{title}</h1>
                     {description ? <p className="mt-1.5 max-w-2xl text-muted-foreground text-pretty">{description}</p> : null}
                 </div>
-                {action ? <div className="flex shrink-0 flex-wrap gap-2">{action}</div> : null}
+                {action ? <div className="flex min-w-0 max-w-full flex-wrap gap-2">{action}</div> : null}
             </div>
             {children ? <div className="flex flex-wrap gap-2">{children}</div> : null}
         </header>
