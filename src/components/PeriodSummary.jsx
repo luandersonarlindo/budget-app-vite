@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { formatCurrency } from '../utils/formatters'
+import BarList from './patterns/BarList'
 
 function PeriodSummary({ totals, gaps = [] }) {
     const isPositive = totals.result >= 0
@@ -21,19 +22,11 @@ function PeriodSummary({ totals, gaps = [] }) {
                         </p>
                     </div>
 
-                    <div className="space-y-2 pt-2 border-t">
-                        <div className="flex flex-wrap justify-between gap-x-3 text-sm">
-                            <span className="text-muted-foreground">Vendas</span>
-                            <span className="font-medium text-success">
-                                {formatCurrency(totals.income)}
-                            </span>
-                        </div>
-                        <div className="flex flex-wrap justify-between gap-x-3 text-sm">
-                            <span className="text-muted-foreground">Gastos do negócio</span>
-                            <span className="font-medium text-destructive">
-                                {formatCurrency(totals.expense)}
-                            </span>
-                        </div>
+                    {(totals.income > 0 || totals.expense > 0) && (
+                        <BarList rows={[{ key: 'v', label: 'Vendi', value: totals.income, tone: 'entrada' }, { key: 'g', label: 'Gastei', value: totals.expense, tone: 'saida' }]} />
+                    )}
+
+                    <div className="space-y-2 pt-2 border-t empty:hidden">
                         {totals.withdrawn > 0 && (
                             <>
                                 <div className="flex flex-wrap justify-between gap-x-3 text-sm">

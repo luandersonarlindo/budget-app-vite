@@ -144,8 +144,8 @@
   --destaque-suave: oklch(0.262 0.051 172.552); /* emerald-950 */
   --destaque-borda: oklch(0.432 0.095 166.913); /* emerald-800 */
 
-  --viz-entrada: oklch(0.765 0.177 163.223);
-  --viz-saida: oklch(0.704 0.191 22.216);
+  --viz-entrada: #059669;   /* emerald-600. O 400 de antes saía da faixa de luz e, para quem não distingue vermelho de verde, quase igualava o vermelho */
+  --viz-saida: #f04848;     /* entre o red-500 e o 400: separa do verde (ΔE 9,4) e passa no 4,5 sobre o muted */
   --viz-serie-1: #3987e5;
   --viz-acumulado: oklch(0.75 0.183 55.934);  /* orange-400 */
 

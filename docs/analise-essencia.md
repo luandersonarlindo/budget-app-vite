@@ -157,6 +157,7 @@ O resto aparece só para quem precisa.
   - pergunta uma vez "Você é MEI?", e DAS, teto e relatório do ano só aparecem para quem é;
   - o Pareto, os gráficos de evolução e a pizza viraram duas listas ("de onde vem" e "para onde vai");
   - a biblioteca de gráficos saiu do app.
+  - **Revisto em 2026-12-05:** o responsável lembrou que o gráfico se entende "batendo o olho". O erro era o jargão (Pareto) e a aba separada, não o gráfico. Voltaram como barras simples dentro das telas (ver `docs/DESIGN.md`, Gráficos).
 - **Dados num lugar só:** a cópia e as duas planilhas ficam em "Sobre e privacidade". Os menus "Cópia e planilha" dos módulos saíram, e uma cópia antiga de um módulo só ainda pode ser juntada.
 - **O que não mudou:** os dois "dividir" continuam com nomes diferentes. O do mês ("Dividir as contas e lembretes") fica à vista; o por convite fica nos recursos em teste.
 

@@ -35,12 +35,21 @@ Para conferir, rode `node scripts/contraste.mjs`. O script lê os tokens do `ind
 
 | Série | Token | Claro | Escuro |
 |---|---|---|---|
-| Entradas, receitas | `--viz-entrada` | emerald-700 | emerald-400 |
-| Gastos, despesas, linha de 80% | `--viz-saida` | red-700 | red-400 |
-| Série única (valor, resultado) | `--viz-serie-1` | #2a6fc9 | #3987e5 |
+| Entradas, vendas, valor positivo | `--viz-entrada` | emerald-700 | emerald-600 (#059669) |
+| Gastos quando comparados com entradas, valor negativo | `--viz-saida` | red-700 | #f04848 (entre o red-500 e o 400) |
+| Série única (para onde foi, de onde vem) | `--viz-serie-1` | #2a6fc9 | #3987e5 |
 | Acumulado (Pareto) | `--viz-acumulado` | orange-700 | orange-400 |
 
-No Recharts, use `stroke="var(--viz-saida)"`. No texto do tooltip, use `text-viz-serie-1`. Uma série nova só entra com uma cor que passe no script.
+Os gráficos são barras horizontais feitas à mão (`patterns/BarList.jsx`), sem biblioteca. Voltaram em 2026-12-05, dentro das telas e sem aba própria:
+- **Casa:** "Para onde foi o dinheiro", no cartão da sobra do mês, e "Sobra de cada mês", na lista de meses.
+- **Negócio:** vendi contra gastei, no resumo do período; "De onde vem" e "Para onde vai", com barras; e "Lucro de cada período", na lista.
+
+Regras:
+- **Valores escritos:** cada linha tem o nome e o valor escritos. A lista é a tabela, e a barra é o desenho, então nada depende só da cor.
+- **Cor:** verde e vermelho só para comparar entrada com saída, ou positivo com negativo. Uma série só usa o azul: vermelho em todo gasto lia como erro.
+- **Negativos:** a base vai para o ponto do zero, e a barra negativa cresce para a esquerda.
+- **Formato da barra:** 12px de altura, ponta arredondada de 4px e base reta.
+- **Escuro:** o par verde e vermelho foi trocado porque falhava no validador da skill `dataviz` (faixa de luz e daltonismo). Rode `validate_palette.js` antes de mudar uma cor de gráfico, além do `contraste.mjs`.
 
 ## Tipografia
 

@@ -24,6 +24,7 @@ import { buildAnnualReport } from '../utils/annualReport'
 import { meiAnswer, useBusinessSettings } from '../utils/businessSettings'
 import { useLabs } from '../utils/features'
 import TopLists from './TopLists'
+import BarList from './patterns/BarList'
 import { dasRows, dasSummary } from '../utils/das'
 import ProfitByProduct from './ProfitByProduct'
 import { listTags } from '../utils/products'
@@ -45,6 +46,11 @@ import AccountantView, { AccountantCard } from './sharing/AccountantView'
 import HistoryPanel from './sharing/HistoryPanel'
 import { accountantSpaces, businessSpace, cashierSpaces, useSpaces } from '../utils/spaces'
 import { dataOwner } from '../utils/sync'
+
+// Lucro de cada período, do mais novo para o mais antigo (a mesma ordem da lista abaixo).
+function profitByPeriod(periods) {
+    return [...periods].reverse().slice(0, 6).map((period) => ({ key: period.id, label: period.name, value: periodTotals(period).result }))
+}
 
 function BusinessModule() {
     const {
@@ -178,7 +184,14 @@ function BusinessModule() {
                                     {mei && <TabsTrigger value="das">DAS{dasLate > 0 ? ` (${dasLate})` : ''}</TabsTrigger>}
                                     {sharedBusiness && <TabsTrigger value="historico">Histórico</TabsTrigger>}
                                 </TabsList>
-                                <TabsContent value="periodos">
+                                <TabsContent value="periodos" className="space-y-4">
+                                {periods.length > 1 && (
+                                    <Card>
+                                        <CardContent className="pt-6">
+                                            <BarList title="Lucro de cada período" hint="Vendas menos gastos. Barra vermelha: gastou mais do que vendeu." rows={profitByPeriod(periods)} tone="sinal" />
+                                        </CardContent>
+                                    </Card>
+                                )}
                                 <PeriodList
                                     periods={periods}
                                     onSelect={(periodId) => {

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { getBillsSummary } from '../../utils/expenseCalculations'
+import { calculateTotalSpent, getBillsSummary } from '../../utils/expenseCalculations'
+import BarList from '../patterns/BarList'
 import { formatCurrency } from '../../utils/formatters'
 import { guessCategory } from '../../utils/defaultCategories'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
@@ -95,6 +96,14 @@ function BudgetDetailView({
     const daily = isCurrentMonth(budget, today) && (Number(budget.value) || 0) > 0
         ? dailyAllowance({ available: bills.sobra, todayISO: today, payDay: budget.payDay })
         : null
+    // Para onde foi: um tipo por linha, do maior para o menor; depois do 5º, o resto vira "Outros".
+    const byType = (budget.categories || [])
+        .map((category) => ({ key: category.id, label: category.name, value: calculateTotalSpent(category.expenses) }))
+        .filter((row) => row.value > 0)
+        .sort((a, b) => b.value - a.value)
+    const whereRows = byType.length > 6
+        ? [...byType.slice(0, 5), { key: 'outros', label: `Outros ${byType.length - 5}`, value: byType.slice(5).reduce((sum, row) => sum + row.value, 0) }]
+        : byType
     const untilLabel = daily && (budget.payDay ? `até o dia ${Number(daily.until.slice(8, 10))}` : 'até o fim do mês')
 
     // RF-58 (simulação 3 da série 2): em cima, anotar e quanto sobra; o resto num "Mais", sempre no mesmo lugar.
@@ -169,6 +178,9 @@ function BudgetDetailView({
                         </div>
                     )}
                 </dl>
+                {whereRows.length > 1 && (
+                    <BarList className="mt-4 border-t pt-4" title="Para onde foi o dinheiro" rows={whereRows} tone="serie" />
+                )}
             </section>
 
             {gap && (
