@@ -5,7 +5,7 @@ import { Button } from '../ui/button'
 import ThemeToggle from '../ThemeToggle'
 import { authClient } from '../../utils/authClient'
 import { hasUserData } from '../../utils/backup'
-import { canStartDemo, startDemo } from '../../utils/demo'
+import { canStartDemo, inDemo, startDemo } from '../../utils/demo'
 import { href, navigate } from '../../utils/route'
 
 /*
@@ -165,8 +165,8 @@ function Hero({ signedIn }) {
                         <MainAction signedIn={signedIn} size="lg" />
                         {demo && (
                             <Button asChild size="lg" variant="outline">
-                                <a href={href('/dashboard')} onClick={(event) => { event.preventDefault(); if (startDemo()) navigate('/dashboard') }}>
-                                    Ver um exemplo do app
+                                <a href={href('/dashboard')} onClick={(event) => { event.preventDefault(); if (inDemo() || startDemo()) navigate('/dashboard') }}>
+                                    {inDemo() ? 'Voltar ao exemplo' : 'Ver um exemplo do app'}
                                 </a>
                             </Button>
                         )}
@@ -425,8 +425,9 @@ function Closing({ signedIn }) {
 
 function Showcase() {
     const { data: session } = authClient.useSession()
-    // "Abrir o app" para quem já entrou na conta ou já tem lançamentos neste aparelho.
-    const signedIn = Boolean(session?.user) || hasUserData()
+    // "Abrir o app" para quem já entrou na conta ou já tem lançamentos neste aparelho. Os números do
+    // exemplo não contam: quem está no exemplo ainda vê "Criar conta grátis" e volta ao exemplo.
+    const signedIn = Boolean(session?.user) || (hasUserData() && !inDemo())
 
     return (
         <>

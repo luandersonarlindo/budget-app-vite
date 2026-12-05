@@ -16,7 +16,7 @@ function DemoBar() {
                 <Eye className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
                 <div className="space-y-1">
                     <p className="font-medium">Você está vendo um exemplo.</p>
-                    <p>Os números são de mentira e ficam só neste aparelho. Pode mexer à vontade: ao sair, tudo some.</p>
+                    <p className="text-pretty">Os números são de mentira e ficam só neste aparelho. Pode mexer à vontade: ao sair, tudo some.</p>
                 </div>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
