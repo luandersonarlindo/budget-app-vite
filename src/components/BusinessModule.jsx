@@ -32,6 +32,9 @@ import ParetoChart from './ParetoChart'
 import ReceivablesPanel from './ReceivablesPanel'
 import AlertsToggle from './AlertsToggle'
 import CloseDayCard from './CloseDayCard'
+import DasPanel from './DasPanel'
+import { useBusinessSettings } from '../utils/businessSettings'
+import { dasRows, dasSummary } from '../utils/das'
 import ProfitByProduct from './ProfitByProduct'
 import { listTags } from '../utils/products'
 import ShareWeekButton from './ShareWeekButton'
@@ -62,6 +65,8 @@ function BusinessModule() {
         removeExpense
     } = useBusiness()
 
+    const [settings, updateSettings] = useBusinessSettings()
+    const dasLate = dasSummary(dasRows(settings, todayISO())).late
     const [tela, setTela] = useState('listaPeriodos')
     const [selectedPeriodId, setSelectedPeriodId] = useState(null)
     const [listTab, setListTab] = useState('periodos')
@@ -280,9 +285,10 @@ function BusinessModule() {
                             </div>
 
                             <Tabs value={listTab} onValueChange={setListTab}>
-                                <TabsList aria-label="Partes do negócio">
+                                <TabsList aria-label="Partes do negócio" className="flex-wrap">
                                     <TabsTrigger value="periodos">Períodos</TabsTrigger>
                                     <TabsTrigger value="fiado">Quem me deve{receivableCount > 0 ? ` (${receivableCount})` : ''}</TabsTrigger>
+                                    <TabsTrigger value="das">DAS{dasLate > 0 ? ` (${dasLate})` : ''}</TabsTrigger>
                                     <TabsTrigger value="graficos">Gráficos</TabsTrigger>
                                 </TabsList>
                                 <TabsContent value="periodos">
@@ -317,6 +323,9 @@ function BusinessModule() {
                                         </div>
                                     </CardContent>
                                 </Card>
+                                </TabsContent>
+                                <TabsContent value="das">
+                                    <DasPanel settings={settings} onChange={updateSettings} />
                                 </TabsContent>
                                 <TabsContent value="graficos">
                                 <PeriodCharts chartData={chartData} />

@@ -2,6 +2,8 @@
 // o service worker (public/sw.js) mostra o que vale para hoje, ao abrir o site e,
 // no Chrome do Android com o site instalado, cerca de uma vez por dia mesmo fechado.
 import { formatCurrency } from './formatters'
+import { dasAlerts } from './das'
+import { readSettings } from './businessSettings'
 import { formatDate } from './dates'
 import { listReceivables, sumValues } from './receivables'
 
@@ -50,8 +52,11 @@ function weekStart(iso) {
 }
 
 // Cada aviso tem um período (from..until) em que pode aparecer, e aparece uma vez só (pelo id).
-export function buildAlerts({ budgets = [], businessPeriods = [] }, today) {
+export function buildAlerts({ budgets = [], businessPeriods = [], businessSettings = null }, today) {
     const alerts = []
+
+    // DAS do MEI (RF-64): véspera, dia do vencimento e 3 dias de atraso.
+    if (businessSettings) alerts.push(...dasAlerts(businessSettings, today, addDays, formatDate))
 
     // Contas pendentes com data: um aviso na véspera e no dia; se passar, um "atrasada" por 3 dias.
     budgets.forEach((budget) => {
@@ -148,7 +153,7 @@ function readData() {
             return []
         }
     }
-    return { budgets: read('budgets'), businessPeriods: read('businessPeriods') }
+    return { budgets: read('budgets'), businessPeriods: read('businessPeriods'), businessSettings: readSettings() }
 }
 
 // Recalcula os avisos a partir dos dados salvos e pede ao service worker para mostrar os de hoje.

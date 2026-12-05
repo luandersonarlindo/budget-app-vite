@@ -5,6 +5,7 @@
 import { mergeBackupData } from './importMerge'
 import { encryptText } from './backupCrypto'
 import { deliverFile } from './fileDelivery'
+import { SETTINGS_KEY, normalizeSettings } from './businessSettings'
 
 const DATA_KEYS = ['budgets', 'categories', 'businessPeriods']
 const LAST_BACKUP_KEY = 'lastBackupAt'
@@ -31,7 +32,11 @@ export function buildBackup() {
         app: 'budget-app',
         version: 1,
         createdAt: new Date().toISOString(),
-        data: Object.fromEntries(DATA_KEYS.map((key) => [key, readJSON(key, [])]))
+        data: {
+            ...Object.fromEntries(DATA_KEYS.map((key) => [key, readJSON(key, [])])),
+            // Ajustes do Negócio (DAS, MEI, maquininha). Cópias antigas não têm: tudo bem.
+            [SETTINGS_KEY]: normalizeSettings(readJSON(SETTINGS_KEY, null))
+        }
     }
 }
 
@@ -75,14 +80,16 @@ export function parseBackup(text) {
 // Substitui tudo pelo conteúdo da cópia. Quem chama recarrega a página depois.
 export function restoreBackup(backup) {
     DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(backup.data[key])))
+    if (backup.data[SETTINGS_KEY]) localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalizeSettings(backup.data[SETTINGS_KEY])))
 }
 
 // Junta a cópia com o que já está no aparelho, lançamento por lançamento (RF-34).
 // Serve para juntar o celular de duas pessoas. Devolve o resumo para mostrar. Quem chama recarrega.
 export function mergeBackup(backup) {
-    const current = Object.fromEntries(DATA_KEYS.map((key) => [key, readJSON(key, [])]))
+    const current = { ...Object.fromEntries(DATA_KEYS.map((key) => [key, readJSON(key, [])])), [SETTINGS_KEY]: readJSON(SETTINGS_KEY, null) }
     const { data, summary } = mergeBackupData(current, backup.data)
     DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(data[key])))
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(data[SETTINGS_KEY]))
     return summary
 }
 

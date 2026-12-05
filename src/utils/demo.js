@@ -10,7 +10,7 @@ import { hasUserData } from './backup'
 import { notifyDataReplaced } from './dataEvents'
 
 const FLAG = 'demoMode'
-const KEYS = ['budgets', 'categories', 'businessPeriods', 'activeModule', 'autoMonthDone', 'lastBackupAt', 'protectionOffers']
+const KEYS = ['budgets', 'categories', 'businessPeriods', 'businessSettings', 'activeModule', 'autoMonthDone', 'lastBackupAt', 'protectionOffers']
 
 export function inDemo() {
     try {

@@ -10,6 +10,7 @@
 // não sincroniza nem mistura nada.
 import { buildBackup } from './backup'
 import { mergeBackupData } from './importMerge'
+import { SETTINGS_KEY, normalizeSettings } from './businessSettings'
 import { notifyDataReplaced } from './dataEvents'
 import {
     clearLocalKey, decryptVault, encryptVault, fingerprint, generateDataKey, loadLocalKey,
@@ -55,6 +56,8 @@ function localData() {
 
 function writeLocalData(data) {
     DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(Array.isArray(data?.[key]) ? data[key] : [])))
+    // Cópia antiga, sem os ajustes do Negócio: mantém os do aparelho.
+    if (data?.[SETTINGS_KEY]) localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalizeSettings(data[SETTINGS_KEY])))
     notifyDataReplaced()
 }
 
@@ -189,7 +192,7 @@ export function claimDevice(userId) {
 // A cópia na conta, se existir, não é tocada.
 export async function wipeLocalData() {
     await clearLocalKey()
-    ;[...DATA_KEYS, STATE_KEY, OWNER_KEY, 'dasPaid', 'autoMonthDone', 'lastBackupAt'].forEach((key) => localStorage.removeItem(key))
+    ;[...DATA_KEYS, SETTINGS_KEY, STATE_KEY, OWNER_KEY, 'dasPaid', 'autoMonthDone', 'lastBackupAt'].forEach((key) => localStorage.removeItem(key))
     notifyDataReplaced()
 }
 

@@ -1,4 +1,5 @@
 import { newId } from './id'
+import { SETTINGS_KEY, mergeSettings } from './businessSettings'
 
 // Importar sem duplicar (simulação 2026-11-17, recomendação #12) e juntando lançamento por lançamento
 // (fase A, RF-34). Antes, um mês com o mesmo nome e algum gasto diferente entrava ao lado, como
@@ -145,6 +146,7 @@ export function importSummary({ toAdd, toUpdate = [], skipped, entriesAdded = 0 
 
 // Junta uma cópia completa (todos os módulos) com o que já está no aparelho.
 export function mergeBackupData(current, incoming) {
+    const settings = mergeSettings(current[SETTINGS_KEY], incoming[SETTINGS_KEY])
     const budgets = mergeImported(current.budgets, incoming.budgets, 'budgets')
     const periods = mergeImported(current.businessPeriods, incoming.businessPeriods, 'periods')
     const apply = (list, result) => [
@@ -156,7 +158,8 @@ export function mergeBackupData(current, incoming) {
         data: {
             budgets: apply(current.budgets || [], budgets),
             businessPeriods: apply(current.businessPeriods || [], periods),
-            categories: [...(current.categories || []), ...(incoming.categories || []).filter((category) => !categoryIds.has(category.id))]
+            categories: [...(current.categories || []), ...(incoming.categories || []).filter((category) => !categoryIds.has(category.id))],
+            [SETTINGS_KEY]: settings
         },
         summary: [
             (incoming.budgets || []).length > 0 && `Casa: ${importSummary(budgets, 'mês', 'meses')}`,

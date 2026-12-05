@@ -105,6 +105,20 @@ export function billsICS(budget, appUrl, { detailed = false } = {}) {
     return events.length > 0 ? calendar(events) : null
 }
 
+// DAS do MEI (RF-64): todo dia 20, às 9h, avisando 1 dia antes. Texto neutro por padrão (RF-53).
+export function dasICS(appUrl, now = new Date(), { detailed = false } = {}) {
+    const start = new Date(now.getFullYear(), now.getMonth(), 20, 9, 0, 0)
+    if (start <= now) start.setMonth(start.getMonth() + 1)
+    return calendar([event({
+        uid: 'das-mei',
+        start,
+        rrule: 'FREQ=MONTHLY;BYMONTHDAY=20',
+        summary: detailed ? 'Vence hoje o DAS do MEI' : 'Lembrete do Budget App',
+        description: detailed ? `Pague no Portal do Empreendedor e marque "Já paguei" no Budget App: ${appUrl}` : `Abra o Budget App: ${appUrl}`,
+        alarm: '-P1D'
+    })])
+}
+
 export function countFixedBillsWithDate(budget) {
     return (budget?.categories || []).reduce((total, category) => total
         + (category.expenses || []).filter((expense) => expense.recurring && /^\d{4}-\d{2}-\d{2}$/.test(expense.date || '')).length, 0)

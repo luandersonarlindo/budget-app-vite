@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decryptText, encryptText, isEncryptedBackup } from './backupCrypto'
-import { buildBackup, parseBackup } from './backup'
+import { buildBackup, parseBackup, restoreBackup } from './backup'
+import { mergeSettings } from './businessSettings'
 import { checkPin, clearHidden, hasPin, isUnlocked, lockNow, markHidden, quickExitEnabled, readFails, readRelockDelay, registerFail, removePin, setPin, setRelockDelay, shouldRelock, validPin } from './pin'
 import { newId } from './id'
 
@@ -35,8 +36,20 @@ describe('cópia de tudo', () => {
     it('monta e valida a cópia com os três módulos', () => {
         localStorage.setItem('budgets', JSON.stringify([{ id: 'b' }]))
         const backup = parseBackup(JSON.stringify(buildBackup()))
-        expect(Object.keys(backup.data)).toEqual(['budgets', 'categories', 'businessPeriods'])
+        expect(Object.keys(backup.data)).toEqual(['budgets', 'categories', 'businessPeriods', 'businessSettings'])
         expect(backup.data.budgets).toEqual([{ id: 'b' }])
+    })
+
+    it('cópia antiga, sem os ajustes do Negócio, continua valendo e não apaga os ajustes daqui', () => {
+        localStorage.setItem('businessSettings', JSON.stringify({ dasStart: '2026-01', dasPaid: { '2026-01': '2026-02-18' } }))
+        const old = parseBackup(JSON.stringify({ app: 'budget-app', version: 1, data: { budgets: [], categories: [], businessPeriods: [] } }))
+        restoreBackup(old)
+        expect(JSON.parse(localStorage.getItem('businessSettings')).dasStart).toBe('2026-01')
+    })
+
+    it('ao juntar duas cópias, os DAS pagos se somam e os ajustes daqui vencem', () => {
+        const merged = mergeSettings({ cardFee: 3, dasPaid: { '2026-02': '2026-03-10' } }, { cardFee: 5, activity: 'servico', dasPaid: { '2026-01': '2026-02-18' } })
+        expect(merged).toEqual({ cardFee: 3, activity: 'servico', dasPaid: { '2026-01': '2026-02-18', '2026-02': '2026-03-10' } })
     })
 
     it('recusa arquivo que não é cópia do app', () => {
