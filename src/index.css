@@ -440,3 +440,14 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+/* Faixa Entrou / Já paguei / Falta pagar: com a letra Maior, as três colunas não cabem a 360 px.
+   Vira uma linha por número, com o rótulo à esquerda e o valor à direita. */
+html[data-font="maior"] .faixa-tres > div {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+}

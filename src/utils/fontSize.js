@@ -14,6 +14,8 @@ function findSize(id) {
 
 export function applyFontSize(id) {
     document.documentElement.style.fontSize = findSize(id).value
+    // Para o CSS empilhar o que não cabe com a letra Maior (src/index.css, .faixa-tres).
+    document.documentElement.dataset.font = findSize(id).id
 }
 
 export function nextFontSize(id) {

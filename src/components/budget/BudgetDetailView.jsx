@@ -162,7 +162,7 @@ function BudgetDetailView({
             </Nota>
 
             {/* Filete único: três colunas que quebram com a letra grande; o flex-grow fecha a linha, sem buraco. */}
-            <dl className="mt-3 mb-5 flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-0 [&>div]:flex-1 [&>div]:basis-[6.5rem]">
+            <dl className="faixa-tres mt-3 mb-5 flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-0 [&>div]:flex-1 [&>div]:basis-[6.5rem]">
                 <div className="bg-card px-3 py-2.5">
                     <dt className="text-sm text-muted-foreground">Entrou</dt>
                     <dd>

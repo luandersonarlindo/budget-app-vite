@@ -48,6 +48,22 @@ function MenuButton() {
   )
 }
 
+// Item do menu: no celular, escolher a tela fecha a gaveta (crítica de 2026-12-05: ela ficava aberta).
+function ModuleButton({ onPick, children, ...props }) {
+  const { isMobile, setOpenMobile } = useSidebar()
+  return (
+    <SidebarMenuButton
+      {...props}
+      onClick={() => {
+        onPick()
+        if (isMobile) setOpenMobile(false)
+      }}
+    >
+      {children}
+    </SidebarMenuButton>
+  )
+}
+
 const MODULES = ['home', 'budget', 'business', 'about', 'account']
 
 // Primeira visita sem dados: a tela de início com dois cartões (RF-05).
@@ -126,52 +142,52 @@ function App({ demo = false }) {
             <SidebarGroupLabel>Menu</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton
+                <ModuleButton
                   isActive={activeModule === 'home'}
-                  onClick={() => setActiveModule('home')}
+                  onPick={() => setActiveModule('home')}
                 >
                   <LayoutGrid className="h-4 w-4" />
                   Início
-                </SidebarMenuButton>
+                </ModuleButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton
+                <ModuleButton
                   isActive={activeModule === 'budget'}
-                  onClick={() => setActiveModule('budget')}
+                  onPick={() => setActiveModule('budget')}
                 >
                   <House className="h-4 w-4" />
                   Dinheiro de casa
-                </SidebarMenuButton>
+                </ModuleButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton
+                <ModuleButton
                   isActive={activeModule === 'business'}
-                  onClick={() => setActiveModule('business')}
+                  onPick={() => setActiveModule('business')}
                 >
                   <Store className="h-4 w-4" />
                   Meu negócio
-                </SidebarMenuButton>
+                </ModuleButton>
               </SidebarMenuItem>
               {/* O site antigo (GitHub Pages) não tem API: lá não existe conta. */}
               {!noAccount && (
                 <SidebarMenuItem>
-                  <SidebarMenuButton
+                  <ModuleButton
                     isActive={activeModule === 'account'}
-                    onClick={() => setActiveModule('account')}
+                    onPick={() => setActiveModule('account')}
                   >
                     <UserRound className="h-4 w-4" />
                     Minha conta
-                  </SidebarMenuButton>
+                  </ModuleButton>
                 </SidebarMenuItem>
               )}
               <SidebarMenuItem>
-                <SidebarMenuButton
+                <ModuleButton
                   isActive={activeModule === 'about'}
-                  onClick={() => setActiveModule('about')}
+                  onPick={() => setActiveModule('about')}
                 >
                   <Info className="h-4 w-4" />
                   Sobre e privacidade
-                </SidebarMenuButton>
+                </ModuleButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
@@ -186,7 +202,7 @@ function App({ demo = false }) {
       </Sidebar>
 
       <SidebarInset>
-        <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b">
+        <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <MenuButton />
           <div className="flex flex-wrap items-center gap-2">
             <FontSizeToggle />
