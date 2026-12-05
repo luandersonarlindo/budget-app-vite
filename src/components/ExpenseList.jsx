@@ -16,9 +16,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 
 function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus, onChangePaidBy }) {
     const split = normalizeSplit(budget?.split)
+    const empty = budget.categories.filter((category) => category.expenses.length === 0 && !(Number(category.percent) > 0))
     return (
         <div>
-            {budget.categories.map((category) => {
+            {budget.categories.filter((category) => category.expenses.length > 0 || Number(category.percent) > 0).map((category) => {
                 const limite = budget.value * (Number(category.percent) || 0) / 100
                 const totalGasto = calculateTotalSpent(category.expenses)
                 const percentualGasto = limite > 0 ? (totalGasto / limite) * 100 : 0
@@ -118,6 +119,12 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                     </Card>
                 )
             })}
+            {/* Tipos sem gasto e sem limite: uma linha só, para a tela não ficar comprida (RF-58). */}
+            {empty.length > 0 && (
+                <p className="mb-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                    Sem gastos ainda: {empty.map((category) => category.name).join(', ')}.
+                </p>
+            )}
         </div>
     )
 }

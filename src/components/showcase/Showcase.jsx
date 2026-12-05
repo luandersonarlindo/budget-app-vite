@@ -73,9 +73,9 @@ const WORDS = [
 
 // Exemplo coerente: entram R$ 2.000,00; os gastos somam 68% e sobram 32% (R$ 640,00).
 const EXAMPLE = [
-    { label: 'Essencial', value: 45 },
-    { label: 'Lazer', value: 15 },
-    { label: 'Reserva', value: 8 }
+    { label: 'Contas da casa', value: 30 },
+    { label: 'Mercado e comida', value: 25 },
+    { label: 'Transporte', value: 13 }
 ]
 
 function Hero({ signedIn }) {

@@ -9,7 +9,9 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 **Dinheiro de casa**
 - Primeira tela com uma pergunta só: "Quanto entra neste mês?", com microfone para falar o valor.
 - Lançamento rápido numa linha ("mercado 52,30"), digitado ou falado.
-- Tipos de gasto (Essencial, Reserva, Lazer, ou os seus), contas a pagar com vencimento e conta fixa que se repete.
+- Tipos de gasto da vida real (Contas da casa, Mercado e comida, Transporte, Dívidas e parcelas, Lazer, Guardar, ou os seus), com limite opcional; o lançamento rápido adivinha o tipo pela palavra ("pão" vai para Mercado). Quem já usava fica com os tipos de antes.
+- Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".
+- Contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.
 - Mês novo automático no primeiro acesso do mês, já com as contas fixas e as parcelas.
 - "Dividir as contas": quem pagou o quê e o acerto do mês entre duas pessoas ("Thaís deve R$ 80,00 a Rafael").

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { calculateTotalSpent, getBillsSummary } from '../../utils/expenseCalculations'
+import { getBillsSummary } from '../../utils/expenseCalculations'
 import { formatCurrency } from '../../utils/formatters'
 import { guessCategory } from '../../utils/defaultCategories'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
@@ -78,7 +78,6 @@ function BudgetDetailView({
     const [tab, setTab] = useState('gastos')
     const bills = getBillsSummary(budget, todayISO())
     const expenses = (budget.categories || []).flatMap((category) => category.expenses || [])
-    const spent = calculateTotalSpent(expenses)
     const paid = expenses.filter((expense) => expense.status === 'pago').reduce((acc, expense) => acc + (Number(expense.value) || 0), 0)
     const left = (Number(budget.value) || 0) - paid
 
@@ -125,19 +124,22 @@ function BudgetDetailView({
                 onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
             />
 
-            <div className="mb-2 grid gap-3 sm:grid-cols-2" aria-label="Resumo do mês">
+            {/* Um cartão só quando não há nada pendente; com contas a pagar, mostra também o que sobra depois delas. */}
+            <div className={`mb-2 grid gap-3 ${bills.quantidadeAPagar > 0 ? 'sm:grid-cols-2' : ''}`} aria-label="Resumo do mês">
                 <div className="rounded-lg border bg-card p-4">
                     <p className="text-sm text-muted-foreground">Sobra no mês</p>
                     <p className={`text-2xl font-semibold tabular-nums ${left < 0 ? 'text-destructive' : ''}`}>{formatCurrency(left)}</p>
                     <p className="text-sm text-muted-foreground tabular-nums">Entrou {formatCurrency(Number(budget.value) || 0)} · já pagou {formatCurrency(paid)}</p>
                 </div>
-                <div className="rounded-lg border bg-card p-4">
-                    <p className="text-sm text-muted-foreground">Depois de pagar o que falta</p>
-                    <p className={`text-2xl font-semibold tabular-nums ${bills.sobra < 0 ? 'text-destructive' : ''}`}>{formatCurrency(bills.sobra)}</p>
-                    <p className="text-sm text-muted-foreground tabular-nums">
-                        {bills.quantidadeAPagar > 0 ? `Falta pagar ${formatCurrency(bills.aPagar)} (${bills.quantidadeAPagar} conta${bills.quantidadeAPagar !== 1 ? 's' : ''})` : 'Nada pendente'} · gasto total {formatCurrency(spent)}
-                    </p>
-                </div>
+                {bills.quantidadeAPagar > 0 && (
+                    <div className="rounded-lg border bg-card p-4">
+                        <p className="text-sm text-muted-foreground">Depois de pagar o que falta</p>
+                        <p className={`text-2xl font-semibold tabular-nums ${bills.sobra < 0 ? 'text-destructive' : ''}`}>{formatCurrency(bills.sobra)}</p>
+                        <p className="text-sm text-muted-foreground tabular-nums">
+                            Falta pagar {formatCurrency(bills.aPagar)} ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})
+                        </p>
+                    </div>
+                )}
             </div>
 
             <Tabs value={tab} onValueChange={setTab} className="mt-4">
