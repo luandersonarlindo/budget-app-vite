@@ -45,6 +45,7 @@ import CashierCard from './sharing/CashierCard'
 import AccountantView, { AccountantCard } from './sharing/AccountantView'
 import HistoryPanel from './sharing/HistoryPanel'
 import { accountantSpaces, businessSpace, cashierSpaces, useSpaces } from '../utils/spaces'
+import { newId } from '../utils/id'
 import { dataOwner } from '../utils/sync'
 
 // Lucro de cada período, do mais novo para o mais antigo (a mesma ordem da lista abaixo).
@@ -292,10 +293,14 @@ function BusinessModule() {
                                 option !== 'gasto' && customer && `cliente ${customer}`
                             ].filter(Boolean).join(', ')}
                             onAdd={({ description, value, option, fiado, customer }) => {
-                                const entry = { description, value, date: todayISO() }
-                                if (option === 'retirada') addExpense(selectedPeriod.id, { ...entry, kind: 'retirada' })
-                                else if (option === 'gasto') addExpense(selectedPeriod.id, entry)
-                                else addIncome(selectedPeriod.id, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
+                                const periodId = selectedPeriod.id
+                                const entry = { id: newId(), description, value, date: todayISO() }
+                                if (option === 'retirada' || option === 'gasto') {
+                                    addExpense(periodId, option === 'retirada' ? { ...entry, kind: 'retirada' } : entry)
+                                    return () => removeExpense(periodId, entry.id)
+                                }
+                                addIncome(periodId, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
+                                return () => removeIncome(periodId, entry.id)
                             }}
                         />
 

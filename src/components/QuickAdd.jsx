@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Zap } from 'lucide-react'
+import { Plus, Undo2, Zap } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent } from './ui/card'
 import { Input } from './ui/input'
@@ -13,11 +13,20 @@ import MicButton from './MicButton'
 // parse: troca o interpretador (o Negócio usa a frase longa, RF-12). Se ele devolver `kind`,
 // esse valor vence a opção escolhida; `describe` monta o texto de confirmação.
 // guess: palpite da opção pela palavra ("pão" → Mercado), usado enquanto a pessoa não escolhe na lista (RF-09).
+//   A lista mostra o palpite enquanto a pessoa digita: o que a tela mostra é onde vai cair (crítica de 2026-12-05).
+// onAdd pode devolver uma função de desfazer; aí a confirmação ganha o botão "Desfazer".
 function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, guess }) {
     const [text, setText] = useState('')
     const [option, setOption] = useState(defaultOption ?? options?.[0]?.value ?? '')
     const [feedback, setFeedback] = useState(null)
     const [chosenByHand, setChosenByHand] = useState(false)
+    const [undo, setUndo] = useState(null)
+
+    // Onde o lançamento vai cair agora: o tipo dito na frase, o palpite pela palavra ou a escolha da lista.
+    function target(entry) {
+        return entry.kind || (!chosenByHand && entry.description && guess?.(entry)) || option
+    }
+    const shown = text.trim() ? target(parse(text)) : option
 
     function submit(value = text) {
         const entry = parse(value)
@@ -25,13 +34,19 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
             setFeedback({ ok: false, text: `Escreva o que foi e o valor, por exemplo: ${placeholder.replace(/^Ex\.:\s*/, '')}` })
             return
         }
-        const chosen = entry.kind || (!chosenByHand && guess?.(entry)) || option
-        onAdd({ ...entry, option: chosen })
+        const chosen = target(entry)
+        const undoAdd = onAdd({ ...entry, option: chosen })
         const detail = describe ? describe({ ...entry, option: chosen }) : ''
         // Diz onde caiu (simulação 3 da série 2); para trocar, é só escolher na lista ao lado e lançar de novo, ou "Mover para".
         const where = guess && options?.length > 1 ? ` · em ${options.find((item) => item.value === chosen)?.label}` : ''
         setFeedback({ ok: true, text: `✓ Anotado: ${entry.description} · ${formatCurrency(entry.value)}${detail ? ` · ${detail}` : ''}${where}` })
+        setUndo(typeof undoAdd === 'function' ? () => () => {
+            undoAdd()
+            setUndo(null)
+            setFeedback({ ok: true, text: `Desfeito: ${entry.description} · ${formatCurrency(entry.value)} não ficou anotado.` })
+        } : null)
         setText('')
+        setChosenByHand(false)
     }
 
     return (
@@ -55,7 +70,7 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                         onChange={(event) => setText(event.target.value)}
                     />
                     {options?.length > 1 && (
-                        <Select value={option} onValueChange={(value) => { setOption(value); setChosenByHand(true) }}>
+                        <Select value={shown} onValueChange={(value) => { setOption(value); setChosenByHand(true) }}>
                             <SelectTrigger className="sm:w-48" aria-label="Onde lançar">
                                 <SelectValue />
                             </SelectTrigger>
@@ -82,13 +97,21 @@ function QuickAdd({ options, defaultOption, placeholder = 'Ex.: mercado 52,30', 
                     </div>
                 </form>
                 {/* Sempre na página, para o leitor de tela anunciar cada lançamento (RF-02). */}
-                <p
-                    role="status"
-                    aria-live="polite"
-                    className={`text-base font-medium ${feedback?.ok ? 'text-success' : 'text-destructive'}`}
-                >
-                    {feedback?.text}
-                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p
+                        role="status"
+                        aria-live="polite"
+                        className={`min-w-0 text-base font-medium ${feedback?.ok ? 'text-success' : 'text-destructive'}`}
+                    >
+                        {feedback?.text}
+                    </p>
+                    {undo && feedback?.ok && (
+                        <Button type="button" variant="outline" size="sm" onClick={undo}>
+                            <Undo2 className="h-4 w-4" aria-hidden />
+                            Desfazer
+                        </Button>
+                    )}
+                </div>
             </CardContent>
         </Card>
     )

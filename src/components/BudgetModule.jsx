@@ -208,7 +208,9 @@ function BudgetModule() {
                     onChangeIncome={(patch) => patchBudget(selectedBudgetId, patch)}
                     budgets={budgets}
                     onQuickAdd={(categoryId, { description, value, installment, date }) => {
-                        addExpenses(selectedBudgetId, categoryId, [{ description, value, installment, date: date || todayISO(), status: 'pago' }])
+                        const id = newId()
+                        addExpense(selectedBudgetId, categoryId, { id, description, value, installment, date: date || todayISO(), status: 'pago' })
+                        return () => removeExpense(selectedBudgetId, categoryId, id)
                     }}
                     expenseError={expenseError}
                     onBack={() => setTela('lista')}
