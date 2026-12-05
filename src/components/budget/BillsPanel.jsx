@@ -17,7 +17,7 @@ function BillLine({ expense, late, onPay }) {
                 </span>
             </span>
             {onPay && (
-                <Button className="min-h-11" onClick={() => onPay(expense)} aria-label={`Paguei: ${expense.description}`}>
+                <Button variant="outline" className="min-h-11 border-success/50 bg-success/10 text-success hover:bg-success/15 hover:text-success" onClick={() => onPay(expense)} aria-label={`Paguei: ${expense.description}`}>
                     <Check className="size-4" aria-hidden />
                     Paguei
                 </Button>

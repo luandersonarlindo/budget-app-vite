@@ -109,7 +109,8 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                 {unpaid && (
                                                     <div className="mt-2 flex items-center gap-2">
                                                         <Button
-                                                            className="min-h-11 flex-1 sm:flex-none"
+                                                            variant="outline"
+                                                            className="min-h-11 flex-1 border-success/50 bg-success/10 text-success hover:bg-success/15 hover:text-success sm:flex-none"
                                                             onClick={() => {
                                                                 onUpdateStatus(category.id, expense.id, 'pago')
                                                                 setJustPaid(expense.id)

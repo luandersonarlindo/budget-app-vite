@@ -130,7 +130,7 @@ function BusinessModule() {
                         title="Meu negócio"
                         description="O que vendeu, o que gastou, o fiado e se o mês deu lucro."
                         className="mb-2"
-                        action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button onClick={() => { setPeriodToEdit(null); setTela('formularioPeriodo') }}>Novo período</Button> : null}
+                        action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button variant="outline" onClick={() => { setPeriodToEdit(null); setTela('formularioPeriodo') }}>Novo período</Button> : null}
                     />
                     {cashier.map((space) => <CashierCard key={space.id} space={space} />)}
                     {accountant.map((space) => <AccountantCard key={space.id} space={space} onOpen={() => { setReadingSpaceId(space.id); setTela('contador') }} />)}
@@ -145,7 +145,7 @@ function BusinessModule() {
                             <CardContent className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                                 <p><strong>Você é MEI?</strong> Se for, o app mostra o DAS de cada mês, o teto do ano e o relatório para a declaração.</p>
                                 <div className="flex shrink-0 gap-2">
-                                    <Button size="sm" onClick={() => updateSettings({ mei: true })}>Sou MEI</Button>
+                                    <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: true })}>Sou MEI</Button>
                                     <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: false })}>Não sou</Button>
                                 </div>
                             </CardContent>
@@ -273,8 +273,8 @@ function BusinessModule() {
                     <PeriodNota totals={totals} />
 
                     <div className="flex flex-wrap gap-2">
-                        <Button onClick={() => { setIncomeToEdit(null); setTela('formularioReceita') }}>Adicionar venda</Button>
-                        <Button variant="outline" onClick={() => { setExpenseToEdit(null); setTela('formularioDespesa') }}>Adicionar gasto</Button>
+                        <Button variant="outline" onClick={() => { setIncomeToEdit(null); setTela('formularioReceita') }}>Adicionar venda com detalhes</Button>
+                        <Button variant="outline" onClick={() => { setExpenseToEdit(null); setTela('formularioDespesa') }}>Adicionar gasto com detalhes</Button>
                     </div>
 
                     <Tabs value={periodTab} onValueChange={setPeriodTab}>
