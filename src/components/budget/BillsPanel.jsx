@@ -10,7 +10,7 @@ import useJustPaid from '../../hooks/useJustPaid'
 function BillLine({ expense, late, onPay }) {
     return (
         <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
-            <span className="min-w-0 flex-1">
+            <span className="min-w-[10rem] flex-1">
                 <span className="block font-medium">{expense.description}</span>
                 <span className={`block text-sm tabular-nums ${late ? 'text-destructive' : 'text-muted-foreground'}`}>
                     {expense.date ? `${late ? 'Venceu' : 'Vence'} ${formatDate(expense.date)}` : 'Sem data'} · {formatCurrency(Number(expense.value) || 0)}

@@ -85,8 +85,9 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                         )
                                         return (
                                             <li key={expense.id} className="py-3 first:pt-0 last:pb-0">
-                                                <div className="flex items-start justify-between gap-3">
-                                                    <div className="min-w-0">
+                                                {/* Com a letra grande, a coluna do valor desce para a linha de baixo em vez de cobrir a data. */}
+                                                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                                                    <div className="min-w-[9rem] flex-1">
                                                         <p className="flex flex-wrap items-center gap-2 font-medium">
                                                             {expense.description}
                                                             {expense.recurring && <Badge variant="secondary">Fixa</Badge>}
@@ -99,7 +100,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                             <StateWord state={state} />
                                                         </p>
                                                     </div>
-                                                    <div className="flex shrink-0 flex-col items-end gap-1">
+                                                    <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
                                                         <p className={`font-semibold tabular-nums ${state === 'cancelada' ? 'text-muted-foreground line-through' : ''}`}>{formatCurrency(expense.value)}</p>
                                                         {!unpaid && justPaid !== expense.id && actions}
                                                     </div>
