@@ -1,6 +1,7 @@
 // Minha conta (etapa 6, RF-41): baixar tudo o que o servidor guarda da pessoa e apagar a conta.
 // As tabelas session, account, vault e key_wrap apagam em cascata junto com "user".
 import { getPool, query } from './db.js'
+import { exportSpaces } from './spaces.js'
 
 export async function exportAccount(userId) {
     const user = (await query('SELECT id, name, email, "emailVerified", "createdAt", "updatedAt", "consentAt" FROM "user" WHERE id = $1', [userId])).rows[0]
@@ -17,7 +18,8 @@ export async function exportAccount(userId) {
         loginMethods: accounts.map((account) => ({ provider: account.providerId, since: account.createdAt })),
         sessions,
         vault,
-        keyWraps: keys
+        keyWraps: keys,
+        espacosDivididos: await exportSpaces(userId)
     }
 }
 

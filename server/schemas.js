@@ -17,4 +17,33 @@ export const addKeySchema = z.object({
     wrappedKey: base64.min(40).max(200)
 }).strict()
 
+// Uso compartilhado (passo 8). Tudo o que é dos lançamentos chega trancado (base64).
+const sealed = z.string().min(16).max(400)
+export const createSpaceSchema = z.object({
+    kind: z.enum(['casa', 'negocio']),
+    displayName: z.string().trim().min(1).max(80),
+    wrappedKey: sealed,
+    publicKey: z.string().min(40).max(400).optional()
+}).strict().refine((value) => value.kind === 'casa' || Boolean(value.publicKey), { message: 'publicKey' })
+
+export const putSpaceSchema = putVaultSchema
+
+export const inviteSchema = z.object({
+    role: z.enum(['parceiro', 'socio', 'caixa']),
+    salt: base64.min(16).max(64).optional(),
+    wrappedKey: base64.min(40).max(200).optional()
+}).strict()
+
+export const acceptInviteSchema = z.object({
+    displayName: z.string().trim().min(1).max(80),
+    wrappedKey: sealed.optional()
+}).strict()
+
+export const memberKeySchema = z.object({ wrappedKey: sealed }).strict()
+
+const logEntry = z.object({ iv: base64.min(16).max(32), ciphertext: base64.min(1).max(4096) }).strict()
+export const logSchema = z.object({ entries: z.array(logEntry).min(1).max(50) }).strict()
+export const inboxSchema = z.object({ payload: z.string().min(40).max(4096) }).strict()
+export const inboxClearSchema = z.object({ ids: z.array(z.number().int().positive()).min(1).max(500) }).strict()
+
 export const deleteAccountSchema = z.object({ confirm: z.literal('APAGAR') }).strict()
