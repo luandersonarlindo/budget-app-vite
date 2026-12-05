@@ -6,6 +6,7 @@ import SyncRunner from './SyncRunner'
 import OtherAccountScreen from './OtherAccountScreen'
 import { claimDevice, dataOwner, wipeLocalData } from '../../utils/sync'
 import { hasUserData } from '../../utils/backup'
+import { leaveDemo } from '../../utils/demo'
 
 // /dashboard exige login. Sem internet, abre para quem já entrou neste aparelho (sessionCache).
 // Quem não entrou vai para /entrar. Os dados continuam no aparelho (a cópia na conta é a etapa 5).
@@ -34,6 +35,7 @@ function AuthGate({ children }) {
     // Aparelho vazio que era de outra conta: limpa a chave dela e passa para a conta nova.
     useEffect(() => {
         if (!userId) return
+        leaveDemo()
         const current = dataOwner()
         if (!current) claimDevice(userId)
         else if (current !== userId && !hasUserData()) {

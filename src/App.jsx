@@ -13,6 +13,7 @@ import { isOldSite } from './utils/address'
 import { href, navigate } from './utils/route'
 import PinLock from './components/PinLock'
 import QuickExitButton from './components/QuickExitButton'
+import DemoBar from './components/DemoBar'
 import ProtectionOffers from './components/ProtectionOffers'
 import { clearHidden, isUnlocked, lockNow, markHidden, shouldRelock } from './utils/pin'
 import FontSizeToggle from './components/FontSizeToggle'
@@ -64,7 +65,9 @@ function readInitialModule() {
   return hasUserData() ? 'budget' : 'home'
 }
 
-function App() {
+function App({ demo = false }) {
+  // Sem conta: site antigo (sem API) ou modo exemplo (RF-07).
+  const noAccount = isOldSite() || demo
   const [activeModule, setActiveModuleState] = useState(readInitialModule)
   const [unlocked, setUnlocked] = useState(isUnlocked)
   const [authLink] = useState(readAuthLink)
@@ -148,7 +151,7 @@ function App() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {/* O site antigo (GitHub Pages) não tem API: lá não existe conta. */}
-              {!isOldSite() && (
+              {!noAccount && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     isActive={activeModule === 'account'}
@@ -207,14 +210,16 @@ function App() {
           </>
         )}
         {/* Um aviso por vez: a oferta (RF-54/55) tem a vez; sem oferta, o lembrete de salvar cópia. */}
-        <ProtectionOffers onGo={setActiveModule} module={activeModule} fallback={isOldSite() ? null : <BackupBanner />} />
+        {demo
+          ? <DemoBar />
+          : <ProtectionOffers onGo={setActiveModule} module={activeModule} fallback={isOldSite() ? null : <BackupBanner />} />}
 
         <div className="px-4 pb-6 pt-4">
           {activeModule === 'home' && <Home onChoose={setActiveModule} />}
           {activeModule === 'budget' && <BudgetModule />}
           {activeModule === 'business' && <BusinessModule />}
           {activeModule === 'about' && <AboutPage />}
-          {activeModule === 'account' && !isOldSite() && (
+          {activeModule === 'account' && !noAccount && (
             <AccountPage link={authLink} onLinkHandled={handleAuthLink} onOpenAbout={() => setActiveModule('about')} />
           )}
         </div>

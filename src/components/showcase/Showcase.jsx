@@ -8,6 +8,7 @@ import { Button } from '../ui/button'
 import ThemeToggle from '../ThemeToggle'
 import { authClient } from '../../utils/authClient'
 import { hasUserData } from '../../utils/backup'
+import { canStartDemo, startDemo } from '../../utils/demo'
 import { href, navigate } from '../../utils/route'
 import { useShowcaseAnimation } from './useShowcaseAnimation'
 
@@ -105,6 +106,18 @@ function Hero({ signedIn }) {
                             {!signedIn && <LinkButton path="/entrar" size="lg" variant="outline">Já tenho conta</LinkButton>}
                         </span>
                     </div>
+                    {/* RF-07: ver o app por dentro antes de criar a conta. Só num aparelho sem lançamentos. */}
+                    {!signedIn && canStartDemo() && (
+                        <p data-hero="texto" className="mt-3 text-sm">
+                            <a
+                                className="font-medium underline underline-offset-4"
+                                href={href('/dashboard')}
+                                onClick={(event) => { event.preventDefault(); if (startDemo()) navigate('/dashboard') }}
+                            >
+                                Ver um exemplo antes, sem criar conta
+                            </a>
+                        </p>
+                    )}
                     <p data-hero="texto" className="mt-4 text-sm text-muted-foreground">
                         Com a cópia automática ligada, o mesmo conteúdo aparece no celular e no computador.
                     </p>

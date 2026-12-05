@@ -1,6 +1,7 @@
 import { Component, Suspense, lazy, useEffect } from 'react'
 import App from './App'
 import { isOldSite } from './utils/address'
+import { inDemo, leaveDemo } from './utils/demo'
 import { readAuthLink } from './utils/authClient'
 import { legacyRedirect, navigate, resolveScreen, useRoute } from './utils/route'
 
@@ -42,12 +43,19 @@ function Root() {
     const redirect = oldSite ? null : legacyRedirect(path, { hasAuthLink: Boolean(readAuthLink()) })
     const screen = resolveScreen(redirect || path, { oldSite })
 
+    // Ao abrir a tela de entrar, o exemplo some: a conta nunca recebe os dados de mentira.
+    useEffect(() => {
+        if (screen === 'login') leaveDemo()
+    }, [screen])
+
     // Troca o endereço antigo pelo novo mantendo a busca (?conta=..., ?tela=...).
     useEffect(() => {
         if (redirect) navigate(`${redirect}${window.location.search}`, { replace: true })
     }, [redirect])
 
     // O site antigo (GitHub Pages) não tem API: lá o app abre sem login.
+    // Modo exemplo (RF-07): abre sem login, com dados de mentira que somem ao sair.
+    if (screen === 'app' && !oldSite && inDemo()) return <><App demo /><Toaster /></>
     if (screen === 'app') return <>{oldSite ? <App /> : <AuthGate><App /></AuthGate>}<Toaster /></>
     return (
         <>
