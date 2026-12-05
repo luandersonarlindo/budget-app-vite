@@ -20,6 +20,7 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
   - **Fiado pago em partes** e encomenda com sinal: cobra só o que falta.
   - **Fechar o dia** com o gasto do dia e a taxa da maquininha (guardada uma vez).
   - **Teto do MEI** no relatório do ano (aviso a partir de 80%, proporcional no ano em que abriu) e faturamento separado em comércio e serviço para a declaração anual.
+- **Dividir com alguém** (em "Minha conta"): a casa com quem mora junto ou o negócio com sócio e caixa, cada um no próprio celular, por convite no WhatsApp. Em casa, todo gasto é "Só meu" até a pessoa escolher "Dividido"; no negócio, um histórico que ninguém apaga mostra quem lançou, mudou e apagou; o caixa só lança vendas. A parte dividida sobe trancada (o servidor não lê). Ainda sem revisão de segurança de fora.
 - **Metas** (em "Dinheiro de casa", botão "Metas"): quanto falta e em que mês chega, pelo valor que a pessoa pretende guardar por mês ou pelo ritmo de verdade; "Guardei" pode entrar também no mês, em "Guardar".
 - **Trazer o extrato ou uma planilha:** CSV do Nubank, Inter, BB e Itaú, OFX de qualquer banco e planilha com data, descrição e valor, com o passo a passo de cada banco.
 - Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".

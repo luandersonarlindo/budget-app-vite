@@ -194,7 +194,9 @@ export function claimDevice(userId) {
 // A cópia na conta, se existir, não é tocada.
 export async function wipeLocalData() {
     await clearLocalKey()
-    ;[...DATA_KEYS, SETTINGS_KEY, GOALS_KEY, STATE_KEY, OWNER_KEY, 'dasPaid', 'autoMonthDone', 'lastBackupAt'].forEach((key) => localStorage.removeItem(key))
+    // Também o que veio da parte dividida (spaces.js): a lista, os gastos da casa e o estado de cada espaço.
+    ;[...DATA_KEYS, SETTINGS_KEY, GOALS_KEY, STATE_KEY, OWNER_KEY, 'dasPaid', 'autoMonthDone', 'lastBackupAt',
+        'sharedSpaces', 'sharedHome', 'spaceSync', 'caixaSent'].forEach((key) => localStorage.removeItem(key))
     notifyDataReplaced()
 }
 

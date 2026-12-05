@@ -96,8 +96,9 @@ export function TrustContent({ inApp = false }) {
                     a mesma pessoa que confere.
                 </p>
                 <p>
-                    Antes de o app deixar duas pessoas dividirem os mesmos dados, uma pessoa de fora (um colega ou professor) vai
-                    revisar a segurança, e o resultado vai aparecer aqui.
+                    <strong>O app já deixa dividir a casa ou o negócio com outra pessoa, e essa parte também não foi revisada por
+                    ninguém de fora.</strong> A revisão por uma pessoa de fora (um colega ou professor) ainda vai ser feita, e o
+                    resultado vai aparecer aqui. Até lá, pense nisso antes de dividir.
                 </p>
             </Section>
 
@@ -136,7 +137,7 @@ export function TrustContent({ inApp = false }) {
 
 function TrustPage() {
     return (
-        <LegalLayout title="Quem responde pelo Budget App" version="Atualizado em 04/12/2026">
+        <LegalLayout title="Quem responde pelo Budget App" version="Atualizado em 05/12/2026">
             <TrustContent />
         </LegalLayout>
     )

@@ -4,6 +4,23 @@ import { isOldSite } from './utils/address'
 import { inDemo, leaveDemo } from './utils/demo'
 import { readAuthLink } from './utils/authClient'
 import { legacyRedirect, navigate, resolveScreen, useRoute } from './utils/route'
+import { parseInviteHash } from './utils/sharing'
+import { savePendingInvite } from './utils/spaces'
+
+// Convite para dividir (passo 8): o código vem depois do # e fica no aparelho até a pessoa entrar na conta.
+// Sai do endereço na hora, para não ficar no histórico do navegador.
+function takeInvite() {
+    const invite = parseInviteHash(window.location.hash)
+    if (!invite) return false
+    savePendingInvite(invite)
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+    return true
+}
+if (typeof window !== 'undefined') {
+    takeInvite()
+    // Com o app já aberto, o link só troca o #: abre de novo, já em "Minha conta", com o convite.
+    window.addEventListener('hashchange', () => { if (takeInvite()) window.location.reload() })
+}
 
 // Vitrine e tela de entrar baixam só quando abertas: quem usa o app no dia a dia não paga por elas (RNF-08).
 import AuthGate from './components/auth/AuthGate'

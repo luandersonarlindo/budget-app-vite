@@ -2,6 +2,7 @@ import { Home as HomeIcon, Info, LayoutDashboard, Menu, Sparkles, TrendingUp, Us
 import { useCallback, useEffect, useState } from 'react'
 import Home from './components/Home'
 import { hasUserData } from './utils/backup'
+import { readPendingInvite } from './utils/spaces'
 import AboutPage from './components/AboutPage'
 import AccountPage from './components/AccountPage'
 import { clearAuthLink, readAuthLink } from './utils/authClient'
@@ -55,6 +56,8 @@ const MODULES = ['home', 'budget', 'business', 'about', 'account']
 function readInitialModule() {
   // Volta de um link do e-mail ou do Google: abre "Minha conta". Link da vitrine (?tela=sobre): "Sobre".
   if (readAuthLink()) return 'account'
+  // Chegou por um convite para dividir: abre "Minha conta", onde ele aparece.
+  if (readPendingInvite()) return 'account'
   if (new URLSearchParams(window.location.search).get('tela') === 'sobre') return 'about'
   try {
     const saved = localStorage.getItem('activeModule')

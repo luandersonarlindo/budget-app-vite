@@ -5,7 +5,7 @@ import { CONTROLLER, LEGAL_VERSION, REPO_URL } from '../../utils/company'
 // Revisada pelo responsável; recomenda-se revisão jurídica antes de abrir ao público em escala.
 function PrivacyPage() {
     return (
-        <LegalLayout title="Política de Privacidade" version={`Versão ${LEGAL_VERSION.privacy} · em vigor desde ${LEGAL_VERSION.date}`}>
+        <LegalLayout title="Política de Privacidade" version={`Versão ${LEGAL_VERSION.privacy} · em vigor desde ${LEGAL_VERSION.privacyDate}`}>
             <p>
                 Esta página explica, em palavras simples, quais dados o Budget App guarda, para quê, por quanto tempo e como
                 você decide sobre eles. A regra principal: <strong>seus lançamentos ficam no seu aparelho</strong>, e o que sobe
@@ -44,6 +44,14 @@ function PrivacyPage() {
                     256 bits). A chave que abre a cópia fica só nos seus aparelhos e no seu código de recuperação. O servidor guarda
                     o pacote fechado, a data e a versão. <strong>Nem quem cuida do servidor consegue ler.</strong> Por isso, se você
                     perder todos os aparelhos e o código de recuperação, a cópia não tem como ser aberta.
+                </p>
+                <p>
+                    <strong>Se você dividir a casa ou o negócio com alguém</strong> (em "Minha conta", "Dividir com alguém"), a parte
+                    dividida também sobe trancada, com uma chave que só os aparelhos de quem participa têm. Na casa, só sobem os
+                    gastos que você marcar como "Dividido". No negócio, sobem os períodos e um histórico do que cada pessoa lançou,
+                    mudou ou apagou, que fica enquanto o negócio for dividido. O servidor sabe quem participa, com que nome e com
+                    que papel, mas não lê os valores. Quem é caixa só manda vendas e não recebe a chave. Sair não avisa ninguém;
+                    quando quem criou para de dividir, tudo o que foi dividido some do servidor.
                 </p>
             </Section>
 

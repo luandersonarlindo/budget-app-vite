@@ -24,6 +24,7 @@ import { exportJSON, exportCSVBudgets, importJSON } from '../utils/exportImport'
 import { importSummary, mergeImported } from '../utils/importMerge'
 import ImportMessage from './ImportMessage'
 import { newId } from '../utils/id'
+import { homeSpace, useSpaces } from '../utils/spaces'
 
 function BudgetModule() {
     const {
@@ -59,6 +60,7 @@ function BudgetModule() {
         setTela('despesas')
     }
 
+    const home = homeSpace(useSpaces().list)
     const [selectedBudget, setSelectedBudget] = useState(null)
     const [selectedBudgetId, setSelectedBudgetId] = useState(null)
     const [budgetToEdit, setBudgetToEdit] = useState(null)
@@ -281,6 +283,7 @@ function BudgetModule() {
                     expenseToEdit={expenseToEdit}
                     budget={selectedBudget}
                     onCancel={cancelExpenseForm}
+                    shareWith={home ? { spaceId: home.id, names: home.others || 'quem mora com você' } : null}
                     onSave={({ categoryId, expense }) => {
                         let updatedBudget
                         if (expenseToEdit) {

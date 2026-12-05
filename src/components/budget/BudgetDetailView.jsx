@@ -21,6 +21,9 @@ import { extractInstallment } from '../../utils/installments'
 import InstallmentsPanel from './InstallmentsPanel'
 import SplitPanel from './SplitPanel'
 import ReminderActions from './ReminderActions'
+import HomeShared from '../sharing/HomeShared'
+import { homeSpace, useSpaces } from '../../utils/spaces'
+import { dataOwner } from '../../utils/sync'
 
 /**
  * BudgetDetailView - Tela de despesas de um orçamento
@@ -112,6 +115,10 @@ function BudgetDetailView({
         </DropdownMenu>
     )
 
+    // Casa dividida (passo 8): uma aba com os gastos que cada um marcou como "Dividido".
+    const shared = useSpaces()
+    const home = homeSpace(shared.list)
+
     return (
         <div>
             <ErrorAlert message={expenseError} onClose={onClearError} />
@@ -167,13 +174,14 @@ function BudgetDetailView({
             </div>
 
             <Tabs value={tab} onValueChange={setTab} className="mt-4">
-                <TabsList aria-label="Partes do mês">
+                <TabsList aria-label="Partes do mês" className="flex-wrap">
                     <TabsTrigger value="gastos">Gastos</TabsTrigger>
                     <TabsTrigger value="contas">
                         Contas e parcelas
                         {bills.vencidas.length > 0 ? <span className="text-destructive">({bills.vencidas.length} vencida{bills.vencidas.length !== 1 ? 's' : ''})</span>
                             : bills.proximas.length > 0 ? <span className="text-warning">({bills.proximas.length})</span> : null}
                     </TabsTrigger>
+                    {home && <TabsTrigger value="casa">Dividido na casa</TabsTrigger>}
                     {tab === 'dividir' && <TabsTrigger value="dividir">Dividir e lembrar</TabsTrigger>}
                 </TabsList>
                 <TabsContent value="gastos">
@@ -191,6 +199,11 @@ function BudgetDetailView({
                     <BillsPanel budget={budget} />
                     <InstallmentsPanel budget={budget} />
                 </TabsContent>
+                {home && (
+                    <TabsContent value="casa">
+                        <HomeShared entries={shared.home} month={budgetMonth(budget)} userId={dataOwner()} others={home.others} />
+                    </TabsContent>
+                )}
                 <TabsContent value="dividir">
                     <SplitPanel budget={budget} onChange={onChangeSplit} />
                     <ReminderActions budget={budget} />

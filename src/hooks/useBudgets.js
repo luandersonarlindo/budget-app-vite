@@ -113,7 +113,9 @@ function useBudgets() {
             date: expense?.date ?? null,
             recurring: Boolean(expense?.recurring),
             installment: normalizeInstallment(expense?.installment),
-            status: expense?.status ?? 'pendente'
+            status: expense?.status ?? 'pendente',
+            // Casa dividida (passo 8): o espaço em que o gasto é "Dividido"; sem o campo, é "Só meu".
+            ...(expense?.shared ? { shared: expense.shared } : {})
         }
 
         let updatedBudget = null

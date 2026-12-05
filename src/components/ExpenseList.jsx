@@ -60,6 +60,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                 <p className="flex flex-wrap items-center gap-2 font-medium">
                                                     {expense.description}
                                                     {expense.recurring && <Badge variant="secondary">Fixa</Badge>}
+                                                    {expense.shared && <Badge variant="outline">Dividido</Badge>}
                                                     {installmentLabel(expense) && <Badge variant="secondary">Parcela {installmentLabel(expense)}</Badge>}
                                                 </p>
                                                 <p className="text-sm text-muted-foreground tabular-nums">

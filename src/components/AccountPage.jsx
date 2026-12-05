@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 import { authClient, authErrorMessage } from '../utils/authClient'
 import { navigate } from '../utils/route'
 import VaultCard from './auth/VaultCard'
+import SharingCard from './sharing/SharingCard'
 import NameEditor from './auth/NameEditor'
 import { AccountDataCard, DevicesCard, SignOutButtons } from './auth/AccountSections'
 import { CONTROLLER } from '../utils/company'
@@ -76,6 +77,7 @@ function AccountPage({ link, onLinkHandled }) {
                     <SignOutButtons />
                 </CardContent>
             </Card>
+            <SharingCard userId={session.user.id} userName={session.user.name} />
             <VaultCard userId={session.user.id} />
             <DevicesCard currentToken={session.session?.token} />
             <AccountDataCard email={session.user.email} />

@@ -11,7 +11,8 @@ import FieldError from './ui/field-error';
 import { formatCurrency } from '../utils/formatters';
 import { normalizeInstallment, remainingAfter } from '../utils/installments';
 
-function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
+// shareWith: { spaceId, names } quando a casa é dividida (passo 8). "Só meu" é o padrão (RF-44, S2-9).
+function ExpenseForm({ budget, expenseToEdit, onSave, onCancel, shareWith = null }) {
     const [categoryId, setCategoryId] = useState(expenseToEdit?.categoryId || budget?.categories?.[0]?.id || '')
     const [descricao, setDescricao] = useState(expenseToEdit ? expenseToEdit.description : '')
     const [valor, setValor] = useState(expenseToEdit ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(expenseToEdit.value) : '0,00')
@@ -21,6 +22,7 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
     const [parcela, setParcela] = useState(String(expenseToEdit?.installment?.number || '1'))
     const [totalParcelas, setTotalParcelas] = useState(String(expenseToEdit?.installment?.total || ''))
     const [errors, setErrors] = useState({})
+    const [shared, setShared] = useState(Boolean(shareWith && expenseToEdit?.shared === shareWith.spaceId))
 
     function handleSalvar() {
         const nextErrors = {}
@@ -39,7 +41,8 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                 date: data || null,
                 recurring: fixa && !installment,
                 installment,
-                status: expenseToEdit?.status || 'pendente'
+                status: expenseToEdit?.status || 'pendente',
+                shared: shareWith && shared ? shareWith.spaceId : null
             }
         })
 
@@ -91,6 +94,23 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel }) {
                         <Label className="mb-2" htmlFor="data">Data (ou vencimento)</Label>
                         <Input id="data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
                     </div>
+                    {shareWith && (
+                        <div>
+                            <Label className="mb-2" htmlFor="quem-ve">Quem vê</Label>
+                            <Select value={shared ? 'dividido' : 'so-meu'} onValueChange={(value) => setShared(value === 'dividido')}>
+                                <SelectTrigger id="quem-ve">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="so-meu">Só eu</SelectItem>
+                                    <SelectItem value="dividido">Dividido com {shareWith.names}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                {shared ? `${shareWith.names} vai ver este gasto.` : `${shareWith.names} não vê este gasto.`}
+                            </p>
+                        </div>
+                    )}
                     <div className="flex items-start gap-2">
                         <Checkbox id="fixa" checked={fixa} onCheckedChange={(value) => { setFixa(value === true); if (value === true) setParcelada(false) }} />
                         <div className="grid gap-1">
