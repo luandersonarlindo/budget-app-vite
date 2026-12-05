@@ -47,3 +47,15 @@ describe('DAS do MEI mês a mês (RF-64)', () => {
         expect(dasAlerts({ dasStart: '2026-11', dasPaid: { '2026-11': '2026-12-10' } }, '2026-12-19', addDays, fmt)).toEqual([])
     })
 })
+
+describe('começo do DAS sem perguntar duas vezes', () => {
+    it('usa o mês em que o MEI abriu quando a aba DAS ainda não foi respondida', () => {
+        const rows = dasRows({ meiOpened: '2026-10' }, '2026-12-05')
+        expect(rows.map((row) => row.month)).toEqual(['2026-12', '2026-11', '2026-10'])
+    })
+
+    it('a resposta da aba DAS vale mais que a data de abertura', () => {
+        const rows = dasRows({ meiOpened: '2026-01', dasStart: '2026-11' }, '2026-12-05')
+        expect(rows.map((row) => row.month)).toEqual(['2026-12', '2026-11'])
+    })
+})

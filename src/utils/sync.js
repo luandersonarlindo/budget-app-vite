@@ -73,7 +73,7 @@ async function api(path, init = {}) {
 
 async function fetchVault(knownVersion) {
     const response = await api('/vault', { headers: knownVersion ? { 'If-None-Match': `"${knownVersion}"` } : {} })
-    if (response.status === 404) return { exists: false }
+    if (response.status === 204) return { exists: false }
     if (response.status === 304) return { exists: true, notModified: true, version: knownVersion }
     if (!response.ok) throw new Error(`vault ${response.status}`)
     const body = await response.json()

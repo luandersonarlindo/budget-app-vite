@@ -7,7 +7,7 @@ import { Input } from './ui/input'
 import { Label } from './ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { formatDate, todayISO } from '../utils/dates'
-import { PGMEI_URL, dasRows, dasSummary, filterRows, startOptions } from '../utils/das'
+import { PGMEI_URL, dasRows, dasStart, dasSummary, filterRows, startOptions } from '../utils/das'
 import { alertsDetailed, refreshAlerts } from '../utils/alerts'
 import { dasICS, shareCalendar } from '../utils/calendar'
 
@@ -46,7 +46,7 @@ function DasPanel({ settings, onChange }) {
         refreshAlerts()
     }
 
-    if (!settings.dasStart) {
+    if (!dasStart(settings)) {
         return (
             <Card>
                 <CardHeader className="pb-2">

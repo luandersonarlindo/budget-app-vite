@@ -52,6 +52,6 @@ export { notifyDataReplaced }
 // true / false: a pessoa respondeu; null: ainda não perguntado. Quem já usava o DAS conta como MEI.
 export function meiAnswer(settings = {}) {
     if (settings.mei === true || settings.mei === false) return settings.mei
-    const usedDas = Object.keys(settings.dasPaid || {}).length > 0 || Boolean(settings.meiOpened) || Boolean(settings.activity)
+    const usedDas = Object.keys(settings.dasPaid || {}).length > 0 || Boolean(settings.dasStart) || Boolean(settings.meiOpened) || Boolean(settings.activity)
     return usedDas ? true : null
 }

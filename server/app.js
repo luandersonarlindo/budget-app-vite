@@ -64,7 +64,9 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
 
     app.get('/vault', requireUser, async (c) => {
         const vault = await getVault(c.get('userId'))
-        if (!vault) return c.json({ error: 'Sem cópia na conta.' }, 404)
+        // 204, e não 404: "ainda não há cópia" é uma resposta normal. Um 404 de verdade (rota errada)
+        // não pode ser lido como "sem cópia", ou um celular novo ofereceria criar outra em vez de destrancar a que existe.
+        if (!vault) return c.body(null, 204)
         const etag = `"${vault.version}"`
         if (c.req.header('If-None-Match') === etag) return c.body(null, 304)
         c.header('ETag', etag)

@@ -18,8 +18,14 @@ export function dueDate(month) {
 
 // Uma linha por competência, do início até o mês de hoje, da mais nova para a mais antiga.
 // state: 'pago' | 'a-vencer' | 'atrasado'
+// O começo é o mês informado na aba DAS ou, se não houver, o mês em que o MEI abriu (relatório do ano):
+// é o mesmo fato, e perguntar duas vezes confundia (crítica de 2026-12-05).
+export function dasStart(settings) {
+    return settings?.dasStart || settings?.meiOpened || null
+}
+
 export function dasRows(settings, today) {
-    const start = settings?.dasStart
+    const start = dasStart(settings)
     if (!/^\d{4}-\d{2}$/.test(start || '')) return []
     const current = today.slice(0, 7)
     const rows = []
