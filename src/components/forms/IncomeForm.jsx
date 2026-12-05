@@ -8,7 +8,7 @@ import { todayISO } from '../../utils/dates'
 import { Checkbox } from '../ui/checkbox'
 import FieldError from '../ui/field-error';
 
-export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
+export default function IncomeForm({ income, tags = [], onSave, onCancel, askKind = false }) {
     const [description, setDescription] = useState(() => income?.description || '')
     const [valueStr, setValueStr] = useState(() => (Number(income?.value) > 0 ? maskCurrency(Number(income.value).toFixed(2)) : ''))
     const [date, setDate] = useState(() => income?.date || todayISO())
@@ -17,6 +17,7 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
     const [customer, setCustomer] = useState(() => income?.customer || '')
     const [phone, setPhone] = useState(() => income?.phone || '')
     const [signalStr, setSignalStr] = useState('')
+    const [kind, setKind] = useState(() => income?.kind || '')
     const hasPayments = (income?.payments || []).length > 0
     const [tag, setTag] = useState(() => income?.tag || '')
     const [costStr, setCostStr] = useState(() => (Number(income?.cost) > 0 ? maskCurrency(Number(income.cost).toFixed(2)) : ''))
@@ -91,6 +92,17 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
                     </div>
                 </div>
 
+                {/* RF-25: com comércio e serviço, a declaração anual pede cada um separado. */}
+                {askKind && (
+                    <div role="radiogroup" aria-label="Tipo da venda" className="flex flex-wrap gap-2">
+                        {[{ id: 'comercio', label: 'Comércio (produto)' }, { id: 'servico', label: 'Serviço' }].map((item) => (
+                            <Button key={item.id} type="button" size="sm" role="radio" aria-checked={kind === item.id} variant={kind === item.id ? 'default' : 'outline'} onClick={() => setKind(item.id)}>
+                                {item.label}
+                            </Button>
+                        ))}
+                    </div>
+                )}
+
                 {fiado && (
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div>
@@ -141,6 +153,7 @@ export default function IncomeForm({ income, tags = [], onSave, onCancel }) {
                                 phone: fiado ? phone.trim() : '',
                                 tag: tag.trim(),
                                 cost: parseUserValue(costStr) > 0 ? parseUserValue(costStr) : 0,
+                                ...(kind ? { kind } : {}),
                                 ...(signal > 0 ? { payments: [{ date: date || todayISO(), value: Math.round(signal * 100) / 100 }] } : {})
                             })
                         }}

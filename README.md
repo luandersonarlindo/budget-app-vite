@@ -14,6 +14,12 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - Entrar sem senha: "Não lembro a senha: receber um código no e-mail" manda 6 números que valem 10 minutos (só para contas que já existem; o código fica embaralhado no banco).
 - Voltou depois de dias sem anotar? "Quanto você gastou nesses dias?" pede um total só (com "Pular"), que entra como "Gastos de 12 a 14/12".
 - Retrato do mês na virada (entrou, gastou, sobrou, onde mais foi e o mês anterior), com botão para mandar no WhatsApp; depois fica no "Mais" da tela do mês.
+- Negócio:
+  - **DAS do MEI mês a mês** (aba "DAS"): pagos, a vencer e atrasados, com filtro, "Já paguei" com a data e "Desfazer"; link para o Portal do Empreendedor e lembrete todo dia 20 na agenda. Não calcula valor nem multa.
+  - **Lucro de verdade:** "Retirei para casa" fica fora dos gastos; o resumo mostra quanto ficou no negócio e o que falta para o lucro ser real.
+  - **Fiado pago em partes** e encomenda com sinal: cobra só o que falta.
+  - **Fechar o dia** com o gasto do dia e a taxa da maquininha (guardada uma vez).
+  - **Teto do MEI** no relatório do ano (aviso a partir de 80%, proporcional no ano em que abriu) e faturamento separado em comércio e serviço para a declaração anual.
 - Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".
 - Contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.

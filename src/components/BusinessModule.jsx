@@ -33,6 +33,8 @@ import ReceivablesPanel from './ReceivablesPanel'
 import AlertsToggle from './AlertsToggle'
 import CloseDayCard from './CloseDayCard'
 import DasPanel from './DasPanel'
+import MeiLimit from './MeiLimit'
+import { buildAnnualReport } from '../utils/annualReport'
 import { useBusinessSettings } from '../utils/businessSettings'
 import { dasRows, dasSummary } from '../utils/das'
 import ProfitByProduct from './ProfitByProduct'
@@ -211,6 +213,8 @@ function BusinessModule() {
                     {importMessage && (
                         <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
                     )}
+                    {/* RF-25: aviso do teto do MEI a partir de 80% (some enquanto estiver longe). */}
+                    <MeiLimit compact revenue={buildAnnualReport(periods, Number(todayISO().slice(0, 4))).totals.vendido} year={Number(todayISO().slice(0, 4))} startMonth={settings.meiOpened} />
                     {periods.length === 0 ? (
                         <EmptyState
                             illustration={<ChecklistAmico />}
@@ -489,13 +493,14 @@ function BusinessModule() {
             )}
 
             {tela === 'relatorioAnual' && (
-                <AnnualReport periods={periods} onBack={() => setTela('listaPeriodos')} />
+                <AnnualReport periods={periods} settings={settings} onChangeSettings={updateSettings} onBack={() => setTela('listaPeriodos')} />
             )}
 
             {tela === 'formularioReceita' && selectedPeriod && (
                 <ScreenDialog open title={incomeToEdit ? 'Editar venda' : 'Adicionar venda'} onClose={cancelIncomeForm}>
                 <IncomeForm
                     income={incomeToEdit}
+                    askKind={settings.activity === 'ambos'}
                     tags={listTags(periods)}
                     onSave={(income) => {
                         if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, income)
