@@ -250,3 +250,24 @@
     transform: none;
   }
 }
+
+/* RF-51: "Salvar em PDF" imprime só a área de prova (histórico ou gastos divididos). */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    color: #000;
+    background: #fff;
+  }
+  .print-hide {
+    display: none !important;
+  }
+}

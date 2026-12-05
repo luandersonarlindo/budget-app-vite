@@ -14,7 +14,7 @@ import { vaultStatus } from '../../utils/sync'
 import { whatsappShareLink } from '../../utils/weekSummary'
 import { href } from '../../utils/route'
 import { CONTROLLER } from '../../utils/company'
-import { ROLE_LABELS, ROLE_SEES, inviteMessage } from '../../utils/sharing'
+import { ROLE_LABELS, ROLE_SEES, inviteMessage, inviteWhat } from '../../utils/sharing'
 import {
     acceptInvite, businessSpace, clearPendingInvite, createInvite, createSpace, deleteSpace, fetchSpaces, homeSpace,
     leaveSpace, listMembers, readInvite, readPendingInvite, removePerson, syncSpaces, useSpaces
@@ -75,7 +75,7 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
 
     if (!pending) return null
     const needsVault = invite && invite.role !== 'caixa' && !vaultOn
-    const what = invite?.kind === 'casa' ? 'dividir os gastos da casa' : invite?.role === 'caixa' ? 'lançar as vendas do negócio' : 'cuidar do negócio junto'
+    const what = invite ? inviteWhat(invite.kind, invite.role) : ''
 
     return (
         <div className="space-y-3 rounded-md border border-primary p-3 text-sm" role="region" aria-label="Convite para dividir">
@@ -126,7 +126,7 @@ function SpaceBox({ userId, space, onChanged }) {
     const [confirm, setConfirm] = useState(null)
     const Icon = KIND[space.kind].icon
     const owner = space.role === 'dono'
-    const roles = space.kind === 'casa' ? ['parceiro'] : ['socio', 'caixa']
+    const roles = space.kind === 'casa' ? ['parceiro'] : ['socio', 'caixa', 'contador']
 
     useEffect(() => {
         listMembers(space.id).then(setMembers).catch(() => setMembers([]))
@@ -146,9 +146,10 @@ function SpaceBox({ userId, space, onChanged }) {
         <div className="space-y-3 rounded-md border p-3 text-sm">
             <p className="flex items-center gap-2 font-medium">
                 <Icon className="h-4 w-4 text-primary" aria-hidden />
-                {space.role === 'caixa' ? `Caixa do negócio de ${space.ownerName}` : KIND[space.kind].title}
+                {space.role === 'caixa' ? `Caixa do negócio de ${space.ownerName}` : space.role === 'contador' ? `Contas do negócio de ${space.ownerName}` : KIND[space.kind].title}
             </p>
             {space.role === 'caixa' && <p className="text-muted-foreground">Você lança as vendas em "Meu negócio". Não vê o resultado.</p>}
+            {space.role === 'contador' && <p className="text-muted-foreground">Você só lê: abra em "Meu negócio". O negócio de {space.ownerName} não se mistura com o seu.</p>}
             {space.role !== 'caixa' && <ul className="space-y-1">
                 <li>Você ({space.myName}): {ROLE_LABELS[space.role].toLowerCase()}</li>
                 {others.map((member) => (
@@ -170,7 +171,7 @@ function SpaceBox({ userId, space, onChanged }) {
                     {roles.map((role) => (
                         <div key={role} className="space-y-1">
                             <Button size="sm" variant="outline" className="h-auto whitespace-normal text-left" onClick={() => invite(role)}>
-                                Chamar {role === 'caixa' ? 'um caixa' : role === 'socio' ? 'um sócio ou sócia' : 'quem mora com você'} pelo WhatsApp
+                                Chamar {role === 'caixa' ? 'um caixa' : role === 'socio' ? 'um sócio ou sócia' : role === 'contador' ? 'o contador ou contadora' : 'quem mora com você'} pelo WhatsApp
                             </Button>
                             <p className="text-xs text-muted-foreground">{ROLE_SEES[role]}</p>
                         </div>

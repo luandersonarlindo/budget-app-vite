@@ -6,14 +6,24 @@ export const ROLE_LABELS = {
     dono: 'Quem criou',
     parceiro: 'Divide a casa',
     socio: 'Sócio ou sócia: vê tudo',
-    caixa: 'Caixa: só lança vendas'
+    caixa: 'Caixa: só lança vendas',
+    contador: 'Contador ou contadora: só lê'
 }
 
 // O que cada papel vê: aparece no convite, antes de enviar (S2-9, recomendação 4).
 export const ROLE_SEES = {
     parceiro: 'Vai ver só os gastos que cada um marcar como "Dividido". Os outros continuam só de quem lançou.',
     socio: 'Vai ver tudo do negócio: vendas, gastos, lucro, fiado e retirada. O que for lançado, mudado ou apagado fica no histórico, que ninguém apaga.',
-    caixa: 'Não vai ver o resultado, o lucro, o fiado nem o que é tirado para casa.'
+    caixa: 'Não vai ver o resultado, o lucro, o fiado nem o que é tirado para casa.',
+    contador: 'Vai ver vendas, gastos, lucro e o histórico do negócio, e baixar a planilha. Não consegue mudar nada nem ver o dinheiro da casa.'
+}
+
+// O que o convite diz que a pessoa vai fazer.
+export function inviteWhat(kind, role) {
+    if (kind === 'casa') return 'dividir os gastos da casa'
+    if (role === 'caixa') return 'lançar as vendas do negócio'
+    if (role === 'contador') return 'ler as contas do negócio'
+    return 'cuidar do negócio junto'
 }
 
 // ---- Casa: cada pessoa manda só os próprios gastos marcados como "Dividido" ----
@@ -151,6 +161,5 @@ export function parseInviteHash(hash) {
 }
 
 export function inviteMessage({ kind, role, ownerName, link }) {
-    const what = kind === 'casa' ? 'dividir os gastos da casa' : role === 'caixa' ? 'lançar as vendas do negócio' : 'cuidar do negócio junto'
-    return `${ownerName} chamou você para ${what} no Budget App. ${ROLE_SEES[role]} Abra este link (vale 7 dias e uma vez só): ${link}`
+    return `${ownerName} chamou você para ${inviteWhat(kind, role)} no Budget App. ${ROLE_SEES[role]} Abra este link (vale 7 dias e uma vez só): ${link}`
 }

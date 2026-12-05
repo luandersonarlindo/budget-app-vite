@@ -54,8 +54,9 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import ConfirmDialog from './ui/confirm-dialog'
 import CopyDialog from './ui/copy-dialog'
 import CashierCard from './sharing/CashierCard'
+import AccountantView, { AccountantCard } from './sharing/AccountantView'
 import HistoryPanel from './sharing/HistoryPanel'
-import { businessSpace, cashierSpaces, useSpaces } from '../utils/spaces'
+import { accountantSpaces, businessSpace, cashierSpaces, useSpaces } from '../utils/spaces'
 import { dataOwner } from '../utils/sync'
 
 function BusinessModule() {
@@ -78,6 +79,9 @@ function BusinessModule() {
     const spaceList = useSpaces().list
     const sharedBusiness = businessSpace(spaceList)
     const cashier = cashierSpaces(spaceList)
+    const accountant = accountantSpaces(spaceList)
+    const [readingSpaceId, setReadingSpaceId] = useState(null)
+    const readingSpace = accountant.find((space) => space.id === readingSpaceId) || null
 
     const [settings, updateSettings] = useBusinessSettings()
     const dasLate = dasSummary(dasRows(settings, todayISO())).late
@@ -219,12 +223,13 @@ function BusinessModule() {
                         title="Meu negócio"
                         description="O que vendeu, o que gastou, o fiado e se o mês deu lucro."
                         className="mb-2"
-                        action={periods.length > 0 || cashier.length > 0 ? <Button onClick={() => { setPeriodToEdit(null); setTela('formularioPeriodo') }}>Novo período</Button> : null}
+                        action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button onClick={() => { setPeriodToEdit(null); setTela('formularioPeriodo') }}>Novo período</Button> : null}
                     />
                     {importMessage && (
                         <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
                     )}
                     {cashier.map((space) => <CashierCard key={space.id} space={space} />)}
+                    {accountant.map((space) => <AccountantCard key={space.id} space={space} onOpen={() => { setReadingSpaceId(space.id); setTela('contador') }} />)}
                     {sharedBusiness && (
                         <p className="text-sm text-muted-foreground">
                             Negócio dividido{sharedBusiness.others ? ` com ${sharedBusiness.others}` : ''}. O que mudar aparece em "Histórico".
@@ -232,7 +237,7 @@ function BusinessModule() {
                     )}
                     {/* RF-25: aviso do teto do MEI a partir de 80% (some enquanto estiver longe). */}
                     <MeiLimit compact revenue={buildAnnualReport(periods, Number(todayISO().slice(0, 4))).totals.vendido} year={Number(todayISO().slice(0, 4))} startMonth={settings.meiOpened} />
-                    {periods.length === 0 && cashier.length > 0 ? (
+                    {periods.length === 0 && (cashier.length > 0 || accountant.length > 0) ? (
                         <p className="text-sm text-muted-foreground">Para anotar um negócio seu também, toque em "Novo período".</p>
                     ) : periods.length === 0 ? (
                         <EmptyState
@@ -531,6 +536,10 @@ function BusinessModule() {
                         </TabsContent>
                     </Tabs>
                 </div>
+            )}
+
+            {tela === 'contador' && readingSpace && (
+                <AccountantView userId={dataOwner()} space={readingSpace} onBack={() => setTela('listaPeriodos')} />
             )}
 
             {tela === 'relatorioAnual' && (

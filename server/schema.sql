@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS space (
 CREATE TABLE IF NOT EXISTS space_member (
   space_id     text NOT NULL REFERENCES space(id) ON DELETE CASCADE,
   user_id      text NOT NULL,
-  role         text NOT NULL CHECK (role IN ('dono', 'parceiro', 'socio', 'caixa')),
+  role         text NOT NULL,
   display_name text NOT NULL CHECK (char_length(display_name) BETWEEN 1 AND 80),
   wrapped_key  text,           -- chave do espaço embrulhada pela chave da cópia da pessoa (o caixa não tem)
   joined_at    timestamptz NOT NULL DEFAULT now(),
@@ -84,13 +84,19 @@ CREATE INDEX IF NOT EXISTS space_member_user ON space_member (user_id);
 CREATE TABLE IF NOT EXISTS space_invite (
   id           text PRIMARY KEY,
   space_id     text NOT NULL REFERENCES space(id) ON DELETE CASCADE,
-  role         text NOT NULL CHECK (role IN ('parceiro', 'socio', 'caixa')),
+  role         text NOT NULL,
   salt         text,
   wrapped_key  text,
   created_by   text NOT NULL,
   created_at   timestamptz NOT NULL DEFAULT now(),
   expires_at   timestamptz NOT NULL
 );
+
+-- Papéis (RF-48 e RF-50): contador só lê o negócio. Recriado a cada migração para valer também em bancos antigos.
+ALTER TABLE space_member DROP CONSTRAINT IF EXISTS space_member_role_check;
+ALTER TABLE space_member ADD CONSTRAINT space_member_role_check CHECK (role IN ('dono', 'parceiro', 'socio', 'caixa', 'contador'));
+ALTER TABLE space_invite DROP CONSTRAINT IF EXISTS space_invite_role_check;
+ALTER TABLE space_invite ADD CONSTRAINT space_invite_role_check CHECK (role IN ('parceiro', 'socio', 'caixa', 'contador'));
 
 -- Histórico (RF-46): só cresce. Não existe rota para mudar ou apagar; some só com o espaço.
 CREATE TABLE IF NOT EXISTS space_log (

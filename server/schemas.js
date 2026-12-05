@@ -29,7 +29,7 @@ export const createSpaceSchema = z.object({
 export const putSpaceSchema = putVaultSchema
 
 export const inviteSchema = z.object({
-    role: z.enum(['parceiro', 'socio', 'caixa']),
+    role: z.enum(['parceiro', 'socio', 'caixa', 'contador']),
     salt: base64.min(16).max(64).optional(),
     wrappedKey: base64.min(40).max(200).optional()
 }).strict()

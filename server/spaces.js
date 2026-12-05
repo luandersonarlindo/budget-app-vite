@@ -2,7 +2,8 @@
 // quem participa e com que papel. Regras:
 // - dono: cria o espaço, convida, tira pessoas e apaga o espaço;
 // - parceiro (casa) e sócio (negócio): leem e gravam tudo;
-// - caixa (negócio): só manda vendas trancadas para a caixa de entrada; não lê nada.
+// - caixa (negócio): só manda vendas trancadas para a caixa de entrada; não lê nada;
+// - contador (negócio, RF-50): lê tudo e não grava nada.
 // Sair não avisa ninguém (S2-9, recomendação 5).
 import { randomUUID } from 'node:crypto'
 import { getPool, query } from './db.js'
@@ -11,7 +12,8 @@ export const MAX_SPACE_BYTES = 2 * 1024 * 1024
 export const INVITE_DAYS = 7
 export const MAX_SPACES_PER_USER = 5
 export const MAX_MEMBERS = 6
-const READERS = ['dono', 'parceiro', 'socio']
+const READERS = ['dono', 'parceiro', 'socio', 'contador']
+const WRITERS = ['dono', 'parceiro', 'socio']
 
 export async function membership(spaceId, userId) {
     const { rows } = await query('SELECT role FROM space_member WHERE space_id = $1 AND user_id = $2', [spaceId, userId])
@@ -20,6 +22,10 @@ export async function membership(spaceId, userId) {
 
 export async function canRead(spaceId, userId) {
     return READERS.includes(await membership(spaceId, userId))
+}
+
+export async function canWrite(spaceId, userId) {
+    return WRITERS.includes(await membership(spaceId, userId))
 }
 
 export async function listSpaces(userId) {

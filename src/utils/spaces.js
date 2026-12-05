@@ -56,11 +56,16 @@ export function homeSpace(list = readSpaces()) {
 }
 
 export function businessSpace(list = readSpaces()) {
-    return list.find((space) => space.kind === 'negocio' && space.role !== 'caixa') || null
+    return list.find((space) => space.kind === 'negocio' && !['caixa', 'contador'].includes(space.role)) || null
 }
 
 export function cashierSpaces(list = readSpaces()) {
     return list.filter((space) => space.role === 'caixa')
+}
+
+// RF-50: negócios de outras pessoas que esta conta só lê.
+export function accountantSpaces(list = readSpaces()) {
+    return list.filter((space) => space.role === 'contador')
 }
 
 export function readHomeEntries() {
@@ -369,9 +374,16 @@ async function doSyncSpaces(userId) {
     const local = await loadLocalKey()
     if (!local || local.userId !== userId) return
     for (const space of list) {
-        if (space.role === 'caixa' || !space.wrappedKey) continue
+        if (['caixa', 'contador'].includes(space.role) || !space.wrappedKey) continue
         const key = await spaceKeyOf(userId, space)
         if (space.kind === 'casa') await syncHome(userId, space, key)
         else await syncBusiness(userId, space, key)
     }
+}
+
+// RF-50: o contador lê o negócio direto do servidor, sem juntar com o que ele anota no aparelho.
+export async function readBusinessDoc(userId, space) {
+    const key = await spaceKeyOf(userId, space)
+    const { doc } = await getDoc(key, space.id)
+    return { businessPeriods: doc?.businessPeriods || [], settings: doc?.[SETTINGS_KEY] || {} }
 }

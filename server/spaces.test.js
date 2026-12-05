@@ -84,6 +84,20 @@ describe.skipIf(!TEST_DB)('espaços divididos', () => {
         expect((await (await req('esp-ana', 'GET', `/spaces/${id}/inbox`)).json()).entries).toEqual([])
     })
 
+    it('contador (RF-50): lê dados, histórico e pessoas; não grava nada', async () => {
+        const id = await create('esp-ana', 'negocio')
+        await req('esp-ana', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'YQ==' })
+        expect((await req('esp-caio', 'POST', `/invites/${await invite('esp-ana', id, 'contador')}/accept`, { displayName: 'Contador', wrappedKey: KEY })).status).toBe(200)
+        expect((await (await req('esp-caio', 'GET', '/spaces')).json()).spaces[0]).toMatchObject({ role: 'contador', wrappedKey: KEY })
+        for (const path of ['data', 'log', 'members', 'inbox']) expect((await req('esp-caio', 'GET', `/spaces/${id}/${path}`)).status).toBe(200)
+        expect((await req('esp-caio', 'PUT', `/spaces/${id}/data`, { version: 1, iv, ciphertext: 'Yg==' })).status).toBe(403)
+        expect((await req('esp-caio', 'POST', `/spaces/${id}/log`, { entries: [{ iv, ciphertext: 'YQ==' }] })).status).toBe(403)
+        expect((await req('esp-caio', 'POST', `/spaces/${id}/inbox`, { payload: 'z'.repeat(60) })).status).toBe(403)
+        expect((await req('esp-caio', 'POST', `/spaces/${id}/inbox/clear`, { ids: [1] })).status).toBe(403)
+        const casa = await create('esp-duda', 'casa')
+        expect((await req('esp-duda', 'POST', `/spaces/${casa}/invites`, { role: 'contador', salt: iv, wrappedKey: 'A'.repeat(60) })).status).toBe(400)
+    })
+
     it('histórico do negócio só cresce e é o mesmo para todos os sócios (RF-46)', async () => {
         const id = await create('esp-ana', 'negocio')
         await req('esp-beto', 'POST', `/invites/${await invite('esp-ana', id, 'socio')}/accept`, { displayName: 'Beto', wrappedKey: KEY })

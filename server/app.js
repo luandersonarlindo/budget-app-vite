@@ -116,12 +116,17 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
     // ---- Uso compartilhado (passo 8: RF-44 a RF-48) ----
     // O servidor só confere quem participa e com que papel; o conteúdo chega trancado.
     const body = async (c, schema) => schema.safeParse(await c.req.json().catch(() => null))
-    const ROLES_BY_KIND = { casa: ['parceiro'], negocio: ['socio', 'caixa'] }
+    const ROLES_BY_KIND = { casa: ['parceiro'], negocio: ['socio', 'caixa', 'contador'] }
     const forbidden = (c) => c.json({ error: 'Você não participa deste espaço.' }, 403)
 
     // dono, parceiro e sócio leem e gravam; o caixa não passa daqui.
     const requireReader = async (c, next) => {
         if (!(await spaces.canRead(c.req.param('id'), c.get('userId')))) return forbidden(c)
+        await next()
+    }
+    // O contador (RF-50) lê, mas não grava dados, histórico nem a fila do caixa.
+    const requireWriter = async (c, next) => {
+        if (!(await spaces.canWrite(c.req.param('id'), c.get('userId')))) return c.json({ error: 'Você só pode ler este espaço.' }, 403)
         await next()
     }
     const requireOwner = async (c, next) => {
@@ -155,7 +160,7 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
         return c.json({ version: data.version, iv: data.iv, ciphertext: data.ciphertext })
     })
 
-    app.put('/spaces/:id/data', requireUser, requireReader, async (c) => {
+    app.put('/spaces/:id/data', requireUser, requireWriter, async (c) => {
         const parsed = await body(c, putSpaceSchema)
         if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
         const { version, iv, ciphertext } = parsed.data
@@ -225,7 +230,7 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
     // Histórico do negócio (RF-46): só cresce. Não existe rota para mudar ou apagar.
     app.get('/spaces/:id/log', requireUser, requireReader, async (c) => c.json({ entries: await spaces.readLog(c.req.param('id')) }))
 
-    app.post('/spaces/:id/log', requireUser, requireReader, async (c) => {
+    app.post('/spaces/:id/log', requireUser, requireWriter, async (c) => {
         const parsed = await body(c, logSchema)
         if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
         await spaces.appendLog(c.req.param('id'), c.get('userId'), parsed.data.entries)
@@ -234,7 +239,8 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
 
     // Vendas do caixa (RF-48): qualquer participante manda; só quem lê o negócio abre e tira da fila.
     app.post('/spaces/:id/inbox', requireUser, async (c) => {
-        if (!(await spaces.membership(c.req.param('id'), c.get('userId')))) return forbidden(c)
+        const role = await spaces.membership(c.req.param('id'), c.get('userId'))
+        if (!role || role === 'contador') return forbidden(c)
         const parsed = await body(c, inboxSchema)
         if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
         const result = await spaces.postInbox(c.req.param('id'), c.get('userId'), parsed.data.payload)
@@ -244,7 +250,7 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
 
     app.get('/spaces/:id/inbox', requireUser, requireReader, async (c) => c.json({ entries: await spaces.readInbox(c.req.param('id')) }))
 
-    app.post('/spaces/:id/inbox/clear', requireUser, requireReader, async (c) => {
+    app.post('/spaces/:id/inbox/clear', requireUser, requireWriter, async (c) => {
         const parsed = await body(c, inboxClearSchema)
         if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
         await spaces.clearInbox(c.req.param('id'), parsed.data.ids)
