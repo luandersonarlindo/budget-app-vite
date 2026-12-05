@@ -2,6 +2,7 @@ import { installmentLabel, remainingAfter } from '../utils/installments'
 import { Progress } from "@/components/ui/progress"
 import { Ban, Check, FolderInput, Pencil, Trash2, Undo2 } from 'lucide-react'
 import { Button } from './ui/button'
+import useJustPaid from '../hooks/useJustPaid'
 import { formatCurrency } from '../utils/formatters'
 import { formatDate, todayISO } from '../utils/dates'
 import { expenseState } from '../utils/expenseState'
@@ -14,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/
 
 function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus }) {
     const today = todayISO()
+    const [justPaid, setJustPaid] = useJustPaid()
     const empty = budget.categories.filter((category) => category.expenses.length === 0 && !(Number(category.percent) > 0))
     return (
         <div>
@@ -93,15 +95,44 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                                     </div>
                                                     <div className="flex shrink-0 flex-col items-end gap-1">
                                                         <p className={`font-semibold tabular-nums ${state === 'cancelada' ? 'text-muted-foreground line-through' : ''}`}>{formatCurrency(expense.value)}</p>
-                                                        {!unpaid && actions}
+                                                        {!unpaid && justPaid !== expense.id && actions}
                                                     </div>
                                                 </div>
                                                 {/* Uma conta só tem um gesto útil: "Paguei". O resto fica em Opções (crítica de 2026-12-05). */}
                                                 {unpaid && (
                                                     <div className="mt-2 flex items-center gap-2">
-                                                        <Button className="min-h-11 flex-1 sm:flex-none" onClick={() => onUpdateStatus(category.id, expense.id, 'pago')} aria-label={`Paguei: ${expense.description}`}>
+                                                        <Button
+                                                            className="min-h-11 flex-1 sm:flex-none"
+                                                            onClick={() => {
+                                                                onUpdateStatus(category.id, expense.id, 'pago')
+                                                                setJustPaid(expense.id)
+                                                            }}
+                                                            aria-label={`Paguei: ${expense.description}`}
+                                                        >
                                                             <Check className="size-4" aria-hidden />
                                                             Paguei
+                                                        </Button>
+                                                        {actions}
+                                                    </div>
+                                                )}
+                                                {/* Logo depois do "Paguei": confirma no mesmo lugar, com Desfazer; o "Opções" fica onde estava. */}
+                                                {!unpaid && justPaid === expense.id && (
+                                                    <div className="mt-2 flex items-center gap-2">
+                                                        <p role="status" aria-label={`${expense.description}: paga.`} className="flex min-h-11 flex-1 items-center gap-1.5 font-semibold text-success">
+                                                            <Check className="size-4 shrink-0" aria-hidden />
+                                                            Feito.
+                                                        </p>
+                                                        <Button
+                                                            variant="outline"
+                                                            className="min-h-11"
+                                                            onClick={() => {
+                                                                onUpdateStatus(category.id, expense.id, 'pendente')
+                                                                setJustPaid(null)
+                                                            }}
+                                                            aria-label={`Desfazer: ${expense.description} volta a falta pagar`}
+                                                        >
+                                                            <Undo2 className="size-4" aria-hidden />
+                                                            Desfazer
                                                         </Button>
                                                         {actions}
                                                     </div>

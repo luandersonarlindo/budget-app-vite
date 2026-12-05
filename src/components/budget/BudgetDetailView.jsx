@@ -232,7 +232,7 @@ function BudgetDetailView({
                     />
                 </TabsContent>
                 <TabsContent value="contas">
-                    <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} />
+                    <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
                     <InstallmentsPanel budget={budget} />
                 </TabsContent>
                 {home && (
