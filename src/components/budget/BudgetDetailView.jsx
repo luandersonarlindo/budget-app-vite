@@ -12,6 +12,10 @@ import ErrorAlert from '../ui/error-alert'
 import ExpenseList from '../ExpenseList'
 import BillsPanel from './BillsPanel'
 import QuickAdd from '../QuickAdd'
+import GapPrompt from './GapPrompt'
+import { gapToFill, monthPortrait, portraitText, skipGap } from '../../utils/habit'
+import { whatsappShareLink } from '../../utils/weekSummary'
+import { budgetMonth } from '../../utils/months'
 import { parseQuickEntry } from '../../utils/quickEntry'
 import { extractInstallment } from '../../utils/installments'
 import InstallmentsPanel from './InstallmentsPanel'
@@ -73,9 +77,14 @@ function BudgetDetailView({
     onImportStatement,
     onQuickAdd,
     onChangeSplit,
-    onChangePaidBy
+    onChangePaidBy,
+    budgets = []
 }) {
     const [tab, setTab] = useState('gastos')
+    const [, setSkipped] = useState(0)
+    const today = todayISO()
+    const gap = gapToFill(budget, budgets, today)
+    const portrait = monthPortrait(budgets.some((item) => item.id === budget.id) ? budgets : [...budgets, budget], budgetMonth(budget))
     const bills = getBillsSummary(budget, todayISO())
     const expenses = (budget.categories || []).flatMap((category) => category.expenses || [])
     const paid = expenses.filter((expense) => expense.status === 'pago').reduce((acc, expense) => acc + (Number(expense.value) || 0), 0)
@@ -94,6 +103,11 @@ function BudgetDetailView({
                 <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato do banco</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setTab('dividir')}>Dividir as contas com alguém</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setTab('dividir')}>Lembretes e avisos</DropdownMenuItem>
+                {portrait && portrait.spent > 0 && (
+                    <DropdownMenuItem onClick={() => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')}>
+                        Mandar o retrato do mês no WhatsApp
+                    </DropdownMenuItem>
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     )
@@ -115,6 +129,16 @@ function BudgetDetailView({
             >
                 {more}
             </PageHeader>
+
+            {gap && (
+                <GapPrompt
+                    key={gap.end}
+                    gap={gap}
+                    categories={budget.categories || []}
+                    onFill={(categoryId, expense) => onQuickAdd(categoryId, expense)}
+                    onSkip={() => { skipGap(gap); setSkipped((n) => n + 1) }}
+                />
+            )}
 
             <QuickAdd
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}

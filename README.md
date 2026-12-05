@@ -12,6 +12,8 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - Tipos de gasto da vida real (Contas da casa, Mercado e comida, Transporte, Dívidas e parcelas, Lazer, Guardar, ou os seus), com limite opcional; o lançamento rápido adivinha o tipo pela palavra ("pão" vai para Mercado). Quem já usava fica com os tipos de antes.
 - "Ver um exemplo antes, sem criar conta" na vitrine: abre o app com um mês e um negócio de mentira, só num aparelho sem lançamentos. Ao sair ou criar a conta, o exemplo é apagado.
 - Entrar sem senha: "Não lembro a senha: receber um código no e-mail" manda 6 números que valem 10 minutos (só para contas que já existem; o código fica embaralhado no banco).
+- Voltou depois de dias sem anotar? "Quanto você gastou nesses dias?" pede um total só (com "Pular"), que entra como "Gastos de 12 a 14/12".
+- Retrato do mês na virada (entrou, gastou, sobrou, onde mais foi e o mês anterior), com botão para mandar no WhatsApp; depois fica no "Mais" da tela do mês.
 - Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".
 - Contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.

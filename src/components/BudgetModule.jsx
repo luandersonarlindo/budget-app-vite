@@ -12,6 +12,8 @@ import StatementImport from './budget/StatementImport'
 import { todayISO } from '../utils/dates'
 import CategoryManagerView from './budget/CategoryManagerView'
 import FirstMonth from './budget/FirstMonth'
+import MonthPortrait from './budget/MonthPortrait'
+import { markPortraitSeen, portraitToShow } from '../utils/habit'
 import { DEFAULT_CATEGORIES } from '../utils/defaultCategories'
 import { addMonthsKey, budgetMonth, monthLabel, monthName } from '../utils/months'
 import { Button } from './ui/button'
@@ -77,6 +79,8 @@ function BudgetModule() {
     const [categoryError, setCategoryError] = useState(null)
     const [importMessage, setImportMessage] = useState(null)
     const [autoMonthNotice, setAutoMonthNotice] = useState(autoMonth)
+    const [, setPortraitClosed] = useState(0)
+    const portrait = portraitToShow(budgets, todayISO())
 
     // Formulários abrem num diálogo por cima da tela de onde vieram (docs/DESIGN.md, etapa 3).
     const base = { formulario: 'lista', formularioDespesa: 'despesas', importarExtrato: 'despesas', formularioCategoria: 'categorias' }[tela] || tela
@@ -116,6 +120,10 @@ function BudgetModule() {
                         <Button variant="ghost" onClick={() => setAutoMonthNotice(null)}>Fechar</Button>
                     </div>
                 </div>
+            )}
+
+            {base === 'lista' && portrait && (
+                <MonthPortrait portrait={portrait} onClose={() => { markPortraitSeen(portrait.month); setPortraitClosed((n) => n + 1) }} />
             )}
 
             {base === 'lista' && importMessage && (
@@ -219,8 +227,9 @@ function BudgetModule() {
                     onImportStatement={() => setTela('importarExtrato')}
                     onChangeSplit={(split) => patchBudget(selectedBudgetId, { split })}
                     onChangePaidBy={(categoryId, expenseId, paidBy) => updateExpense(selectedBudgetId, categoryId, expenseId, { paidBy })}
-                    onQuickAdd={(categoryId, { description, value, installment }) => {
-                        addExpenses(selectedBudgetId, categoryId, [{ description, value, installment, date: todayISO(), status: 'pago' }])
+                    budgets={budgets}
+                    onQuickAdd={(categoryId, { description, value, installment, date }) => {
+                        addExpenses(selectedBudgetId, categoryId, [{ description, value, installment, date: date || todayISO(), status: 'pago' }])
                     }}
                     expenseError={expenseError}
                     onBack={() => setTela('lista')}
