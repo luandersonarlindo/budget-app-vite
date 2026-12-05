@@ -79,3 +79,43 @@ describe('lembretes na agenda (.ics, RF-29)', () => {
         expect(weeklyReminderICS('https://exemplo/app', new Date(), { detailed: true })).toContain('SUMMARY:Anotar os gastos da semana')
     })
 })
+
+describe('mais bancos e planilha (RF-21, RF-62)', () => {
+    it('BB: valor sem sinal com "Tipo Lançamento" e linhas de saldo', () => {
+        const csv = [
+            '"Data","Lançamento","Detalhes","N° documento","Valor","Tipo Lançamento"',
+            '"01/11/2026","Saldo Anterior","","","1.000,00",""',
+            '"03/11/2026","Pix - Enviado","Padaria Sol","123","12,50","Saída"',
+            '"04/11/2026","Pix - Recebido","Maria","124","200,00","Entrada"',
+            '"05/11/2026","S A L D O","","","1.187,50",""'
+        ].join('\n')
+        expect(parseBankStatement(csv)).toEqual({ expenses: [{ date: '2026-11-03', description: 'Pix - Enviado - Padaria Sol', value: 12.5 }], ignored: 1 })
+    })
+
+    it('Itaú: sem cabeçalho, data;descrição;valor', () => {
+        const txt = '03/11/2026;PAG BOLETO LUZ;-142,30\n04/11/2026;PIX RECEBIDO;500,00\n05/11/2026;SALDO DO DIA;1.000,00'
+        expect(parseBankStatement(txt)).toEqual({ expenses: [{ date: '2026-11-03', description: 'PAG BOLETO LUZ', value: 142.3 }], ignored: 1 })
+    })
+
+    it('OFX: só as saídas', () => {
+        const ofx = `OFXHEADER:100
+<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKTRANLIST>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261103120000[-3:BRT]<TRNAMT>-52.30<MEMO>MERCADO BOM PRECO</STMTTRN>
+<STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20261104<TRNAMT>300.00<MEMO>SALARIO</STMTTRN>
+</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`
+        expect(parseBankStatement(ofx)).toEqual({ expenses: [{ date: '2026-11-03', description: 'MERCADO BOM PRECO', value: 52.3 }], ignored: 1 })
+    })
+
+    it('planilha simples: valores positivos são gastos; data curta e colunas com outros nomes', () => {
+        const csv = 'Dia;O que foi;Quanto\n5/11/26;Gás;120\n06/11/2026;Feira;45,50'
+        expect(parseBankStatement(csv)).toEqual({ expenses: [
+            { date: '2026-11-05', description: 'Gás', value: 120 },
+            { date: '2026-11-06', description: 'Feira', value: 45.5 }
+        ], ignored: 0 })
+    })
+
+    it('datas impossíveis não passam', () => {
+        expect(parseStatementDate('32/13/2026')).toBeNull()
+        expect(parseStatementDate('5/1/26')).toBe('2026-01-05')
+    })
+})

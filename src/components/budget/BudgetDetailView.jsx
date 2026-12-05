@@ -100,7 +100,7 @@ function BudgetDetailView({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato do banco</DropdownMenuItem>
+                <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato ou uma planilha</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setTab('dividir')}>Dividir as contas com alguém</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setTab('dividir')}>Lembretes e avisos</DropdownMenuItem>
                 {portrait && portrait.spent > 0 && (
