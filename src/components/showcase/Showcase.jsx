@@ -171,6 +171,12 @@ function Hero({ signedIn }) {
                         )}
                     </div>
                     <p className="vitrine-entra mt-4 font-semibold [animation-delay:200ms]">R$ 0 por mês, sem propaganda.</p>
+                    {/* No celular o "Entrar" do topo não cabe: quem já tem conta acha a porta aqui (crítica de 2026-12-05). */}
+                    {!signedIn && (
+                        <p className="vitrine-entra text-muted-foreground sm:hidden [animation-delay:200ms]">
+                            Já tem conta? <a href={href('/entrar')} onClick={go('/entrar')} className="vitrine-link inline-flex min-h-11 items-center font-semibold text-foreground">Entrar</a>
+                        </p>
+                    )}
                 </div>
 
                 {/* A arte: fundo verde-claro com uma luz suave; a janela passa da borda direita e de baixo. */}
@@ -392,6 +398,11 @@ function Closing({ signedIn }) {
                             <ArrowRight className="size-7 transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden />
                         </a>
                     </Button>
+                    {!signedIn && (
+                        <p className="mt-4 text-lg opacity-85">
+                            Já tem conta? <a href={href('/entrar')} onClick={go('/entrar')} className="vitrine-link inline-flex min-h-11 items-center font-semibold">Entrar</a>
+                        </p>
+                    )}
                 </div>
                 <div className="space-y-4 border-t border-rodape-foreground/20 pt-6">
                     <nav aria-label="Rodapé" className="flex flex-wrap gap-x-6 gap-y-1">
