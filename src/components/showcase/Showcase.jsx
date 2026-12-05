@@ -35,7 +35,7 @@ function Wrap({ className = '', children }) {
 // Toda seção ocupa uma tela inteira (duas no celular quando precisa), com o h2 no topo.
 function Section({ id, className = '', children, label }) {
     return (
-        <section id={id} aria-label={label} className={`min-h-svh scroll-mt-0 pt-24 pb-12 lg:pt-[120px] lg:pb-16 ${className}`}>
+        <section id={id} aria-label={label} className={`scroll-mt-0 pt-24 pb-20 lg:pt-[120px] lg:pb-[120px] ${className}`}>
             <Wrap>{children}</Wrap>
         </section>
     )
@@ -56,16 +56,16 @@ function MainAction({ signedIn, size = 'default', className = '' }) {
 function Header({ signedIn }) {
     const links = [['#mes', 'O mês'], ['#negocio', 'O negócio'], ['#contas', 'Contas'], ['#perguntas', 'Perguntas']]
     return (
-        <header className="nav fixed inset-x-0 top-0 z-40 h-[72px] border-b bg-background">
+        <header className="nav fixed inset-x-0 top-0 z-40 border-b bg-background">
             <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-20 focus:left-2 focus:z-50 focus:rounded focus:bg-background focus:px-3 focus:py-2">
                 Pular para o conteúdo
             </a>
-            <Wrap className="flex h-full items-center justify-between gap-4">
+            <Wrap className="flex min-h-[72px] items-center justify-between gap-4 whitespace-nowrap">
                 <a href="#topo" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold">
                     <img src={href('/icons/icon-192.png')} alt="" className="size-8 rounded-md" />
-                    Budget App
+                    <span className="vitrine-marca">Budget App</span>
                 </a>
-                <nav aria-label="Partes da página" className="hidden items-center gap-7 lg:flex">
+                <nav aria-label="Partes da página" className="vitrine-ancoras hidden items-center gap-7 lg:flex">
                     {links.map(([anchor, label]) => (
                         <a key={anchor} href={anchor} className="vitrine-link font-medium">{label}</a>
                     ))}
@@ -151,9 +151,9 @@ function QuickCard() {
 function Hero({ signedIn }) {
     const demo = !signedIn && canStartDemo()
     return (
-        <section id="topo" className="relative h-svh min-h-[640px] pt-24 pb-6 lg:h-svh lg:min-h-[760px] lg:pt-[120px] lg:pb-16" data-enter>
-            <Wrap className="grid h-full grid-rows-[auto_1fr] gap-6 lg:grid-cols-12 lg:grid-rows-1 lg:gap-6">
-                <div className="lg:col-span-5">
+        <section id="topo" className="relative h-svh min-h-[640px] pt-24 pb-6 lg:h-auto lg:min-h-svh lg:pt-[120px] lg:pb-16" data-enter>
+            <Wrap className="grid h-full grid-rows-[auto_1fr] gap-6 lg:h-auto lg:min-h-[max(calc(100svh-184px),576px)] lg:grid-cols-12 lg:grid-rows-1 lg:gap-6">
+                <div className="lg:col-span-5 lg:self-center">
                     <h1 className="titulo vitrine-entra text-[clamp(2.25rem,6.5vw,3.25rem)] leading-[1.04] text-balance">
                         App de contas da casa e do pequeno negócio
                     </h1>
@@ -253,7 +253,7 @@ function MonthSection() {
 function BusinessSection() {
     return (
         <Section id="negocio" label="O negócio" className="vitrine-escuro bg-nota text-nota-foreground">
-            <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-5">
                     <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">O negócio separado da casa</h2>
                     <p className="mt-3 text-lg text-pretty">
@@ -361,7 +361,7 @@ const QUESTIONS = [
 function Questions() {
     return (
         <Section id="perguntas" label="Perguntas" className="bg-muted">
-            <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:gap-6">
                 <div className="lg:col-span-5">
                     <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">Perguntas sobre o app</h2>
                     <p className="mt-3 text-lg text-muted-foreground text-pretty">
@@ -387,8 +387,8 @@ function Closing({ signedIn }) {
         ['/privacidade', 'Privacidade'], ['/termos', 'Termos'], ['/quem-responde', 'Quem responde']
     ]
     return (
-        <footer id="contato" className="vitrine-escuro closing flex min-h-svh flex-col bg-rodape pt-24 pb-10 text-rodape-foreground lg:h-svh lg:pt-[120px] lg:pb-[72px]">
-            <Wrap className="flex flex-1 flex-col justify-between gap-10">
+        <footer id="contato" className="vitrine-escuro closing bg-rodape pt-24 pb-10 text-rodape-foreground lg:pt-[120px] lg:pb-[72px]">
+            <Wrap className="flex flex-col gap-24">
                 <div>
                     <h2 className="titulo max-w-4xl text-[clamp(2.25rem,6.5vw,5rem)] leading-[1.02] text-balance">Comece pelo quanto entra neste mês</h2>
                     <p className="mt-4 max-w-xl text-lg opacity-85 text-pretty">Crie a conta com o Google ou com e-mail e diga quanto entra. Depois, é anotar os gastos.</p>

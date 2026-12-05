@@ -451,3 +451,20 @@ html[data-font="maior"] .faixa-tres > div {
   justify-content: space-between;
   column-gap: 0.75rem;
 }
+
+/* Vitrine com a letra Maior escolhida no app: as âncoras do topo não cabem e saem (a página continua toda abaixo). */
+html[data-font="maior"] .vitrine-ancoras {
+  display: none;
+}
+
+/* No celular com a letra Maior, o nome ao lado do ícone não cabe com o botão do tema: fica só para o leitor de tela. */
+@media (max-width: 479px) {
+  html[data-font="maior"] .vitrine-marca {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
