@@ -99,7 +99,7 @@ Refeita em 2026-12-05 com a taste-skill, no mesmo mundo do app. Uma seção por 
    - Abas no modelo do Formandos (`ui/tabs.tsx`, pílulas que rolam no celular):
      - no mês: "Gastos", "Contas e parcelas" (com a contagem de contas vencidas) e "Dividir e lembrar";
      - na lista do Negócio: "Períodos", "Quem me deve (n)" e "Gráficos";
-     - no período: "Vendas e gastos", "Resumo e lucro" e "Gráficos".
+     - no período: "Vendas e gastos", "Detalhes do lucro" (a nota do lucro fica acima das abas).
    - Os gastos de cada tipo são linhas num bloco só (`divide-y`), com o status visível e o resto em "Opções". As vendas e os gastos do negócio também.
    - O Relatório do ano e os Tipos de gasto usam o `PageHeader`, com "Ver todos os…" acima do título.
 

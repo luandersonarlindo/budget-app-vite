@@ -36,7 +36,7 @@ import { CardSchedulePanel, StaffPanel, WeeklyPanel } from './BusinessExtras'
 import { staffList, staffReport } from '../utils/businessExtras'
 import { formatCurrency } from '../utils/formatters'
 import PeriodList from './PeriodList'
-import PeriodSummary from './PeriodSummary'
+import PeriodSummary, { PeriodNota } from './PeriodSummary'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import ConfirmDialog from './ui/confirm-dialog'
@@ -261,26 +261,25 @@ function BusinessModule() {
                 <div className="space-y-6">
                     <PageHeader
                         title={selectedPeriod.name}
-                        description={`Vendi ${formatCurrency(totals.income)} · gastei ${formatCurrency(totals.expense)} · ${totals.result >= 0 ? 'lucrei' : 'faltou'} ${formatCurrency(Math.abs(totals.result))}`}
-                       
                         before={(
                             <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={() => setTela('listaPeriodos')}>
                                 <ArrowLeft className="h-4 w-4" aria-hidden />
                                 Ver todos os períodos
                             </Button>
                         )}
-                        action={(
-                            <>
-                                <Button onClick={() => { setIncomeToEdit(null); setTela('formularioReceita') }}>Adicionar venda</Button>
-                                <Button variant="outline" onClick={() => { setExpenseToEdit(null); setTela('formularioDespesa') }}>Adicionar gasto</Button>
-                            </>
-                        )}
                     />
+
+                    <PeriodNota totals={totals} />
+
+                    <div className="flex flex-wrap gap-2">
+                        <Button onClick={() => { setIncomeToEdit(null); setTela('formularioReceita') }}>Adicionar venda</Button>
+                        <Button variant="outline" onClick={() => { setExpenseToEdit(null); setTela('formularioDespesa') }}>Adicionar gasto</Button>
+                    </div>
 
                     <Tabs value={periodTab} onValueChange={setPeriodTab}>
                         <TabsList aria-label="Partes do período" className="flex-wrap">
                             <TabsTrigger value="lancamentos">Vendas e gastos</TabsTrigger>
-                            <TabsTrigger value="resumo">Resumo e lucro</TabsTrigger>
+                            <TabsTrigger value="resumo">Detalhes do lucro</TabsTrigger>
                         </TabsList>
                         <TabsContent value="lancamentos" className="space-y-6">
                         <QuickAdd

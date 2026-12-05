@@ -3,15 +3,21 @@ import { formatCurrency } from '../utils/formatters'
 import BarList from './patterns/BarList'
 import Nota from './patterns/Nota'
 
-function PeriodSummary({ totals, gaps = [] }) {
+// A nota do período: o lucro é o número principal (mundo "A cédula"). Fica no topo do período,
+// acima dos botões e das abas, para a resposta "lucrei?" vir antes de tudo (crítica de 2026-12-05).
+export function PeriodNota({ totals }) {
     const isPositive = totals.result >= 0
+    return (
+        <Nota label={isPositive ? 'Lucrei (vendi menos gastei)' : 'Gastei mais do que vendi'} value={totals.result} tone={isPositive ? undefined : 'falta'}>
+            <p>Vendi {formatCurrency(totals.income)} e gastei {formatCurrency(totals.expense)}.</p>
+            {totals.income > 0 && <p>De cada R$ 100 que entraram, {totals.margin >= 0 ? 'sobraram' : 'faltaram'} {formatCurrency(Math.abs(totals.margin))}.</p>}
+        </Nota>
+    )
+}
 
+function PeriodSummary({ totals, gaps = [] }) {
     return (
         <div className="space-y-4">
-        {/* A nota do período: o lucro é o número principal (mundo "A cédula"). */}
-        <Nota label={isPositive ? 'Lucrei (vendi menos gastei)' : 'Gastei mais do que vendi'} value={totals.result} tone={isPositive ? undefined : 'falta'}>
-            <p>De cada R$ 100 que entraram, {totals.margin >= 0 ? 'sobraram' : 'faltaram'} {formatCurrency(Math.abs(totals.margin))}.</p>
-        </Nota>
         <Card>
             <CardHeader className="pb-0">
                 <CardTitle>Resumo do período</CardTitle>

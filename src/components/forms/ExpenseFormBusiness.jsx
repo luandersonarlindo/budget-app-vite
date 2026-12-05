@@ -74,7 +74,7 @@ export default function ExpenseFormBusiness({ expense, tags = [], onSave, onCanc
                     <Checkbox id="expenseWithdrawal" checked={withdrawal} onCheckedChange={(value) => setWithdrawal(value === true)} />
                     <div className="grid gap-1">
                         <Label htmlFor="expenseWithdrawal">Retirei para casa (não é gasto do negócio)</Label>
-                        <span className="text-xs text-muted-foreground">Sai do caixa, mas não diminui o lucro. Aparece à parte, em "Resumo e lucro".</span>
+                        <span className="text-xs text-muted-foreground">Sai do caixa, mas não diminui o lucro. Aparece à parte, em "Detalhes do lucro".</span>
                     </div>
                 </div>
 
