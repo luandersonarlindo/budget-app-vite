@@ -15,6 +15,7 @@ function BudgetListView({
     budgets,
     onNewBudget,
     onManageCategories,
+    onGoals,
     onSelectBudget,
     onDeleteBudget,
     onEditBudget,
@@ -34,6 +35,11 @@ function BudgetListView({
                     <Button variant="outline" onClick={onManageCategories}>
                         Tipos de gasto
                     </Button>
+                    {onGoals && (
+                        <Button variant="outline" onClick={onGoals}>
+                            Metas
+                        </Button>
+                    )}
                 </ButtonGroup>
 
                 <DropdownMenu>

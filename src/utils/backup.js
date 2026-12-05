@@ -6,6 +6,7 @@ import { mergeBackupData } from './importMerge'
 import { encryptText } from './backupCrypto'
 import { deliverFile } from './fileDelivery'
 import { SETTINGS_KEY, normalizeSettings } from './businessSettings'
+import { GOALS_KEY } from './goals'
 
 const DATA_KEYS = ['budgets', 'categories', 'businessPeriods']
 const LAST_BACKUP_KEY = 'lastBackupAt'
@@ -24,7 +25,7 @@ function readJSON(key, fallback) {
 }
 
 export function hasUserData() {
-    return readJSON('budgets', []).length > 0 || readJSON('businessPeriods', []).length > 0
+    return readJSON('budgets', []).length > 0 || readJSON('businessPeriods', []).length > 0 || readJSON('goals', []).length > 0
 }
 
 export function buildBackup() {
@@ -35,7 +36,9 @@ export function buildBackup() {
         data: {
             ...Object.fromEntries(DATA_KEYS.map((key) => [key, readJSON(key, [])])),
             // Ajustes do Negócio (DAS, MEI, maquininha). Cópias antigas não têm: tudo bem.
-            [SETTINGS_KEY]: normalizeSettings(readJSON(SETTINGS_KEY, null))
+            [SETTINGS_KEY]: normalizeSettings(readJSON(SETTINGS_KEY, null)),
+            // Metas (RF-17). Também opcional nas cópias antigas.
+            [GOALS_KEY]: readJSON(GOALS_KEY, [])
         }
     }
 }
@@ -81,15 +84,17 @@ export function parseBackup(text) {
 export function restoreBackup(backup) {
     DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(backup.data[key])))
     if (backup.data[SETTINGS_KEY]) localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalizeSettings(backup.data[SETTINGS_KEY])))
+    if (Array.isArray(backup.data[GOALS_KEY])) localStorage.setItem(GOALS_KEY, JSON.stringify(backup.data[GOALS_KEY]))
 }
 
 // Junta a cópia com o que já está no aparelho, lançamento por lançamento (RF-34).
 // Serve para juntar o celular de duas pessoas. Devolve o resumo para mostrar. Quem chama recarrega.
 export function mergeBackup(backup) {
-    const current = { ...Object.fromEntries(DATA_KEYS.map((key) => [key, readJSON(key, [])])), [SETTINGS_KEY]: readJSON(SETTINGS_KEY, null) }
+    const current = { ...Object.fromEntries(DATA_KEYS.map((key) => [key, readJSON(key, [])])), [SETTINGS_KEY]: readJSON(SETTINGS_KEY, null), [GOALS_KEY]: readJSON(GOALS_KEY, []) }
     const { data, summary } = mergeBackupData(current, backup.data)
     DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(data[key])))
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(data[SETTINGS_KEY]))
+    localStorage.setItem(GOALS_KEY, JSON.stringify(data[GOALS_KEY]))
     return summary
 }
 

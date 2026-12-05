@@ -20,6 +20,8 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
   - **Fiado pago em partes** e encomenda com sinal: cobra só o que falta.
   - **Fechar o dia** com o gasto do dia e a taxa da maquininha (guardada uma vez).
   - **Teto do MEI** no relatório do ano (aviso a partir de 80%, proporcional no ano em que abriu) e faturamento separado em comércio e serviço para a declaração anual.
+- **Metas** (em "Dinheiro de casa", botão "Metas"): quanto falta e em que mês chega, pelo valor que a pessoa pretende guardar por mês ou pelo ritmo de verdade; "Guardei" pode entrar também no mês, em "Guardar".
+- **Trazer o extrato ou uma planilha:** CSV do Nubank, Inter, BB e Itaú, OFX de qualquer banco e planilha com data, descrição e valor, com o passo a passo de cada banco.
 - Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".
 - Contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.

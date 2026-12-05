@@ -36,7 +36,7 @@ describe('cópia de tudo', () => {
     it('monta e valida a cópia com os três módulos', () => {
         localStorage.setItem('budgets', JSON.stringify([{ id: 'b' }]))
         const backup = parseBackup(JSON.stringify(buildBackup()))
-        expect(Object.keys(backup.data)).toEqual(['budgets', 'categories', 'businessPeriods', 'businessSettings'])
+        expect(Object.keys(backup.data)).toEqual(['budgets', 'categories', 'businessPeriods', 'businessSettings', 'goals'])
         expect(backup.data.budgets).toEqual([{ id: 'b' }])
     })
 

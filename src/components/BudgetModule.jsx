@@ -13,9 +13,10 @@ import { todayISO } from '../utils/dates'
 import CategoryManagerView from './budget/CategoryManagerView'
 import FirstMonth from './budget/FirstMonth'
 import MonthPortrait from './budget/MonthPortrait'
+import GoalsView from './budget/GoalsView'
 import { markPortraitSeen, portraitToShow } from '../utils/habit'
 import { DEFAULT_CATEGORIES } from '../utils/defaultCategories'
-import { addMonthsKey, budgetMonth, monthLabel, monthName } from '../utils/months'
+import { addMonthsKey, budgetMonth, monthKey, monthLabel, monthName } from '../utils/months'
 import { Button } from './ui/button'
 import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
@@ -126,6 +127,19 @@ function BudgetModule() {
                 <MonthPortrait portrait={portrait} onClose={() => { markPortraitSeen(portrait.month); setPortraitClosed((n) => n + 1) }} />
             )}
 
+            {tela === 'metas' && (() => {
+                // "Guardei" pode entrar também no mês de hoje, no tipo "Guardar" (ou no primeiro tipo que tiver esse nome).
+                const current = budgets.find((budget) => budgetMonth(budget) === monthKey())
+                const keep = current?.categories?.find((category) => category.id === 'guardar' || /guardar|reserva/i.test(category.name))
+                return (
+                    <GoalsView
+                        onBack={() => setTela('lista')}
+                        canLogInMonth={Boolean(current && keep)}
+                        onLogInMonth={(name, value) => addExpenses(current.id, keep.id, [{ description: `Meta: ${name}`, value, date: todayISO(), status: 'pago' }])}
+                    />
+                )
+            })()}
+
             {base === 'lista' && importMessage && (
                 <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
             )}
@@ -156,6 +170,7 @@ function BudgetModule() {
                     budgets={budgets}
                     onNewBudget={() => setTela('formulario')}
                     onManageCategories={() => setTela('categorias')}
+                    onGoals={() => setTela('metas')}
                     onExportJSON={() => exportJSON(budgets, 'orcamentos.json')}
                     onExportCSV={() => exportCSVBudgets(budgets, 'orcamentos.csv')}
                     onImportJSON={async (file) => {
@@ -209,7 +224,7 @@ function BudgetModule() {
             )}
 
             {tela === 'importarExtrato' && selectedBudget && (
-                <ScreenDialog open title="Importar extrato" onClose={() => setTela('despesas')} wide>
+                <ScreenDialog open title="Trazer o extrato ou uma planilha" onClose={() => setTela('despesas')} wide>
                 <StatementImport
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onCancel={() => setTela('despesas')}
