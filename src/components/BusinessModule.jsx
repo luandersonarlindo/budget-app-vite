@@ -44,6 +44,9 @@ import { businessWeekSummary } from '../utils/weekSummary'
 import { receivePart } from '../utils/receivables'
 import { businessExpenses, periodTotals, profitGaps } from '../utils/businessMath'
 import PeriodCharts from './PeriodCharts'
+import { CardSchedulePanel, StaffPanel, WeeklyPanel } from './BusinessExtras'
+import { staffList, staffReport } from '../utils/businessExtras'
+import { formatCurrency } from '../utils/formatters'
 import PeriodList from './PeriodList'
 import PeriodSummary from './PeriodSummary'
 import { Button } from './ui/button'
@@ -332,6 +335,7 @@ function BusinessModule() {
                                         if (patch) updateIncome(periodId, income.id, patch)
                                     }}
                                 />
+                                <CardSchedulePanel periods={periods} />
                                 <Card>
                                     <CardContent className="space-y-3 pt-6">
                                         <AlertsToggle />
@@ -489,8 +493,23 @@ function BusinessModule() {
                         </div>
                         </TabsContent>
                         <TabsContent value="resumo" className="space-y-6">
-                        <PeriodSummary totals={totals} gaps={profitGaps(selectedPeriod, settings)} />
+                        <PeriodSummary
+                            totals={totals}
+                            gaps={[
+                                ...profitGaps(selectedPeriod, settings),
+                                ...(staffReport(selectedPeriod, settings.commissions).missing > 0
+                                    ? [`A comissão de quem atendeu (${formatCurrency(staffReport(selectedPeriod, settings.commissions).missing)}) ainda não está nos gastos. Anote em "Quem atendeu", logo abaixo.`]
+                                    : [])
+                            ]}
+                        />
 
+                        <StaffPanel
+                            period={selectedPeriod}
+                            commissions={settings.commissions}
+                            onChangeCommissions={(commissions) => updateSettings({ commissions })}
+                            onAddExpense={(expense) => addExpense(selectedPeriod.id, expense)}
+                        />
+                        <WeeklyPanel period={selectedPeriod} />
                         <ProfitByProduct period={selectedPeriod} />
                         </TabsContent>
                         <TabsContent value="graficos">
@@ -524,6 +543,7 @@ function BusinessModule() {
                     income={incomeToEdit}
                     askKind={settings.activity === 'ambos'}
                     tags={listTags(periods)}
+                    staffNames={staffList(periods)}
                     onSave={(income) => {
                         if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, income)
                         else addIncome(selectedPeriod.id, income)
