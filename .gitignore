@@ -41,3 +41,6 @@ db/backups/
 .claude/skills/awesome-design-md/design-md/
 # arquivos que o playwright-cli grava ao rodar
 .playwright-cli/
+
+# Configuração local do Claude Code (hook do impeccable e permissões desta máquina)
+.claude/settings.local.json
