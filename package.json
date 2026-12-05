@@ -18,7 +18,6 @@
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@tailwindcss/vite": "^4.2.1",
-    "animejs": "^4.5.0",
     "better-auth": "^1.7.28",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

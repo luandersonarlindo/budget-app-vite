@@ -59,6 +59,7 @@ for (const theme of ['claro', 'escuro']) {
   pairs.push(['nota-suave / nota-falta', t['nota-suave'], t['nota-falta']])
   pairs.push(['cedula-fg / cedula', t['cedula-foreground'], t.cedula])
   pairs.push(['moeda-fg / moeda', t['moeda-foreground'], t.moeda])
+  pairs.push(['rodape-fg / rodape', t['rodape-foreground'], t.rodape])
   pairs.push(['input (borda) / card', t.input, t.card, null, 3])
   pairs.push(['ring / card', t.ring, t.card])
   pairs.push(['foreground / destaque-suave', t.foreground, t['destaque-suave']])

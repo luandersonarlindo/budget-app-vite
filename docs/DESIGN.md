@@ -80,6 +80,10 @@ Regras:
 - Botões em 16 px e semibold, 44 px de altura; ao apertar, descem 1 px.
 - Campos com 44 px de altura e borda visível (`--input`, 3:1 sobre o bloco).
 
+## Vitrine (/)
+
+Refeita em 2026-12-05 com a taste-skill, no mesmo mundo do app. Uma seção por tela: herói (a janela do mês com a nota, cortada pela moldura, e o cartão que anota "mercado 52,30"), o mês, o negócio (faixa na cor da nota, com a fila de ofícios que para no botão), contas e parcelas (ilustração Amico), perguntas e o fechamento com rodapé escuro (`--rodape`). Sem degradê, sem emoji, sem número inventado; as janelas do app são HTML com dados de exemplo. O Anime.js saiu: a entrada do herói e o cartão são CSS e param com "menos movimento".
+
 ## Próximas etapas (plano de aproximação com o Formandos)
 
 1. ✅ **Base visual:** tokens de estado e destaque, nenhuma cor fixa no app, contraste medido nos dois temas e este documento.

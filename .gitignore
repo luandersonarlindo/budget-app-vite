@@ -44,3 +44,4 @@ db/backups/
 
 # Configuração local do Claude Code (hook do impeccable e permissões desta máquina)
 .claude/settings.local.json
+.taste-skill/

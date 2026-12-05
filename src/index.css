@@ -58,6 +58,8 @@
   --color-cedula-foreground: var(--cedula-foreground);
   --color-moeda: var(--moeda);
   --color-moeda-foreground: var(--moeda-foreground);
+  --color-rodape: var(--rodape);
+  --color-rodape-foreground: var(--rodape-foreground);
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --color-viz-entrada: var(--viz-entrada);
   --color-viz-saida: var(--viz-saida);
@@ -124,6 +126,8 @@
   --cedula-foreground: oklch(0.36 0.08 160);
   --moeda: oklch(0.82 0.09 88);                  /* selo "moedas" */
   --moeda-foreground: oklch(0.3 0.05 80);
+  --rodape: oklch(0.235 0.032 158);            /* rodapé escuro da vitrine */
+  --rodape-foreground: oklch(0.968 0.012 145);
 
   /* Gráficos */
   --viz-entrada: #047857;  /* separa do vermelho para daltônicos (validate_palette: ΔE 9,9) */
@@ -185,6 +189,8 @@
   --cedula-foreground: oklch(0.3 0.07 160);
   --moeda: oklch(0.82 0.09 88);
   --moeda-foreground: oklch(0.3 0.05 80);
+  --rodape: oklch(0.14 0.018 160);
+  --rodape-foreground: oklch(0.95 0.014 145);
 
   --viz-entrada: #059669;
   --viz-saida: #f04848;
@@ -224,6 +230,14 @@
   }
   a {
     text-underline-offset: 0.2em;
+  }
+  /* Foco do teclado sempre visível, no verde da marca (o ring dos componentes continua por cima). */
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
   h1, h2, h3 {
     font-weight: 750;
@@ -268,12 +282,9 @@
     pointer-events: none;
   }
 }
-/* Vitrine (/) e tela de entrar (/entrar), no modelo do Formandos.
-   Os tons do degradê são emerald-700 → teal-700 no claro e emerald-400 → teal-300 no escuro:
-   todos passam de 4,5:1 sobre o fundo (WCAG AA), então o texto continua legível. */
+/* Ilustração Amico (Storyset): o destaque segue o verde da marca. */
 :root {
-  --vitrine-a: oklch(0.508 0.118 165.612); /* emerald-700 */
-  --vitrine-b: oklch(0.511 0.096 186.391); /* teal-700 */
+  --vitrine-a: oklch(0.47 0.105 160); /* o verde da nota: tinta de destaque da ilustração Amico */
   /* Ilustração Amico (Storyset), com as cores do Formandos: tintas e superfícies acompanham o tema. */
   --ilustra-tinta-1: oklch(0.454 0.03 228.6);
   --ilustra-tinta-2: oklch(0.387 0.025 229.8);
@@ -287,8 +298,7 @@
   --ilustra-detalhe: oklch(1 0 0);
 }
 .dark {
-  --vitrine-a: oklch(0.765 0.177 163.223); /* emerald-400 */
-  --vitrine-b: oklch(0.855 0.138 181.071); /* teal-300 */
+  --vitrine-a: oklch(0.74 0.14 155);
   --ilustra-tinta-1: oklch(0.72 0.03 228.6);
   --ilustra-tinta-2: oklch(0.62 0.025 229.8);
   --ilustra-tinta-3: oklch(0.52 0.019 229.8);
@@ -313,33 +323,66 @@
   transform-origin: bottom center;
 }
 
+/* Vitrine (/) e tela de entrar (/entrar), no mundo "A cédula" (2026-12-05, taste-skill). Sem degradê. */
 .vitrine-fundo {
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklch, var(--vitrine-a) 14%, transparent), transparent 70%),
-    radial-gradient(40rem 24rem at -10% 110%, color-mix(in oklch, var(--vitrine-b) 12%, transparent), transparent 70%);
+  background-color: var(--secondary);
 }
 
-.vitrine-texto-gradiente {
-  background: linear-gradient(90deg, var(--vitrine-a), var(--vitrine-b));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Links: o sublinhado aparece desenhando da esquerda para a direita. */
+.vitrine-link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 0.35em) / 0 1.5px;
+  transition: background-size 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vitrine-link:hover,
+.vitrine-link:focus-visible {
+  background-size: 100% 1.5px;
 }
 
-.vitrine-cartao {
-  transition: transform 200ms ease, box-shadow 200ms ease;
+/* O herói entra uma vez, ao abrir. O conteúdo já está visível sem a animação. */
+@keyframes vitrine-entra {
+  from { opacity: 0; transform: translateY(12px); }
 }
-.vitrine-cartao:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in oklch, var(--vitrine-a) 45%, var(--border));
-  box-shadow: 0 12px 28px -12px color-mix(in oklch, var(--vitrine-a) 35%, transparent);
+.vitrine-entra {
+  animation: vitrine-entra 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* As notas e moedas da janela do herói chegam uma a uma, como dinheiro contado na mão. */
+@keyframes vitrine-cedula {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+[data-enter] [data-cedula] {
+  animation: vitrine-cedula 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+[data-enter] [data-cedula]:nth-child(1) { animation-delay: 700ms; }
+[data-enter] [data-cedula]:nth-child(2) { animation-delay: 820ms; }
+[data-enter] [data-cedula]:nth-child(3) { animation-delay: 940ms; }
+[data-enter] [data-cedula]:nth-child(4) { animation-delay: 1060ms; }
+
+/* O cartão de anotar: mostra pronto, digita "mercado 52,30" e confirma. Uma vez, e de novo ao passar o ponteiro. */
+@keyframes vitrine-digitar {
+  0%, 20% { max-width: 0; }
+  60%, 100% { max-width: 9em; }
+}
+@keyframes vitrine-anotado {
+  0%, 65% { opacity: 0; transform: translateY(4px); }
+  80%, 100% { opacity: 1; transform: none; }
+}
+.vitrine-anotar .vitrine-digitar {
+  animation: vitrine-digitar 2.6s steps(13, end) 1.2s both;
+}
+.vitrine-anotar .vitrine-anotado {
+  animation: vitrine-anotado 2.6s cubic-bezier(0.16, 1, 0.3, 1) 1.2s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vitrine-cartao,
-  .vitrine-cartao:hover {
+  .vitrine-entra,
+  [data-enter] [data-cedula],
+  .vitrine-anotar .vitrine-digitar,
+  .vitrine-anotar .vitrine-anotado {
+    animation: none;
+  }
+  .vitrine-link {
     transition: none;
-    transform: none;
   }
 }
 
@@ -362,4 +405,38 @@
   .print-hide {
     display: none !important;
   }
+}
+
+/* Vitrine: a fila de ofícios (momento "marquee-row"). */
+@keyframes vitrine-fila {
+  to { transform: translateX(-50%); }
+}
+.vitrine-fila {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.vitrine-fila-trilho {
+  animation: vitrine-fila 48s linear infinite;
+}
+.vitrine-fila:hover .vitrine-fila-trilho,
+.vitrine-fila[data-paused] .vitrine-fila-trilho {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-fila-trilho {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .vitrine-fila-trilho > li:nth-child(n + 13) {
+    display: none;
+  }
+  .vitrine-fila-botao {
+    display: none;
+  }
+}
+/* Nos fundos escuros da vitrine, o anel de foco usa a cor do texto (o verde sumiria). */
+.vitrine-escuro a:focus-visible,
+.vitrine-escuro button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }

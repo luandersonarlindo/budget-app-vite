@@ -33,8 +33,8 @@ function LoginPage() {
                     Budget App
                 </a>
                 <div>
-                    <h2 className="max-w-md text-4xl font-semibold tracking-tight text-balance">
-                        Seu dinheiro <span className="vitrine-texto-gradiente">anotado</span>, no celular e no computador.
+                    <h2 className="titulo max-w-md text-4xl leading-tight text-balance">
+                        Seu dinheiro anotado, no celular e no computador.
                     </h2>
                     <ul className="mt-10 grid max-w-md gap-5">
                         {BENEFICIOS.map((item) => (

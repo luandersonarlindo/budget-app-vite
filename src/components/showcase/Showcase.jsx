@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { ArrowRight, BellRing, CalendarCheck, Check, CreditCard, Eye, HandCoins, House, Landmark, Lock, Mic, PiggyBank, ShieldCheck, Sparkles, Store, Type, Wallet, WifiOff, TrendingUp } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, Check, Mic, Pause, Play } from 'lucide-react'
 import ChecklistAmico from './ChecklistAmico'
 import { Button } from '../ui/button'
 import ThemeToggle from '../ThemeToggle'
@@ -7,11 +7,18 @@ import { authClient } from '../../utils/authClient'
 import { hasUserData } from '../../utils/backup'
 import { canStartDemo, startDemo } from '../../utils/demo'
 import { href, navigate } from '../../utils/route'
-import { useShowcaseAnimation } from './useShowcaseAnimation'
 
-// Vitrine do Budget App (/), no modelo da vitrine do Formandos.
-// O conteúdo aparece completo sem animação; o Anime.js só acrescenta movimento (useShowcaseAnimation)
-// e nunca roda para quem pede "menos movimento" no sistema.
+/*
+  Vitrine (/), refeita em 2026-12-05 com a taste-skill, no mundo "A cédula" do app (docs/DESIGN.md).
+  Tipo: software (app de finanças). Sorteio da skill: herói "collage" (texto à esquerda, a janela do app
+  num fundo verde-claro à direita, cortada pela moldura, e um cartão pequeno com o resultado);
+  cabeçalho simples (o "nav-mega" pedia um cartão com foto, e o app não tem fotos: sorteado de novo
+  para "nav-centre"); fechamento "close-type"; rodapé "footer-dark"; ritmo "dark-band" (a seção do
+  negócio na cor da nota); botões "arrow"; marca: o ícone do app.
+  Telas, de cima para baixo: herói · o mês · o negócio (faixa escura) · contas e parcelas · perguntas · fechamento.
+  Nada inventado: sem depoimento, sem número de usuários. Os valores das janelas são de exemplo e só
+  aparecem dentro da imagem do app.
+*/
 const REPO_URL = 'https://github.com/luandersonarlindo/budget-app-vite'
 
 function go(path) {
@@ -21,397 +28,406 @@ function go(path) {
     }
 }
 
-function LinkButton({ path, children, variant, size = 'default' }) {
+function Wrap({ className = '', children }) {
+    return <div className={`wrap mx-auto w-full max-w-[1200px] px-6 md:px-12 xl:px-0 ${className}`}>{children}</div>
+}
+
+// Toda seção ocupa uma tela inteira (duas no celular quando precisa), com o h2 no topo.
+function Section({ id, className = '', children, label }) {
     return (
-        <Button asChild variant={variant} size={size}>
-            <a href={href(path)} onClick={go(path)}>{children}</a>
+        <section id={id} aria-label={label} className={`min-h-svh scroll-mt-0 pt-24 pb-12 lg:pt-[120px] lg:pb-16 ${className}`}>
+            <Wrap>{children}</Wrap>
+        </section>
+    )
+}
+
+function MainAction({ signedIn, size = 'default', className = '' }) {
+    const path = signedIn ? '/dashboard' : '/entrar?modo=criar'
+    return (
+        <Button asChild size={size} className={`group ${className}`}>
+            <a href={href(path)} onClick={go(path)}>
+                {signedIn ? 'Abrir o app' : 'Criar conta grátis'}
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" aria-hidden />
+            </a>
         </Button>
     )
 }
 
-function Title({ badge, title, text }) {
-    return (
-        <div data-reveal className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-medium uppercase tracking-wide text-[var(--vitrine-a)]">{badge}</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-balance md:text-4xl">{title}</h2>
-            {text && <p className="mt-3 text-muted-foreground text-pretty">{text}</p>}
-        </div>
-    )
-}
-
 function Header({ signedIn }) {
-    const links = [['#recursos', 'Recursos'], ['#como-funciona', 'Como funciona'], ['#para-quem', 'Para quem'], ['#privacidade', 'Privacidade']]
+    const links = [['#mes', 'O mês'], ['#negocio', 'O negócio'], ['#contas', 'Contas'], ['#perguntas', 'Perguntas']]
     return (
-        <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
-                <a href={href('/')} onClick={go('/')} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-                    <img src={href('/icons/icon-192.png')} alt="" className="size-7 rounded-md" />
+        <header className="nav fixed inset-x-0 top-0 z-40 h-[72px] border-b bg-background">
+            <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-20 focus:left-2 focus:z-50 focus:rounded focus:bg-background focus:px-3 focus:py-2">
+                Pular para o conteúdo
+            </a>
+            <Wrap className="flex h-full items-center justify-between gap-4">
+                <a href="#topo" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold">
+                    <img src={href('/icons/icon-192.png')} alt="" className="size-8 rounded-md" />
                     Budget App
                 </a>
-                <nav aria-label="Seções da página" className="hidden items-center gap-6 text-sm md:flex">
+                <nav aria-label="Partes da página" className="hidden items-center gap-7 lg:flex">
                     {links.map(([anchor, label]) => (
-                        <a key={anchor} href={anchor} className="text-muted-foreground transition-colors hover:text-foreground">{label}</a>
+                        <a key={anchor} href={anchor} className="vitrine-link font-medium">{label}</a>
                     ))}
                 </nav>
                 <div className="flex items-center gap-2">
                     <ThemeToggle />
-                    {signedIn
-                        ? <LinkButton path="/dashboard">Abrir o app<ArrowRight className="h-4 w-4" /></LinkButton>
-                        : <LinkButton path="/entrar" variant="outline">Entrar</LinkButton>}
+                    {!signedIn && (
+                        <a href={href('/entrar')} onClick={go('/entrar')} className="vitrine-link hidden min-h-11 items-center px-2 font-semibold sm:inline-flex">Entrar</a>
+                    )}
+                    <MainAction signedIn={signedIn} className="hidden md:inline-flex" />
                 </div>
-            </div>
+            </Wrap>
         </header>
     )
 }
 
-const WORDS = [
-    { t: 'Saiba', g: false }, { t: 'quanto', g: false }, { t: 'sobra', g: true }, { t: 'no', g: false },
-    { t: 'fim', g: true }, { t: 'do', g: true }, { t: 'mês.', g: true }
-]
+// A janela do app (imagem feita de HTML, com dados de exemplo). Fica fora da árvore de leitura:
+// o leitor de tela recebe a descrição.
+function MonthWindow({ compact = false }) {
+    return (
+        <div data-ui className="app-frame overflow-hidden rounded-lg border bg-background shadow-[0_24px_48px_-24px_oklch(0.235_0.032_158/0.35)]">
+            <div className="flex items-center justify-between border-b bg-card px-4 py-2.5 text-sm">
+                <span className="font-bold">Dinheiro de casa</span>
+                <span className="text-muted-foreground">Todos os meses</span>
+            </div>
+            <div className="space-y-3 p-4">
+                <p className="titulo text-2xl">Dezembro 2026</p>
+                <div className="nota rounded-lg px-4 pt-3 pb-4">
+                    <p className="text-sm font-semibold text-nota-suave">Sobra depois de pagar tudo</p>
+                    <p className="numeral mt-1.5 text-5xl"><span className="mr-1 align-[0.9em] text-[0.4em] font-bold">R$</span>413,00</p>
+                    <p className="mt-1.5 text-sm font-medium">Dá R$ 15,88 por dia até o dia 5.</p>
+                    <ul className="mt-3 flex flex-wrap gap-1.5 text-xs font-bold tabular-nums">
+                        <li data-cedula className="rounded-sm bg-cedula px-2 py-1 text-cedula-foreground">2 × R$ 200</li>
+                        <li data-cedula className="rounded-sm bg-cedula px-2 py-1 text-cedula-foreground">1 × R$ 10</li>
+                        <li data-cedula className="rounded-sm bg-cedula px-2 py-1 text-cedula-foreground">1 × R$ 2</li>
+                        <li data-cedula className="rounded-2xl bg-moeda px-2 py-1 text-moeda-foreground">R$ 1,00 em moedas</li>
+                    </ul>
+                </div>
+                {!compact && (
+                    <dl className="flex gap-px overflow-hidden rounded-lg border bg-border text-sm tabular-nums">
+                        {[['Entrou', 'R$ 2.300'], ['Já paguei', 'R$ 1.420'], ['Falta pagar', 'R$ 467']].map(([label, value], index) => (
+                            <div key={label} className="flex-1 bg-card px-3 py-2">
+                                <dt className="text-muted-foreground">{label}</dt>
+                                <dd className={`text-base font-bold ${index === 2 ? 'text-destructive' : ''}`}>{value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+                {!compact && (
+                    <ul className="divide-y rounded-lg border bg-card text-sm">
+                        {[['Luz', 'Vencida', 'text-destructive', 'R$ 148,00'], ['Geladeira 4 de 12', 'Falta pagar', 'text-warning', 'R$ 219,00'], ['Água', 'Falta pagar', 'text-warning', 'R$ 100,00'], ['Aluguel', 'Paga', 'text-success', 'R$ 900,00'], ['Internet', 'Paga', 'text-success', 'R$ 99,90']].map(([name, state, tone, value]) => (
+                            <li key={name} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                                <span><span className="block font-semibold">{name}</span><span className={`font-semibold ${tone}`}>{state}</span></span>
+                                <span className="font-bold tabular-nums">{value}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        </div>
+    )
+}
 
-// Exemplo coerente: entram R$ 2.000,00; os gastos somam 68% e sobram 32% (R$ 640,00).
-const EXAMPLE = [
-    { label: 'Contas da casa', value: 30 },
-    { label: 'Mercado e comida', value: 25 },
-    { label: 'Transporte', value: 13 }
-]
+// O cartão pequeno do herói: anota "mercado 52,30" e mostra o resultado. Roda uma vez ao abrir
+// e de novo quando o ponteiro entra; parado em quem pede menos movimento (CSS).
+function QuickCard() {
+    const [run, setRun] = useState(0)
+    return (
+        <div key={run} onPointerEnter={() => setRun((n) => n + 1)} className="vitrine-anotar w-[300px] rounded-lg border bg-card p-4 shadow-[0_16px_32px_-16px_oklch(0.235_0.032_158/0.4)]">
+            <p className="text-sm font-semibold">Lançamento rápido</p>
+            <div className="mt-2 flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2.5">
+                <Mic className="h-4 w-4 shrink-0 text-destaque" aria-hidden />
+                <span className="vitrine-digitar inline-block overflow-hidden align-bottom whitespace-nowrap">mercado 52,30</span>
+            </div>
+            <p className="vitrine-anotado mt-3 flex items-center gap-2 text-sm font-semibold text-success">
+                <span className="grid size-5 place-items-center rounded-full bg-success text-primary-foreground"><Check className="h-3.5 w-3.5" aria-hidden /></span>
+                Anotado em Mercado e comida
+            </p>
+        </div>
+    )
+}
 
 function Hero({ signedIn }) {
+    const demo = !signedIn && canStartDemo()
     return (
-        <section className="vitrine-fundo relative overflow-hidden">
-            <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 md:py-24 lg:grid-cols-2">
-                <div>
-                    <span data-hero="selo" className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1 text-sm">
-                        <Sparkles className="h-3.5 w-3.5 text-[var(--vitrine-a)]" aria-hidden /> Dinheiro de casa e do seu negócio
-                    </span>
-                    <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance md:text-6xl">
-                        {WORDS.map((word, index) => (
-                            <span key={index}>
-                                <span data-hero="palavra" className={`inline-block ${word.g ? 'vitrine-texto-gradiente' : ''}`}>{word.t}</span>{' '}
-                            </span>
-                        ))}
+        <section id="topo" className="relative h-svh min-h-[640px] pt-24 pb-6 lg:h-svh lg:min-h-[760px] lg:pt-[120px] lg:pb-16" data-enter>
+            <Wrap className="grid h-full grid-rows-[auto_1fr] gap-6 lg:grid-cols-12 lg:grid-rows-1 lg:gap-6">
+                <div className="lg:col-span-5">
+                    <h1 className="titulo vitrine-entra text-[clamp(2.25rem,6.5vw,3.25rem)] leading-[1.04] text-balance">
+                        App de contas da casa e do pequeno negócio
                     </h1>
-                    <p data-hero="texto" className="mt-5 max-w-xl text-lg text-muted-foreground text-pretty">
-                        Anote um gasto em segundos, falando ou digitando. Só pede e-mail ou Google, sem CPF, e funciona até sem internet.
-                        Seus lançamentos ficam no seu celular.
+                    <p className="vitrine-entra mt-4 max-w-[34rem] text-base text-muted-foreground sm:text-lg text-pretty [animation-delay:80ms]">
+                        Anote um gasto em segundos, falando ou digitando, e veja quanto sobra no mês. Funciona sem internet e não pede CPF nem dados do banco.
                     </p>
-                    <div className="mt-8 flex flex-wrap items-center gap-3">
-                        <span data-hero="botao">
-                            <LinkButton path={signedIn ? '/dashboard' : '/entrar?modo=criar'} size="lg">{signedIn ? 'Abrir o app' : 'Criar conta grátis'}<ArrowRight className="h-4 w-4" /></LinkButton>
-                        </span>
-                        <span data-hero="botao">
-                            {!signedIn && <LinkButton path="/entrar" size="lg" variant="outline">Já tenho conta</LinkButton>}
-                        </span>
+                    <div className="vitrine-entra mt-6 flex flex-wrap gap-3 [animation-delay:160ms]">
+                        <MainAction signedIn={signedIn} size="lg" />
+                        {demo && (
+                            <Button asChild size="lg" variant="outline">
+                                <a href={href('/dashboard')} onClick={(event) => { event.preventDefault(); if (startDemo()) navigate('/dashboard') }}>
+                                    Ver um exemplo do app
+                                </a>
+                            </Button>
+                        )}
                     </div>
-                    {/* RF-07: ver o app por dentro antes de criar a conta. Só num aparelho sem lançamentos. */}
-                    {!signedIn && canStartDemo() && (
-                        <p data-hero="texto" className="mt-3 text-sm">
-                            <a
-                                className="font-medium underline underline-offset-4"
-                                href={href('/dashboard')}
-                                onClick={(event) => { event.preventDefault(); if (startDemo()) navigate('/dashboard') }}
-                            >
-                                Ver um exemplo antes, sem criar conta
-                            </a>
-                        </p>
-                    )}
-                    <p data-hero="texto" className="mt-4 text-sm text-muted-foreground">
-                        Com a cópia automática ligada, o mesmo conteúdo aparece no celular e no computador.
-                    </p>
+                    <p className="vitrine-entra mt-4 font-semibold [animation-delay:200ms]">R$ 0 por mês, sem propaganda.</p>
                 </div>
 
-                <div data-hero="painel" className="relative mx-auto w-full max-w-md" aria-label="Exemplo de um mês no Budget App">
-                    {/* Enfeites ao redor do painel, longe do texto (como na vitrine do Formandos). */}
-                    <span aria-hidden data-flutuar className="absolute -right-3 -top-8 text-4xl">💰</span>
-                    <span aria-hidden data-flutuar className="absolute -left-2 top-1/2 text-3xl md:-left-8">🧾</span>
-                    <span aria-hidden data-flutuar className="absolute -bottom-8 -right-2 text-4xl md:-right-6">📱</span>
-                    <span aria-hidden data-flutuar className="absolute -bottom-6 left-6 text-2xl">✅</span>
-                    <div className="rounded-xl border bg-card p-5 shadow-xl shadow-[color-mix(in_oklch,var(--vitrine-a)_18%,transparent)]">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs text-muted-foreground">Novembro · entraram R$ 2.000,00</p>
-                                <p className="font-medium">Ainda sobram R$ 640,00</p>
-                            </div>
-                            <House className="h-5 w-5 text-[var(--vitrine-a)]" aria-hidden />
-                        </div>
-                        <ul className="mt-5 space-y-3">
-                            {EXAMPLE.map((row, index) => (
-                                <li key={row.label}>
-                                    <div className="flex justify-between text-sm">
-                                        <span>{row.label}</span>
-                                        <span className="text-muted-foreground">{row.value}% do que entrou</span>
-                                    </div>
-                                    <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-muted">
-                                        <div
-                                            data-barra={row.value}
-                                            data-atraso={index * 120}
-                                            className="h-full rounded-full bg-gradient-to-r from-[var(--vitrine-a)] to-[var(--vitrine-b)]"
-                                            style={{ width: `${row.value}%` }}
-                                        />
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                        <div className="mt-5 flex items-center gap-2 rounded-lg border bg-background p-3 text-sm">
-                            <Mic className="h-4 w-4 shrink-0 text-[var(--vitrine-a)]" aria-hidden />
-                            <span className="text-muted-foreground">“mercado 52,30”</span>
-                            <span className="ml-auto font-medium text-success">✓ Anotado</span>
-                        </div>
-                        <p className="mt-4 text-xs text-muted-foreground">Exemplo ilustrativo.</p>
+                {/* A arte: fundo verde-claro com uma luz suave; a janela passa da borda direita e de baixo. */}
+                <div className="vitrine-entra relative min-h-[200px] overflow-hidden rounded-xl bg-secondary lg:col-span-6 lg:col-start-7 lg:h-full [animation-delay:120ms]">
+                    <p className="sr-only">Imagem do app: o mês de dezembro com R$ 413,00 de sobra, mostrados também em notas e moedas.</p>
+                    <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_60%_at_80%_10%,oklch(0.99_0.02_140/0.75),transparent_70%)] dark:opacity-10" />
+                    <div aria-hidden className="absolute top-6 left-6 w-[calc(100%-24px+28px)] sm:top-10 sm:left-10 lg:top-16 lg:left-16 lg:w-[calc(100%-64px+28px)]">
+                        <div className="max-w-[560px]"><MonthWindow /></div>
+                    </div>
+                    <div aria-hidden className="absolute bottom-8 left-8 hidden lg:block xl:bottom-10">
+                        <QuickCard />
                     </div>
                 </div>
-            </div>
+            </Wrap>
         </section>
     )
 }
 
-const FEATURES = [
-    { icon: Mic, title: 'Fale ou digite numa linha', text: '“mercado 52,30” ou “vendi 3 marmitas de 18 pra Joana fiado”: o app entende e anota.' },
-    { icon: BellRing, title: 'Avisa das contas', text: 'Aviso no celular um dia antes de vencer e um lembrete diário na agenda para anotar.' },
-    { icon: CreditCard, title: 'Parcelas sozinhas', text: '“geladeira 3 de 12”: a próxima parcela já aparece no mês seguinte, com o quanto ainda falta.' },
-    { icon: TrendingUp, title: 'Lucro de verdade', text: '“Retirei para casa” não conta como gasto: o lucro do negócio fica certo.' },
-    { icon: HandCoins, title: 'Fiado e cobrança', text: 'Quem me deve, com cobrança pronta pelo WhatsApp em um toque.' },
-    { icon: Landmark, title: 'Relatório do ano', text: 'O faturamento de cada mês, pronto para a declaração anual do MEI.' },
-    { icon: CalendarCheck, title: 'Fechar o dia', text: 'Dinheiro, Pix e cartão em dois toques. Ficou dias sem anotar? Lance só o total da semana.' },
-    { icon: WifiOff, title: 'Funciona sem internet', text: 'Depois da primeira visita, abre e anota mesmo sem sinal. Dá para pôr na tela inicial.' },
-    { icon: Type, title: 'Fácil de ler', text: 'Letra grande em quatro tamanhos, tela escura e botões com nome escrito.' }
-]
-
-function Features() {
+function MonthSection() {
+    const months = [['Dezembro 2026', 'R$ 413,00', false], ['Novembro 2026', 'R$ 186,40', false], ['Outubro 2026', 'R$ 92,10', true]]
+    const bars = [['Mercado e comida', 640.3], ['Contas da casa', 467], ['Remédio', 142.9], ['Gás', 115]]
     return (
-        <section id="recursos" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 md:py-24">
-            <Title badge="Recursos" title="Feito para quem nunca usou um app de finanças" text="Cada parte resolve uma dúvida do dia a dia, sem palavra difícil." />
-            <div data-grupo className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {FEATURES.map((feature) => (
-                    <article key={feature.title} data-item className="vitrine-cartao rounded-xl border bg-card p-6">
-                        <span className="grid size-11 place-items-center rounded-lg bg-[color-mix(in_oklch,var(--vitrine-a)_12%,transparent)] text-[var(--vitrine-a)]">
-                            <feature.icon className="h-5 w-5" aria-hidden />
-                        </span>
-                        <h3 className="mt-4 font-semibold">{feature.title}</h3>
-                        <p className="mt-2 text-sm text-muted-foreground text-pretty">{feature.text}</p>
-                    </article>
-                ))}
-            </div>
-        </section>
-    )
-}
-
-const STEPS = [
-    { icon: Wallet, title: 'Diga quanto entra', text: 'Salário, bicos e benefícios. O mês já vem com o nome certo.' },
-    { icon: Mic, title: 'Anote os gastos', text: 'Falando ou digitando, na hora em que acontecem.' },
-    { icon: Eye, title: 'Veja quanto sobra', text: 'Contas a pagar, parcelas e avisos antes de vencer.' },
-    { icon: ShieldCheck, title: 'Guarde uma cópia', text: 'Ligue a cópia automática na conta, ou salve num arquivo com senha.' }
-]
-
-function HowItWorks() {
-    return (
-        <section id="como-funciona" className="scroll-mt-20 bg-muted/40 py-16 md:py-24">
-            <div className="mx-auto w-full max-w-4xl px-4">
-                <Title badge="Como funciona" title="Do primeiro gasto ao fim do mês em quatro passos" />
-                <ol data-grupo className="relative mt-12 space-y-8 pl-14">
-                    <span aria-hidden className="absolute bottom-2 left-5 top-2 w-0.5 bg-border" />
-                    <span aria-hidden data-linha className="absolute bottom-2 left-5 top-2 w-0.5 bg-gradient-to-b from-[var(--vitrine-a)] to-[var(--vitrine-b)]" />
-                    {STEPS.map((step, index) => (
-                        <li key={step.title} data-item className="relative">
-                            <span className="absolute -left-14 top-0 grid size-10 place-items-center rounded-full border-2 bg-background text-sm font-semibold text-[var(--vitrine-a)]">
-                                {index + 1}
-                            </span>
-                            <div className="rounded-xl border bg-card p-5">
-                                <h3 className="flex items-center gap-2 font-semibold">
-                                    <step.icon className="h-4 w-4 text-[var(--vitrine-a)]" aria-hidden /> {step.title}
-                                </h3>
-                                <p className="mt-1.5 text-sm text-muted-foreground text-pretty">{step.text}</p>
-                            </div>
-                        </li>
-                    ))}
-                </ol>
-            </div>
-        </section>
-    )
-}
-
-// Números do próprio app (não são estatísticas de uso): o que cada pessoa encontra ao abrir.
-const NUMBERS = [
-    { value: 0, label: 'propagandas' },
-    { value: 2, label: 'partes: casa e negócio' },
-    { value: 3, label: 'formas no "Fechar o dia": dinheiro, Pix e cartão' },
-    { value: 4, label: 'tamanhos de letra' }
-]
-
-function Numbers() {
-    return (
-        <section className="mx-auto w-full max-w-6xl px-4 py-16 md:py-24">
-            <Title badge="Simples de verdade" title="Pouca coisa para aprender" text="O app pede o mínimo e explica cada campo com um exemplo." />
-            <dl data-grupo className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {NUMBERS.map((item) => (
-                    <div key={item.label} data-item className="flex flex-col-reverse rounded-xl border bg-card p-6 text-center">
-                        <dt className="mt-1 text-sm text-muted-foreground">{item.label}</dt>
-                        <dd className="vitrine-texto-gradiente text-5xl font-semibold tabular-nums" data-contar={item.value}>{item.value}</dd>
-                    </div>
-                ))}
-            </dl>
-        </section>
-    )
-}
-
-function ForWhom() {
-    const cards = [
-        { icon: House, title: 'Meu dinheiro de casa', items: ['Quanto entra e quanto sobra', 'Contas fixas e parcelas', 'Quanto dá para gastar por dia'] },
-        { icon: Store, title: 'Meu negócio / vendas', items: ['O que vendi e o que gastei', 'Fiado e cobrança pelo WhatsApp', 'Lucro por produto e relatório do ano'] }
-    ]
-    return (
-        <section id="para-quem" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 md:py-24">
-            <Title badge="Para quem" title="Para a casa e para quem vende" text="Use um, outro ou os dois no mesmo app." />
-            <div data-grupo className="mt-12 grid gap-4 md:grid-cols-2">
-                {cards.map((card) => (
-                    <article key={card.title} data-item className="vitrine-cartao rounded-xl border bg-card p-6">
-                        <card.icon className="h-8 w-8 text-[var(--vitrine-a)]" aria-hidden />
-                        <h3 className="mt-3 text-xl font-semibold">{card.title}</h3>
-                        <ul className="mt-3 space-y-2 text-muted-foreground">
-                            {card.items.map((item) => <li key={item}>• {item}</li>)}
-                        </ul>
-                    </article>
-                ))}
-            </div>
-        </section>
-    )
-}
-
-function Privacy() {
-    const items = [
-        { icon: ShieldCheck, text: 'Só pede e-mail ou Google para entrar. Sem CPF e sem dados do banco.' },
-        { icon: Lock, text: 'Seus lançamentos ficam no seu aparelho. Na cópia automática, eles saem trancados com uma chave que só os seus aparelhos têm: nem quem cuida do servidor consegue ler.' },
-        { icon: Sparkles, text: 'Grátis, sem propaganda e sem venda de dados. O código é aberto no GitHub.' }
-    ]
-    return (
-        <section id="privacidade" className="scroll-mt-20 bg-muted/40 py-16 md:py-24">
-            <div className="mx-auto w-full max-w-4xl px-4">
-                <Title badge="Privacidade" title="Seus dados são seus" />
-                <ul data-grupo className="mt-10 grid gap-4">
-                    {items.map((item) => (
-                        <li key={item.text} data-item className="flex items-start gap-3 rounded-xl border bg-card p-4">
-                            <item.icon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--vitrine-a)]" aria-hidden />
-                            <span>{item.text}</span>
-                        </li>
-                    ))}
-                </ul>
-                <p data-reveal className="mt-6 rounded-xl border-2 border-[var(--vitrine-a)] bg-background p-4 text-sm">
-                    <strong>Cuidado com golpes:</strong> o Budget App nunca liga, nunca manda mensagem no WhatsApp e nunca pede código, senha, PIN ou dados do banco.
-                </p>
-                <p data-reveal className="mt-4 text-sm">
-                    Quem faz o app, quem paga a conta, onde ficam os dados e como levar tudo embora:{' '}
-                    <a className="font-medium underline" href={href('/quem-responde')} onClick={go('/quem-responde')}>veja quem responde pelo Budget App</a>.
-                </p>
-            </div>
-        </section>
-    )
-}
-
-const REASONS = [
-    'Avisa um dia antes de cada conta vencer',
-    'Mostra quanto ainda falta das parcelas',
-    'Lembra de quem está devendo fiado'
-]
-
-// Ilustração "Checklist" da coleção Amico (Storyset), a mesma adaptação de cores usada no Formandos.
-function Illustration() {
-    return (
-        <section className="mx-auto w-full max-w-6xl px-4 py-16 md:py-24">
-            <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-                <div data-reveal>
-                    <p className="text-sm font-medium uppercase tracking-wide text-[var(--vitrine-a)]">Contas em dia</p>
-                    <h2 className="mt-2 text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-                        Nada de descobrir a conta atrasada no fim do mês
-                    </h2>
-                    <p className="mt-3 text-muted-foreground text-pretty">
-                        Anote a conta uma vez, marque como fixa ou parcelada, e o app cuida de lembrar você.
+        <Section id="mes" label="O mês">
+            <div className="grid gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-6">
+                    <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">O mês: quanto sobra e as contas</h2>
+                    <p className="mt-3 max-w-[36rem] text-lg text-muted-foreground text-pretty">
+                        Quanto sobra fica no topo, também em notas e moedas. Embaixo, as contas que faltam e para onde foi o dinheiro.
                     </p>
-                    <ul data-grupo className="mt-6 space-y-2.5">
-                        {REASONS.map((reason) => (
-                            <li key={reason} data-item className="flex items-center gap-2.5">
-                                <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--vitrine-a)] text-primary-foreground">
-                                    <Check className="h-3.5 w-3.5" />
-                                </span>
-                                <span className="text-sm">{reason}</span>
+                </div>
+            </div>
+            {/* A janela do app grande: a lista de meses ao lado do mês aberto. */}
+            <div aria-hidden data-ui className="app-frame mt-10 grid items-start overflow-hidden rounded-xl border bg-card md:grid-cols-[17rem_1fr]">
+                <div className="hidden border-r bg-background p-5 md:block">
+                    <p className="font-bold">Meses</p>
+                    <ul className="mt-3 space-y-px overflow-hidden rounded-lg border bg-border">
+                        {months.map(([name, value, low], index) => (
+                            <li key={name} className={`px-4 py-3 ${index === 0 ? 'bg-destaque-suave' : 'bg-card'}`}>
+                                <p className="text-sm text-muted-foreground">{name}</p>
+                                <p className={`numeral mt-1 text-2xl ${low ? 'text-warning' : ''}`}>{value}</p>
                             </li>
                         ))}
                     </ul>
                 </div>
-                <div data-amico className="mx-auto w-full max-w-sm sm:max-w-md lg:max-w-lg">
+                <div className="grid items-start gap-6 p-5 lg:grid-cols-2 lg:p-8">
+                    <div className="space-y-3">
+                        <p className="font-bold">Contas do mês</p>
+                        <ul className="divide-y rounded-lg border bg-background">
+                            {[['Luz', 'Venceu 05/12', 'Vencida', 'R$ 148,00', 'text-destructive'], ['Água', 'Vence 15/12', 'Falta pagar', 'R$ 100,00', 'text-warning'], ['Geladeira 4 de 12', 'Vence 10/12', 'Falta pagar', 'R$ 219,00', 'text-warning'], ['Aluguel', 'Paguei 01/12', 'Paga', 'R$ 900,00', 'text-success']].map(([name, when, state, value, tone]) => (
+                                <li key={name} className="flex items-center justify-between gap-3 px-4 py-3">
+                                    <span><span className="block font-semibold">{name}</span><span className="text-sm text-muted-foreground">{when} · <span className={`font-semibold ${tone}`}>{state}</span></span></span>
+                                    <span className="font-bold tabular-nums">{value}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="space-y-3">
+                        <p className="font-bold">Para onde foi o dinheiro</p>
+                        <ul className="space-y-3">
+                            {bars.map(([label, value]) => (
+                                <li key={label}>
+                                    <div className="flex justify-between text-sm"><span>{label}</span><span className="font-semibold tabular-nums">R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
+                                    <div className="mt-1 h-3 rounded-r-[4px] bg-viz-serie-1" style={{ width: `${(value / 640.3) * 100}%` }} />
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </Section>
+    )
+}
+
+function BusinessSection() {
+    return (
+        <Section id="negocio" label="O negócio" className="vitrine-escuro bg-nota text-nota-foreground">
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
+                <div className="lg:col-span-5">
+                    <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">O negócio separado da casa</h2>
+                    <p className="mt-3 text-lg text-pretty">
+                        Anote o que vendeu e o que gastou no negócio. O que você retira para casa não conta como gasto, então o lucro sai certo.
+                    </p>
+                    <ul className="mt-8 space-y-px overflow-hidden rounded-lg border border-[var(--nota-linha)] bg-[var(--nota-linha)]">
+                        {['Quem me deve, com a cobrança pronta no WhatsApp', 'Dinheiro, Pix e cartão ao fechar o dia', 'O faturamento do ano para a declaração do MEI'].map((item) => (
+                            <li key={item} className="bg-nota px-4 py-3.5 font-medium">{item}</li>
+                        ))}
+                    </ul>
+                </div>
+                <div aria-hidden className="lg:col-span-6 lg:col-start-7">
+                    <div data-ui className="app-frame overflow-hidden rounded-xl bg-background text-foreground shadow-[0_24px_48px_-24px_oklch(0.1_0.03_160/0.6)]">
+                        <div className="border-b bg-card px-5 py-3 font-bold">Meu negócio · Dezembro</div>
+                        <div className="space-y-5 p-5">
+                            <div className="nota rounded-lg px-4 pt-3 pb-4">
+                                <p className="text-sm font-semibold text-nota-suave">Lucrei (vendi menos gastei)</p>
+                                <p className="numeral mt-1.5 text-5xl"><span className="mr-1 align-[0.9em] text-[0.4em] font-bold">R$</span>199,00</p>
+                                <p className="mt-1.5 text-sm font-medium">De cada R$ 100 que entraram, sobraram R$ 48,07.</p>
+                            </div>
+                            {[['Vendi', 'R$ 414,00', 'bg-viz-entrada', 100], ['Gastei', 'R$ 215,00', 'bg-viz-saida', 52]].map(([label, value, fill, width]) => (
+                                <div key={label}>
+                                    <div className="flex justify-between"><span>{label}</span><span className="font-bold tabular-nums">{value}</span></div>
+                                    <div className={`mt-1 h-3 rounded-r-[4px] ${fill}`} style={{ width: `${width}%` }} />
+                                </div>
+                            ))}
+                            <div className="flex items-center justify-between rounded-lg border bg-card px-4 py-3">
+                                <span><span className="block font-semibold">Rita · bolo de pote</span><span className="text-sm text-warning font-semibold">Fiado: R$ 90,00</span></span>
+                                <span className="rounded-md border border-input px-3 py-2 text-sm font-semibold">Cobrar no WhatsApp</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <Trades />
+        </Section>
+    )
+}
+
+// Momento sorteado pela taste-skill (marquee-row): os ofícios de quem vende, numa fila que anda devagar.
+// Para sob o ponteiro, tem botão de pausar e fica parada para quem pede menos movimento.
+const TRADES = ['Marmita', 'Bolo de pote', 'Manicure', 'Costura', 'Salgados', 'Feira', 'Diarista', 'Cabeleireira', 'Doces', 'Açaí', 'Conserto de celular', 'Revenda de cosméticos']
+
+function Trades() {
+    const [paused, setPaused] = useState(false)
+    const row = TRADES.map((trade) => <li key={trade} className="whitespace-nowrap">{trade}</li>)
+    return (
+        <div data-moment="marquee-row" className="mt-14 flex items-center gap-4">
+            <p className="sr-only">Quem vende: {TRADES.join(', ')}.</p>
+            <div aria-hidden className="vitrine-fila min-w-0 flex-1 overflow-hidden" data-paused={paused || undefined}>
+                <ul className="vitrine-fila-trilho flex w-max gap-10 text-xl font-bold">
+                    {row}
+                    {TRADES.map((trade) => <li key={`${trade}-2`} className="whitespace-nowrap">{trade}</li>)}
+                </ul>
+            </div>
+            <button
+                type="button"
+                onClick={() => setPaused((value) => !value)}
+                className="vitrine-fila-botao grid size-11 shrink-0 place-items-center rounded-full border border-nota-foreground/40 outline-none hover:bg-[var(--nota-linha)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nota-foreground"
+                aria-label={paused ? 'Continuar a fila de ofícios' : 'Pausar a fila de ofícios'}
+            >
+                {paused ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+            </button>
+        </div>
+    )
+}
+
+function BillsSection() {
+    return (
+        <Section id="contas" label="Contas e parcelas">
+            <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-6">
+                <div className="lg:col-span-5">
+                    <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">Contas e parcelas em dia</h2>
+                    <p className="mt-3 text-lg text-muted-foreground text-pretty">
+                        Marque a conta como fixa ou parcelada uma vez. O app avisa um dia antes de vencer e mostra quanto ainda falta das parcelas.
+                    </p>
+                    <div aria-hidden className="mt-8 divide-y rounded-lg border bg-card">
+                        <div className="flex items-center justify-between gap-3 px-4 py-3">
+                            <span><span className="block font-semibold">Geladeira</span><span className="text-sm text-muted-foreground">Parcela 4 de 12 · faltam R$ 1.971,00</span></span>
+                            <span className="font-bold tabular-nums">R$ 219,00</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-3 px-4 py-3">
+                            <span><span className="block font-semibold">Luz</span><span className="text-sm font-semibold text-warning">Vence amanhã</span></span>
+                            <span className="font-bold tabular-nums">R$ 148,00</span>
+                        </div>
+                    </div>
+                </div>
+                <div className="w-full lg:col-span-6 lg:col-start-7">
                     <ChecklistAmico className="h-auto w-full" />
                 </div>
             </div>
-        </section>
+        </Section>
     )
 }
 
-function FinalCall({ signedIn }) {
+const QUESTIONS = [
+    ['Quanto custa?', 'Nada. O app é grátis, não tem propaganda e não vende dados. O código é aberto no GitHub.'],
+    ['Precisa de internet?', 'Só na primeira visita. Depois, ele abre e anota sem sinal, e dá para pôr na tela inicial do celular.'],
+    ['Pede CPF ou dados do banco?', 'Não. Para entrar, basta e-mail ou Google. Também dá para usar sem conta, só neste aparelho.'],
+    ['Onde ficam os meus lançamentos?', 'No seu aparelho. Na cópia automática, eles saem trancados com uma chave que só os seus aparelhos têm.'],
+    ['O app liga ou manda mensagem?', 'Nunca. O Budget App não liga, não manda WhatsApp e não pede código, senha ou PIN. Se alguém pedir, é golpe.'],
+    ['Dá para ler com letra grande?', 'Sim: são quatro tamanhos de letra e tela escura, e todo botão tem o nome escrito.']
+]
+
+function Questions() {
     return (
-        <section className="px-4 pb-16 md:pb-24">
-            <div data-reveal className="mx-auto max-w-4xl rounded-3xl bg-gradient-to-br from-[var(--vitrine-a)] to-[var(--vitrine-b)] px-6 py-14 text-center text-primary-foreground">
-                <PiggyBank className="mx-auto h-9 w-9" aria-hidden />
-                <h2 className="mt-4 text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-                    Comece pelo quanto entra neste mês
-                </h2>
-                <p className="mx-auto mt-3 max-w-xl text-pretty">Crie a conta com o Google ou com e-mail e diga quanto entra. Leva poucos minutos.</p>
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
-                    <Button asChild size="lg" variant="secondary">
-                        <a href={href(signedIn ? '/dashboard' : '/entrar?modo=criar')} onClick={go(signedIn ? '/dashboard' : '/entrar?modo=criar')}>{signedIn ? 'Abrir o app' : 'Criar conta grátis'}<ArrowRight className="h-4 w-4" /></a>
+        <Section id="perguntas" label="Perguntas" className="bg-muted">
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
+                <div className="lg:col-span-5">
+                    <h2 className="titulo text-[clamp(1.75rem,4vw,2.75rem)] leading-tight text-balance">Perguntas sobre o app</h2>
+                    <p className="mt-3 text-lg text-muted-foreground text-pretty">
+                        Quem faz o app e onde ficam os dados:{' '}
+                        <a className="vitrine-link font-semibold text-foreground" href={href('/quem-responde')} onClick={go('/quem-responde')}>quem responde pelo Budget App</a>.
+                    </p>
+                </div>
+                <dl className="divide-y border-y lg:col-span-6 lg:col-start-7">
+                    {QUESTIONS.map(([question, answer]) => (
+                        <div key={question} className="py-4">
+                            <dt className="text-lg font-bold">{question}</dt>
+                            <dd className="mt-1 text-muted-foreground text-pretty">{answer}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </div>
+        </Section>
+    )
+}
+
+function Closing({ signedIn }) {
+    const links = [
+        ['/privacidade', 'Privacidade'], ['/termos', 'Termos'], ['/quem-responde', 'Quem responde']
+    ]
+    return (
+        <footer id="contato" className="vitrine-escuro closing flex min-h-svh flex-col bg-rodape pt-24 pb-10 text-rodape-foreground lg:h-svh lg:pt-[120px] lg:pb-[72px]">
+            <Wrap className="flex flex-1 flex-col justify-between gap-10">
+                <div>
+                    <h2 className="titulo max-w-4xl text-[clamp(2.25rem,6.5vw,5rem)] leading-[1.02] text-balance">Comece pelo quanto entra neste mês</h2>
+                    <p className="mt-4 max-w-xl text-lg opacity-85 text-pretty">Crie a conta com o Google ou com e-mail e diga quanto entra. Depois, é anotar os gastos.</p>
+                    <Button asChild size="lg" className="group mt-10 h-auto min-h-20 w-full justify-between px-6 text-xl md:px-10 md:text-3xl">
+                        <a href={href(signedIn ? '/dashboard' : '/entrar?modo=criar')} onClick={go(signedIn ? '/dashboard' : '/entrar?modo=criar')}>
+                            {signedIn ? 'Abrir o app' : 'Criar conta grátis'}
+                            <ArrowRight className="size-7 transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden />
+                        </a>
                     </Button>
-                    {!signedIn && (
-                        <Button asChild size="lg" variant="outline" className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                            <a href={href('/entrar')} onClick={go('/entrar')}>Já tenho conta</a>
-                        </Button>
-                    )}
                 </div>
-            </div>
-        </section>
-    )
-}
-
-function Footer() {
-    return (
-        <footer className="border-t">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                <p>Budget App · projeto independente de Luanderson Arlindo, de Lagoa de Itaenga-PE</p>
-                <div className="flex flex-wrap gap-x-4 gap-y-1">
-                    <a className="underline" href={href('/privacidade')} onClick={go('/privacidade')}>Privacidade</a>
-                    <a className="underline" href={href('/termos')} onClick={go('/termos')}>Termos</a>
-                    <a className="underline" href={href('/quem-responde')} onClick={go('/quem-responde')}>Quem responde</a>
-                    <a className="underline" href={REPO_URL} target="_blank" rel="noreferrer">Código no GitHub</a>
-                    {/* Atribuição exigida pelos termos da Freepik para a ilustração Amico. */}
-                    <a className="underline" href="https://storyset.com/amico" target="_blank" rel="noreferrer">Ilustração Amico por Storyset</a>
+                <div className="space-y-4 border-t border-rodape-foreground/20 pt-6">
+                    <nav aria-label="Rodapé" className="flex flex-wrap gap-x-6 gap-y-1">
+                        {links.map(([path, label]) => (
+                            <a key={path} className="vitrine-link inline-flex min-h-11 items-center font-semibold" href={href(path)} onClick={go(path)}>{label}</a>
+                        ))}
+                        <a className="vitrine-link inline-flex min-h-11 items-center font-semibold" href={REPO_URL} target="_blank" rel="noreferrer">Código no GitHub</a>
+                    </nav>
+                    <p className="text-sm opacity-85">
+                        © {new Date().getFullYear()} Budget App · projeto independente de Luanderson Arlindo, de Lagoa de Itaenga-PE ·{' '}
+                        {/* Atribuição exigida pelos termos da Freepik para a ilustração Amico. */}
+                        <a className="underline" href="https://storyset.com/amico" target="_blank" rel="noreferrer">Ilustração Amico por Storyset</a>
+                    </p>
                 </div>
-            </div>
+            </Wrap>
         </footer>
     )
 }
 
 function Showcase() {
-    const root = useRef(null)
     const { data: session } = authClient.useSession()
     // "Abrir o app" para quem já entrou na conta ou já tem lançamentos neste aparelho.
     const signedIn = Boolean(session?.user) || hasUserData()
-    useShowcaseAnimation(root)
 
     return (
-        <div ref={root} data-vitrine className="min-h-svh">
-            <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-background focus:px-3 focus:py-2">
-                Pular para o conteúdo
-            </a>
+        <>
             <Header signedIn={signedIn} />
             <main id="conteudo" tabIndex={-1} className="outline-none">
                 <Hero signedIn={signedIn} />
-                <Features />
-                <HowItWorks />
-                <Numbers />
-                <ForWhom />
-                <Illustration />
-                <Privacy />
-                <FinalCall signedIn={signedIn} />
+                <MonthSection />
+                <BusinessSection />
+                <BillsSection />
+                <Questions />
             </main>
-            <Footer />
-        </div>
+            <Closing signedIn={signedIn} />
+        </>
     )
 }
 
