@@ -54,6 +54,21 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | Botão "Letra grande" | `bdf70fb` | insuficiente: aumenta só 25% e não diz o que faz (S8) |
 | Importar cópia sem duplicar | `5b5707e` | não junta os dados de duas pessoas (S9) |
 
+## Decisão de 2026-12-05: voltar à essência
+
+A análise em `docs/analise-essencia.md` mostrou que o app cresceu 4,6 vezes em código desde a primeira simulação, quase tudo com base em personas, e que a tela ficou cheia. A proposta foi aplicada inteira (commit `afc4835`):
+
+- **Congelados** (saem da tela; o código fica, atrás de "Recursos em teste", desligado):
+  - RF-24, RF-26 e RF-27;
+  - todo o dividir por convite: RF-44 a RF-48, RF-50 e RF-51.
+- **Juntados:**
+  - RF-63 com o RF-15, numa tela "Dívidas e parcelas";
+  - cópia e planilhas num lugar só, em "Sobre e privacidade".
+- **Removido:** RF-18 ("Ajudei ou emprestei").
+- **Só para MEI:** RF-25, RF-64 e o relatório do ano. O app pergunta uma vez "Você é MEI?".
+- **Simplificado:** os gráficos de Pareto e de evolução viraram duas listas.
+- **Regra para o que entra:** uma função nova só entra se o responsável decidir, pelo próprio uso, ou se for um risco de segurança, e vai para o "Mais" ou tira outra da tela. Os testes com pessoas reais (passo 9) ficam para depois do lançamento: hoje só o responsável tem acesso.
+
 ## Requisitos funcionais
 
 ### Primeiro uso e linguagem
@@ -82,7 +97,7 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RF-15 | Compra parcelada ("3 de 12") que se lança sozinha nos meses seguintes. Dívida com saldo devedor. | S3 (6 a 13) | P1 | não |
 | RF-16 | "Quanto posso gastar por dia" até o próximo pagamento. | S3 (3) | P2 | feito (2026-12-05) |
 | RF-17 | Metas de economia ("quanto falta e em que mês chego") e comparação entre meses. | S2 (4), S3 (2 a 7), S2-1 (2), S2-10 (4 "muito"; 12 aceitam) | **P1** (era P2) | não |
-| RF-18 | **Reescrito em 2026-12-04:** "Ajudei / emprestei" no Dinheiro de casa, **sem o botão "Cobrar"**: só para a pessoa ver quanto deu no mês e quanto voltou. | S3 (1 a 3), S2-10 (1 "muito"; P07 e P16 querem sem mensagem ao parente) | P2 | feito (2026-12-05) |
+| RF-18 | **Reescrito em 2026-12-04:** "Ajudei / emprestei" no Dinheiro de casa, **sem o botão "Cobrar"**: só para a pessoa ver quanto deu no mês e quanto voltou. | S3 (1 a 3), S2-10 (1 "muito"; P07 e P16 querem sem mensagem ao parente) | P2 | removido (2026-12-05) |
 | RF-19 | "Quem pagou o quê" no mês e acerto ("Rafael deve R$ 80 a Thaís"), com divisão ajustável (50/50, 60/40). Funciona num celular só. | S9 (5) | P2 | não (melhor com servidor) |
 
 ### Importar
@@ -98,10 +113,10 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 |---|---|---|---|---|
 | RF-22 | Lembrete do DAS no dia 20 e aviso de DAS atrasado no painel. | S2 (3), S4 (4) | P1 | não |
 | RF-23 | Categoria ou etiqueta nas receitas e despesas, e "lucro por produto" (preço menos custo informado). | S4 (6) | P1 | não |
-| RF-24 | Comissão por profissional ("quem atendeu" e %), com gorjeta fora do resultado. | S4 (2), S9 (1) | P2 | feito (2026-12-05) |
+| RF-24 | Comissão por profissional ("quem atendeu" e %), com gorjeta fora do resultado. | S4 (2), S9 (1) | P2 | congelado (2026-12-05) |
 | RF-25 | Tipo da venda (comércio ou serviço) e aviso de que o faturamento está chegando ao teto do MEI (barra no relatório do ano, aviso aos 80%). | S2 (2), S2-6 (3), S2-10 (2) | **P1** (era P2) | não |
-| RF-26 | Venda parcelada no cartão: mostrar quanto cai em cada mês. | S4 (1 a 2) | P2 | feito (2026-12-05) |
-| RF-27 | Visão semanal do resultado. | S2 (2) | P2 | feito (2026-12-05) |
+| RF-26 | Venda parcelada no cartão: mostrar quanto cai em cada mês. | S4 (1 a 2) | P2 | congelado (2026-12-05) |
+| RF-27 | Visão semanal do resultado. | S2 (2) | P2 | congelado (2026-12-05) |
 | RF-28 | Texto junto do relatório do ano: "este site não envia nada à Receita". | S4 (3), S5 (1) | P2 | não |
 
 ### Lembretes e hábito
@@ -138,14 +153,14 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 
 | ID | Requisito | Fontes | Prioridade | Servidor |
 |---|---|---|---|---|
-| RF-44 | **Parte "só minha"** para cada pessoa, invisível para quem divide e fora de qualquer histórico. É pré-requisito do RF-45. Em casa, "Só minha" é o padrão de cada lançamento (ou a pergunta ao salvar); no Negócio, "Dividido". | S9 (11), S2-9 (15 usariam; 11 pedem o padrão) | P1 | sim |
-| RF-45 | Orçamento ou negócio compartilhado por convite no WhatsApp, com os dois lançando em celulares diferentes. | S2, S3, S4, S9 (15) | P1 | sim |
-| RF-46 | No Negócio, histórico de quem lançou, mudou e apagou, que ninguém consegue apagar e que é igual para todos os sócios. | S9 (6) | P1 | sim |
-| RF-47 | Em casa, "quem lançou" aparece de forma leve, sem destacar exclusões e sem placar de quem gastou mais. | S9 (8) | P1 | sim |
-| RF-48 | Papéis no Negócio: o funcionário só lança vendas e não vê o resultado nem a retirada do dono. | S9 (4), S10 (1) | P1 | sim |
+| RF-44 | **Parte "só minha"** para cada pessoa, invisível para quem divide e fora de qualquer histórico. É pré-requisito do RF-45. Em casa, "Só minha" é o padrão de cada lançamento (ou a pergunta ao salvar); no Negócio, "Dividido". | S9 (11), S2-9 (15 usariam; 11 pedem o padrão) | P1 | congelado (2026-12-05) |
+| RF-45 | Orçamento ou negócio compartilhado por convite no WhatsApp, com os dois lançando em celulares diferentes. | S2, S3, S4, S9 (15) | P1 | congelado (2026-12-05) |
+| RF-46 | No Negócio, histórico de quem lançou, mudou e apagou, que ninguém consegue apagar e que é igual para todos os sócios. | S9 (6) | P1 | congelado (2026-12-05) |
+| RF-47 | Em casa, "quem lançou" aparece de forma leve, sem destacar exclusões e sem placar de quem gastou mais. | S9 (8) | P1 | congelado (2026-12-05) |
+| RF-48 | Papéis no Negócio: o funcionário só lança vendas e não vê o resultado nem a retirada do dono. | S9 (4), S10 (1) | P1 | congelado (2026-12-05) |
 | RF-49 | Quem não usa o site (marido, avó, ex-marido) recebe um resumo pelo WhatsApp, em texto ou link só de leitura. | S9 (7) | P2 | parcial |
-| RF-50 | Acesso do contador, só de leitura. | S4 (3), S10 (1) | P2 | feito (2026-12-05) |
-| RF-51 | Registro exportável que sirva de prova (PDF com quem lançou e quando), para pensão e sociedade. | S9 (2) | P2 | feito (2026-12-05) |
+| RF-50 | Acesso do contador, só de leitura. | S4 (3), S10 (1) | P2 | congelado (2026-12-05) |
+| RF-51 | Registro exportável que sirva de prova (PDF com quem lançou e quando), para pensão e sociedade. | S9 (2) | P2 | congelado (2026-12-05) |
 
 ### Novos na série 2 (2026-12-04)
 
@@ -162,7 +177,7 @@ Implementado depois da S1 (commits `dd89835` a `5b5707e`) e avaliado da S2 em di
 | RF-60 | Taxa da maquininha (%) no "Fechar o dia", guardada uma vez e lançada como gasto. | S2-6 (3), S2-10 (2) | P2 | não |
 | RF-61 | **Fiado com pagamento parcial** (abate do saldo), que serve também para encomenda com sinal. | S2-6 (2), S2-9 (3), S2-10 (3) | P1 | não |
 | RF-62 | Importar de uma planilha com colunas simples (data, descrição, valor). | S2-10 (3) | P2 | não |
-| RF-63 | Dívidas com juros e plano de quitação ("qual pagar primeiro e em que mês acaba"). | S2-1 (3), S2-10 (1) | P2 | feito (2026-12-05) |
+| RF-63 | Dívidas com juros e plano de quitação ("qual pagar primeiro e em que mês acaba"). | S2-1 (3), S2-10 (1) | P2 | feito, junto com o RF-15 (2026-12-05) |
 | RF-64 | **DAS do MEI, mês a mês** (refaz o RF-22, decisão D8): no Negócio, uma área "DAS do MEI" com uma linha por mês (competência e vencimento no dia 20 do mês seguinte) e a situação "Pago em 15/12", "Vence em 20/01" ou "Atrasado desde 20/11"; filtro Todos / Pagos / A vencer / Atrasados; no topo, "2 meses atrasados" ou "Tudo em dia"; botões "Já paguei" (com a data) e "Desfazer"; o mês de início é escolhido pela pessoa. Lembrete opcional na agenda e aviso neutro (RF-53). Sem cálculo de valor ou multa, com link para o Portal do Empreendedor. | S2 (3), S4 (4), S2-6 (3), S2-10 (5) | P1 | não |
 
 ## Requisitos não funcionais

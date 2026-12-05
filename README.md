@@ -15,26 +15,22 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - Voltou depois de dias sem anotar? "Quanto você gastou nesses dias?" pede um total só (com "Pular"), que entra como "Gastos de 12 a 14/12".
 - Retrato do mês na virada (entrou, gastou, sobrou, onde mais foi e o mês anterior), com botão para mandar no WhatsApp; depois fica no "Mais" da tela do mês.
 - Negócio:
-  - **DAS do MEI mês a mês** (aba "DAS"): pagos, a vencer e atrasados, com filtro, "Já paguei" com a data e "Desfazer"; link para o Portal do Empreendedor e lembrete todo dia 20 na agenda. Não calcula valor nem multa.
+  - **Só para MEI** (o app pergunta uma vez): **DAS mês a mês** (aba "DAS"): pagos, a vencer e atrasados, com filtro, "Já paguei" com a data e "Desfazer"; link para o Portal do Empreendedor e lembrete todo dia 20 na agenda. Não calcula valor nem multa.
   - **Lucro de verdade:** "Retirei para casa" fica fora dos gastos; o resumo mostra quanto ficou no negócio e o que falta para o lucro ser real.
   - **Fiado pago em partes** e encomenda com sinal: cobra só o que falta.
   - **Fechar o dia** com o gasto do dia e a taxa da maquininha (guardada uma vez).
-  - **Quem atendeu e comissão:** a venda guarda quem atendeu e a gorjeta (que não entra nas vendas); "Quem atendeu" calcula a comissão de cada um e anota como gasto com um toque.
-  - **Cartão parcelado:** venda em 2 a 12 vezes; "Quem me deve" mostra quanto ainda cai em cada mês.
-  - **Semana a semana:** vendas menos gastos de cada semana, de segunda a domingo.
   - **Teto do MEI** no relatório do ano (aviso a partir de 80%, proporcional no ano em que abriu) e faturamento separado em comércio e serviço para a declaração anual.
-- **Dividir com alguém** (em "Minha conta"): a casa com quem mora junto ou o negócio com sócio e caixa, cada um no próprio celular, por convite no WhatsApp. Em casa, todo gasto é "Só meu" até a pessoa escolher "Dividido"; no negócio, um histórico que ninguém apaga mostra quem lançou, mudou e apagou; o caixa só lança vendas; o contador só lê e baixa a planilha. O histórico e os gastos divididos da casa saem em planilha e em PDF, com quem lançou e quando. A parte dividida sobe trancada (o servidor não lê). Ainda sem revisão de segurança de fora.
-- **Metas** (em "Dinheiro de casa", botão "Metas"): quanto falta e em que mês chega, pelo valor que a pessoa pretende guardar por mês ou pelo ritmo de verdade; "Guardei" pode entrar também no mês, em "Guardar".
-- **Dívidas** (botão "Dívidas"): qual pagar primeiro (juros mais alto), em que mês cada uma acaba e aviso quando os juros passam do que se paga; "Paguei" pode entrar também no mês.
-- **O que entrou no mês** com várias fontes (salário, bico, benefício) e o dia do pagamento; mostra quanto dá para gastar por dia até lá.
-- **Ajudei ou emprestei:** entra como gasto, e o que voltar diminui o gasto. Sem cobrança.
+- **Recursos em teste** (interruptor em "Sobre e privacidade", desligado): comissão e gorjeta, venda parcelada no cartão, semana a semana e **dividir por convite** (em "Minha conta"): a casa com quem mora junto ou o negócio com sócio e caixa, cada um no próprio celular, por convite no WhatsApp. Em casa, todo gasto é "Só meu" até a pessoa escolher "Dividido"; no negócio, um histórico que ninguém apaga mostra quem lançou, mudou e apagou; o caixa só lança vendas; o contador só lê e baixa a planilha. O histórico e os gastos divididos da casa saem em planilha e em PDF, com quem lançou e quando. A parte dividida sobe trancada (o servidor não lê). Ainda sem revisão de segurança de fora.
+- **Metas** (em "Dinheiro de casa", "Mais" > "Metas"): quanto falta e em que mês chega, pelo valor que a pessoa pretende guardar por mês ou pelo ritmo de verdade; "Guardei" pode entrar também no mês, em "Guardar".
+- **Dívidas e parcelas** ("Mais" > "Dívidas e parcelas"): as compras parceladas do mês e as dívidas com juros; com duas ou mais, qual pagar primeiro (juros mais alto), em que mês cada uma acaba e aviso quando os juros passam do que se paga; "Paguei" pode entrar também no mês.
+- **O que entrou no mês** (tocando em "Entrou R$ …") com várias fontes e o dia do pagamento; mostra quanto dá para gastar por dia até lá.
+- **Cópia e planilha num lugar só**, em "Sobre e privacidade".
 - **Trazer o extrato ou uma planilha:** CSV do Nubank, Inter, BB e Itaú, OFX de qualquer banco e planilha com data, descrição e valor, com o passo a passo de cada banco.
 - Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato, dividir, lembretes) no botão "Mais".
 - Contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.
 - Mês novo automático no primeiro acesso do mês, já com as contas fixas e as parcelas.
 - "Dividir as contas": quem pagou o quê e o acerto do mês entre duas pessoas ("Thaís deve R$ 80,00 a Rafael").
-- Importar extrato do banco (CSV).
 
 **Meu negócio**
 - Vendas e gastos por período, frase longa no lançamento rápido ("vendi 3 marmitas de 18 pra Joana fiado").
@@ -42,7 +38,7 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - Fiado ("Quem me deve") com cobrança pelo WhatsApp.
 - Produto e custo em cada venda, com "Lucro por produto".
 - Relatório do ano para a declaração do MEI (DASN-SIMEI).
-- Gráficos de evolução e Pareto ("de onde vem / para onde vai mais dinheiro").
+- "De onde vem mais dinheiro" e "para onde vai", em duas listas simples no resumo do período.
 
 **Nos dois**
 - Funciona sem internet depois do primeiro acesso e pode ser instalado na tela inicial (PWA).
@@ -79,7 +75,6 @@ Se um desses arquivos não carregar (por exemplo, sem internet na primeira visit
 - **React 19** e **Vite 7**.
 - **Anime.js** nas animações da vitrine (`src/components/showcase`).
 - **Tailwind CSS v4** com **shadcn/ui + Radix UI**.
-- **Recharts** para os gráficos.
 - **localStorage** para os dados; **IndexedDB** só para a lista de avisos que o service worker lê.
 - **API (em construção, `docs/plano-deploy.md`):** **Better Auth** (login com Google e e-mail com senha), **Nodemailer** (e-mails por SMTP), **Hono** numa Function da Vercel, **PostgreSQL** (Neon em produção, Docker no desenvolvimento) pelo driver **`pg`**, só com consultas parametrizadas, e **Zod** para validar o que chega.
 - APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento de voz, no microfone), Web Share.
@@ -162,7 +157,7 @@ Não desligue a proteção só para testar. O manifest é pedido com `crossorigi
 
 | Cabeçalho | Valor | Por quê |
 |---|---|---|
-| `Content-Security-Policy` | só `'self'`; estilos inline liberados; `frame-ancestors 'none'` | o app não carrega nada de fora. Os estilos inline são dos gráficos (Recharts) e dos componentes Radix |
+| `Content-Security-Policy` | só `'self'`; estilos inline liberados; `frame-ancestors 'none'` | o app não carrega nada de fora. Os estilos inline são dos componentes Radix |
 | `X-Frame-Options` | `DENY` | ninguém coloca o site dentro de outro (clickjacking) |
 | `X-Content-Type-Options` | `nosniff` | o navegador não "adivinha" o tipo dos arquivos |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | links para o WhatsApp e o Google não levam o endereço completo |

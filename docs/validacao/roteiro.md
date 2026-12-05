@@ -2,6 +2,8 @@
 
 2026-12-05 · passo 9 de "Próximos passos" em `docs/requisitos.md`
 
+> **Adiado em 2026-12-05:** o app ainda não foi lançado e só o responsável tem acesso. O kit fica pronto para depois do lançamento, a ser usado com o app enxuto (`docs/analise-essencia.md`). O teste 5 (dividir) depende dos "Recursos em teste".
+
 As 20 simulações (320 personas) são especulação. Este kit serve para confirmar ou derrubar o que elas previram, com poucas pessoas de verdade. **Dez pessoas reais valem mais do que as 320 personas.**
 
 ## Antes de começar
