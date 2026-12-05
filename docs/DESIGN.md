@@ -41,7 +41,7 @@ Para conferir, rode `node scripts/contraste.mjs`. O script lê os tokens do `ind
 | Acumulado (Pareto) | `--viz-acumulado` | orange-700 | orange-400 |
 
 Os gráficos são barras horizontais feitas à mão (`patterns/BarList.jsx`), sem biblioteca. Voltaram em 2026-12-05, dentro das telas e sem aba própria:
-- **Casa:** "Para onde foi o dinheiro", no cartão da sobra do mês, e "Sobra de cada mês", na lista de meses.
+- **Casa:** "Para onde foi o dinheiro", no cartão da sobra do mês. ("Sobra de cada mês", na lista de meses, saiu no mesmo dia, por decisão do responsável.)
 - **Negócio:** vendi contra gastei, no resumo do período; "De onde vem" e "Para onde vai", com barras; e "Lucro de cada período", na lista.
 
 Regras:
