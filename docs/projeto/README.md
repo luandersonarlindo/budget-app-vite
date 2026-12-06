@@ -31,7 +31,7 @@ Esta pasta junta a gestão do projeto num lugar só. Ela segue o **PMBOK** de fo
 | — | [Sprints](agil/sprints/) | Sprints 00 a 05 (reconstituídos) e 06 em diante |
 | — | [Modelos](agil/modelos/) | Planejamento, revisão e retrospectiva |
 
-Quadro do dia a dia: GitHub Projects ("Budget App — Sprints"), ligado ao backlog. Veja [Governança](08-governanca-e-comunicacao.md#quadro-no-github).
+Quadro do dia a dia: [GitHub Projects, "Budget App — Sprints"](https://github.com/users/luandersonarlindo/projects/2), ligado ao backlog. Veja [Governança](08-governanca-e-comunicacao.md#quadro-no-github).
 
 ## Os 8 domínios de desempenho (PMBOK 7ª) e onde cada um está
 

@@ -71,9 +71,10 @@ Merges na `main` até hoje: 11, de 2026-11-28 a 2026-12-06 (`git log --merges --
 
 ## Quadro no GitHub
 
-- Projeto "Budget App — Sprints", com as colunas Backlog → Sprint → Fazendo → Revisão → Feito.
+- Projeto ["Budget App — Sprints"](https://github.com/users/luandersonarlindo/projects/2), ligado ao repositório, com as colunas Backlog → Sprint → Fazendo → Revisão → Feito.
 - Campos: Sprint, Pontos e OKR.
-- Rótulos: `tipo:` (função, correção, documentação, segurança), `prioridade:` (P0, P1, P2), `módulo:` (casa, negócio, conta, dividir, infra).
+- Rótulos: `tipo:` (função, correção, documentação, segurança), `prioridade:` (P0, P1, P2), `módulo:` (casa, negócio, conta, dividir, infra, gestão, segurança).
+- Milestones: "Sprint 06" a "Sprint 11", com a data de fim de cada sprint.
 - Um milestone por sprint a partir do Sprint 06. Os sprints 00 a 05 ficam só no Markdown.
 - **O repositório é público:** as issues não levam dados pessoais.
 - Cada issue aponta para o item do [backlog](agil/backlog.md), e o item aponta de volta.

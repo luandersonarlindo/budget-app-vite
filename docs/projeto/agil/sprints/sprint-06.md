@@ -14,13 +14,13 @@ Ajuda o KR1.1 (lista de lançamento), o KR2.1 (revisão D7), o KR2.2 (restauraç
 
 | Código | Item | Pontos | KR | Issue |
 |---|---|---|---|---|
-| BL-01 | Escrever a lista "pronto para lançar" | 2 | KR1.1 | a criar |
-| BL-12 | Testar o app em produção num celular Android real | 3 | KR1.1, KR1.3 | a criar |
-| BL-02 | Ver a tela do convite rodando | 2 | KR1.3 | a criar |
-| BL-03 | Pacote para a revisão de fora (D7) | 3 | KR2.1 | a criar |
-| BL-05 | Teste de restauração do backup (dezembro) | 1 | KR2.2 | a criar |
-| BL-06 | Conferir os limites dos planos da Vercel e do Neon | 2 | KR3.1 | a criar |
-| BL-09 | Rever os riscos altos R-05, R-09 e R-13 | 2 | KR2.4 | a criar |
+| BL-01 | Escrever a lista "pronto para lançar" | 2 | KR1.1 | [#1](https://github.com/luandersonarlindo/budget-app-vite/issues/1) |
+| BL-12 | Testar o app em produção num celular Android real | 3 | KR1.1, KR1.3 | [#9](https://github.com/luandersonarlindo/budget-app-vite/issues/9) |
+| BL-02 | Ver a tela do convite rodando | 2 | KR1.3 | [#2](https://github.com/luandersonarlindo/budget-app-vite/issues/2) |
+| BL-03 | Pacote para a revisão de fora (D7) | 3 | KR2.1 | [#11](https://github.com/luandersonarlindo/budget-app-vite/issues/11) |
+| BL-05 | Teste de restauração do backup (dezembro) | 1 | KR2.2 | [#3](https://github.com/luandersonarlindo/budget-app-vite/issues/3) |
+| BL-06 | Conferir os limites dos planos da Vercel e do Neon | 2 | KR3.1 | [#4](https://github.com/luandersonarlindo/budget-app-vite/issues/4) |
+| BL-09 | Rever os riscos altos R-05, R-09 e R-13 | 2 | KR2.4 | [#13](https://github.com/luandersonarlindo/budget-app-vite/issues/13) |
 | | **Total** | **15** | | |
 
 ## Riscos para este sprint
