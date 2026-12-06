@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Home, Lock, Store, UserMinus, Users } from 'lucide-react'
+import { Copy, Home, Lock, Store, UserMinus, Users } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog'
@@ -66,6 +66,7 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
     const [invite, setInvite] = useState(null)
     const [error, setError] = useState(null)
     const [name, setName] = useState(userName || '')
+    const [code, setCode] = useState(pending?.code || '')
     const [busy, setBusy] = useState(false)
 
     useEffect(() => {
@@ -92,19 +93,30 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
                     {needsVault ? (
                         <p className="font-medium">Para entrar, ligue antes a cópia na conta (logo abaixo). É ela que guarda a chave da parte dividida.</p>
                     ) : (
-                        <div>
-                            <Label htmlFor="invite-name" className="mb-1">Seu nome para {invite.ownerName}</Label>
-                            <Input id="invite-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
-                        </div>
+                        <>
+                            {invite.role !== 'caixa' && !pending.code && (
+                                <div>
+                                    <Label htmlFor="invite-code" className="mb-1">Código que {invite.ownerName} disse para você</Label>
+                                    <Input id="invite-code" value={code} maxLength={20} autoComplete="off" autoCapitalize="characters"
+                                        placeholder="XXXX-XXXX-XXXX" onChange={(e) => setCode(e.target.value)} />
+                                    <p className="mt-1 text-xs text-muted-foreground">Ele não vem no link. Se não recebeu, peça por telefone ou pessoalmente.</p>
+                                </div>
+                            )}
+                            <div>
+                                <Label htmlFor="invite-name" className="mb-1">Seu nome para {invite.ownerName}</Label>
+                                <Input id="invite-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+                            </div>
+                        </>
                     )}
                 </>
             )}
             <div className="flex flex-wrap gap-2">
                 {invite && !needsVault && (
-                    <Button size="sm" disabled={busy || !name.trim()} onClick={async () => {
+                    <Button size="sm" disabled={busy || !name.trim() || (invite.role !== 'caixa' && !code.trim())} onClick={async () => {
                         setBusy(true)
+                        setError(null)
                         try {
-                            await acceptInvite(userId, pending, name.trim())
+                            await acceptInvite(userId, { id: pending.id, code: code.trim() }, name.trim())
                             toast.success('Pronto, você entrou.')
                             syncSpaces(userId).catch(() => {})
                             onDone()
@@ -121,9 +133,40 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
     )
 }
 
+// Depois de criar o convite: o link vai pelo WhatsApp e o código, por outro caminho (D7, opção C).
+function InviteCodeDialog({ sent, onClose }) {
+    const open = Boolean(sent)
+    return (
+        <Dialog open={open} onOpenChange={(value) => { if (!value) onClose() }}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Código do convite</DialogTitle>
+                    <DialogDescription>
+                        Mande o link pelo WhatsApp e diga este código para a pessoa por telefone ou pessoalmente.
+                        Não mande o código pelo WhatsApp: sem ele, quem vir a conversa não consegue entrar.
+                    </DialogDescription>
+                </DialogHeader>
+                {sent && (
+                    <>
+                        <p className="text-center font-mono text-2xl tracking-widest" aria-label={`Código: ${sent.code.split('').join(' ')}`}>{sent.code}</p>
+                        <p className="text-xs text-muted-foreground">Vale 7 dias e uma vez só, junto com o link.</p>
+                        <div className="flex flex-wrap gap-2">
+                            <Button onClick={() => window.open(sent.whatsapp, '_blank', 'noopener')}>Mandar o link pelo WhatsApp</Button>
+                            <Button variant="outline" onClick={() => navigator.clipboard?.writeText(sent.code).then(() => toast.success('Código copiado.')).catch(() => {})}>
+                                <Copy className="h-4 w-4" />Copiar o código
+                            </Button>
+                        </div>
+                    </>
+                )}
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 function SpaceBox({ userId, space, onChanged }) {
     const [members, setMembers] = useState(null)
     const [confirm, setConfirm] = useState(null)
+    const [sent, setSent] = useState(null)
     const Icon = KIND[space.kind].icon
     const owner = space.role === 'dono'
     const roles = space.kind === 'casa' ? ['parceiro'] : ['socio', 'caixa', 'contador']
@@ -134,8 +177,10 @@ function SpaceBox({ userId, space, onChanged }) {
 
     async function invite(role) {
         try {
-            const link = await createInvite(userId, space, role)
-            window.open(whatsappShareLink(inviteMessage({ kind: space.kind, role, ownerName: space.myName, link })), '_blank', 'noopener')
+            const { link, code } = await createInvite(userId, space, role)
+            const whatsapp = whatsappShareLink(inviteMessage({ kind: space.kind, role, ownerName: space.myName, link }))
+            if (code) setSent({ code, whatsapp })
+            else window.open(whatsapp, '_blank', 'noopener')
         } catch (e) {
             toast.error(e.message)
         }
@@ -185,7 +230,7 @@ function SpaceBox({ userId, space, onChanged }) {
                 open={Boolean(confirm)}
                 title={confirm?.kind === 'remove' ? `Tirar ${confirm.member.name}?` : confirm?.kind === 'delete' ? 'Parar de dividir?' : 'Sair?'}
                 description={confirm?.kind === 'remove'
-                    ? 'A pessoa deixa de ver o que for lançado daqui para a frente. O que ela já viu no aparelho dela continua lá.'
+                    ? 'A pessoa deixa de ver o que for lançado daqui para a frente, porque a chave da parte dividida é trocada. O que ela já viu no aparelho dela continua lá.'
                     : confirm?.kind === 'delete'
                         ? 'A parte dividida some do servidor para todos. Os seus lançamentos continuam neste aparelho.'
                         : 'Ninguém é avisado. Os seus lançamentos continuam neste aparelho. Se quiser, depois apague a conta em "Minha conta".'}
@@ -205,6 +250,7 @@ function SpaceBox({ userId, space, onChanged }) {
                     }
                 }}
             />
+            <InviteCodeDialog sent={sent} onClose={() => setSent(null)} />
         </div>
     )
 }

@@ -24,7 +24,7 @@ function appUrl() {
 }
 
 // Um cartão discreto no topo do app, uma oferta por vez (RF-54) e o aviso de celular novo (RF-55).
-// Nada liga sozinho: "Agora não" guarda a escolha, e tudo continua em "Sobre" e "Minha conta".
+// Nada liga sozinho: "Agora não" guarda a escolha por 30 dias (D9), e tudo continua em "Sobre" e "Minha conta".
 function ProtectionOffers({ onGo, module, fallback = null }) {
     const { data: session } = authClient.useSession()
     const userId = isOldSite() ? null : session?.user?.id

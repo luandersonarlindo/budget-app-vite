@@ -30,7 +30,3 @@ export async function putVault(userId, { expectedVersion, iv, ciphertext }) {
     return { ok: false, current: await getVault(userId) }
 }
 
-export async function deleteUserData(userId) {
-    await query('DELETE FROM key_wrap WHERE user_id = $1', [userId])
-    await query('DELETE FROM vault WHERE user_id = $1', [userId])
-}

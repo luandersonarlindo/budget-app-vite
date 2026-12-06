@@ -1,10 +1,6 @@
 import { downloadFile } from './fileDelivery'
 import { paidPart, remainingOf } from './receivables'
 
-export function exportJSON(data, filename) {
-    downloadFile(new File([JSON.stringify(data, null, 2)], filename, { type: 'application/json' }))
-}
-
 export function exportCSVBudgets(budgets, filename) {
     const rows = [
         ['orcamento', 'valor_orcamento', 'categoria', 'percentual_categoria', 'despesa', 'valor_despesa', 'data', 'status']
@@ -57,20 +53,4 @@ export function downloadCSV(rows, filename) {
     ).join('\n')
 
     downloadFile(new File(['\uFEFF' + csv], filename, { type: 'text/csv;charset=utf-8' }))
-}
-
-export function importJSON(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = (e) => {
-            try {
-                const data = JSON.parse(e.target.result)
-                resolve(data)
-            } catch {
-                reject(new Error('Arquivo JSON inválido'))
-            }
-        }
-        reader.onerror = () => reject(new Error('Erro ao ler arquivo'))
-        reader.readAsText(file)
-    })
 }

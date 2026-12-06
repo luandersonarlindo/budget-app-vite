@@ -4,9 +4,11 @@
 
 Este projeto é um **aplicativo de controle financeiro pessoal** feito com **React + Vite**, organizado em dois módulos:
 
-**Módulo Orçamentos**: permite criar orçamentos, organizar categorias, adicionar despesas e acompanhar quanto já foi gasto em cada categoria.
+**Dinheiro de casa**: um mês por vez, com quanto entra, os gastos por tipo (Contas da casa, Mercado e comida etc.), as contas a pagar e as parcelas. A pergunta central é "quanto sobra".
 
-**Módulo Negócio**: permite registrar receitas e despesas por período, visualizar gráficos de evolução e analisar onde o dinheiro está concentrado (Diagrama de Pareto).
+**Meu negócio**: vendas e gastos por período, "Fechar o dia", fiado ("Quem me deve") e lucro. Para quem é MEI, também DAS mês a mês e o teto anual. A pergunta central é "quanto lucrei".
+
+Desde 2026-12-05 o app segue a regra do "app enxuto" ([docs/analise-essencia.md](docs/analise-essencia.md)): o que não serve a essas duas perguntas saiu ou ficou atrás do interruptor "Recursos em teste", em "Sobre e privacidade".
 
 Arquivo principal da aplicação: [src/App.jsx](src/App.jsx)
 
@@ -17,9 +19,9 @@ Arquivo principal da aplicação: [src/App.jsx](src/App.jsx)
 - **React**: cria a interface em componentes.
 - **Vite**: ferramenta de desenvolvimento/build.
 - **Tailwind CSS v4**: estilos utilitários (classes prontas).
-- **shadcn/ui + Radix UI**: componentes visuais reutilizáveis (Button, Card, Select, ButtonGroup, DropdownMenu, Progress, etc).
-- **Recharts**: biblioteca de gráficos (AreaChart, ComposedChart, PieChart).
-- **localStorage**: salva dados no navegador (sem backend).
+- **shadcn/ui + Radix UI**: componentes visuais reutilizáveis (Button, Card, Select, Dialog, DropdownMenu, Progress, etc).
+- **Gráficos sem biblioteca**: barras simples feitas com `div` e Tailwind ([BarList.jsx](src/components/patterns/BarList.jsx)). O Recharts saiu em 2026-12-05.
+- **localStorage**: os lançamentos ficam primeiro no navegador; a cópia automática (opcional) sobe trancada para o servidor.
 - **Hono, PostgreSQL (`pg`), Better Auth, Nodemailer e Zod**: a API, o banco, o login, os e-mails e a validação (ver seção 9.2).
 - **Service worker, IndexedDB, Web Crypto e Web Speech**: APIs do próprio navegador para funcionar sem internet, avisar, criptografar a cópia e usar a voz (ver seção 9.1).
 
@@ -39,17 +41,25 @@ Arquivos importantes:
 
 ### Views específicas de orçamento
 Ficam em [src/components/budget](src/components/budget):
-- `BudgetListView.jsx` — tela da lista de orçamentos (botões de ação, grid de cards)
-- `BudgetDetailView.jsx` — tela de detalhe de um orçamento (despesas por categoria)
-- `CategoryManagerView.jsx` — tela de gerenciamento de categorias
+- `BudgetListView.jsx` — lista de meses ("Novo mês" e "Mais")
+- `BudgetDetailView.jsx` — a tela do mês ("Sobra no mês", uma linha por tipo, extrato)
+- `CategoryManagerView.jsx` — tipos de gasto
+- `BillsPanel.jsx`, `InstallmentsPanel.jsx` — contas a pagar e parcelas ("3 de 12")
+- `FirstMonth.jsx`, `GapPrompt.jsx`, `MonthPortrait.jsx` — primeiro mês, "Quanto você gastou nesses dias?" e o retrato do mês que passou
+- `StatementImport.jsx` — importar extrato (CSV e OFX)
 
 ### Componentes de tela
 Ficam em [src/components](src/components):
 - `BudgetList.jsx`, `BudgetForm.jsx`
 - `ExpenseList.jsx`, `ExpenseForm.jsx`
 - `CategoryForm.jsx`
-- `PeriodList.jsx`, `PeriodCharts.jsx`, `PeriodSummary.jsx`, `ParetoChart.jsx`
-- `IncomeList.jsx`, `ExpenseListBusiness.jsx`
+- `PeriodList.jsx`, `PeriodSummary.jsx`, `TopLists.jsx` (de onde vem e para onde vai o dinheiro, em barras), `ProfitByProduct.jsx`
+- `IncomeList.jsx`, `ExpenseListBusiness.jsx`, `CloseDayCard.jsx` (Fechar o dia), `ReceivablesPanel.jsx` (Quem me deve)
+- `DasPanel.jsx`, `MeiLimit.jsx`, `AnnualReport.jsx` — só para quem disse que é MEI
+- `QuickAdd.jsx`, `MicButton.jsx` — anotar numa frase, também pela voz
+- `AboutPage.jsx`, `BackupActions.jsx`, `PinSettings.jsx` — "Sobre e privacidade": cópia, planilhas, PIN, avisos e "Recursos em teste"
+
+Outras pastas: [auth](src/components/auth) (entrar, conta e cofre), [legal](src/components/legal) (Privacidade, Termos, Quem responde), [sharing](src/components/sharing) (dividir por convite, nos recursos em teste), [showcase](src/components/showcase) (a vitrine) e [patterns](src/components/patterns) (peças de tela repetidas, como `BarList`, `RowActions` e `ScreenDialog`).
 
 ### Formulários do módulo Negócio
 Ficam em [src/components/forms](src/components/forms):
@@ -64,11 +74,13 @@ Ficam em [src/hooks](src/hooks):
 ### Utilitários
 Ficam em [src/utils](src/utils):
 - [`formatters.js`](src/utils/formatters.js) — `formatCurrency`, `maskCurrency`, `parseUserValue`
-- [`exportImport.js`](src/utils/exportImport.js) — `exportJSON`, `exportCSVBudgets`, `exportCSVBusiness`, `importJSON`
+- [`exportImport.js`](src/utils/exportImport.js) — `exportCSVBudgets`, `exportCSVBusiness`, `downloadCSV` (as planilhas)
+- [`backup.js`](src/utils/backup.js) e [`importMerge.js`](src/utils/importMerge.js) — cópia de segurança em JSON: gerar, restaurar e juntar
 - [`progressColor.js`](src/utils/progressColor.js) — `getProgressColor` (cor dinâmica das barras)
+- regras do dia a dia em funções puras com teste ao lado (`*.test.js`): `installments.js`, `das.js`, `mei.js`, `closeDay.js`, `receivables.js`, `habit.js`, `offers.js`, `sync.js` e outras; a lista completa está no [README](README.md#estrutura)
 
 ### UI reutilizável (shadcn)
-Fica em [src/components/ui](src/components/ui): Button, Card, Select, Progress, ButtonGroup, DropdownMenu, AlertDialog, etc.
+Fica em [src/components/ui](src/components/ui): Button, Card, Select, Progress, Dialog, Sheet, DropdownMenu, AlertDialog, etc.
 
 ---
 
@@ -141,27 +153,34 @@ Componentes filhos recebem dados e funções por props (`onSave`, `onDelete`, `o
 
 ## ✅ Persistência no navegador
 Os dados são salvos no `localStorage` dentro dos hooks, nas chaves:
-- `budgets`
-- `categories`
-- `businessPeriods`
+- `budgets` (os meses da casa)
+- `categories` (os tipos de gasto)
+- `businessPeriods` e `businessSettings` (períodos e ajustes do negócio, como MEI e taxa da maquininha)
+
+Essas chaves entram na cópia automática e na cópia de segurança.
 
 ---
 
 ## 5) Exportar e importar dados
 
-Disponível nos dois módulos via dropdown **Exportar / Importar**:
+Fica num lugar só, em **Sobre e privacidade** ([BackupActions.jsx](src/components/BackupActions.jsx)), para os dois módulos:
 
-- **Exportar JSON**: backup completo, pode ser importado de volta.
-- **Exportar CSV**: abre no Excel/Sheets para análise.
-- **Importar JSON**: mescla com os dados existentes. Ao importar, todos os IDs são regenerados com `crypto.randomUUID()` para evitar colisão com dados existentes.
+- **Cópia de segurança (JSON)**: tudo, com senha opcional; pode ser restaurada ("Trocar tudo pela cópia") ou juntada. Uma cópia antiga de um módulo só ainda pode ser juntada.
+- **Planilhas (CSV)**: abrem no Excel ou no Sheets.
+- Ao juntar, os IDs são refeitos com `newId()` ([src/utils/id.js](src/utils/id.js)) para não colidir com os que já existem.
 
-Funções em [`src/utils/exportImport.js`](src/utils/exportImport.js):
+Onde fica cada parte:
 
 ```js
-exportJSON(data, filename)
+// src/utils/backup.js: a cópia de segurança (JSON)
+saveBackup({ password })   // gera o arquivo, trancado se tiver senha
+parseBackup(text)          // lê o arquivo e confere se é uma cópia do app
+restoreBackup(backup)      // troca tudo pela cópia
+mergeBackup(backup)        // junta a cópia com o que já está no aparelho
+
+// src/utils/exportImport.js: as planilhas (CSV)
 exportCSVBudgets(budgets, filename)
 exportCSVBusiness(periods, filename)
-importJSON(file) // retorna Promise
 ```
 
 ---
@@ -182,24 +201,22 @@ Centralizar aqui garante que os dois componentes sempre usem os mesmos limiares.
 
 ---
 
-## 7) Gráficos (Recharts)
+## 7) Gráficos (barras simples, sem biblioteca)
 
-Todos os gráficos usam gradiente e estilo consistente com o tema da aplicação.
+Até 2026-12-05 o app usava o Recharts (área, rosca e Pareto). Na revisão do "app enxuto", a conclusão foi que o problema não era o gráfico, e sim o jargão ("Pareto") e a aba separada. Os gráficos voltaram como **barras horizontais simples dentro das telas** ([BarList.jsx](src/components/patterns/BarList.jsx)):
 
-**PeriodCharts** — dois gráficos de área com filtro de período:
-- Receitas vs Despesas (`AreaChart`)
-- Evolução do resultado (`AreaChart`)
+- cada linha tem o nome e o valor escritos, e a barra embaixo, então nada depende só da cor;
+- as barras ficam `aria-hidden`, e o leitor de tela lê a lista;
+- valores negativos crescem para a esquerda a partir do zero.
 
-**PeriodSummary** — rosca de receitas vs despesas (`PieChart`)
-
-**ParetoChart** — gráfico combinado barra + linha (`ComposedChart`) com linha de referência em 80%
+Onde aparecem: o resumo do período (`PeriodSummary`), "de onde vem" e "para onde vai" (`TopLists`) e os tipos de gasto do mês (`BudgetDetailView`). As regras visuais estão em [docs/DESIGN.md](docs/DESIGN.md), seção Gráficos.
 
 ---
 
 ## 8) Como o app funciona (passo a passo)
 
 1. A aplicação inicia em [src/main.jsx](src/main.jsx) e renderiza [`App`](src/App.jsx).
-2. `App` exibe a sidebar e renderiza `BudgetModule` ou `BusinessModule` conforme o módulo ativo.
+2. `App` exibe o menu e renderiza `BudgetModule` ou `BusinessModule` conforme o módulo ativo (chave `activeModule`).
 3. Cada módulo controla sua própria navegação interna por telas usando `useState`.
 4. Os hooks carregam dados do `localStorage` na inicialização e salvam automaticamente via `useEffect`.
 5. Exportar gera um arquivo para download no browser. Importar lê um arquivo JSON e mescla os dados regenerando IDs.
@@ -221,7 +238,7 @@ Todos os gráficos usam gradiente e estilo consistente com o tema da aplicação
 As novidades vieram das simulações de usuários ([docs/requisitos.md](docs/requisitos.md)). A lista de arquivos de `src/utils` com o papel de cada um está no [README](README.md#estrutura).
 
 - **Atualizar estado a partir do anterior.** No "Fechar o dia", três vendas eram criadas chamando `addIncome` três vezes; só a última ficava, porque cada chamada partia da mesma lista antiga. A correção foi `addIncomes`, que usa `setPeriods((current) => ...)` e grava tudo de uma vez ([useBusiness.js](src/hooks/useBusiness.js)).
-- **Funções puras fáceis de testar.** As regras novas ficam em `utils/` sem React: parcelas ([installments.js](src/utils/installments.js)), acerto entre duas pessoas ([split.js](src/utils/split.js)), frase longa do negócio ([quickEntry.js](src/utils/quickEntry.js)).
+- **Funções puras fáceis de testar.** As regras novas ficam em `utils/` sem React: parcelas ([installments.js](src/utils/installments.js)), DAS ([das.js](src/utils/das.js)), frase longa do negócio ([quickEntry.js](src/utils/quickEntry.js)). O acerto entre duas pessoas (`split.js`) existiu e saiu no enxugamento de 2026-12-05.
 - **Service worker** ([public/sw.js](public/sw.js)): um script que o navegador roda à parte da página. Ele guarda a página e os arquivos do build no cache para o site abrir sem internet, e mostra os avisos. Uma lição prática: o servidor mandava `Vary: Origin`, e sem `ignoreVary` o arquivo guardado não era encontrado e a tela ficava branca sem internet.
 - **IndexedDB**: o service worker não enxerga o `localStorage`, então a página grava a lista de avisos no IndexedDB ([alerts.js](src/utils/alerts.js)) para ele ler.
 - **Web Crypto**: a cópia com senha usa AES-GCM com chave tirada da senha por PBKDF2 ([backupCrypto.js](src/utils/backupCrypto.js)); o PIN guarda só o hash ([pin.js](src/utils/pin.js)).
@@ -274,9 +291,10 @@ Este projeto reúne em um app real:
 - componentes e módulos organizados em camadas;
 - hooks customizados com persistência;
 - formulários com validações;
-- gráficos com Recharts;
-- exportação/importação de dados (JSON e CSV);
-- componentes avançados do shadcn/ui (ButtonGroup, DropdownMenu);
+- gráficos simples feitos à mão, acessíveis ao leitor de tela;
+- cópia de segurança (JSON, com senha opcional) e planilhas (CSV);
+- conta, servidor e cópia trancada (seção 9.2);
+- componentes do shadcn/ui (DropdownMenu, Dialog, Sheet, Tabs);
 - utilitários compartilhados entre componentes.
 
 Se você está começando, o caminho sugerido é:

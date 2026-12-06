@@ -1,6 +1,6 @@
 # Política de Segurança da Informação (PSI) — Budget App
 
-**Controlador:** Luanderson Arlindo de Oliveira (pessoa física; responsável formal a definir, RNF-15)
+**Controlador:** Luanderson Arlindo de Oliveira (pessoa física, responsável formal pela LGPD; decidido em 2026-11-28 e confirmado em 2026-12-05, RNF-15)
 **Aprovada por (direção):** Luanderson Arlindo de Oliveira
 **Versão:** 1.0 — **Vigência desde:** 2026-11-28 — **Revisão:** anual ou após incidente relevante
 **DPO / canal do titular:** companysexteto@gmail.com

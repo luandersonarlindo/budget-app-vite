@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS space_member (
 );
 CREATE INDEX IF NOT EXISTS space_member_user ON space_member (user_id);
 
--- Convite: uso único, vence em 7 dias. O código fica só no link (depois do #) e nunca chega aqui.
+-- Convite: uso único, vence em 7 dias. O código nunca chega aqui: quem convida o diz por telefone ou pessoalmente.
 CREATE TABLE IF NOT EXISTS space_invite (
   id           text PRIMARY KEY,
   space_id     text NOT NULL REFERENCES space(id) ON DELETE CASCADE,
@@ -91,6 +91,28 @@ CREATE TABLE IF NOT EXISTS space_invite (
   created_at   timestamptz NOT NULL DEFAULT now(),
   expires_at   timestamptz NOT NULL
 );
+
+-- Troca de chave (decisão D7, opção C, 2026-12-05): quando alguém sai ou é tirado, o espaço fica
+-- marcado (rekey_needed) e o dono troca a chave na próxima sincronização. Cada participante tem um par
+-- de chaves próprio (member_public_key); a chave nova chega trancada para ele em pending_key, e quem
+-- saiu não a recebe. key_epoch conta as trocas e impede gravar dados com a chave velha.
+ALTER TABLE space ADD COLUMN IF NOT EXISTS key_epoch integer NOT NULL DEFAULT 0;
+ALTER TABLE space ADD COLUMN IF NOT EXISTS rekey_needed boolean NOT NULL DEFAULT false;
+ALTER TABLE space_member ADD COLUMN IF NOT EXISTS member_public_key text;
+ALTER TABLE space_member ADD COLUMN IF NOT EXISTS pending_key text;
+
+-- Vale para qualquer saída: "Sair", "Tirar" e conta apagada (que tira a pessoa em cascata).
+-- O caixa nunca teve a chave, então a saída dele não pede troca.
+CREATE OR REPLACE FUNCTION space_member_left() RETURNS trigger AS $$
+BEGIN
+  IF OLD.role NOT IN ('dono', 'caixa') THEN
+    UPDATE space SET rekey_needed = true WHERE id = OLD.space_id;
+    DELETE FROM space_invite WHERE space_id = OLD.space_id;
+  END IF;
+  RETURN OLD;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS space_member_left ON space_member;
+CREATE TRIGGER space_member_left AFTER DELETE ON space_member FOR EACH ROW EXECUTE FUNCTION space_member_left();
 
 -- Papéis (RF-48 e RF-50): contador só lê o negócio. Recriado a cada migração para valer também em bancos antigos.
 ALTER TABLE space_member DROP CONSTRAINT IF EXISTS space_member_role_check;

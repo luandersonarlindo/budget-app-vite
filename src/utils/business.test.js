@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { closeDayIncomes, daysSinceLastSale, shouldOfferWeek } from './closeDay'
 import { listTags, profitByProduct } from './products'
-import { isReceivable, listReceivables, sumValues, whatsappChargeLink } from './receivables'
+import { isReceivable, listReceivables, whatsappChargeLink } from './receivables'
 import { annualReportRows, availableYears, buildAnnualReport } from './annualReport'
 
 describe('fechar o dia (RF-14)', () => {
@@ -66,7 +66,6 @@ describe('fiado', () => {
     it('lista o fiado de todos os períodos, do mais antigo ao mais novo', () => {
         const list = listReceivables(periods)
         expect(list.map((i) => [i.id, i.periodName])).toEqual([['c', 'Nov'], ['a', 'Out']])
-        expect(sumValues(list)).toBe(30)
         expect(isReceivable({ status: undefined })).toBe(false)
     })
 

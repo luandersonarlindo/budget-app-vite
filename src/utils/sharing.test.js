@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { applySales, buildHomeDoc, businessChanges, mergePeriods, inviteLink, inviteMessage, monthShared, myEntries, parseInviteHash } from './sharing'
-import { newInboxKeys, newSpaceKey, openInbox, openKey, sealForInbox, sealKey } from './spaceCrypto'
+import { applySales, baseIds, buildHomeDoc, businessChanges, mergePeriods, inviteLink, inviteMessage, monthShared, myEntries, parseInviteHash } from './sharing'
+import {
+    decryptAny, newInboxKeys, newMemberKeys, newSpaceKey, openFromOwner, openInbox, openKeyBundle, sealForInbox, sealForMember, sealKey
+} from './spaceCrypto'
 import { decryptVault, encryptVault, generateDataKey, unwrapDataKey, wrapDataKey } from './vaultCrypto'
 
 const budgets = [{
@@ -64,6 +66,31 @@ describe('junção do negócio dividido', () => {
         expect(mergePeriods(local, remote)).toEqual(local)
         expect(mergePeriods([{ id: 'p', name: 'Dez', incomes: [], expenses: [] }], remote)[0].incomes).toEqual([{ id: 'a', value: 1 }])
     })
+
+    // D7, opção C: numa junção (os dois lados mudaram), o que foi apagado não pode voltar.
+    const synced = [{ id: 'p', name: 'Dez', incomes: [{ id: 'a', value: 1 }, { id: 'b', value: 2 }], expenses: [] }, { id: 'q', name: 'Nov', incomes: [{ id: 'c', value: 3 }], expenses: [] }]
+    const base = baseIds(synced)
+
+    it('o que um lado apagou não volta, e o que o outro lançou entra', () => {
+        const local = [{ id: 'p', name: 'Dez', incomes: [{ id: 'a', value: 1 }, { id: 'n1', value: 9 }], expenses: [] }, synced[1]]
+        const remote = [{ id: 'p', name: 'Dez', incomes: [{ id: 'a', value: 1 }, { id: 'b', value: 2 }, { id: 'n2', value: 8 }], expenses: [] }]
+        const merged = mergePeriods(local, remote, base)
+        expect(merged.map((period) => period.id)).toEqual(['p'])
+        expect(merged[0].incomes.map((item) => item.id)).toEqual(['a', 'n1', 'n2'])
+        expect(mergePeriods(remote, local, base)[0].incomes.map((item) => item.id).sort()).toEqual(['a', 'n1', 'n2'])
+    })
+
+    it('período apagado de um lado continua se o outro lançou algo novo nele', () => {
+        const local = [synced[0]]
+        const remote = [synced[0], { ...synced[1], incomes: [...synced[1].incomes, { id: 'novo', value: 5 }] }]
+        expect(mergePeriods(local, remote, base).map((period) => period.id)).toEqual(['p', 'q'])
+    })
+
+    it('sem a base, junta tudo como antes', () => {
+        const local = [{ id: 'p', name: 'Dez', incomes: [{ id: 'a', value: 1 }], expenses: [] }]
+        expect(mergePeriods(local, synced)[0].incomes.map((item) => item.id)).toEqual(['a', 'b'])
+        expect(mergePeriods(local, synced).map((period) => period.id)).toEqual(['p', 'q'])
+    })
 })
 
 describe('caixa (RF-48)', () => {
@@ -79,14 +106,16 @@ describe('caixa (RF-48)', () => {
 })
 
 describe('convite', () => {
-    it('o código vai depois do #, e a mensagem diz o que a pessoa vai ver', () => {
+    it('o código não vai no link nem na mensagem, e a mensagem diz o que a pessoa vai ver', () => {
         const id = '0b9d6f0e-1c2a-4f3b-9a8e-7d6c5b4a3f21'
-        const link = inviteLink('https://app.exemplo', id, 'ABCD1234WXYZ')
-        expect(link).toBe(`https://app.exemplo/dashboard#convite=${id}.ABCD1234WXYZ`)
-        expect(parseInviteHash(new URL(link).hash)).toEqual({ id, code: 'ABCD1234WXYZ' })
-        expect(parseInviteHash(`#convite=${id}`)).toEqual({ id, code: null })
+        const link = inviteLink('https://app.exemplo', id)
+        expect(link).toBe(`https://app.exemplo/dashboard#convite=${id}`)
+        expect(parseInviteHash(new URL(link).hash)).toEqual({ id, code: null })
+        expect(parseInviteHash(`#convite=${id}.ABCD1234WXYZ`)).toEqual({ id, code: 'ABCD1234WXYZ' })
         expect(parseInviteHash('#outra-coisa')).toBeNull()
         expect(inviteMessage({ kind: 'negocio', role: 'caixa', ownerName: 'Ana', link })).toMatch(/Não vai ver o resultado/)
+        expect(inviteMessage({ kind: 'negocio', role: 'caixa', ownerName: 'Ana', link })).not.toMatch(/código/)
+        expect(inviteMessage({ kind: 'casa', role: 'parceiro', ownerName: 'Ana', link })).toMatch(/Ana vai dizer um código para você, por telefone ou pessoalmente/)
     })
 })
 
@@ -95,11 +124,11 @@ describe('criptografia do espaço', () => {
         const dataKey = await generateDataKey()
         const spaceKey = await newSpaceKey()
         const sealed = await sealKey(dataKey, spaceKey)
-        expect(sealed.length).toBeLessThanOrEqual(400)
-        const reopened = await openKey(dataKey, sealed)
+        expect(sealed.length).toBeLessThanOrEqual(2000)
+        const { key: reopened } = await openKeyBundle(dataKey, sealed)
         const box = await encryptVault(spaceKey, { entries: [1] })
         expect(await decryptVault(reopened, box)).toEqual({ entries: [1] })
-        await expect(openKey(await generateDataKey(), sealed)).rejects.toThrow()
+        await expect(openKeyBundle(await generateDataKey(), sealed)).rejects.toThrow()
 
         const invite = await wrapDataKey(spaceKey, 'ABCD1234WXYZ')
         expect(await decryptVault(await unwrapDataKey(invite, 'abcd-1234-wxyz'), box)).toEqual({ entries: [1] })
@@ -111,5 +140,33 @@ describe('criptografia do espaço', () => {
         expect(payload.length).toBeLessThan(4096)
         expect(await openInbox(keys.privateKey, payload)).toEqual({ id: 's', value: 5 })
         await expect(openInbox((await newInboxKeys()).privateKey, payload)).rejects.toThrow()
+    })
+
+    it('troca de chave: quem ficou abre a chave nova; quem saiu, com a chave velha, não abre os dados novos', async () => {
+        const oldKey = await newSpaceKey()
+        const stays = await newMemberKeys()
+        const left = await newMemberKeys()
+        const bundle = await sealKey(await generateDataKey(), oldKey, stays.privateKey)
+        expect(bundle.length).toBeLessThanOrEqual(2000)
+
+        const newKey = await newSpaceKey()
+        const sealed = await sealForMember(stays.publicKey, newKey)
+        expect(sealed.length).toBeLessThanOrEqual(1000)
+        const box = await encryptVault(newKey, { entries: [2] })
+        expect(await decryptVault(await openFromOwner(stays.privateKey, sealed), box)).toEqual({ entries: [2] })
+        await expect(openFromOwner(left.privateKey, sealed)).rejects.toThrow()
+        await expect(decryptVault(oldKey, box)).rejects.toThrow()
+
+        const oldLine = await encryptVault(oldKey, { text: 'antes' })
+        expect(await decryptAny([newKey, oldKey], oldLine)).toEqual({ text: 'antes' })
+    })
+
+    it('a chave guardada traz a chave privada da pessoa; a antiga, sem ela, ainda abre', async () => {
+        const dataKey = await generateDataKey()
+        const spaceKey = await newSpaceKey()
+        const pair = await newMemberKeys()
+        const opened = await openKeyBundle(dataKey, await sealKey(dataKey, spaceKey, pair.privateKey))
+        expect(opened.memberPrivate).toEqual(pair.privateKey)
+        expect((await openKeyBundle(dataKey, await sealKey(dataKey, spaceKey))).memberPrivate).toBeNull()
     })
 })

@@ -5,6 +5,7 @@
 // - caixa (negócio): só manda vendas trancadas para a caixa de entrada; não lê nada;
 // - contador (negócio, RF-50): lê tudo e não grava nada.
 // Sair não avisa ninguém (S2-9, recomendação 5).
+// Quando alguém sai ou é tirado, a chave do espaço é trocada pelo dono (rekeySpace, decisão D7 opção C).
 import { randomUUID } from 'node:crypto'
 import { getPool, query } from './db.js'
 
@@ -30,7 +31,8 @@ export async function canWrite(spaceId, userId) {
 
 export async function listSpaces(userId) {
     const { rows } = await query(
-        `SELECT s.id, s.kind, s.owner_id, s.public_key, s.version, m.role, m.wrapped_key, m.display_name,
+        `SELECT s.id, s.kind, s.owner_id, s.public_key, s.version, s.key_epoch, s.rekey_needed, m.role, m.wrapped_key, m.display_name,
+                m.pending_key, m.member_public_key IS NOT NULL AS has_member_key,
                 (SELECT count(*)::int FROM space_member x WHERE x.space_id = s.id) AS members,
                 (SELECT display_name FROM space_member o WHERE o.space_id = s.id AND o.role = 'dono') AS owner_name,
                 (SELECT string_agg(x.display_name, ' e ' ORDER BY x.joined_at) FROM space_member x
@@ -41,7 +43,9 @@ export async function listSpaces(userId) {
     return rows.map((row) => ({
         id: row.id, kind: row.kind, role: row.role, version: row.version, members: row.members, myName: row.display_name, ownerName: row.owner_name,
         others: row.role === 'caixa' ? null : row.others,
-        isOwner: row.owner_id === userId, publicKey: row.public_key, wrappedKey: row.role === 'caixa' ? null : row.wrapped_key
+        isOwner: row.owner_id === userId, publicKey: row.public_key, wrappedKey: row.role === 'caixa' ? null : row.wrapped_key,
+        keyEpoch: row.key_epoch, rekeyNeeded: row.role === 'dono' ? row.rekey_needed : false,
+        pendingKey: row.role === 'caixa' ? null : row.pending_key, hasMemberKey: row.has_member_key
     }))
 }
 
@@ -65,17 +69,17 @@ export async function createSpace(userId, { kind, displayName, wrappedKey, publi
 }
 
 export async function getSpaceData(spaceId) {
-    const { rows } = await query('SELECT version, iv, ciphertext FROM space WHERE id = $1', [spaceId])
-    return rows[0] || null
+    const { rows } = await query('SELECT version, key_epoch, iv, ciphertext FROM space WHERE id = $1', [spaceId])
+    return rows[0] ? { version: rows[0].version, keyEpoch: rows[0].key_epoch, iv: rows[0].iv, ciphertext: rows[0].ciphertext } : null
 }
 
-// Mesma regra do cofre: grava só se a versão conhecida for a atual.
-export async function putSpaceData(spaceId, { expectedVersion, iv, ciphertext }) {
+// Mesma regra do cofre: grava só se a versão conhecida for a atual, e só com a chave atual.
+export async function putSpaceData(spaceId, { expectedVersion, keyEpoch, iv, ciphertext }) {
     const size = Buffer.byteLength(ciphertext, 'utf8')
     const { rows } = await query(
         `UPDATE space SET version = version + 1, iv = $2, ciphertext = $3, size_bytes = $4, updated_at = now()
-         WHERE id = $1 AND version = $5 RETURNING version`,
-        [spaceId, iv, ciphertext, size, expectedVersion]
+         WHERE id = $1 AND version = $5 AND key_epoch = $6 RETURNING version`,
+        [spaceId, iv, ciphertext, size, expectedVersion, keyEpoch]
     )
     if (rows[0]) return { ok: true, version: rows[0].version }
     return { ok: false, current: await getSpaceData(spaceId) }
@@ -86,8 +90,63 @@ export async function listMembers(spaceId) {
     return rows.map((row) => ({ userId: row.user_id, role: row.role, name: row.display_name, joinedAt: row.joined_at }))
 }
 
-export async function setMemberKey(spaceId, userId, wrappedKey) {
-    await query("UPDATE space_member SET wrapped_key = $3 WHERE space_id = $1 AND user_id = $2 AND role <> 'caixa'", [spaceId, userId, wrappedKey])
+// A pessoa guarda a chave do espaço (e a própria chave privada) trancadas pela cópia dela.
+// Só vale com a chave atual: depois de uma troca, um aparelho atrasado não grava a chave velha.
+export async function setMemberKey(spaceId, userId, { wrappedKey, publicKey, keyEpoch }) {
+    const { rowCount } = await query(
+        `UPDATE space_member m SET wrapped_key = $3, member_public_key = COALESCE($4, m.member_public_key), pending_key = NULL
+         FROM space s WHERE s.id = m.space_id AND m.space_id = $1 AND m.user_id = $2 AND m.role <> 'caixa' AND s.key_epoch = $5`,
+        [spaceId, userId, wrappedKey, publicKey || null, keyEpoch]
+    )
+    return rowCount > 0
+}
+
+// Para o dono trancar a chave nova para cada um (o caixa não tem chave).
+export async function listMemberKeys(spaceId) {
+    const { rows } = await query(
+        "SELECT user_id, member_public_key FROM space_member WHERE space_id = $1 AND role NOT IN ('dono', 'caixa') ORDER BY joined_at",
+        [spaceId]
+    )
+    return rows.map((row) => ({ userId: row.user_id, publicKey: row.member_public_key }))
+}
+
+// Troca a chave do espaço numa transação só: os dados voltam trancados com a chave nova, o dono guarda
+// a dele, cada participante recebe a sua em pending_key e quem não tem par de chaves perde a chave
+// (precisa de convite novo). Os convites abertos traziam a chave velha e são apagados.
+export async function rekeySpace(spaceId, ownerId, { version, keyEpoch, iv, ciphertext, wrappedKey, publicKey, memberKeys }) {
+    const client = await getPool().connect()
+    try {
+        await client.query('BEGIN')
+        const { rows } = await client.query(
+            `UPDATE space SET version = version + 1, key_epoch = key_epoch + 1, rekey_needed = false, iv = $2, ciphertext = $3,
+                    size_bytes = $4, public_key = CASE WHEN kind = 'negocio' THEN COALESCE($7, public_key) ELSE NULL END, updated_at = now()
+             WHERE id = $1 AND owner_id = $8 AND version = $5 AND key_epoch = $6 RETURNING version, key_epoch`,
+            [spaceId, iv, ciphertext, Buffer.byteLength(ciphertext, 'utf8'), version, keyEpoch, publicKey || null, ownerId]
+        )
+        if (!rows[0]) {
+            await client.query('ROLLBACK')
+            return { ok: false }
+        }
+        await client.query("UPDATE space_member SET wrapped_key = $3, pending_key = NULL WHERE space_id = $1 AND user_id = $2 AND role = 'dono'", [spaceId, ownerId, wrappedKey])
+        const sealed = new Map(memberKeys.map((item) => [item.userId, item.sealed]))
+        const { rows: members } = await client.query("SELECT user_id FROM space_member WHERE space_id = $1 AND role NOT IN ('dono', 'caixa')", [spaceId])
+        for (const { user_id: userId } of members) {
+            await client.query(
+                sealed.has(userId)
+                    ? 'UPDATE space_member SET pending_key = $3 WHERE space_id = $1 AND user_id = $2'
+                    : 'UPDATE space_member SET pending_key = NULL, wrapped_key = NULL WHERE space_id = $1 AND user_id = $2',
+                sealed.has(userId) ? [spaceId, userId, sealed.get(userId)] : [spaceId, userId]
+            )
+        }
+        await client.query('DELETE FROM space_invite WHERE space_id = $1', [spaceId])
+        await client.query('COMMIT')
+        return { ok: true, version: rows[0].version, keyEpoch: rows[0].key_epoch }
+    } catch (error) {
+        await client.query('ROLLBACK').catch(() => {})
+        throw error
+    } finally {
+        client.release()
+    }
 }
 
 export async function createInvite(spaceId, userId, { role, salt, wrappedKey }) {
@@ -116,7 +175,7 @@ export async function readInvite(inviteId) {
 }
 
 // Aceitar: o convite é de uso único. Quem já participa não entra de novo.
-export async function acceptInvite(inviteId, userId, { displayName, wrappedKey }) {
+export async function acceptInvite(inviteId, userId, { displayName, wrappedKey, publicKey }) {
     const client = await getPool().connect()
     try {
         await client.query('BEGIN')
@@ -127,9 +186,9 @@ export async function acceptInvite(inviteId, userId, { displayName, wrappedKey }
         }
         const { space_id: spaceId, role } = rows[0]
         const inserted = await client.query(
-            `INSERT INTO space_member (space_id, user_id, role, display_name, wrapped_key) VALUES ($1, $2, $3, $4, $5)
+            `INSERT INTO space_member (space_id, user_id, role, display_name, wrapped_key, member_public_key) VALUES ($1, $2, $3, $4, $5, $6)
              ON CONFLICT (space_id, user_id) DO NOTHING RETURNING role`,
-            [spaceId, userId, role, displayName, role === 'caixa' ? null : wrappedKey]
+            [spaceId, userId, role, displayName, role === 'caixa' ? null : wrappedKey, role === 'caixa' ? null : publicKey || null]
         )
         if (!inserted.rows[0]) {
             await client.query('ROLLBACK')
@@ -146,9 +205,16 @@ export async function acceptInvite(inviteId, userId, { displayName, wrappedKey }
 }
 
 // Sair (a própria pessoa) ou tirar alguém (só o dono). O dono não sai: apaga o espaço.
+// Quem tinha a chave deixa o espaço marcado para a troca de chave, e os convites abertos, que trazem
+// a chave velha, deixam de valer (gatilho space_member_left, em schema.sql; vale também para conta apagada).
 export async function removeMember(spaceId, userId) {
     const { rowCount } = await query("DELETE FROM space_member WHERE space_id = $1 AND user_id = $2 AND role <> 'dono'", [spaceId, userId])
     return rowCount > 0
+}
+
+export async function rekeyPending(spaceId) {
+    const { rows } = await query('SELECT rekey_needed FROM space WHERE id = $1', [spaceId])
+    return Boolean(rows[0]?.rekey_needed)
 }
 
 export async function deleteSpace(spaceId, ownerId) {

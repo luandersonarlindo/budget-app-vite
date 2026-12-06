@@ -43,10 +43,6 @@ export function listReceivables(periods) {
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
 }
 
-export function sumValues(items) {
-    return items.reduce((acc, item) => acc + (Number(item.value) || 0), 0)
-}
-
 // Link wa.me: com telefone abre a conversa direto; sem telefone, o WhatsApp pede para escolher o contato.
 export function whatsappChargeLink(income) {
     const nome = income.customer?.trim()
