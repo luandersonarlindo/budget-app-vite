@@ -2,6 +2,7 @@
 // Usuários e sessões ficam no mesmo PostgreSQL (tabelas "user", session, account, verification, rateLimit).
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { emailOTP } from 'better-auth/plugins'
 import { getPool } from './db.js'
 import { emails } from './mail.js'
 
@@ -63,6 +64,22 @@ export function createAuth({ pool = getPool(), secret = process.env.BETTER_AUTH_
                 await emails.welcome(user).catch((error) => console.error('[mail] boas-vindas:', error.message))
             }
         },
+        // RF-40: entrar com um código de 6 números no e-mail, sem senha (para quem não lembra a senha
+        // ou tem o e-mail criado por um parente). Só para contas que já existem: criar a conta continua
+        // pedindo o aceite dos Termos. O código é guardado embaralhado, vale 10 minutos e aceita 5 tentativas.
+        // Para e-mail sem conta, a resposta é a mesma e nada é enviado (não revela quem tem conta).
+        plugins: [
+            emailOTP({
+                otpLength: 6,
+                expiresIn: 600,
+                allowedAttempts: 5,
+                storeOTP: 'hashed',
+                disableSignUp: true,
+                sendVerificationOTP: async ({ email, otp, type }) => {
+                    if (type === 'sign-in') await emails.signInCode(email, otp)
+                }
+            })
+        ],
         socialProviders: googleEnabled()
             ? { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET, prompt: 'select_account' } }
             : {},
@@ -96,7 +113,9 @@ export function createAuth({ pool = getPool(), secret = process.env.BETTER_AUTH_
                 '/sign-in/email': { window: 60, max: 5 },
                 '/sign-up/email': { window: 60, max: 3 },
                 '/request-password-reset': { window: 60, max: 3 },
-                '/send-verification-email': { window: 60, max: 3 }
+                '/send-verification-email': { window: 60, max: 3 },
+                '/email-otp/send-verification-otp': { window: 60, max: 3 },
+                '/sign-in/email-otp': { window: 60, max: 5 }
             }
         },
         advanced: {

@@ -158,10 +158,12 @@ function BackupActions() {
                 <ConfirmDialog
                     open={true}
                     title="Restaurar cópia"
-                    description={`Cópia de ${new Date(pending.createdAt).toLocaleDateString('pt-BR')}. "Juntar" acrescenta o que falta aqui e mantém o que você já lançou (bom para juntar o celular de duas pessoas). "Trocar tudo" apaga os dados deste aparelho e põe os da cópia no lugar.`}
+                    description={pending.partial
+                        ? 'Esta é uma cópia antiga, só dos meses ou só do negócio. Ela vai ser juntada com o que você já tem: nada daqui é apagado.'
+                        : `Cópia de ${new Date(pending.createdAt).toLocaleDateString('pt-BR')}. "Juntar" acrescenta o que falta aqui e mantém o que você já lançou (bom para juntar o celular de duas pessoas). "Trocar tudo" apaga os dados deste aparelho e põe os da cópia no lugar.`}
                     confirmLabel="Juntar com o que já tenho"
                     destructive={false}
-                    extraAction={{
+                    extraAction={pending.partial ? undefined : {
                         label: 'Trocar tudo pela cópia',
                         onClick: () => {
                             restoreBackup(pending)

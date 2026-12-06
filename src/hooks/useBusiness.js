@@ -64,7 +64,7 @@ function useBusiness() {
             customer: '',
             phone: '',
             ...income,
-            id: newId()
+            id: income.id || newId()
         }
     }
 
@@ -97,8 +97,9 @@ function useBusiness() {
         ))
     }
 
+    // Atualização em função do estado atual: o "Desfazer" chama isto depois de outras mudanças.
     function removeIncome(periodId, incomeId) {
-        setPeriods(periods.map(period =>
+        setPeriods((current) => current.map(period =>
             period.id === periodId
                 ? { ...period, incomes: period.incomes.filter(income => income.id !== incomeId) }
                 : period
@@ -111,7 +112,7 @@ function useBusiness() {
             value: 0,
             date: null,
             ...expense,
-            id: newId()
+            id: expense.id || newId()
         }
         setPeriods((current) => current.map(period =>
             period.id === periodId
@@ -136,7 +137,7 @@ function useBusiness() {
     }
 
     function removeExpense(periodId, expenseId) {
-        setPeriods(periods.map(period =>
+        setPeriods((current) => current.map(period =>
             period.id === periodId
                 ? { ...period, expenses: period.expenses.filter(expense => expense.id !== expenseId) }
                 : period

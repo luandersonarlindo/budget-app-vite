@@ -1,0 +1,17 @@
+# Placar final, Rodada 3 (nota · ANOTARIA SOZINHO · USARIA)
+P01 1 não não
+P03 5 sim talvez
+P10 4 sim talvez
+P02 4 sim talvez
+P15 6 sim talvez
+P14 4 sim talvez
+P09 4 sim talvez
+P05 4 sim talvez
+P04 4 sim talvez
+P06 4 sim talvez
+P16 3 sim talvez
+P07 5 sim talvez
+P08 3 só-com-ajuda talvez
+P11 3 sim talvez
+P12 4 sim talvez
+P13 3 sim talvez

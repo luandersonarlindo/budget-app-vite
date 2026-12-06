@@ -1,0 +1,40 @@
+P01 T1 Meu dinheiro de casa
+P02 T1 Meu dinheiro de casa
+P03 T1 Meu dinheiro de casa
+P07 T1 Meu dinheiro de casa
+P14 T1 Meu dinheiro de casa
+P06 T1 Meu dinheiro de casa
+P04 T1 Meu dinheiro de casa
+P08 T1 Meu dinheiro de casa
+P09 T1 Meu dinheiro de casa
+P05 T1 Meu dinheiro de casa
+P10 T1 Meu dinheiro de casa
+P15 T1 Meu dinheiro de casa
+P12 T1 Meu dinheiro de casa
+P13 T1 Meu dinheiro de casa
+P11 T1 Meu dinheiro de casa
+P16 T1 Meu dinheiro de casa
+P01 T2 SEGUI 1.800 (microfone)
+P02 T2 SEGUI 2.100
+P03 T2 SEGUI 2.250
+P14 T2 SEGUI 3.900
+P04 T2 SEGUI 2.100
+P07 T2 SEGUI 1.500 (microfone)
+P06 T2 SEGUI 3.500
+P08 T2 SEGUI 1.980
+P03 T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P01 T3 TRAVEI (coisa demais, 2 Adicionar gasto, ordem microfone/Lançar) | T4 ACHEI (já anotado), não consertaria | T5 TRAVEI LUZ | T6 NÃO ACHARIA
+P02 T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P14 T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK (não sabe onde veria vencer) | T6 ACHARIA (por tentativa)
+P07 T3 ANOTEI (rápido, microfone) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA (depois de tentar outra aba)
+P06 T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P08 T3 ANOTEI (Adicionar gasto) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P15 T2 SEGUI 1.300 | T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P04 T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P10 T2 SEGUI 2.400 | T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P05 T2 SEGUI 2.900 | T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P09 T2 SEGUI 3.200 | T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 NÃO ACHARIA
+P13 T2 SEGUI 3.600 | T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P12 T2 SEGUI 4.300 | T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA (depois de procurar nas abas; queria na tela do mês)
+P16 T2 SEGUI 1.900 | T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 ACHARIA
+P11 T2 SEGUI 2.200 | T3 ANOTEI (rápido) | T4 ACHEI | T5 LUZ OK | T6 NÃO ACHARIA (só por sorte)

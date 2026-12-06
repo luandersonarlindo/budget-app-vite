@@ -72,8 +72,9 @@ function VaultCard({ userId }) {
                 <CardContent>
                     <CodeBox code={recoveryCode} title="Seu código de recuperação" onDone={() => { setRecoveryCode(null); refresh() }}>
                         <p className="text-sm text-muted-foreground">
-                            Guarde este código num lugar seguro: papel, foto ou arquivo no seu Drive. Ele é o único jeito de abrir a cópia
-                            se você perder todos os aparelhos. <strong>Nós não temos como recuperar.</strong> Ele aparece só agora.
+                            <strong>Escreva no papel e guarde em dois lugares</strong> (por exemplo, em casa e com alguém de confiança). Não
+                            tire print: se o celular sumir, o print vai junto. Ele é o único jeito de abrir a cópia se você perder todos os
+                            aparelhos. <strong>Nós não temos como recuperar.</strong> Ele aparece só agora.
                         </p>
                     </CodeBox>
                 </CardContent>
@@ -111,9 +112,11 @@ function VaultCard({ userId }) {
                     <form className="space-y-3" onSubmit={(event) => {
                         event.preventDefault()
                         run(async () => {
-                            await unlockVault(userId, code)
+                            const result = await unlockVault(userId, code)
                             setCode('')
-                            toast.success('Pronto: a cópia da conta chegou neste aparelho.')
+                            toast.success(result === 'pending'
+                                ? 'Aparelho ligado. A cópia chega quando a conexão voltar; se demorar, toque em "Copiar agora".'
+                                : 'Pronto: a cópia da conta chegou neste aparelho.')
                             refresh()
                         })
                     }}>

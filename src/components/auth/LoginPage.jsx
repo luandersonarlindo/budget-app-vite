@@ -27,14 +27,14 @@ function LoginPage() {
     }, [isPending, session])
 
     return (
-        <main id="conteudo" className="grid min-h-svh lg:grid-cols-2">
+        <main id="conteudo" className="grid min-h-svh grid-cols-1 lg:grid-cols-2">
             <aside className="vitrine-fundo hidden flex-col justify-between border-r p-12 lg:flex">
                 <a href={href('/')} onClick={(event) => { event.preventDefault(); navigate('/') }} className="text-lg font-semibold tracking-tight">
                     Budget App
                 </a>
                 <div>
-                    <h2 className="max-w-md text-4xl font-semibold tracking-tight text-balance">
-                        Seu dinheiro <span className="vitrine-texto-gradiente">anotado</span>, no celular e no computador.
+                    <h2 className="titulo max-w-md text-4xl leading-tight text-balance">
+                        Seu dinheiro anotado, no celular e no computador.
                     </h2>
                     <ul className="mt-10 grid max-w-md gap-5">
                         {BENEFICIOS.map((item) => (
@@ -53,11 +53,12 @@ function LoginPage() {
                 <p className="text-sm text-muted-foreground">
                     Dinheiro de casa e do seu negócio, sem complicação ·{' '}
                     <a className="underline" href={href('/privacidade')} onClick={(event) => { event.preventDefault(); navigate('/privacidade') }}>Privacidade</a> ·{' '}
-                    <a className="underline" href={href('/termos')} onClick={(event) => { event.preventDefault(); navigate('/termos') }}>Termos</a>
+                    <a className="underline" href={href('/termos')} onClick={(event) => { event.preventDefault(); navigate('/termos') }}>Termos</a> ·{' '}
+                    <a className="underline" href={href('/quem-responde')} onClick={(event) => { event.preventDefault(); navigate('/quem-responde') }}>Quem responde</a>
                 </p>
             </aside>
 
-            <section className="flex flex-col p-4 md:p-10">
+            <section className="flex min-w-0 flex-col p-4 md:p-10">
                 <div className="flex items-center gap-2">
                     <a
                         href={href('/')}

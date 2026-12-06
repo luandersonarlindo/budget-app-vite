@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { syncNow } from '../../utils/sync'
+import { sharingVisible, syncSpaces } from '../../utils/spaces'
 import { setSyncStatus } from '../../utils/syncStatus'
 
 const EVERY_MS = 20000
@@ -25,6 +26,12 @@ function SyncRunner({ userId }) {
                 else setSyncStatus({ state: 'ok', lastSyncAt: new Date().toISOString(), message: null })
             } catch (error) {
                 setSyncStatus({ state: 'error', message: error?.message || 'Não deu para copiar agora.' })
+            }
+            // A parte dividida (casa, negócio, caixa) depois da cópia; um erro aqui não muda o aviso da cópia.
+            try {
+                if (sharingVisible()) await syncSpaces(userId)
+            } catch (error) {
+                console.warn('[dividir]', error?.message)
             }
         }
 

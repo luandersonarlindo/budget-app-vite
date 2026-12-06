@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { decryptText, encryptText, isEncryptedBackup } from './backupCrypto'
-import { buildBackup, parseBackup } from './backup'
-import { checkPin, hasPin, isUnlocked, lockNow, quickExitEnabled, readFails, registerFail, removePin, setPin, validPin } from './pin'
+import { buildBackup, parseBackup, restoreBackup } from './backup'
+import { mergeSettings } from './businessSettings'
+import { checkPin, clearHidden, hasPin, isUnlocked, lockNow, markHidden, readFails, readRelockDelay, registerFail, removePin, setPin, setRelockDelay, shouldRelock, validPin } from './pin'
 import { newId } from './id'
 
 describe('cópia com senha (RF-35)', () => {
@@ -35,8 +36,20 @@ describe('cópia de tudo', () => {
     it('monta e valida a cópia com os três módulos', () => {
         localStorage.setItem('budgets', JSON.stringify([{ id: 'b' }]))
         const backup = parseBackup(JSON.stringify(buildBackup()))
-        expect(Object.keys(backup.data)).toEqual(['budgets', 'categories', 'businessPeriods'])
+        expect(Object.keys(backup.data)).toEqual(['budgets', 'categories', 'businessPeriods', 'businessSettings'])
         expect(backup.data.budgets).toEqual([{ id: 'b' }])
+    })
+
+    it('cópia antiga, sem os ajustes do Negócio, continua valendo e não apaga os ajustes daqui', () => {
+        localStorage.setItem('businessSettings', JSON.stringify({ dasStart: '2026-01', dasPaid: { '2026-01': '2026-02-18' } }))
+        const old = parseBackup(JSON.stringify({ app: 'budget-app', version: 1, data: { budgets: [], categories: [], businessPeriods: [] } }))
+        restoreBackup(old)
+        expect(JSON.parse(localStorage.getItem('businessSettings')).dasStart).toBe('2026-01')
+    })
+
+    it('ao juntar duas cópias, os DAS pagos se somam e os ajustes daqui vencem', () => {
+        const merged = mergeSettings({ cardFee: 3, dasPaid: { '2026-02': '2026-03-10' } }, { cardFee: 5, activity: 'servico', dasPaid: { '2026-01': '2026-02-18' } })
+        expect(merged).toEqual({ cardFee: 3, activity: 'servico', dasPaid: { '2026-01': '2026-02-18', '2026-02': '2026-03-10' } })
     })
 
     it('recusa arquivo que não é cópia do app', () => {
@@ -58,13 +71,35 @@ describe('PIN (RF-36)', () => {
         await setPin('4321')
         expect(localStorage.getItem('pinLock')).not.toContain('4321')
         expect(hasPin()).toBe(true)
-        expect(quickExitEnabled()).toBe(true)
         expect(await checkPin('4321')).toBe(true)
         expect(await checkPin('1111')).toBe(false)
         lockNow()
         expect(isUnlocked()).toBe(false)
         removePin()
         expect(isUnlocked()).toBe(true)
+    })
+
+    it('tranca de novo depois de 1 minuto fora do app (RF-52)', async () => {
+        markHidden(0)
+        expect(shouldRelock(999999)).toBe(false)
+        await setPin('4321')
+        expect(readRelockDelay()).toBe(60000)
+        markHidden(1000)
+        expect(shouldRelock(60999)).toBe(false)
+        expect(shouldRelock(61000)).toBe(true)
+        markHidden(60000)
+        expect(shouldRelock(61000)).toBe(true)
+        clearHidden()
+        expect(shouldRelock(999999)).toBe(false)
+    })
+
+    it('com "na hora", qualquer saída tranca; ao destravar, esquece a saída', async () => {
+        await setPin('4321')
+        setRelockDelay(0)
+        markHidden(Date.now())
+        expect(isUnlocked()).toBe(false)
+        setRelockDelay(123)
+        expect(readRelockDelay()).toBe(60000)
     })
 
     it('espera 30 segundos a partir do 5º erro', () => {

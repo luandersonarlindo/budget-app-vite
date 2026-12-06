@@ -1,7 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { getBillsSummary } from '../../utils/expenseCalculations'
+import { calculateTotalSpent, getBillsSummary } from '../../utils/expenseCalculations'
+import BarList from '../patterns/BarList'
+import Nota from '../patterns/Nota'
+import { formatCurrency } from '../../utils/formatters'
+import { guessCategory } from '../../utils/defaultCategories'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { todayISO } from '../../utils/dates'
 import { Button } from '../ui/button'
 import PageHeader from '../patterns/PageHeader'
@@ -9,11 +14,19 @@ import ErrorAlert from '../ui/error-alert'
 import ExpenseList from '../ExpenseList'
 import BillsPanel from './BillsPanel'
 import QuickAdd from '../QuickAdd'
+import GapPrompt from './GapPrompt'
+import { gapToFill, monthPortrait, portraitText, skipGap } from '../../utils/habit'
+import { whatsappShareLink } from '../../utils/weekSummary'
+import { budgetMonth } from '../../utils/months'
 import { parseQuickEntry } from '../../utils/quickEntry'
 import { extractInstallment } from '../../utils/installments'
 import InstallmentsPanel from './InstallmentsPanel'
-import SplitPanel from './SplitPanel'
-import ReminderActions from './ReminderActions'
+import HomeShared from '../sharing/HomeShared'
+import { IncomeDialog } from './HouseholdDialogs'
+import { dailyAllowance, isCurrentMonth } from '../../utils/household'
+import { homeSpace, useSpaces } from '../../utils/spaces'
+import { installmentLabel } from '../../utils/installments'
+import { dataOwner } from '../../utils/sync'
 
 /**
  * BudgetDetailView - Tela de despesas de um orçamento
@@ -69,11 +82,56 @@ function BudgetDetailView({
     onClearError,
     onImportStatement,
     onQuickAdd,
-    onChangeSplit,
-    onChangePaidBy
+    onChangeIncome,
+    budgets = []
 }) {
     const [tab, setTab] = useState('gastos')
+    const hasInstallments = (budget.categories || []).some((category) => (category.expenses || []).some((expense) => installmentLabel(expense)))
+    const [, setSkipped] = useState(0)
+    const [dialog, setDialog] = useState(null)
+    const today = todayISO()
+    const gap = gapToFill(budget, budgets, today)
+    const portrait = monthPortrait(budgets.some((item) => item.id === budget.id) ? budgets : [...budgets, budget], budgetMonth(budget))
     const bills = getBillsSummary(budget, todayISO())
+    const expenses = (budget.categories || []).flatMap((category) => category.expenses || [])
+    const paid = expenses.filter((expense) => expense.status === 'pago').reduce((acc, expense) => acc + (Number(expense.value) || 0), 0)
+    // RF-16: o que sobra depois de pagar o que falta, por dia, até o dinheiro entrar de novo.
+    const daily = isCurrentMonth(budget, today) && (Number(budget.value) || 0) > 0
+        ? dailyAllowance({ available: bills.sobra, todayISO: today, payDay: budget.payDay })
+        : null
+    // Para onde foi: um tipo por linha, do maior para o menor; depois do 5º, o resto vira "Outros".
+    const byType = (budget.categories || [])
+        .map((category) => ({ key: category.id, label: category.name, value: calculateTotalSpent(category.expenses) }))
+        .filter((row) => row.value > 0)
+        .sort((a, b) => b.value - a.value)
+    const whereRows = byType.length > 6
+        ? [...byType.slice(0, 5), { key: 'outros', label: `Outros ${byType.length - 5}`, value: byType.slice(5).reduce((sum, row) => sum + row.value, 0) }]
+        : byType
+    const untilLabel = daily && (budget.payDay ? `até o dia ${Number(daily.until.slice(8, 10))}` : 'até o fim do mês')
+
+    // RF-58 (simulação 3 da série 2): em cima, anotar e quanto sobra; o resto num "Mais", sempre no mesmo lugar.
+    const more = (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                    Mais
+                    <ChevronDown className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato ou uma planilha</DropdownMenuItem>
+                {portrait && portrait.spent > 0 && (
+                    <DropdownMenuItem onClick={() => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')}>
+                        Mandar o retrato do mês no WhatsApp
+                    </DropdownMenuItem>
+                )}
+            </DropdownMenuContent>
+        </DropdownMenu>
+    )
+
+    // Casa dividida (passo 8): uma aba com os gastos que cada um marcou como "Dividido".
+    const shared = useSpaces()
+    const home = homeSpace(shared.list)
 
     return (
         <div>
@@ -81,36 +139,89 @@ function BudgetDetailView({
 
             <PageHeader
                 title={budget.name}
-                description="Gastos do mês"
                 before={(
                     <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
                         <ArrowLeft className="h-4 w-4" aria-hidden />
                         Ver todos os meses
                     </Button>
                 )}
-                action={<Button onClick={onAddExpense}>Adicionar gasto</Button>}
+            />
+
+            {/* Um número só, o que responde "quanto sobra": já desconta as contas que ainda vão sair. */}
+            <Nota
+                label={bills.sobra < 0 ? 'Passou do que entrou' : 'Sobra depois de pagar tudo'}
+                value={bills.sobra}
+                tone={bills.sobra < 0 ? 'falta' : undefined}
+                cash
             >
-                <Button variant="outline" onClick={onImportStatement}>
-                    Importar extrato (CSV)
-                </Button>
-            </PageHeader>
+                {daily && (
+                    <p>
+                        {daily.over
+                            ? 'O que falta pagar já passa do que entrou.'
+                            : `Dá ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
+                    </p>
+                )}
+            </Nota>
+
+            {/* Filete único: três colunas que quebram com a letra grande; o flex-grow fecha a linha, sem buraco. */}
+            <dl className="faixa-tres mt-3 mb-5 flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-0 [&>div]:flex-1 [&>div]:basis-[6.5rem]">
+                <div className="bg-card px-3 py-2.5">
+                    <dt className="text-sm text-muted-foreground">Entrou</dt>
+                    <dd>
+                        <Button variant="link" className="h-auto min-h-11 justify-start px-0 text-lg font-bold text-foreground" onClick={() => setDialog('entrou')}>
+                            {formatCurrency(Number(budget.value) || 0)}
+                            <span className="sr-only"> (mudar)</span>
+                        </Button>
+                    </dd>
+                </div>
+                <div className="bg-card px-3 py-2.5">
+                    <dt className="text-sm text-muted-foreground">Já paguei</dt>
+                    <dd className="flex min-h-11 items-center text-lg font-bold">{formatCurrency(paid)}</dd>
+                </div>
+                {bills.quantidadeAPagar > 0 && (
+                    <div className="bg-card px-3 py-2.5">
+                        <dt className="text-sm text-muted-foreground">Falta pagar<span className="sr-only"> ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})</span></dt>
+                        {/* Vermelho só quando alguma conta venceu (DESIGN.md); sem vencida, é o amarelo de "Falta pagar". */}
+                        <dd className={`flex min-h-11 items-center text-lg font-bold ${bills.vencidas.length > 0 ? 'text-destructive' : 'text-warning'}`}>{formatCurrency(bills.aPagar)}</dd>
+                    </div>
+                )}
+            </dl>
+
+            {/* O que falta pagar vem logo abaixo da faixa, antes do anotar, do gráfico e da lista por tipo: é o gesto do dia (crítica de 2026-12-05). */}
+            <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
+
+            {gap && (
+                <GapPrompt
+                    key={gap.end}
+                    gap={gap}
+                    categories={budget.categories || []}
+                    onFill={(categoryId, expense) => onQuickAdd(categoryId, expense)}
+                    onSkip={() => { skipGap(gap); setSkipped((n) => n + 1) }}
+                />
+            )}
 
             <QuickAdd
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
                 parse={parseBudgetEntry}
+                guess={({ description }) => guessCategory(description, budget.categories)}
                 describe={({ installment }) => (installment ? `parcela ${installment.number} de ${installment.total}` : '')}
                 onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
             />
 
+            <div className="mb-2 flex flex-wrap gap-2">
+                <Button variant="outline" onClick={onAddExpense}>Adicionar gasto com detalhes</Button>
+                {more}
+            </div>
+
+            {whereRows.length > 1 && (
+                <BarList className="mt-6 border-t pt-5" title="Para onde foi o dinheiro" rows={whereRows} tone="serie" />
+            )}
+
             <Tabs value={tab} onValueChange={setTab} className="mt-6">
-                <TabsList aria-label="Partes do mês">
+                <TabsList aria-label="Partes do mês" className="flex-wrap">
                     <TabsTrigger value="gastos">Gastos</TabsTrigger>
-                    <TabsTrigger value="contas">
-                        Contas e parcelas
-                        {bills.vencidas.length > 0 ? <span className="text-destructive">({bills.vencidas.length} vencida{bills.vencidas.length !== 1 ? 's' : ''})</span>
-                            : bills.proximas.length > 0 ? <span className="text-warning">({bills.proximas.length})</span> : null}
-                    </TabsTrigger>
-                    <TabsTrigger value="dividir">Dividir e lembrar</TabsTrigger>
+                    {hasInstallments && <TabsTrigger value="contas">Parcelas</TabsTrigger>}
+                    {home && <TabsTrigger value="casa">Dividido na casa</TabsTrigger>}
                 </TabsList>
                 <TabsContent value="gastos">
                     <ExpenseList
@@ -120,18 +231,25 @@ function BudgetDetailView({
                         onMoveExpense={onMoveExpense}
                         onUpdateStatus={onUpdateStatus}
                         onAddNew={onAddExpense}
-                        onChangePaidBy={onChangePaidBy}
                     />
                 </TabsContent>
-                <TabsContent value="contas">
-                    <BillsPanel budget={budget} />
-                    <InstallmentsPanel budget={budget} />
-                </TabsContent>
-                <TabsContent value="dividir">
-                    <SplitPanel budget={budget} onChange={onChangeSplit} />
-                    <ReminderActions budget={budget} />
-                </TabsContent>
+                {hasInstallments && (
+                    <TabsContent value="contas">
+                        <InstallmentsPanel budget={budget} />
+                    </TabsContent>
+                )}
+                {home && (
+                    <TabsContent value="casa">
+                        <HomeShared entries={shared.home} month={budgetMonth(budget)} userId={dataOwner()} others={home.others} />
+                    </TabsContent>
+                )}
             </Tabs>
+            <IncomeDialog
+                open={dialog === 'entrou'}
+                budget={budget}
+                onClose={() => setDialog(null)}
+                onSave={(patch) => { onChangeIncome?.(patch); setDialog(null) }}
+            />
         </div>
     )
 }

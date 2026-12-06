@@ -1,4 +1,5 @@
-import { isReceivable } from './receivables'
+import { paidPart } from './receivables'
+import { isWithdrawal } from './businessMath'
 
 export const MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 
@@ -30,11 +31,13 @@ export function buildAnnualReport(periods, year) {
             if (!income.date.startsWith(prefix)) return
             const row = months[Number(income.date.slice(5, 7)) - 1]
             row.vendido += valueOf(income)
-            if (!isReceivable(income)) row.recebido += valueOf(income)
+            row.recebido += paidPart(income)
         })
         ;(period.expenses || []).forEach((expense) => {
             if (!expense.date) { undated += 1; return }
             if (!expense.date.startsWith(prefix)) return
+            // Retirada para casa (RF-59) não é gasto do negócio.
+            if (isWithdrawal(expense)) return
             months[Number(expense.date.slice(5, 7)) - 1].despesas += valueOf(expense)
         })
     })

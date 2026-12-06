@@ -1,0 +1,1 @@
+Rodada 2 do grupo: leia /home/luan/Documentos/Projetos/budget-app-vite/docs/simulacoes/2026-11-29-8/fases/5-rodada2.md e siga, como a mesma pessoa. Acrescente no fim do seu arquivo de entrevista o título "## Rodada 2" com a resposta. Na resposta final, devolva só: a nota (de quanto para quanto) e as três linhas RECUPERARIA SOZINHO(A) / COM AJUDA DE ALGUÉM / USARIA.

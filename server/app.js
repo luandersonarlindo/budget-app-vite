@@ -1,7 +1,11 @@
 // API do Budget App (Hono). Roda igual na Vercel (api/index.js) e no Docker local (server/dev.js).
 import { Hono } from 'hono'
 import { query } from './db.js'
-import { addKeySchema, deleteAccountSchema, putVaultSchema } from './schemas.js'
+import {
+    acceptInviteSchema, addKeySchema, createSpaceSchema, deleteAccountSchema, inboxClearSchema, inboxSchema,
+    inviteSchema, logSchema, memberKeySchema, putSpaceSchema, putVaultSchema
+} from './schemas.js'
+import * as spaces from './spaces.js'
 import { deleteAccount, exportAccount } from './account.js'
 import { audit } from './audit.js'
 import { addKey, deleteKey, listKeys, markKeyUsed } from './keys.js'
@@ -60,7 +64,9 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
 
     app.get('/vault', requireUser, async (c) => {
         const vault = await getVault(c.get('userId'))
-        if (!vault) return c.json({ error: 'Sem cópia na conta.' }, 404)
+        // 204, e não 404: "ainda não há cópia" é uma resposta normal. Um 404 de verdade (rota errada)
+        // não pode ser lido como "sem cópia", ou um celular novo ofereceria criar outra em vez de destrancar a que existe.
+        if (!vault) return c.body(null, 204)
         const etag = `"${vault.version}"`
         if (c.req.header('If-None-Match') === etag) return c.body(null, 304)
         c.header('ETag', etag)
@@ -107,6 +113,150 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
         const removed = await deleteKey(c.get('userId'), c.req.param('id'))
         if (removed) await audit(c.get('userId'), 'codigo_apagado', { id: c.req.param('id') })
         return removed ? c.body(null, 204) : c.json({ error: 'Código não encontrado.' }, 404)
+    })
+
+    // ---- Uso compartilhado (passo 8: RF-44 a RF-48) ----
+    // O servidor só confere quem participa e com que papel; o conteúdo chega trancado.
+    const body = async (c, schema) => schema.safeParse(await c.req.json().catch(() => null))
+    const ROLES_BY_KIND = { casa: ['parceiro'], negocio: ['socio', 'caixa', 'contador'] }
+    const forbidden = (c) => c.json({ error: 'Você não participa deste espaço.' }, 403)
+
+    // dono, parceiro e sócio leem e gravam; o caixa não passa daqui.
+    const requireReader = async (c, next) => {
+        if (!(await spaces.canRead(c.req.param('id'), c.get('userId')))) return forbidden(c)
+        await next()
+    }
+    // O contador (RF-50) lê, mas não grava dados, histórico nem a fila do caixa.
+    const requireWriter = async (c, next) => {
+        if (!(await spaces.canWrite(c.req.param('id'), c.get('userId')))) return c.json({ error: 'Você só pode ler este espaço.' }, 403)
+        await next()
+    }
+    const requireOwner = async (c, next) => {
+        if ((await spaces.membership(c.req.param('id'), c.get('userId'))) !== 'dono') return c.json({ error: 'Só quem criou pode fazer isso.' }, 403)
+        await next()
+    }
+
+    app.get('/spaces', requireUser, async (c) => c.json({ spaces: await spaces.listSpaces(c.get('userId')) }))
+
+    app.post('/spaces', requireUser, async (c) => {
+        const parsed = await body(c, createSpaceSchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        const result = await spaces.createSpace(c.get('userId'), parsed.data)
+        if (!result.ok) return c.json({ error: 'Você já criou espaços demais.' }, 429)
+        await audit(c.get('userId'), 'espaco_criado', { id: result.id, kind: parsed.data.kind })
+        return c.json({ id: result.id }, 201)
+    })
+
+    app.delete('/spaces/:id', requireUser, requireOwner, async (c) => {
+        await spaces.deleteSpace(c.req.param('id'), c.get('userId'))
+        await audit(c.get('userId'), 'espaco_apagado', { id: c.req.param('id') })
+        return c.body(null, 204)
+    })
+
+    app.get('/spaces/:id/data', requireUser, requireReader, async (c) => {
+        const data = await spaces.getSpaceData(c.req.param('id'))
+        if (!data?.ciphertext) return c.json({ version: data?.version || 0 })
+        const etag = `"${data.version}"`
+        if (c.req.header('If-None-Match') === etag) return c.body(null, 304)
+        c.header('ETag', etag)
+        return c.json({ version: data.version, iv: data.iv, ciphertext: data.ciphertext })
+    })
+
+    app.put('/spaces/:id/data', requireUser, requireWriter, async (c) => {
+        const parsed = await body(c, putSpaceSchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        const { version, iv, ciphertext } = parsed.data
+        const result = await spaces.putSpaceData(c.req.param('id'), { expectedVersion: version, iv, ciphertext })
+        if (!result.ok) {
+            const current = result.current
+            return c.json({ error: 'A outra pessoa salvou antes.', current: current && { version: current.version, iv: current.iv, ciphertext: current.ciphertext } }, 409)
+        }
+        return c.json({ version: result.version })
+    })
+
+    app.get('/spaces/:id/members', requireUser, requireReader, async (c) => c.json({ members: await spaces.listMembers(c.req.param('id')) }))
+
+    app.put('/spaces/:id/key', requireUser, requireReader, async (c) => {
+        const parsed = await body(c, memberKeySchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        await spaces.setMemberKey(c.req.param('id'), c.get('userId'), parsed.data.wrappedKey)
+        return c.body(null, 204)
+    })
+
+    // Sair (a própria pessoa) não avisa ninguém. Tirar outra pessoa: só o dono.
+    app.delete('/spaces/:id/members/:userId', requireUser, async (c) => {
+        const me = c.get('userId')
+        const target = c.req.param('userId')
+        const role = await spaces.membership(c.req.param('id'), me)
+        if (!role) return forbidden(c)
+        if (target !== me && role !== 'dono') return c.json({ error: 'Só quem criou pode tirar alguém.' }, 403)
+        if (target === me && role === 'dono') return c.json({ error: 'Quem criou não sai: pare de dividir.' }, 400)
+        const removed = await spaces.removeMember(c.req.param('id'), target)
+        if (removed) await audit(me, target === me ? 'saiu_do_espaco' : 'pessoa_removida', { id: c.req.param('id') })
+        return removed ? c.body(null, 204) : c.json({ error: 'Essa pessoa não participa.' }, 404)
+    })
+
+    app.post('/spaces/:id/invites', requireUser, requireOwner, async (c) => {
+        const parsed = await body(c, inviteSchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        const kind = (await spaces.listSpaces(c.get('userId'))).find((space) => space.id === c.req.param('id'))?.kind
+        if (!ROLES_BY_KIND[kind]?.includes(parsed.data.role)) return c.json({ error: 'Esse papel não existe aqui.' }, 400)
+        if (parsed.data.role !== 'caixa' && !(parsed.data.salt && parsed.data.wrappedKey)) return c.json({ error: 'Dados inválidos.' }, 400)
+        const result = await spaces.createInvite(c.req.param('id'), c.get('userId'), parsed.data)
+        if (!result.ok) return c.json({ error: `Já são ${spaces.MAX_MEMBERS} pessoas.` }, 429)
+        await audit(c.get('userId'), 'convite_criado', { id: c.req.param('id'), role: parsed.data.role })
+        return c.json({ id: result.id }, 201)
+    })
+
+    app.get('/invites/:inviteId', requireUser, async (c) => {
+        const invite = await spaces.readInvite(c.req.param('inviteId'))
+        if (!invite) return c.json({ error: 'Este convite venceu ou já foi usado. Peça um novo.' }, 404)
+        return c.json(invite)
+    })
+
+    app.post('/invites/:inviteId/accept', requireUser, async (c) => {
+        const parsed = await body(c, acceptInviteSchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        const invite = await spaces.readInvite(c.req.param('inviteId'))
+        if (invite && invite.role !== 'caixa' && !parsed.data.wrappedKey) return c.json({ error: 'Dados inválidos.' }, 400)
+        const result = await spaces.acceptInvite(c.req.param('inviteId'), c.get('userId'), parsed.data)
+        if (!result.ok) {
+            return result.reason === 'already'
+                ? c.json({ error: 'Você já participa.' }, 409)
+                : c.json({ error: 'Este convite venceu ou já foi usado. Peça um novo.' }, 404)
+        }
+        await audit(c.get('userId'), 'convite_aceito', { id: result.spaceId, role: result.role })
+        return c.json({ spaceId: result.spaceId, role: result.role })
+    })
+
+    // Histórico do negócio (RF-46): só cresce. Não existe rota para mudar ou apagar.
+    app.get('/spaces/:id/log', requireUser, requireReader, async (c) => c.json({ entries: await spaces.readLog(c.req.param('id')) }))
+
+    app.post('/spaces/:id/log', requireUser, requireWriter, async (c) => {
+        const parsed = await body(c, logSchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        await spaces.appendLog(c.req.param('id'), c.get('userId'), parsed.data.entries)
+        return c.body(null, 204)
+    })
+
+    // Vendas do caixa (RF-48): qualquer participante manda; só quem lê o negócio abre e tira da fila.
+    app.post('/spaces/:id/inbox', requireUser, async (c) => {
+        const role = await spaces.membership(c.req.param('id'), c.get('userId'))
+        if (!role || role === 'contador') return forbidden(c)
+        const parsed = await body(c, inboxSchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        const result = await spaces.postInbox(c.req.param('id'), c.get('userId'), parsed.data.payload)
+        if (!result.ok) return c.json({ error: 'Muitas vendas esperando o dono abrir o app.' }, 429)
+        return c.body(null, 201)
+    })
+
+    app.get('/spaces/:id/inbox', requireUser, requireReader, async (c) => c.json({ entries: await spaces.readInbox(c.req.param('id')) }))
+
+    app.post('/spaces/:id/inbox/clear', requireUser, requireWriter, async (c) => {
+        const parsed = await body(c, inboxClearSchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        await spaces.clearInbox(c.req.param('id'), parsed.data.ids)
+        return c.body(null, 204)
     })
 
     // Minha conta (RF-41): baixar tudo e apagar a conta.

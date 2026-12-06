@@ -51,3 +51,81 @@ CREATE TABLE IF NOT EXISTS auditoria (
   criado_em  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS auditoria_user ON auditoria (user_id, criado_em DESC);
+
+-- Uso compartilhado (passo 8: RF-44 a RF-48). Um "espaço" é uma casa ou um negócio dividido.
+-- Tudo o que é dos lançamentos chega trancado com a chave do espaço, que nasce no aparelho de quem cria
+-- e só passa adiante embrulhada (pela chave da cópia de cada pessoa ou pelo código do convite).
+-- O servidor sabe só quem participa e com que papel.
+CREATE TABLE IF NOT EXISTS space (
+  id          text PRIMARY KEY,
+  kind        text NOT NULL CHECK (kind IN ('casa', 'negocio')),
+  owner_id    text NOT NULL,
+  public_key  text,            -- chave pública para o caixa mandar vendas trancadas (só no negócio)
+  version     integer NOT NULL DEFAULT 0 CHECK (version >= 0),
+  iv          text,
+  ciphertext  text,
+  size_bytes  integer NOT NULL DEFAULT 0,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS space_member (
+  space_id     text NOT NULL REFERENCES space(id) ON DELETE CASCADE,
+  user_id      text NOT NULL,
+  role         text NOT NULL,
+  display_name text NOT NULL CHECK (char_length(display_name) BETWEEN 1 AND 80),
+  wrapped_key  text,           -- chave do espaço embrulhada pela chave da cópia da pessoa (o caixa não tem)
+  joined_at    timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (space_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS space_member_user ON space_member (user_id);
+
+-- Convite: uso único, vence em 7 dias. O código fica só no link (depois do #) e nunca chega aqui.
+CREATE TABLE IF NOT EXISTS space_invite (
+  id           text PRIMARY KEY,
+  space_id     text NOT NULL REFERENCES space(id) ON DELETE CASCADE,
+  role         text NOT NULL,
+  salt         text,
+  wrapped_key  text,
+  created_by   text NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  expires_at   timestamptz NOT NULL
+);
+
+-- Papéis (RF-48 e RF-50): contador só lê o negócio. Recriado a cada migração para valer também em bancos antigos.
+ALTER TABLE space_member DROP CONSTRAINT IF EXISTS space_member_role_check;
+ALTER TABLE space_member ADD CONSTRAINT space_member_role_check CHECK (role IN ('dono', 'parceiro', 'socio', 'caixa', 'contador'));
+ALTER TABLE space_invite DROP CONSTRAINT IF EXISTS space_invite_role_check;
+ALTER TABLE space_invite ADD CONSTRAINT space_invite_role_check CHECK (role IN ('parceiro', 'socio', 'caixa', 'contador'));
+
+-- Histórico (RF-46): só cresce. Não existe rota para mudar ou apagar; some só com o espaço.
+CREATE TABLE IF NOT EXISTS space_log (
+  id         bigserial PRIMARY KEY,
+  space_id   text NOT NULL REFERENCES space(id) ON DELETE CASCADE,
+  user_id    text NOT NULL,
+  iv         text NOT NULL,
+  ciphertext text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS space_log_space ON space_log (space_id, id DESC);
+
+-- Vendas do caixa (RF-48), trancadas com a chave pública do espaço: o caixa não consegue ler nada do negócio.
+CREATE TABLE IF NOT EXISTS space_inbox (
+  id         bigserial PRIMARY KEY,
+  space_id   text NOT NULL REFERENCES space(id) ON DELETE CASCADE,
+  user_id    text NOT NULL,
+  payload    text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+DO $$
+BEGIN
+  IF to_regclass('public."user"') IS NOT NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'space_owner_fk') THEN
+      ALTER TABLE space ADD CONSTRAINT space_owner_fk FOREIGN KEY (owner_id) REFERENCES "user"(id) ON DELETE CASCADE;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'space_member_user_fk') THEN
+      ALTER TABLE space_member ADD CONSTRAINT space_member_user_fk FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE CASCADE;
+    END IF;
+  END IF;
+END $$;

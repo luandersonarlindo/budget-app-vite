@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { businessExpenses } from '../utils/businessMath'
 import RowActions from './patterns/RowActions'
 import { Card, CardContent, CardFooter, CardHeader } from './ui/card'
 import { Button } from './ui/button'
@@ -17,41 +18,33 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {pageItems.map((period) => {
                     const totalIncome = period.incomes.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
-                    const totalExpense = period.expenses.reduce((sum, item) => sum + (Number(item.value) || 0), 0)
+                    const totalExpense = businessExpenses(period.expenses).reduce((sum, item) => sum + (Number(item.value) || 0), 0)
                     const result = totalIncome - totalExpense
-                    const margin = totalIncome > 0 ? (result / totalIncome) * 100 : 0
                     const isPositive = result >= 0
 
                     return (
                         <Card key={period.id} className="flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
                             <CardHeader className="pb-2">
-                                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                                    Período
+                                <h2 className="text-lg font-semibold">{period.name}</h2>
+                                <p className="text-sm text-muted-foreground">{isPositive ? 'Lucrei' : 'Gastei mais do que vendi'}</p>
+                                <p className={`numeral mt-1 text-[min(2.25rem,10vw)] ${isPositive ? 'text-success' : 'text-destructive'}`}>
+                                    {formatCurrency(Math.abs(result))}
                                 </p>
-                                <p className="text-lg font-semibold">{period.name}</p>
-                                <p className={`text-3xl font-bold ${isPositive ? 'text-success' : 'text-destructive'}`}>
-                                    {formatCurrency(result)}
-                                </p>
-                                <p className="text-xs text-muted-foreground">Resultado</p>
                             </CardHeader>
                             <CardContent className="space-y-1 pb-3">
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Receitas</span>
-                                    <span className="font-medium text-success">{formatCurrency(totalIncome)}</span>
+                                <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+                                    <span className="text-muted-foreground">Vendi</span>
+                                    <span className="font-medium tabular-nums">{formatCurrency(totalIncome)}</span>
                                 </div>
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Despesas</span>
-                                    <span className="font-medium text-destructive">{formatCurrency(totalExpense)}</span>
-                                </div>
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Sobra a cada R$ 100</span>
-                                    <span className="font-medium">{formatCurrency(margin)}</span>
+                                <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+                                    <span className="text-muted-foreground">Gastei</span>
+                                    <span className="font-medium tabular-nums">{formatCurrency(totalExpense)}</span>
                                 </div>
                             </CardContent>
                             <CardFooter className="flex flex-col gap-2 pt-4 border-t">
-                                <div className="flex w-full items-center gap-2">
+                                <div className="flex w-full flex-wrap items-center gap-2">
 
-                                    <Button className="flex-1" onClick={() => onSelect(period.id)}>
+                                    <Button className="flex-1 basis-40" onClick={() => onSelect(period.id)}>
 
                                         Abrir o período
 

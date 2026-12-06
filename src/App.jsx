@@ -1,7 +1,8 @@
-import { Home as HomeIcon, Info, LayoutDashboard, Menu, Sparkles, TrendingUp, UserRound, Wallet } from 'lucide-react'
+import { House, Info, LayoutGrid, Menu, Store, UserRound, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import Home from './components/Home'
 import { hasUserData } from './utils/backup'
+import { readPendingInvite } from './utils/spaces'
 import AboutPage from './components/AboutPage'
 import AccountPage from './components/AccountPage'
 import { clearAuthLink, readAuthLink } from './utils/authClient'
@@ -10,10 +11,10 @@ import IosInstallBanner from './components/IosInstallBanner'
 import InstallBanner from './components/InstallBanner'
 import MoveNoticeBanner from './components/MoveNoticeBanner'
 import { isOldSite } from './utils/address'
-import { href, navigate } from './utils/route'
 import PinLock from './components/PinLock'
-import QuickExitButton from './components/QuickExitButton'
-import { isUnlocked } from './utils/pin'
+import DemoBar from './components/DemoBar'
+import ProtectionOffers from './components/ProtectionOffers'
+import { clearHidden, isUnlocked, lockNow, markHidden, shouldRelock } from './utils/pin'
 import FontSizeToggle from './components/FontSizeToggle'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
@@ -21,6 +22,7 @@ import ThemeToggle from './components/ThemeToggle'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -46,6 +48,22 @@ function MenuButton() {
   )
 }
 
+// Item do menu: no celular, escolher a tela fecha a gaveta (crítica de 2026-12-05: ela ficava aberta).
+function ModuleButton({ onPick, children, ...props }) {
+  const { isMobile, setOpenMobile } = useSidebar()
+  return (
+    <SidebarMenuButton
+      {...props}
+      onClick={() => {
+        onPick()
+        if (isMobile) setOpenMobile(false)
+      }}
+    >
+      {children}
+    </SidebarMenuButton>
+  )
+}
+
 const MODULES = ['home', 'budget', 'business', 'about', 'account']
 
 // Primeira visita sem dados: a tela de início com dois cartões (RF-05).
@@ -53,6 +71,8 @@ const MODULES = ['home', 'budget', 'business', 'about', 'account']
 function readInitialModule() {
   // Volta de um link do e-mail ou do Google: abre "Minha conta". Link da vitrine (?tela=sobre): "Sobre".
   if (readAuthLink()) return 'account'
+  // Chegou por um convite para dividir: abre "Minha conta", onde ele aparece.
+  if (readPendingInvite()) return 'account'
   if (new URLSearchParams(window.location.search).get('tela') === 'sobre') return 'about'
   try {
     const saved = localStorage.getItem('activeModule')
@@ -63,11 +83,28 @@ function readInitialModule() {
   return hasUserData() ? 'budget' : 'home'
 }
 
-function App() {
+function App({ demo = false }) {
+  // Sem conta: site antigo (sem API) ou modo exemplo (RF-07).
+  const noAccount = isOldSite() || demo
   const [activeModule, setActiveModuleState] = useState(readInitialModule)
   const [unlocked, setUnlocked] = useState(isUnlocked)
   const [authLink] = useState(readAuthLink)
   const handleAuthLink = useCallback(() => clearAuthLink(), [])
+  // RF-52: saiu do app (WhatsApp, tela bloqueada) e voltou depois do tempo escolhido: pede o PIN de novo.
+  useEffect(() => {
+    function onVisibility() {
+      if (document.visibilityState === 'hidden') {
+        markHidden()
+      } else if (shouldRelock()) {
+        lockNow()
+        setUnlocked(false)
+      } else {
+        clearHidden()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
   // Tira o ?tela=sobre do endereço depois de abrir a página.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('tela')) clearAuthLink()
@@ -95,7 +132,7 @@ function App() {
               </div>
               <div className="group-data-[collapsible=icon]:hidden">
                 <div className="text-sm font-semibold leading-tight">Budget App</div>
-                <div className="text-xs text-muted-foreground">Controle financeiro</div>
+                <div className="text-xs text-muted-foreground">Dinheiro da casa e do negócio</div>
               </div>
             </div>
           </div>
@@ -105,80 +142,70 @@ function App() {
             <SidebarGroupLabel>Menu</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton
+                <ModuleButton
                   isActive={activeModule === 'home'}
-                  onClick={() => setActiveModule('home')}
+                  onPick={() => setActiveModule('home')}
                 >
-                  <HomeIcon className="h-4 w-4" />
+                  <LayoutGrid className="h-4 w-4" />
                   Início
-                </SidebarMenuButton>
+                </ModuleButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton
+                <ModuleButton
                   isActive={activeModule === 'budget'}
-                  onClick={() => setActiveModule('budget')}
+                  onPick={() => setActiveModule('budget')}
                 >
-                  <LayoutDashboard className="h-4 w-4" />
+                  <House className="h-4 w-4" />
                   Dinheiro de casa
-                </SidebarMenuButton>
+                </ModuleButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton
+                <ModuleButton
                   isActive={activeModule === 'business'}
-                  onClick={() => setActiveModule('business')}
+                  onPick={() => setActiveModule('business')}
                 >
-                  <TrendingUp className="h-4 w-4" />
+                  <Store className="h-4 w-4" />
                   Meu negócio
-                </SidebarMenuButton>
+                </ModuleButton>
               </SidebarMenuItem>
               {/* O site antigo (GitHub Pages) não tem API: lá não existe conta. */}
-              {!isOldSite() && (
+              {!noAccount && (
                 <SidebarMenuItem>
-                  <SidebarMenuButton
+                  <ModuleButton
                     isActive={activeModule === 'account'}
-                    onClick={() => setActiveModule('account')}
+                    onPick={() => setActiveModule('account')}
                   >
                     <UserRound className="h-4 w-4" />
                     Minha conta
-                  </SidebarMenuButton>
+                  </ModuleButton>
                 </SidebarMenuItem>
               )}
               <SidebarMenuItem>
-                <SidebarMenuButton
+                <ModuleButton
                   isActive={activeModule === 'about'}
-                  onClick={() => setActiveModule('about')}
+                  onPick={() => setActiveModule('about')}
                 >
                   <Info className="h-4 w-4" />
                   Sobre e privacidade
-                </SidebarMenuButton>
+                </ModuleButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
 
         <SidebarSeparator />
-        {!isOldSite() && (
-          <SidebarMenu className="p-2">
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a href={href('/')} onClick={(event) => { event.preventDefault(); navigate('/') }}>
-                  <Sparkles className="h-4 w-4" />
-                  Conhecer o Budget App
-                </a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        )}
+        {/* "Tela escura" fica aqui: é uma escolha feita uma vez, e o topo de toda tela ficava com três botões. */}
+        <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+          <ThemeToggle />
+        </SidebarFooter>
         <SidebarRail />
       </Sidebar>
 
       <SidebarInset>
-        <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b">
+        <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <MenuButton />
           <div className="flex flex-wrap items-center gap-2">
-            <QuickExitButton />
             <FontSizeToggle />
-            <ThemeToggle />
           </div>
         </div>
 
@@ -188,16 +215,19 @@ function App() {
           <>
             <IosInstallBanner />
             <InstallBanner />
-            <BackupBanner />
           </>
         )}
+        {/* Um aviso por vez: a oferta (RF-54/55) tem a vez; sem oferta, o lembrete de salvar cópia. */}
+        {demo
+          ? <DemoBar />
+          : <ProtectionOffers onGo={setActiveModule} module={activeModule} fallback={isOldSite() ? null : <BackupBanner />} />}
 
         <div className="px-4 pb-6 pt-4">
           {activeModule === 'home' && <Home onChoose={setActiveModule} />}
           {activeModule === 'budget' && <BudgetModule />}
           {activeModule === 'business' && <BusinessModule />}
           {activeModule === 'about' && <AboutPage />}
-          {activeModule === 'account' && !isOldSite() && (
+          {activeModule === 'account' && !noAccount && (
             <AccountPage link={authLink} onLinkHandled={handleAuthLink} onOpenAbout={() => setActiveModule('about')} />
           )}
         </div>

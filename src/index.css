@@ -2,6 +2,25 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("./assets/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("./assets/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -32,6 +51,16 @@
   --color-destaque: var(--destaque);
   --color-destaque-suave: var(--destaque-suave);
   --color-destaque-borda: var(--destaque-borda);
+  --color-nota: var(--nota);
+  --color-nota-foreground: var(--nota-foreground);
+  --color-nota-suave: var(--nota-suave);
+  --color-cedula: var(--cedula);
+  --color-cedula-foreground: var(--cedula-foreground);
+  --color-moeda: var(--moeda);
+  --color-moeda-foreground: var(--moeda-foreground);
+  --color-rodape: var(--rodape);
+  --color-rodape-foreground: var(--rodape-foreground);
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --color-viz-entrada: var(--viz-entrada);
   --color-viz-saida: var(--viz-saida);
   --color-viz-serie-1: var(--viz-serie-1);
@@ -55,116 +84,133 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  /* Mundo "A cédula" (2026-12-05, .impeccable/surfaces/src-app-jsx.md): papel de algodão
+     levemente verde, tinta verde-escura e o verde de uma nota como marca. */
+  --radius: 0.5rem;
 
-  /* Zinc - backgrounds e estrutura */
-  --background: oklch(0.985 0.002 286.375);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --muted: oklch(0.967 0.003 286.375);
-  --muted-foreground: oklch(0.42 0.016 285.938);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
+  --background: oklch(0.968 0.012 145);          /* papel */
+  --foreground: oklch(0.235 0.032 158);          /* tinta */
+  --card: oklch(0.988 0.007 145);                /* papel claro dos blocos */
+  --card-foreground: oklch(0.235 0.032 158);
+  --popover: oklch(0.988 0.007 145);
+  --popover-foreground: oklch(0.235 0.032 158);
+  --muted: oklch(0.958 0.014 148);
+  --muted-foreground: oklch(0.43 0.03 158);
+  --border: oklch(0.865 0.025 148);              /* filete */
+  --input: oklch(0.6 0.03 155);                  /* borda de campo: visível */
 
-  /* Emerald - primário */
-  --primary: oklch(0.508 0.118 165.612);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.940 0.028 162.169);
-  --secondary-foreground: oklch(0.374 0.104 162.536);
-  --accent: oklch(0.940 0.028 162.169);
-  --accent-foreground: oklch(0.374 0.104 162.536);
-  --ring: oklch(0.508 0.118 165.612);
+  --primary: oklch(0.47 0.105 160);              /* verde da nota */
+  --primary-foreground: oklch(0.985 0.008 145);
+  --secondary: oklch(0.915 0.035 152);
+  --secondary-foreground: oklch(0.33 0.07 160);
+  --accent: oklch(0.915 0.035 152);
+  --accent-foreground: oklch(0.33 0.07 160);
+  --ring: oklch(0.47 0.105 160);
 
-  /* Red - destrutivo */
-  --destructive: oklch(0.505 0.213 27.518);
+  --destructive: oklch(0.5 0.18 27);
 
-  /* Papéis de estado e destaque (modelo do Formandos, docs/DESIGN.md).
-     Todos medem 4,5:1 ou mais sobre background, card e muted (scripts/contraste.mjs). */
-  --success: oklch(0.508 0.118 165.612);      /* emerald-700: pago, recebido, deu certo */
-  --warning: oklch(0.473 0.137 46.201);       /* amber-800: atenção, pendente */
-  --destaque: oklch(0.432 0.095 166.913);     /* emerald-800: texto e ícone da marca */
-  --destaque-suave: oklch(0.979 0.021 166.113); /* emerald-50: fundo de item ativo ou em destaque */
-  --destaque-borda: oklch(0.905 0.093 164.15);  /* emerald-200: borda do fundo suave (decorativa) */
+  /* Estado e destaque: 4,5:1 ou mais sobre background, card e muted (scripts/contraste.mjs). */
+  --success: oklch(0.47 0.105 160);
+  --warning: oklch(0.473 0.12 55);
+  --destaque: oklch(0.4 0.09 160);
+  --destaque-suave: oklch(0.94 0.03 152);
+  --destaque-borda: oklch(0.82 0.06 155);
+
+  /* A nota: o número principal de cada tela. */
+  --nota: oklch(0.43 0.095 160);
+  --nota-foreground: oklch(0.975 0.012 145);
+  --nota-suave: oklch(0.88 0.04 150);            /* texto secundário dentro da nota */
+  --nota-falta: oklch(0.46 0.15 27);             /* a nota quando passou do que entrou */
+  --nota-linha: oklch(0.975 0.012 145 / 0.16);   /* guilhoché, decorativo */
+  --cedula: oklch(0.975 0.012 145);              /* selo "notas" dentro da nota */
+  --cedula-foreground: oklch(0.36 0.08 160);
+  --moeda: oklch(0.82 0.09 88);                  /* selo "moedas" */
+  --moeda-foreground: oklch(0.3 0.05 80);
+  --rodape: oklch(0.235 0.032 158);            /* rodapé escuro da vitrine */
+  --rodape-foreground: oklch(0.968 0.012 145);
 
   /* Gráficos */
-  --viz-entrada: oklch(0.508 0.118 165.612);  /* emerald-700 */
-  --viz-saida: oklch(0.505 0.213 27.518);     /* red-700 */
-  --viz-serie-1: #2a6fc9;
-  --viz-acumulado: oklch(0.553 0.195 38.402); /* orange-700 */
+  --viz-entrada: #047857;  /* separa do vermelho para daltônicos (validate_palette: ΔE 9,9) */
+  --viz-saida: #c92a2a;
+  --viz-serie-1: #2865bf;
+  --viz-acumulado: oklch(0.553 0.195 38.402);
 
-  /* Amber - charts/avisos */
-  --chart-1: oklch(0.508 0.118 165.612);
+  --chart-1: oklch(0.47 0.105 160);
   --chart-2: oklch(0.769 0.188 70.08);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.705 0.213 47.604);
 
-  /* Sidebar */
-  --sidebar: oklch(0.967 0.003 286.375);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.508 0.118 165.612);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.940 0.028 162.169);
-  --sidebar-accent-foreground: oklch(0.374 0.104 162.536);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.508 0.118 165.612);
+  --sidebar: oklch(0.945 0.016 147);
+  --sidebar-foreground: oklch(0.235 0.032 158);
+  --sidebar-primary: oklch(0.47 0.105 160);
+  --sidebar-primary-foreground: oklch(0.985 0.008 145);
+  --sidebar-accent: oklch(0.9 0.04 152);
+  --sidebar-accent-foreground: oklch(0.3 0.07 160);
+  --sidebar-border: oklch(0.865 0.025 148);
+  --sidebar-ring: oklch(0.47 0.105 160);
 }
 
 .dark {
-  /* Zinc dark */
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0.002 286.375);
-  --card: oklch(0.179 0.006 285.823);
-  --card-foreground: oklch(0.985 0.002 286.375);
-  --popover: oklch(0.179 0.006 285.823);
-  --popover-foreground: oklch(0.985 0.002 286.375);
-  --muted: oklch(0.228 0.007 285.823);
-  --muted-foreground: oklch(0.82 0.015 286.375);
-  --border: oklch(0.274 0.006 285.823);
-  --input: oklch(0.274 0.006 285.823);
+  /* À noite, em casa e com pouca luz: papel verde-escuro, nunca preto puro. */
+  --background: oklch(0.185 0.02 160);
+  --foreground: oklch(0.95 0.014 145);
+  --card: oklch(0.215 0.022 160);
+  --card-foreground: oklch(0.95 0.014 145);
+  --popover: oklch(0.215 0.022 160);
+  --popover-foreground: oklch(0.95 0.014 145);
+  --muted: oklch(0.222 0.022 160);
+  --muted-foreground: oklch(0.8 0.022 150);
+  --border: oklch(0.33 0.025 160);
+  --input: oklch(0.55 0.03 155);
 
-  /* Emerald dark */
-  --primary: oklch(0.627 0.194 149.214);
-  --primary-foreground: oklch(0.141 0.005 285.823);
-  --secondary: oklch(0.228 0.028 162.169);
-  --secondary-foreground: oklch(0.840 0.088 162.536);
-  --accent: oklch(0.228 0.028 162.169);
-  --accent-foreground: oklch(0.840 0.088 162.536);
-  --ring: oklch(0.627 0.194 149.214);
+  --primary: oklch(0.72 0.105 157);
+  --primary-foreground: oklch(0.185 0.02 160);
+  --secondary: oklch(0.28 0.035 160);
+  --secondary-foreground: oklch(0.88 0.06 152);
+  --accent: oklch(0.28 0.035 160);
+  --accent-foreground: oklch(0.88 0.06 152);
+  --ring: oklch(0.74 0.14 155);
 
-  /* Red dark */
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(0.72 0.16 24);
 
-  --success: oklch(0.765 0.177 163.223);      /* emerald-400 */
-  --warning: oklch(0.828 0.189 84.429);       /* amber-400 */
-  --destaque: oklch(0.845 0.143 164.978);     /* emerald-300 */
-  --destaque-suave: oklch(0.262 0.051 172.552); /* emerald-950 */
-  --destaque-borda: oklch(0.432 0.095 166.913); /* emerald-800 */
+  --success: oklch(0.76 0.14 158);
+  --warning: oklch(0.82 0.14 80);
+  --destaque: oklch(0.83 0.11 158);
+  --destaque-suave: oklch(0.26 0.04 162);
+  --destaque-borda: oklch(0.42 0.07 162);
 
-  --viz-entrada: oklch(0.765 0.177 163.223);
-  --viz-saida: oklch(0.704 0.191 22.216);
+  --nota: oklch(0.36 0.075 160);
+  --nota-foreground: oklch(0.975 0.012 145);
+  --nota-suave: oklch(0.86 0.04 150);
+  --nota-falta: oklch(0.42 0.13 27);
+  --nota-linha: oklch(0.975 0.012 145 / 0.12);
+  --cedula: oklch(0.93 0.03 148);
+  --cedula-foreground: oklch(0.3 0.07 160);
+  --moeda: oklch(0.82 0.09 88);
+  --moeda-foreground: oklch(0.3 0.05 80);
+  --rodape: oklch(0.14 0.018 160);
+  --rodape-foreground: oklch(0.95 0.014 145);
+
+  --viz-entrada: #059669;
+  --viz-saida: #f04848;
   --viz-serie-1: #3987e5;
-  --viz-acumulado: oklch(0.75 0.183 55.934);  /* orange-400 */
+  --viz-acumulado: oklch(0.75 0.183 55.934);
 
-  /* Amber dark */
-  --chart-1: oklch(0.627 0.194 149.214);
+  --chart-1: oklch(0.74 0.14 155);
   --chart-2: oklch(0.828 0.189 84.429);
   --chart-3: oklch(0.488 0.243 264.376);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.769 0.213 47.604);
 
-  /* Sidebar dark */
-  --sidebar: oklch(0.179 0.006 285.823);
-  --sidebar-foreground: oklch(0.985 0.002 286.375);
-  --sidebar-primary: oklch(0.627 0.194 149.214);
-  --sidebar-primary-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-accent: oklch(0.228 0.028 162.169);
-  --sidebar-accent-foreground: oklch(0.840 0.088 162.536);
-  --sidebar-border: oklch(0.274 0.006 285.823);
-  --sidebar-ring: oklch(0.627 0.194 149.214);
+  --sidebar: oklch(0.205 0.022 160);
+  --sidebar-foreground: oklch(0.95 0.014 145);
+  --sidebar-primary: oklch(0.74 0.14 155);
+  --sidebar-primary-foreground: oklch(0.185 0.02 160);
+  --sidebar-accent: oklch(0.28 0.035 160);
+  --sidebar-accent-foreground: oklch(0.88 0.06 152);
+  --sidebar-border: oklch(0.33 0.025 160);
+  --sidebar-ring: oklch(0.74 0.14 155);
 }
 
 @layer base {
@@ -175,13 +221,70 @@
   body {
     @apply bg-background text-foreground;
   }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 28%, transparent);
+    color: var(--foreground);
+  }
+  input, textarea {
+    caret-color: var(--primary);
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  /* Foco do teclado sempre visível, no verde da marca (o ring dos componentes continua por cima). */
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1, h2, h3 {
+    font-weight: 750;
+    letter-spacing: -0.015em;
+  }
 }
-/* Vitrine (/) e tela de entrar (/entrar), no modelo do Formandos.
-   Os tons do degradê são emerald-700 → teal-700 no claro e emerald-400 → teal-300 no escuro:
-   todos passam de 4,5:1 sobre o fundo (WCAG AA), então o texto continua legível. */
+
+/* Mundo "A cédula": títulos e números pesados e um pouco largos, como o valor escrito numa nota. */
+@layer components {
+  .titulo {
+    font-weight: 800;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+  }
+  .numeral {
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  /* A nota: o número principal da tela. O guilhoché (círculos finos a partir do canto) só aparece aqui. */
+  .nota {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--nota);
+    color: var(--nota-foreground);
+  }
+  .nota[data-tom="falta"] {
+    background-color: var(--nota-falta);
+  }
+  .nota::before {
+    content: "";
+    position: absolute;
+    inset: 0.375rem;
+    z-index: -1;
+    border: 1px solid var(--nota-linha);
+    border-radius: calc(var(--radius) - 2px);
+    background: repeating-radial-gradient(circle at 100% 0, transparent 0 7px, var(--nota-linha) 7px 8px);
+    mask-image: linear-gradient(225deg, #000 10%, transparent 65%);
+    pointer-events: none;
+  }
+}
+/* Ilustração Amico (Storyset): o destaque segue o verde da marca. */
 :root {
-  --vitrine-a: oklch(0.508 0.118 165.612); /* emerald-700 */
-  --vitrine-b: oklch(0.511 0.096 186.391); /* teal-700 */
+  --vitrine-a: oklch(0.47 0.105 160); /* o verde da nota: tinta de destaque da ilustração Amico */
   /* Ilustração Amico (Storyset), com as cores do Formandos: tintas e superfícies acompanham o tema. */
   --ilustra-tinta-1: oklch(0.454 0.03 228.6);
   --ilustra-tinta-2: oklch(0.387 0.025 229.8);
@@ -195,8 +298,7 @@
   --ilustra-detalhe: oklch(1 0 0);
 }
 .dark {
-  --vitrine-a: oklch(0.765 0.177 163.223); /* emerald-400 */
-  --vitrine-b: oklch(0.855 0.138 181.071); /* teal-300 */
+  --vitrine-a: oklch(0.74 0.14 155);
   --ilustra-tinta-1: oklch(0.72 0.03 228.6);
   --ilustra-tinta-2: oklch(0.62 0.025 229.8);
   --ilustra-tinta-3: oklch(0.52 0.019 229.8);
@@ -221,32 +323,158 @@
   transform-origin: bottom center;
 }
 
+/* Vitrine (/) e tela de entrar (/entrar), no mundo "A cédula" (2026-12-05, taste-skill). Sem degradê. */
 .vitrine-fundo {
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklch, var(--vitrine-a) 14%, transparent), transparent 70%),
-    radial-gradient(40rem 24rem at -10% 110%, color-mix(in oklch, var(--vitrine-b) 12%, transparent), transparent 70%);
+  background-color: var(--secondary);
 }
 
-.vitrine-texto-gradiente {
-  background: linear-gradient(90deg, var(--vitrine-a), var(--vitrine-b));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Links: o sublinhado aparece desenhando da esquerda para a direita. */
+.vitrine-link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 0.35em) / 0 1.5px;
+  transition: background-size 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vitrine-link:hover,
+.vitrine-link:focus-visible {
+  background-size: 100% 1.5px;
 }
 
-.vitrine-cartao {
-  transition: transform 200ms ease, box-shadow 200ms ease;
+/* O herói entra uma vez, ao abrir. O conteúdo já está visível sem a animação. */
+@keyframes vitrine-entra {
+  from { opacity: 0; transform: translateY(12px); }
 }
-.vitrine-cartao:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in oklch, var(--vitrine-a) 45%, var(--border));
-  box-shadow: 0 12px 28px -12px color-mix(in oklch, var(--vitrine-a) 35%, transparent);
+.vitrine-entra {
+  animation: vitrine-entra 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* As notas e moedas da janela do herói chegam uma a uma, como dinheiro contado na mão. */
+@keyframes vitrine-cedula {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+[data-enter] [data-cedula] {
+  animation: vitrine-cedula 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+[data-enter] [data-cedula]:nth-child(1) { animation-delay: 700ms; }
+[data-enter] [data-cedula]:nth-child(2) { animation-delay: 820ms; }
+[data-enter] [data-cedula]:nth-child(3) { animation-delay: 940ms; }
+[data-enter] [data-cedula]:nth-child(4) { animation-delay: 1060ms; }
+
+/* O cartão de anotar: mostra pronto, digita "mercado 52,30" e confirma. Uma vez, e de novo ao passar o ponteiro. */
+@keyframes vitrine-digitar {
+  0%, 20% { max-width: 0; }
+  60%, 100% { max-width: 9em; }
+}
+@keyframes vitrine-anotado {
+  0%, 65% { opacity: 0; transform: translateY(4px); }
+  80%, 100% { opacity: 1; transform: none; }
+}
+.vitrine-anotar .vitrine-digitar {
+  animation: vitrine-digitar 2.6s steps(13, end) 1.2s both;
+}
+.vitrine-anotar .vitrine-anotado {
+  animation: vitrine-anotado 2.6s cubic-bezier(0.16, 1, 0.3, 1) 1.2s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vitrine-cartao,
-  .vitrine-cartao:hover {
+  .vitrine-entra,
+  [data-enter] [data-cedula],
+  .vitrine-anotar .vitrine-digitar,
+  .vitrine-anotar .vitrine-anotado {
+    animation: none;
+  }
+  .vitrine-link {
     transition: none;
-    transform: none;
+  }
+}
+
+/* RF-51: "Salvar em PDF" imprime só a área de prova (histórico ou gastos divididos). */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    color: #000;
+    background: #fff;
+  }
+  .print-hide {
+    display: none !important;
+  }
+}
+
+/* Vitrine: a fila de ofícios (momento "marquee-row"). */
+@keyframes vitrine-fila {
+  to { transform: translateX(-50%); }
+}
+.vitrine-fila {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.vitrine-fila-trilho {
+  animation: vitrine-fila 48s linear infinite;
+}
+.vitrine-fila:hover .vitrine-fila-trilho,
+.vitrine-fila[data-paused] .vitrine-fila-trilho {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-fila-trilho {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .vitrine-fila-trilho > li:nth-child(n + 13) {
+    display: none;
+  }
+  .vitrine-fila-botao {
+    display: none;
+  }
+}
+/* Nos fundos escuros da vitrine, o anel de foco usa a cor do texto (o verde sumiria). */
+.vitrine-escuro a:focus-visible,
+.vitrine-escuro button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Faixa Entrou / Já paguei / Falta pagar: com a letra Maior, as três colunas não cabem a 360 px.
+   Vira uma linha por número, com o rótulo à esquerda e o valor à direita. */
+html[data-font="maior"] .faixa-tres > div {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+}
+
+/* Vitrine com a letra Maior escolhida no app: as âncoras do topo não cabem e saem (a página continua toda abaixo). */
+html[data-font="maior"] .vitrine-ancoras {
+  display: none;
+}
+
+/* No celular com a letra Maior, o topo não cabe: sai o ícone (decorativo) e o botão do tema desce para o herói;
+   o nome "Budget App" fica (crítica de 2026-12-05, P3). */
+@media (max-width: 479px) {
+  html[data-font="maior"] .vitrine-marca-icone {
+    display: none;
+  }
+  /* O botão "Tela escura" (com o nome escrito, RNF-06) desce do topo para o herói. */
+  html[data-font="maior"] .vitrine-tema-topo {
+    display: none;
+  }
+  html[data-font="maior"] .vitrine-tema-heroi {
+    display: block;
+  }
+  /* O herói tem a altura da tela; com a letra Maior o texto não cabe nela e invadia "O mês". */
+  html[data-font="maior"] #topo {
+    height: auto;
+  }
+  html[data-font="maior"] #topo .vitrine-arte {
+    min-height: 640px; /* a janela mostra até a sobra (R$ 413,00), a prova do herói */
   }
 }

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import ScreenDialog from './patterns/ScreenDialog'
-import { toast } from 'sonner'
 import BudgetForm from './BudgetForm'
 import ExpenseForm from './ExpenseForm'
 import CategoryForm from './CategoryForm'
@@ -12,15 +11,15 @@ import StatementImport from './budget/StatementImport'
 import { todayISO } from '../utils/dates'
 import CategoryManagerView from './budget/CategoryManagerView'
 import FirstMonth from './budget/FirstMonth'
+import MonthPortrait from './budget/MonthPortrait'
+import { markPortraitSeen, portraitToShow } from '../utils/habit'
 import { DEFAULT_CATEGORIES } from '../utils/defaultCategories'
 import { addMonthsKey, budgetMonth, monthLabel, monthName } from '../utils/months'
 import { Button } from './ui/button'
 import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
-import { exportJSON, exportCSVBudgets, importJSON } from '../utils/exportImport'
-import { importSummary, mergeImported } from '../utils/importMerge'
-import ImportMessage from './ImportMessage'
 import { newId } from '../utils/id'
+import { homeSpace, useSpaces } from '../utils/spaces'
 
 function BudgetModule() {
     const {
@@ -56,6 +55,7 @@ function BudgetModule() {
         setTela('despesas')
     }
 
+    const home = homeSpace(useSpaces().list)
     const [selectedBudget, setSelectedBudget] = useState(null)
     const [selectedBudgetId, setSelectedBudgetId] = useState(null)
     const [budgetToEdit, setBudgetToEdit] = useState(null)
@@ -75,8 +75,9 @@ function BudgetModule() {
 
     const [expenseError, setExpenseError] = useState(null)
     const [categoryError, setCategoryError] = useState(null)
-    const [importMessage, setImportMessage] = useState(null)
     const [autoMonthNotice, setAutoMonthNotice] = useState(autoMonth)
+    const [, setPortraitClosed] = useState(0)
+    const portrait = portraitToShow(budgets, todayISO())
 
     // Formulários abrem num diálogo por cima da tela de onde vieram (docs/DESIGN.md, etapa 3).
     const base = { formulario: 'lista', formularioDespesa: 'despesas', importarExtrato: 'despesas', formularioCategoria: 'categorias' }[tela] || tela
@@ -118,8 +119,8 @@ function BudgetModule() {
                 </div>
             )}
 
-            {base === 'lista' && importMessage && (
-                <ImportMessage message={importMessage} onClose={() => setImportMessage(null)} />
+            {base === 'lista' && portrait && (
+                <MonthPortrait portrait={portrait} onClose={() => { markPortraitSeen(portrait.month); setPortraitClosed((n) => n + 1) }} />
             )}
 
             {base === 'lista' && budgets.length === 0 && (
@@ -148,19 +149,6 @@ function BudgetModule() {
                     budgets={budgets}
                     onNewBudget={() => setTela('formulario')}
                     onManageCategories={() => setTela('categorias')}
-                    onExportJSON={() => exportJSON(budgets, 'orcamentos.json')}
-                    onExportCSV={() => exportCSVBudgets(budgets, 'orcamentos.csv')}
-                    onImportJSON={async (file) => {
-                        try {
-                            const result = mergeImported(budgets, await importJSON(file), 'budgets')
-                            result.toAdd.forEach(addBudget)
-                            result.toUpdate.forEach(({ id, item }) => updateBudget(id, item))
-                            setImportMessage(null)
-                            toast.success(importSummary(result, 'mês', 'meses'))
-                        } catch (e) {
-                            setImportMessage({ ok: false, text: e.message })
-                        }
-                    }}
                     onSelectBudget={openBudget}
                     onDeleteBudget={(budgetId) => setBudgetToRemove(budgets.find((budget) => budget.id === budgetId) || null)}
                     onEditBudget={(budgetId) => {
@@ -201,7 +189,7 @@ function BudgetModule() {
             )}
 
             {tela === 'importarExtrato' && selectedBudget && (
-                <ScreenDialog open title="Importar extrato" onClose={() => setTela('despesas')} wide>
+                <ScreenDialog open title="Trazer o extrato ou uma planilha" onClose={() => setTela('despesas')} wide>
                 <StatementImport
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onCancel={() => setTela('despesas')}
@@ -217,10 +205,12 @@ function BudgetModule() {
                 <BudgetDetailView
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
                     onImportStatement={() => setTela('importarExtrato')}
-                    onChangeSplit={(split) => patchBudget(selectedBudgetId, { split })}
-                    onChangePaidBy={(categoryId, expenseId, paidBy) => updateExpense(selectedBudgetId, categoryId, expenseId, { paidBy })}
-                    onQuickAdd={(categoryId, { description, value, installment }) => {
-                        addExpenses(selectedBudgetId, categoryId, [{ description, value, installment, date: todayISO(), status: 'pago' }])
+                    onChangeIncome={(patch) => patchBudget(selectedBudgetId, patch)}
+                    budgets={budgets}
+                    onQuickAdd={(categoryId, { description, value, installment, date }) => {
+                        const id = newId()
+                        addExpense(selectedBudgetId, categoryId, { id, description, value, installment, date: date || todayISO(), status: 'pago' })
+                        return () => removeExpense(selectedBudgetId, categoryId, id)
                     }}
                     expenseError={expenseError}
                     onBack={() => setTela('lista')}
@@ -252,6 +242,7 @@ function BudgetModule() {
                     expenseToEdit={expenseToEdit}
                     budget={selectedBudget}
                     onCancel={cancelExpenseForm}
+                    shareWith={home ? { spaceId: home.id, names: home.others || 'quem mora com você' } : null}
                     onSave={({ categoryId, expense }) => {
                         let updatedBudget
                         if (expenseToEdit) {
@@ -386,7 +377,7 @@ function BudgetModule() {
                     open={true}
                     title={hasRecurringExpenses(copyTarget) ? 'Criar o mês seguinte' : 'Copiar mês'}
                     description={hasRecurringExpenses(copyTarget)
-                        ? 'As contas fixas vêm junto, como Pendente e com a data no mês seguinte. Gastos avulsos ficam de fora.'
+                        ? 'As contas fixas vêm junto, como "Falta pagar" e com a data no mês seguinte. Gastos avulsos ficam de fora.'
                         : 'Escreva o nome da cópia. Dica: marque os gastos como "Conta fixa" para que só eles sejam levados ao mês seguinte.'}
                     initialName={budgetMonth(copyTarget) ? monthLabel(addMonthsKey(budgetMonth(copyTarget), 1)) : `${copyTarget.name} (cópia)`}
                     initialValue={copyTarget.value ?? ''}

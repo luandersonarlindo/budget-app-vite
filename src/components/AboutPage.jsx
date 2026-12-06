@@ -1,67 +1,92 @@
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import PageHeader from './patterns/PageHeader'
 import BackupActions from './BackupActions'
-import { CONTROLLER } from '../utils/company'
-import { href } from '../utils/route'
+import { TrustContent } from './legal/TrustPage'
 import PinSettings from './PinSettings'
-import { PIN_SETTINGS_EVENT } from './QuickExitButton'
+import { PIN_SETTINGS_EVENT } from '../utils/pin'
+import { FileDown } from 'lucide-react'
+import { Button } from './ui/button'
+import { Label } from './ui/label'
+import { Switch } from './ui/switch'
+import { exportCSVBudgets, exportCSVBusiness } from '../utils/exportImport'
+import { setLabs, useLabs } from '../utils/features'
+import AlertsToggle from './AlertsToggle'
 
-const AUTHOR_NAME = 'Luanderson Arlindo'
-const REPO_URL = 'https://github.com/luandersonarlindo/budget-app-vite'
-// Deixe vazio para não mostrar e-mail na página.
-const CONTACT_EMAIL = 'companysexteto@gmail.com'
+const readList = (key) => {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]')
+        return Array.isArray(value) ? value : []
+    } catch {
+        return []
+    }
+}
+
+// Planilhas da casa e do negócio, no mesmo lugar da cópia (docs/analise-essencia.md).
+function Spreadsheets() {
+    const budgets = readList('budgets')
+    const periods = readList('businessPeriods')
+    if (budgets.length === 0 && periods.length === 0) return null
+    return (
+        <div className="space-y-2 border-t pt-4">
+            <p>A planilha abre no Excel e no Google Planilhas, sem o app.</p>
+            <div className="flex flex-wrap gap-2">
+                {budgets.length > 0 && (
+                    <Button variant="outline" onClick={() => exportCSVBudgets(budgets, 'dinheiro-de-casa.csv')}><FileDown className="h-4 w-4" />Planilha da casa</Button>
+                )}
+                {periods.length > 0 && (
+                    <Button variant="outline" onClick={() => exportCSVBusiness(periods, 'meu-negocio.csv')}><FileDown className="h-4 w-4" />Planilha do negócio</Button>
+                )}
+            </div>
+        </div>
+    )
+}
+
+// O que foi congelado em 2026-12-05 continua aqui, desligado por padrão.
+function LabsToggle() {
+    const on = useLabs()
+    return (
+        <div className="flex items-start gap-3">
+            <Switch id="labs" checked={on} onCheckedChange={setLabs} />
+            <div className="grid gap-1">
+                <Label htmlFor="labs">Recursos em teste</Label>
+                <p className="text-xs text-muted-foreground">
+                    Dividir com outra pessoa por convite (casa, sócio, caixa e contador), comissão e gorjeta, venda parcelada no
+                    cartão e semana a semana. Ainda em teste e sem revisão de segurança de fora.
+                </p>
+            </div>
+        </div>
+    )
+}
 
 function AboutPage() {
     return (
         <div className="mx-auto max-w-2xl space-y-4">
-            <PageHeader title="Sobre o Budget App" description="Quem fez, como seus dados são guardados e as configurações deste aparelho." className="mb-0" />
+            <PageHeader title="Sobre e privacidade" description="Primeiro, como não perder seus lançamentos. Depois, quem responde pelo app." />
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Quem fez</CardTitle>
+                    <CardTitle>Proteger meus dados</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2 text-sm">
+                <CardContent className="space-y-3 text-sm">
                     <p>
-                        Feito por <strong>{AUTHOR_NAME}</strong>, como projeto pessoal de estudo.
-                        É gratuito, não tem propaganda e não oferece empréstimo nem crédito.
+                        Seus lançamentos ficam neste celular. Se você limpar os dados do navegador, usar aba anônima ou trocar de
+                        celular, eles somem. Salve uma cópia de tudo e guarde o arquivo (dá para mandar para o seu WhatsApp ou
+                        Drive). Em outro aparelho, "Restaurar cópia" traz tudo de volta.
                     </p>
-                    <p>
-                        O código é aberto e pode ser conferido por qualquer pessoa no{' '}
-                        <a className="underline" href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>.
-                    </p>
+                    <BackupActions />
+                    <Spreadsheets />
+                    <div className="border-t pt-4">
+                        <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
+                    </div>
                 </CardContent>
             </Card>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Seus dados</CardTitle>
+                    <CardTitle>Avisos deste aparelho</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                    <p>
-                        Para entrar, pedimos só o e-mail (ou a conta Google). Não pedimos CPF nem dados do banco.
-                        Tudo o que você lança fica guardado <strong>neste aparelho</strong>. O servidor guarda só o seu
-                        nome, e-mail e a sessão de entrada.
-                    </p>
-                    <p>
-                        Se você ligar a <strong>cópia automática</strong> (em "Minha conta"), seus lançamentos sobem
-                        <strong> trancados no seu aparelho</strong>, com uma chave que só os seus aparelhos e o seu código de
-                        recuperação abrem. Nem quem cuida do servidor consegue ler. Se perder todos os aparelhos e o código, a
-                        cópia não tem como ser aberta.
-                    </p>
-                    <p>
-                        Depois de aberto uma vez, o site funciona sem internet. Se você ligar os avisos, eles são
-                        montados no próprio celular, também sem enviar nada.
-                    </p>
-                    <p>
-                        Sem a cópia automática, se você limpar os dados do navegador, usar aba anônima ou trocar de
-                        celular, os lançamentos somem. Para não perder, salve uma cópia de tudo e guarde o
-                        arquivo (no celular dá para mandar direto para o seu WhatsApp ou Drive). Em outro
-                        aparelho, use "Restaurar cópia" para trazer tudo de volta.
-                    </p>
-                    <BackupActions />
-                    <div className="border-t pt-4">
-                        <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
-                    </div>
+                <CardContent className="text-sm">
+                    <AlertsToggle />
                 </CardContent>
             </Card>
 
@@ -82,27 +107,27 @@ function AboutPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Contato</CardTitle>
+                    <CardTitle>Quem responde pelo Budget App</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2 text-sm">
+                <CardContent className="space-y-3 text-sm">
                     <p>
-                        Responsável pelos dados (DPO): {CONTROLLER.name} ({CONTROLLER.city}),{' '}
-                        <a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a>.{' '}
-                        Leia a <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a> e os{' '}
-                        <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>.
+                        Um projeto de uma pessoa só, sem propaganda e sem venda de dados. O site funciona sem internet depois de aberto
+                        uma vez, e os avisos são montados no próprio celular.
                     </p>
-                    <p>
-                        Achou um erro ou tem uma sugestão? Abra um pedido em{' '}
-                        <a className="underline" href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer">
-                            {REPO_URL.replace('https://', '')}/issues
-                        </a>.
-                    </p>
-                    {CONTACT_EMAIL && (
-                        <p>
-                            Ou escreva para{' '}
-                            <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-                        </p>
-                    )}
+                    <details className="group">
+                        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-destaque underline underline-offset-4">
+                            Ler tudo: quem paga, onde ficam os dados e como levar tudo embora
+                        </summary>
+                        <div className="mt-3 space-y-4 [&_h2]:text-base">
+                            <TrustContent inApp />
+                        </div>
+                    </details>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardContent className="text-sm">
+                    <LabsToggle />
                 </CardContent>
             </Card>
         </div>

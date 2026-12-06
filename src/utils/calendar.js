@@ -52,48 +52,31 @@ function calendar(events) {
     ].join('\r\n') + '\r\n'
 }
 
-// Próximo domingo às 19h (hoje, se hoje for domingo antes das 19h).
-export function nextSundayEvening(now = new Date()) {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 19, 0, 0)
-    const days = (7 - date.getDay()) % 7
-    date.setDate(date.getDate() + days)
-    if (date <= now) date.setDate(date.getDate() + 7)
-    return date
-}
-
-export function weeklyReminderICS(appUrl, now = new Date()) {
+// Lembrete diário de anotar, no horário escolhido (RF-54). Texto neutro por padrão (RF-53).
+export function dailyReminderICS(appUrl, hour = 19, now = new Date(), { detailed = false } = {}) {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0)
+    if (start <= now) start.setDate(start.getDate() + 1)
     return calendar([event({
-        uid: 'lembrete-semanal',
-        start: nextSundayEvening(now),
-        rrule: 'FREQ=WEEKLY;BYDAY=SU',
-        summary: 'Anotar os gastos da semana',
-        description: `Abra o Budget App e anote o que gastou na semana: ${appUrl}`
+        uid: 'lembrete-diario',
+        start,
+        rrule: 'FREQ=DAILY',
+        summary: detailed ? 'Anotar os gastos do dia' : 'Lembrete do Budget App',
+        description: detailed ? `Como foi o dia? Anote em 10 segundos no Budget App: ${appUrl}` : `Abra o Budget App: ${appUrl}`
     })])
 }
 
-// Um lembrete por conta fixa, todo mês no dia do vencimento, às 9h, avisando 1 dia antes.
-export function billsICS(budget, appUrl) {
-    const events = []
-    ;(budget?.categories || []).forEach((category) => {
-        ;(category.expenses || []).forEach((expense) => {
-            if (!expense.recurring || !/^\d{4}-\d{2}-\d{2}$/.test(expense.date || '')) return
-            const [year, month, day] = expense.date.split('-').map(Number)
-            events.push(event({
-                uid: `conta-${expense.id}`,
-                start: new Date(year, month - 1, day, 9, 0, 0),
-                rrule: `FREQ=MONTHLY;BYMONTHDAY=${day}`,
-                summary: `Vence hoje: ${expense.description}`,
-                description: `Conta fixa anotada no Budget App: ${appUrl}`,
-                alarm: '-P1D'
-            }))
-        })
-    })
-    return events.length > 0 ? calendar(events) : null
-}
-
-export function countFixedBillsWithDate(budget) {
-    return (budget?.categories || []).reduce((total, category) => total
-        + (category.expenses || []).filter((expense) => expense.recurring && /^\d{4}-\d{2}-\d{2}$/.test(expense.date || '')).length, 0)
+// DAS do MEI (RF-64): todo dia 20, às 9h, avisando 1 dia antes. Texto neutro por padrão (RF-53).
+export function dasICS(appUrl, now = new Date(), { detailed = false } = {}) {
+    const start = new Date(now.getFullYear(), now.getMonth(), 20, 9, 0, 0)
+    if (start <= now) start.setMonth(start.getMonth() + 1)
+    return calendar([event({
+        uid: 'das-mei',
+        start,
+        rrule: 'FREQ=MONTHLY;BYMONTHDAY=20',
+        summary: detailed ? 'Vence hoje o DAS do MEI' : 'Lembrete do Budget App',
+        description: detailed ? `Pague no Portal do Empreendedor e marque "Já paguei" no Budget App: ${appUrl}` : `Abra o Budget App: ${appUrl}`,
+        alarm: '-P1D'
+    })])
 }
 
 // No celular abre o menu de compartilhar (a agenda aparece como opção); no computador, baixa o arquivo.

@@ -1,0 +1,20 @@
+# Listas (gravadas antes da Fase 3; decidem o resultado). m = muito, p = um pouco, n = não
+#     A1  A2  A3  A4  B1  B2  B3  B4   (ordem)
+P01   n   p   p   m   n   n   p   p    A→B
+P02   n   p   m   n   n   p   n   n    B→A
+P03   n   p   p   p   n   n   p   n    A→B
+P04   p   n   n   p   p   m   n   p    B→A
+P05   n   m   p   n   n   n   p   n    A→B
+P06   p   m   m   p   n   n   p   n    B→A
+P07   p   n   n   n   m   n   p   m    A→B
+P08   n   p   n   p   p   n   p   n    B→A
+P09   n   n   n   n   n   n   p   n    A→B
+P10   n   n   n   p   n   p   p   n    B→A
+P11   p   n   n   p   n   p   p   m    A→B
+P12   n   p   n   m   n   m   n   p    B→A
+P13   n   p   m   m   n   m   p   m    A→B
+P14   m   n   n   p   n   m   p   n    B→A
+P15   m   p   p   m   n   p   m   m    A→B
+P16   n   m   p   p   p   n   p   n    B→A
+# "muito": A1 2 · A2 3 · A3 3 · A4 4 · B1 1 · B2 4 · B3 1 · B4 4  → máximo 4 (limite 8)
+# "muito" + "um pouco": A1 6 · A2 10 · A3 8 · A4 12 · B1 4 · B2 8 · B3 13 · B4 7

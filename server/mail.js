@@ -50,9 +50,9 @@ function escapeHtml(text) {
 }
 
 // Monta texto e HTML simples, com um botão e o aviso antigolpe no fim (RNF-12).
-export function buildEmail({ name, intro, action, url, outro }) {
+export function buildEmail({ name, intro, action, url, outro, code }) {
     const hello = name ? `Olá, ${name}!` : 'Olá!'
-    const text = [hello, '', intro, '', url ? `${action}: ${url}` : null, outro ? `\n${outro}` : null, '', '—', ANTI_SCAM]
+    const text = [hello, '', intro, '', code ? `Seu código: ${code}` : null, url ? `${action}: ${url}` : null, outro ? `\n${outro}` : null, '', '—', ANTI_SCAM]
         .filter((line) => line !== null).join('\n')
     const button = url
         ? `<p style="margin:24px 0"><a href="${escapeHtml(url)}" style="background:#007A55;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">${escapeHtml(action)}</a></p>
@@ -63,6 +63,7 @@ export function buildEmail({ name, intro, action, url, outro }) {
 <h1 style="font-size:20px;margin:0 0 16px">Budget App</h1>
 <p style="font-size:16px">${escapeHtml(hello)}</p>
 <p style="font-size:16px;line-height:1.5">${escapeHtml(intro)}</p>
+${code ? `<p style="margin:24px 0;font-size:32px;font-weight:700;letter-spacing:8px">${escapeHtml(code)}</p>` : ''}
 ${button}
 ${outro ? `<p style="font-size:16px;line-height:1.5">${escapeHtml(outro)}</p>` : ''}
 <hr style="border:none;border-top:1px solid #E4E4E7;margin:24px 0">
@@ -124,6 +125,14 @@ export const emails = {
         action: 'Definir minha senha',
         url,
         outro: 'O link vale por 1 hora. Se não foi você, ignore: sua senha continua a mesma.'
+    }),
+    // RF-40: código de 6 números para entrar sem senha.
+    signInCode: (email, code) => sendMail({
+        to: email,
+        subject: `${code} é o seu código para entrar no Budget App`,
+        intro: 'Digite este código na tela de entrar do Budget App. Ele vale por 10 minutos.',
+        code,
+        outro: 'Não passe este código para ninguém. Se não foi você que pediu, ignore este e-mail: sem o código, ninguém entra.'
     }),
     welcome: (user) => sendMail({
         to: user.email,

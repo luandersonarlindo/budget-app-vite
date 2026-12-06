@@ -63,7 +63,7 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
     })
 
     it('cria, lê, e responde 304 quando nada mudou', async () => {
-        expect((await app.request('/api/vault', as('teste-ana'))).status).toBe(404)
+        expect((await app.request('/api/vault', as('teste-ana'))).status).toBe(204)
         const created = await app.request('/api/vault', as('teste-ana', json({ version: 0, iv, ciphertext: 'b2k=' })))
         expect(await created.json()).toEqual({ version: 1 })
         const read = await app.request('/api/vault', as('teste-ana'))
@@ -84,7 +84,7 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
 
     it('cada pessoa só vê o próprio cofre', async () => {
         await app.request('/api/vault', as('teste-ana', json({ version: 0, iv, ciphertext: 'YQ==' })))
-        expect((await app.request('/api/vault', as('teste-bia'))).status).toBe(404)
+        expect((await app.request('/api/vault', as('teste-bia'))).status).toBe(204)
     })
 
     it('recusa dados fora do formato', async () => {

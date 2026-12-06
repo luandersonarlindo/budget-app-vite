@@ -1,76 +1,84 @@
-import { AlertTriangle, CalendarClock, PiggyBank, Wallet } from 'lucide-react'
-import SummaryCard from '../patterns/SummaryCard'
+import { AlertTriangle, CalendarClock, Check, Undo2 } from 'lucide-react'
+import { Button } from '../ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { formatCurrency } from '../../utils/formatters'
 import { formatDate, todayISO } from '../../utils/dates'
 import { getBillsSummary } from '../../utils/expenseCalculations'
+import useJustPaid from '../../hooks/useJustPaid'
 
-function BillLine({ expense, late }) {
+// Uma conta a pagar, com o "Paguei" ao lado (crítica de 2026-12-05: a aba listava só o total).
+function BillLine({ expense, late, onPay }) {
     return (
-        <li className="flex justify-between gap-2 text-sm">
-            <span className={late ? 'text-destructive' : ''}>
-                {formatDate(expense.date)} · {expense.description}
+        <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+            <span className="min-w-[10rem] flex-1">
+                <span className="block font-medium">{expense.description}</span>
+                <span className={`block text-sm tabular-nums ${late ? 'text-destructive' : 'text-muted-foreground'}`}>
+                    {expense.date ? `${late ? 'Venceu' : 'Vence'} ${formatDate(expense.date)}` : 'Sem data'} · {formatCurrency(Number(expense.value) || 0)}
+                </span>
             </span>
-            <span className="font-medium shrink-0">{formatCurrency(Number(expense.value) || 0)}</span>
+            {onPay && (
+                <Button variant="outline" className="min-h-11 border-success/50 bg-success/10 text-success hover:bg-success/15 hover:text-success" onClick={() => onPay(expense)} aria-label={`Paguei: ${expense.description}`}>
+                    <Check className="size-4" aria-hidden />
+                    Paguei
+                </Button>
+            )}
         </li>
     )
 }
 
-function BillsPanel({ budget }) {
-    const { vencidas, proximas, aPagar, quantidadeAPagar, sobra } = getBillsSummary(budget, todayISO())
+function BillGroup({ title, tone, icon: Icon, list, late, onPay }) {
+    if (list.length === 0) return null
+    return (
+        <div>
+            <p className={`mb-1 flex items-center gap-1 font-semibold ${tone || ''}`}>
+                {Icon && <Icon className="h-4 w-4" aria-hidden />}
+                {title} ({list.length})
+            </p>
+            <ul className="divide-y">
+                {list.map((expense) => <BillLine key={expense.id} expense={expense} late={late} onPay={onPay} />)}
+            </ul>
+        </div>
+    )
+}
+
+function BillsPanel({ budget, onPay, onUnpay }) {
+    const { vencidas, proximas, depois, quantidadeAPagar } = getBillsSummary(budget, todayISO())
+    // A conta paga sai da lista; a confirmação fica no topo do cartão, com Desfazer.
+    const [justPaid, setJustPaid] = useJustPaid()
+    const pay = onPay && ((expense) => { onPay(expense); setJustPaid(expense) })
+    // Sem nada a pagar, o bloco some; fica só enquanto mostra a confirmação da última conta paga.
+    if (quantidadeAPagar === 0 && !justPaid) return null
 
     return (
         <Card className="mb-6">
             <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <CalendarClock className="h-4 w-4" />
-                    Contas a pagar
+                    Falta pagar
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="grid gap-3 sm:grid-cols-2">
-                    <SummaryCard
-                        icon={Wallet}
-                        className="bg-muted/30 shadow-none"
-                        label="Ainda falta pagar"
-                        value={formatCurrency(aPagar)}
-                        text={`${quantidadeAPagar} conta${quantidadeAPagar !== 1 ? 's' : ''} pendente${quantidadeAPagar !== 1 ? 's' : ''}`}
-                    />
-                    <SummaryCard
-                        icon={PiggyBank}
-                        label="Sobra depois de pagar tudo"
-                        value={formatCurrency(sobra)}
-                        tone={sobra < 0 ? 'destructive' : 'success'}
-                        className="bg-muted/30 shadow-none"
-                    />
+                <div role="status" aria-live="polite" className="empty:hidden">
+                    {justPaid && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-success/10 px-3 py-2">
+                            <p className="flex items-center gap-1.5 font-semibold text-success">
+                                <Check className="size-4 shrink-0" aria-hidden />
+                                {justPaid.description}: paga.
+                            </p>
+                            {onUnpay && (
+                                <Button variant="outline" className="min-h-11" onClick={() => { onUnpay(justPaid); setJustPaid(null) }}>
+                                    <Undo2 className="size-4" aria-hidden />
+                                    Desfazer
+                                </Button>
+                            )}
+                        </div>
+                    )}
                 </div>
 
-                {vencidas.length > 0 && (
-                    <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3">
-                        <p className="mb-2 flex items-center gap-1 text-sm font-medium text-destructive">
-                            <AlertTriangle className="h-4 w-4" />
-                            Vencidas ({vencidas.length})
-                        </p>
-                        <ul className="space-y-1">
-                            {vencidas.map((expense) => <BillLine key={expense.id} expense={expense} late />)}
-                        </ul>
-                    </div>
-                )}
+                <BillGroup title="Vencidas" tone="text-destructive" icon={AlertTriangle} list={vencidas} late onPay={pay} />
+                <BillGroup title="Vencem nos próximos 7 dias" list={proximas} onPay={pay} />
+                <BillGroup title="Mais para frente" list={depois} onPay={pay} />
 
-                {proximas.length > 0 && (
-                    <div className="rounded-md border p-3">
-                        <p className="mb-2 text-sm font-medium">Vencem nos próximos 7 dias</p>
-                        <ul className="space-y-1">
-                            {proximas.map((expense) => <BillLine key={expense.id} expense={expense} />)}
-                        </ul>
-                    </div>
-                )}
-
-                {vencidas.length === 0 && proximas.length === 0 && (
-                    <p className="text-sm text-muted-foreground">
-                        Nenhuma conta pendente vence nos próximos 7 dias. Quando pagar, mude o status para "Pago".
-                    </p>
-                )}
             </CardContent>
         </Card>
     )

@@ -9,11 +9,25 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 **Dinheiro de casa**
 - Primeira tela com uma pergunta só: "Quanto entra neste mês?", com microfone para falar o valor.
 - Lançamento rápido numa linha ("mercado 52,30"), digitado ou falado.
-- Tipos de gasto (Essencial, Reserva, Lazer, ou os seus), contas a pagar com vencimento e conta fixa que se repete.
+- Tipos de gasto da vida real (Contas da casa, Mercado e comida, Transporte, Dívidas e parcelas, Lazer, Guardar, ou os seus), com limite opcional; o lançamento rápido adivinha o tipo pela palavra ("pão" vai para Mercado). Quem já usava fica com os tipos de antes.
+- "Ver um exemplo antes, sem criar conta" na vitrine: abre o app com um mês e um negócio de mentira, só num aparelho sem lançamentos. Ao sair ou criar a conta, o exemplo é apagado.
+- Entrar sem senha: "Não lembro a senha: receber um código no e-mail" manda 6 números que valem 10 minutos (só para contas que já existem; o código fica embaralhado no banco).
+- Voltou depois de dias sem anotar? "Quanto você gastou nesses dias?" pede um total só (com "Pular"), que entra como "Gastos de 12 a 14/12".
+- Retrato do mês na virada (entrou, gastou, sobrou, onde mais foi e o mês anterior), com botão para mandar no WhatsApp; depois fica no "Mais" da tela do mês.
+- Negócio:
+  - **Só para MEI** (o app pergunta uma vez): **DAS mês a mês** (aba "DAS"): pagos, a vencer e atrasados, com filtro, "Já paguei" com a data e "Desfazer"; link para o Portal do Empreendedor e lembrete todo dia 20 na agenda. Não calcula valor nem multa.
+  - **Lucro de verdade:** "Retirei para casa" fica fora dos gastos; o resumo mostra quanto ficou no negócio e o que falta para o lucro ser real.
+  - **Fiado pago em partes** e encomenda com sinal: cobra só o que falta.
+  - **Fechar o dia** com o gasto do dia e a taxa da maquininha (guardada uma vez).
+  - **Teto do MEI** no relatório do ano (aviso a partir de 80%, proporcional no ano em que abriu) e faturamento separado em comércio e serviço para a declaração anual.
+- **Recursos em teste** (interruptor em "Sobre e privacidade", desligado): comissão e gorjeta, venda parcelada no cartão, semana a semana e **dividir por convite** (em "Minha conta"): a casa com quem mora junto ou o negócio com sócio e caixa, cada um no próprio celular, por convite no WhatsApp. Em casa, todo gasto é "Só meu" até a pessoa escolher "Dividido"; no negócio, um histórico que ninguém apaga mostra quem lançou, mudou e apagou; o caixa só lança vendas; o contador só lê e baixa a planilha. O histórico e os gastos divididos da casa saem em planilha e em PDF, com quem lançou e quando. A parte dividida sobe trancada (o servidor não lê). Ainda sem revisão de segurança de fora.
+- **O que entrou no mês** (tocando em "Entrou R$ …") com várias fontes e o dia do pagamento; mostra quanto dá para gastar por dia até lá.
+- **Cópia e planilha num lugar só**, em "Sobre e privacidade".
+- **Trazer o extrato ou uma planilha:** CSV do Nubank, Inter, BB e Itaú, OFX de qualquer banco e planilha com data, descrição e valor, com o passo a passo de cada banco.
+- Tela do mês enxuta: "Sobra no mês" em cima, uma linha por tipo e o resto (extrato e retrato do mês) no botão "Mais". As compras parceladas ficam na aba "Contas e parcelas".
+- Contas a pagar com vencimento e conta fixa que se repete.
 - Compra parcelada ("geladeira 3 de 12 250"), que passa sozinha para os meses seguintes e mostra quanto ainda falta.
 - Mês novo automático no primeiro acesso do mês, já com as contas fixas e as parcelas.
-- "Dividir as contas": quem pagou o quê e o acerto do mês entre duas pessoas ("Thaís deve R$ 80,00 a Rafael").
-- Importar extrato do banco (CSV).
 
 **Meu negócio**
 - Vendas e gastos por período, frase longa no lançamento rápido ("vendi 3 marmitas de 18 pra Joana fiado").
@@ -21,14 +35,15 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - Fiado ("Quem me deve") com cobrança pelo WhatsApp.
 - Produto e custo em cada venda, com "Lucro por produto".
 - Relatório do ano para a declaração do MEI (DASN-SIMEI).
-- Gráficos de evolução e Pareto ("de onde vem / para onde vai mais dinheiro").
+- "De onde vem mais dinheiro" e "para onde vai", em duas listas simples no resumo do período.
 
 **Nos dois**
 - Funciona sem internet depois do primeiro acesso e pode ser instalado na tela inicial (PWA).
-- Avisos no celular (conta vencendo, fiado) e lembretes na agenda (.ics).
+- Avisos no celular (conta vencendo, fiado) e lembrete diário na agenda (.ics), com texto neutro por padrão: sem nome nem valor na tela bloqueada.
 - Resumo da semana para mandar no WhatsApp.
 - Cópia de tudo num arquivo, com senha opcional (AES-GCM), e "Restaurar cópia" que junta lançamento por lançamento.
-- PIN opcional para abrir o site e botão "Sair rápido", para celular dividido.
+- PIN opcional para abrir o site, pedido de novo ao voltar de outro app, e botão "Sair rápido", para celular dividido.
+- O app oferece, uma vez cada e sem ligar sozinho, o PIN, a cópia automática e um lembrete diário; num aparelho novo, avisa que a conta tem uma cópia.
 - Letra grande (4 tamanhos), "Tela escura" com nome, botões com texto e contraste WCAG AA.
 
 O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisitos.md) (seção "Situação").
@@ -40,6 +55,7 @@ O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisi
 | `/` | A **vitrine**, sempre. Quem já tem lançamentos no aparelho ou entrou na conta vê "Abrir o app"; quem chega pela primeira vez vê "Criar conta grátis" (`/entrar?modo=criar`) |
 | `/entrar` | Entrar, criar conta, esqueci a senha e nova senha, com painel da marca ao lado no computador (modelo do Formandos) |
 | `/privacidade` e `/termos` | Política de Privacidade e Termos de Uso (LGPD), públicos, sem login |
+| `/quem-responde` | Quem faz e responde pelo app, quem paga, onde ficam os dados, quem conferiu a segurança e como levar tudo embora (RNF-16), público, sem login |
 | `/dashboard` | O app. **Exige login** (Google ou e-mail e senha). Sem internet, abre para quem já entrou neste aparelho nos últimos 30 dias (`src/utils/sessionCache.js`); a API continua exigindo a sessão de verdade. No site antigo (GitHub Pages, sem API), abre sem login |
 
 Os endereços antigos continuam funcionando: `/app` vira `/dashboard` e `/conheca` vira `/`. O app instalado na tela inicial abre direto em `/dashboard` (`start_url` do manifest). No GitHub Pages, que não tem redirecionamento de rotas, o workflow publica uma cópia do `index.html` como `404.html`.
@@ -56,7 +72,6 @@ Se um desses arquivos não carregar (por exemplo, sem internet na primeira visit
 - **React 19** e **Vite 7**.
 - **Anime.js** nas animações da vitrine (`src/components/showcase`).
 - **Tailwind CSS v4** com **shadcn/ui + Radix UI**.
-- **Recharts** para os gráficos.
 - **localStorage** para os dados; **IndexedDB** só para a lista de avisos que o service worker lê.
 - **API (em construção, `docs/plano-deploy.md`):** **Better Auth** (login com Google e e-mail com senha), **Nodemailer** (e-mails por SMTP), **Hono** numa Function da Vercel, **PostgreSQL** (Neon em produção, Docker no desenvolvimento) pelo driver **`pg`**, só com consultas parametrizadas, e **Zod** para validar o que chega.
 - APIs do navegador, sem biblioteca extra: Service Worker, Notifications, Periodic Background Sync, Web Crypto (`crypto.subtle`), Web Speech (reconhecimento de voz, no microfone), Web Share.
@@ -127,7 +142,9 @@ O site é estático e a API é uma Function da Vercel (`api/index.js`), que entr
 
 ### Prévias (outras branches)
 
-Cada branch enviada ao GitHub ganha uma prévia, por exemplo `https://budget-app-vite-git-docker-local-luanderson.vercel.app`. A Vercel protege as prévias com login (*Deployment Protection > Vercel Authentication*): só abre para quem está logado na conta. Para testar no celular:
+**As branches `docker-local` e `simulacoes-usuarios` não geram prévia** (`vercel.json` > `git.deploymentEnabled`, desde 2026-11-29). Uma branch nova também precisa entrar nessa lista **antes** do primeiro push. Antes de cada build, o `prebuild` roda a migração no banco do `MIGRATION_DATABASE_URL`. Se as variáveis de Preview apontarem para o Neon de produção, uma prévia mexeria no banco de produção com código que ainda não está na `main`. O trabalho do dia a dia fica no Docker local, que usa só o Postgres do container. A exceção é o serviço `backup`, que só lê o Neon para fazer a cópia.
+
+As outras branches enviadas ao GitHub ganham uma prévia, no endereço `https://budget-app-vite-git-<branch>-luanderson.vercel.app`. A Vercel protege as prévias com login (*Deployment Protection > Vercel Authentication*): só abre para quem está logado na conta. Para testar no celular:
 - entre na Vercel pelo navegador do celular; ou
 - use o botão **Share** da prévia no painel, que gera um link de acesso temporário.
 
@@ -137,7 +154,7 @@ Não desligue a proteção só para testar. O manifest é pedido com `crossorigi
 
 | Cabeçalho | Valor | Por quê |
 |---|---|---|
-| `Content-Security-Policy` | só `'self'`; estilos inline liberados; `frame-ancestors 'none'` | o app não carrega nada de fora. Os estilos inline são dos gráficos (Recharts) e dos componentes Radix |
+| `Content-Security-Policy` | só `'self'`; estilos inline liberados; `frame-ancestors 'none'` | o app não carrega nada de fora. Os estilos inline são dos componentes Radix |
 | `X-Frame-Options` | `DENY` | ninguém coloca o site dentro de outro (clickjacking) |
 | `X-Content-Type-Options` | `nosniff` | o navegador não "adivinha" o tipo dos arquivos |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | links para o WhatsApp e o Google não levam o endereço completo |
@@ -281,7 +298,7 @@ src/
   components/
     BudgetModule.jsx     telas do dinheiro de casa
     BusinessModule.jsx   telas do negócio
-    budget/              mês: primeira tela, contas a pagar, parcelas, divisão, lembretes, extrato
+    budget/              mês: primeira tela, contas a pagar, parcelas, extrato
     forms/               formulários do negócio
     ui/                  componentes shadcn
     ...                  lançamento rápido, microfone, fiado, fechar o dia, lucro por produto,
@@ -340,7 +357,7 @@ No modelo do Formandos, o sistema de gestão de segurança fica em `docs/auditor
 | `auditoria.md` | Plano de auditoria interna, trilha `auditoria` no banco e registro de achados |
 
 O que já está no código:
-- **Páginas públicas:** `/privacidade` e `/termos`.
+- **Páginas públicas:** `/privacidade`, `/termos` e `/quem-responde`.
 - **Aceite no cadastro:** aceite obrigatório com data e hora (`consentAt`) e declaração de 18 anos ou mais.
 - **Responsável pelos dados:** canal do DPO em "Minha conta", "Sobre" e nas páginas legais (`src/utils/company.js`).
 - **Direitos do titular:** baixar tudo e apagar a conta.

@@ -65,6 +65,8 @@ export default function AuthForms({ link, onSignedIn }) {
     const [password2, setPassword2] = useState('')
     const [accept, setAccept] = useState(false)
     const [unverifiedEmail, setUnverifiedEmail] = useState(null)
+    const [code, setCode] = useState('')
+    const [codeSent, setCodeSent] = useState(false)
     const resetToken = link?.resetToken || null
 
     useEffect(() => {
@@ -75,6 +77,8 @@ export default function AuthForms({ link, onSignedIn }) {
         setView(next)
         setMessage(null)
         setUnverifiedEmail(null)
+        setCode('')
+        setCodeSent(false)
         setPassword('')
         setPassword2('')
     }
@@ -138,6 +142,23 @@ export default function AuthForms({ link, onSignedIn }) {
         setMessage({ ok: true, text: `Se existir uma conta com ${email.trim()}, mandamos um link para definir a senha. Ele vale por 1 hora.` })
     })
 
+    // RF-40: código de 6 números no e-mail, sem senha. A mensagem é a mesma com ou sem conta.
+    const sendCode = () => run(async () => {
+        const { error } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: 'sign-in' })
+        if (error) return setMessage({ ok: false, text: authErrorMessage(error) })
+        setCode('')
+        setCodeSent(true)
+        setMessage({ ok: true, text: `Se existir uma conta com ${email.trim()}, mandamos um código de 6 números. Ele vale por 10 minutos (veja também o spam).` })
+    })
+
+    const signInWithCode = () => run(async () => {
+        const otp = code.replace(/\D/g, '')
+        if (otp.length !== 6) return setMessage({ ok: false, text: 'O código tem 6 números.' })
+        const { error } = await authClient.signIn.emailOtp({ email: email.trim(), otp })
+        if (error) return setMessage({ ok: false, text: authErrorMessage(error) })
+        refetch?.()
+    })
+
     const newPassword = () => run(async () => {
         if (password.length < 8) return setMessage({ ok: false, text: authErrorMessage({ code: 'PASSWORD_TOO_SHORT' }) })
         if (password !== password2) return setMessage({ ok: false, text: 'As duas senhas não são iguais.' })
@@ -160,7 +181,7 @@ export default function AuthForms({ link, onSignedIn }) {
 
     const intro = (
         <CardDescription>
-            Entre com o Google ou com e-mail e senha. Não pedimos CPF nem dados do banco.
+            Entre com o Google, com e-mail e senha ou com um código no e-mail. Não pedimos CPF nem dados do banco.
             Com a conta, você pode ligar a cópia automática e ver o mesmo conteúdo no celular e no computador.
         </CardDescription>
     )
@@ -168,8 +189,8 @@ export default function AuthForms({ link, onSignedIn }) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-2xl">
-                    {{ entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Esqueci a senha', 'nova-senha': 'Definir nova senha' }[view]}
+                <CardTitle className="text-2xl" role="heading" aria-level={1}>
+                    {{ entrar: 'Entrar', codigo: 'Entrar com um código', criar: 'Criar conta', esqueci: 'Esqueci a senha', 'nova-senha': 'Definir nova senha' }[view]}
                 </CardTitle>
                 {intro}
             </CardHeader>
@@ -188,9 +209,10 @@ export default function AuthForms({ link, onSignedIn }) {
                                 <Button type="button" variant="outline" disabled={busy} onClick={resend}>Mandar o link de confirmação de novo</Button>
                             )}
                             <Button type="submit" className="w-full" disabled={busy}><LogIn className="h-4 w-4" />Entrar</Button>
+                            <Button type="button" variant="outline" className="w-full" onClick={() => go('codigo')}>Entrar sem senha, com um código no e-mail</Button>
                             <div className="flex flex-wrap justify-between gap-2 text-sm">
                                 <Button type="button" variant="link" className="px-0" onClick={() => go('criar')}>Criar uma conta</Button>
-                                <Button type="button" variant="link" className="px-0" onClick={() => go('esqueci')}>Esqueci a senha</Button>
+                                <Button type="button" variant="link" className="px-0" onClick={() => go('esqueci')}>Esqueci a senha: criar outra</Button>
                             </div>
                         </form>
                     )}
@@ -215,6 +237,31 @@ export default function AuthForms({ link, onSignedIn }) {
                             {status}
                             <Button type="submit" className="w-full" disabled={busy}>Criar conta</Button>
                             <Button type="button" variant="link" className="px-0" onClick={() => go('entrar')}>Já tenho conta: entrar</Button>
+                        </form>
+                    )}
+
+                    {view === 'codigo' && (
+                        <form className="space-y-3" onSubmit={submit(codeSent ? signInWithCode : sendCode)}>
+                            <p className="text-sm text-muted-foreground">Sem senha: mandamos 6 números para o seu e-mail e você digita aqui.</p>
+                            <Field id="code-email" label="E-mail da conta" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setCodeSent(false) }} required />
+                            {codeSent && (
+                                <Field
+                                    id="code-otp"
+                                    label="Código de 6 números"
+                                    autoComplete="one-time-code"
+                                    inputMode="numeric"
+                                    maxLength={7}
+                                    className="text-center text-2xl tracking-[0.4em] tabular-nums"
+                                    value={code}
+                                    onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))}
+                                    autoFocus
+                                    required
+                                />
+                            )}
+                            {status}
+                            <Button type="submit" className="w-full" disabled={busy}>{codeSent ? 'Entrar' : 'Mandar o código'}</Button>
+                            {codeSent && <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={sendCode}>Mandar outro código</Button>}
+                            <Button type="button" variant="link" className="px-0" onClick={() => go('entrar')}>Voltar para entrar com senha</Button>
                         </form>
                     )}
 

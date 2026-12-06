@@ -235,7 +235,7 @@ As novidades vieram das simulações de usuários ([docs/requisitos.md](docs/req
 O plano está em [docs/plano-deploy.md](docs/plano-deploy.md). Aqui vai o que ajuda a entender o código.
 
 **Endereços** ([src/utils/route.js](src/utils/route.js), [src/Root.jsx](src/Root.jsx)): `/` é a vitrine, `/entrar` o login,
-`/dashboard` o app, `/privacidade` e `/termos` as páginas legais. Não há biblioteca de rotas: `navigate()` usa o
+`/dashboard` o app, `/privacidade`, `/termos` e `/quem-responde` as páginas públicas. Não há biblioteca de rotas: `navigate()` usa o
 `history.pushState`, e `useRoute()` escuta o `popstate`. A vitrine, o login e as páginas legais carregam com `lazy()`,
 para o app do dia a dia não baixar esse código.
 

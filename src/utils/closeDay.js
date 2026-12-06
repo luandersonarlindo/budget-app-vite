@@ -26,6 +26,26 @@ export function shouldOfferWeek(periods, today) {
     return days !== null && days >= 3
 }
 
+// RF-60: a taxa da maquininha, guardada uma vez (em %), vira um gasto ao fechar o dia.
+// RF-59: o "Gastei hoje" do negócio entra como um gasto só.
+export function closeDayExpenses({ cardSales = 0, cardFee = 0, spentToday = 0 }, today, scope = 'dia') {
+    const expenses = []
+    const fee = Math.round((Number(cardSales) || 0) * (Number(cardFee) || 0)) / 100
+    if (fee > 0) {
+        const pct = String(Number(cardFee)).replace('.', ',')
+        expenses.push({ description: `Taxa da maquininha (${pct}% do cartão ${scope === 'semana' ? 'na semana' : 'no dia'})`, value: fee, date: today, kind: 'taxa' })
+    }
+    if (Number(spentToday) > 0) {
+        expenses.push({ description: scope === 'semana' ? 'Gastos da semana' : 'Gastos do dia', value: Math.round(Number(spentToday) * 100) / 100, date: today })
+    }
+    return expenses
+}
+
+export function parseFee(text) {
+    const value = Number(String(text || '').replace('%', '').replace(',', '.').trim())
+    return Number.isFinite(value) && value >= 0 && value < 30 ? Math.round(value * 100) / 100 : null
+}
+
 // values: { dinheiro: 120, pix: 80, cartao: 0 } -> uma receita por forma com valor.
 export function closeDayIncomes(values, today, scope = 'dia') {
     const label = scope === 'semana' ? 'Vendas da semana' : 'Vendas do dia'

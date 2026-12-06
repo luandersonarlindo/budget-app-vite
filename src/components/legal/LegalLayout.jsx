@@ -8,7 +8,7 @@ const go = (path) => (event) => {
     navigate(path)
 }
 
-// Moldura das páginas públicas /privacidade e /termos (abrem sem login).
+// Moldura das páginas públicas /privacidade, /termos e /quem-responde (abrem sem login).
 function LegalLayout({ title, version, children }) {
     return (
         <div className="min-h-svh">
@@ -32,6 +32,7 @@ function LegalLayout({ title, version, children }) {
                 <nav className="mt-6 flex flex-wrap gap-4 text-sm text-muted-foreground" aria-label="Documentos">
                     <a className="underline" href={href('/privacidade')} onClick={go('/privacidade')}>Política de Privacidade</a>
                     <a className="underline" href={href('/termos')} onClick={go('/termos')}>Termos de Uso</a>
+                    <a className="underline" href={href('/quem-responde')} onClick={go('/quem-responde')}>Quem responde pelo app</a>
                 </nav>
             </main>
         </div>

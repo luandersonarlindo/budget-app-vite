@@ -1,0 +1,17 @@
+# Diário (S1 S2 S3 S4 | virada | nota F3 | 2º mês | usaria)
+P01 às-vezes às-vezes às-vezes às-vezes | talvez | 3 | talvez | talvez
+P03 às-vezes às-vezes às-vezes às-vezes | talvez | 4 | talvez | talvez
+P02 às-vezes às-vezes PAREI PAREI | não | 2 | não | talvez
+P10 às-vezes às-vezes PAREI PAREI | não | 2 | não | talvez
+P16 às-vezes às-vezes às-vezes às-vezes | talvez | 3 | talvez | talvez
+P13 às-vezes às-vezes às-vezes às-vezes | talvez | 4 | talvez | talvez
+P09 às-vezes às-vezes às-vezes às-vezes | talvez | 4 | talvez | talvez
+P12 anotando às-vezes às-vezes às-vezes | talvez | 5 | talvez | talvez
+P08 às-vezes às-vezes PAREI PAREI | não | 1 | não | não
+P05 às-vezes às-vezes às-vezes às-vezes | talvez | 3 | talvez | não
+P15 às-vezes às-vezes às-vezes às-vezes | talvez | 3 | talvez | talvez
+P07 anotando às-vezes às-vezes às-vezes | talvez | 5 | talvez | talvez
+P06 às-vezes às-vezes às-vezes PAREI | não | 3 | não | talvez
+P11 às-vezes às-vezes às-vezes às-vezes | talvez | 3 | talvez | talvez
+P14 às-vezes anotando às-vezes anotando | sim | 7 | sim | sim
+P04 anotando às-vezes às-vezes às-vezes | talvez | 4 | talvez | talvez

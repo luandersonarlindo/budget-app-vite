@@ -3,7 +3,7 @@ import { Button } from './ui/button'
 
 import { applyFontSize, fontSizeLabel, getSavedFontSize, nextFontSize } from '../utils/fontSize'
 
-// Cada toque aumenta a letra (Normal → Grande → Maior → Enorme → Normal).
+// Cada toque aumenta a letra (Normal → Grande → Maior → Normal).
 // O texto fica sempre visível, também no celular (RNF-03).
 function FontSizeToggle() {
     const [size, setSize] = useState(getSavedFontSize)
@@ -27,7 +27,8 @@ function FontSizeToggle() {
             onClick={() => setSize(next)}
         >
             <span aria-hidden="true" className="font-semibold">A+</span>
-            <span aria-hidden="true">Letra: {fontSizeLabel(size)}</span>
+            {/* Em tela estreita fica "A+ Maior", para o topo caber numa linha só com o Menu. */}
+            <span aria-hidden="true"><span className="max-[420px]:hidden">Letra: </span>{fontSizeLabel(size)}</span>
         </Button>
     )
 }

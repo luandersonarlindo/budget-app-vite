@@ -18,7 +18,8 @@ export function isExpenseCounted(expense) {
  * Datas são texto 'AAAA-MM-DD', então comparar como texto funciona.
  */
 export function getBillsSummary(budget, today, dias = 7) {
-    const expenses = (budget?.categories || []).flatMap((category) => category.expenses || [])
+    // Cada conta leva o id do tipo, para a tela poder marcar "Paguei" direto daqui.
+    const expenses = (budget?.categories || []).flatMap((category) => (category.expenses || []).map((expense) => ({ ...expense, categoryId: category.id })))
     const pendentes = expenses.filter((expense) => (expense.status || 'pendente') === 'pendente')
 
     const limite = addDaysISO(today, dias)
@@ -29,6 +30,7 @@ export function getBillsSummary(budget, today, dias = 7) {
     return {
         vencidas: comData.filter((expense) => expense.date < today),
         proximas: comData.filter((expense) => expense.date >= today && expense.date <= limite),
+        depois: [...comData.filter((expense) => expense.date > limite), ...pendentes.filter((expense) => !expense.date)],
         aPagar: sum(pendentes),
         quantidadeAPagar: pendentes.length,
         sobra: (Number(budget?.value) || 0) - calculateTotalSpent(expenses)

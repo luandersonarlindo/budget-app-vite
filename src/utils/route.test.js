@@ -13,6 +13,7 @@ describe('endereços do site', () => {
         expect(resolveScreen('/entrar')).toBe('login')
         expect(resolveScreen('/privacidade')).toBe('privacy')
         expect(resolveScreen('/termos')).toBe('terms')
+        expect(resolveScreen('/quem-responde')).toBe('trust')
         expect(resolveScreen('/dashboard')).toBe('app')
         expect(resolveScreen('/qualquer')).toBe('app')
     })

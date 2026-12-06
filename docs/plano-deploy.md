@@ -113,7 +113,7 @@ await pool.query(
 | Rota | Faz | Valida (Zod) |
 |---|---|---|
 | `/api/auth/*` | Better Auth: Google, e-mail com senha, confirmar e-mail, esqueci a senha, sair | o próprio Better Auth |
-| `GET /api/vault` | devolve `{ version, iv, ciphertext }` ou `404` | sessão |
+| `GET /api/vault` | devolve `{ version, iv, ciphertext }` ou `204` (ainda sem cópia; um 404 é erro de rota) | sessão |
 | `PUT /api/vault` | grava se `version` bater; senão `409` com a atual | `version` inteiro, `iv` e `ciphertext` em base64, tamanho máximo |
 | `GET /api/keys` / `POST /api/keys` / `DELETE /api/keys/:id` | embrulhos da chave (aparelhos, recuperação) | `kind`, `label`, `wrapped_key` |
 | `GET /api/account/export` | baixa tudo o que o servidor tem da pessoa (RF-41) | sessão |

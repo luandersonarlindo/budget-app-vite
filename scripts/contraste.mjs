@@ -29,10 +29,10 @@ const Y = (rgb) => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
 const ratio = (a, b) => { const [x, y] = [Y(a), Y(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
 export function check(theme, pairs) {
   let ok = true
-  for (const [name, fg, bg, tint] of pairs) {
+  for (const [name, fg, bg, tint, min = 4.5] of pairs) {
     const back = tint ? mix(tint[0], bg, tint[1]) : lin(bg)
-    const r = ratio(lin(fg), back); if (r < 4.5) ok = false
-    console.log(`${r >= 4.5 ? '✓' : '✗'} ${theme.padEnd(6)} ${name.padEnd(34)} ${r.toFixed(2)}:1`)
+    const r = ratio(lin(fg), back); if (r < min) ok = false
+    console.log(`${r >= min ? '✓' : '✗'} ${theme.padEnd(6)} ${name.padEnd(34)} ${r.toFixed(2)}:1`)
   }
   return ok
 }
@@ -52,6 +52,15 @@ for (const theme of ['claro', 'escuro']) {
   }
   pairs.push(['primary-foreground / primary', t['primary-foreground'], t.primary])
   pairs.push(['primary / card', t.primary, t.card])
+  pairs.push(['primary / background', t.primary, t.background])
+  pairs.push(['nota-foreground / nota', t['nota-foreground'], t.nota])
+  pairs.push(['nota-suave / nota', t['nota-suave'], t.nota])
+  pairs.push(['nota-foreground / nota-falta', t['nota-foreground'], t['nota-falta']])
+  pairs.push(['nota-suave / nota-falta', t['nota-suave'], t['nota-falta']])
+  pairs.push(['cedula-fg / cedula', t['cedula-foreground'], t.cedula])
+  pairs.push(['moeda-fg / moeda', t['moeda-foreground'], t.moeda])
+  pairs.push(['rodape-fg / rodape', t['rodape-foreground'], t.rodape])
+  pairs.push(['input (borda) / card', t.input, t.card, null, 3])
   pairs.push(['ring / card', t.ring, t.card])
   pairs.push(['foreground / destaque-suave', t.foreground, t['destaque-suave']])
   pairs.push(['muted-fg / destaque-suave', t['muted-foreground'], t['destaque-suave']])

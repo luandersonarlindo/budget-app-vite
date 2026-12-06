@@ -34,7 +34,6 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
         }))
     })
     const [formError, setFormError] = useState(null)
-    const CATEGORIAS_PADRAO_IDS = ['essenciais', 'financeiras', 'estilo']
 
     function handleSalvar() {
         const nextErrors = {}
@@ -44,11 +43,15 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
         if (Object.keys(nextErrors).length > 0) return
 
         if (personalizado) {
-            const soma = categorias
-                .filter(cat => cat.selected)
-                .reduce((acc, cat) => acc + cat.percent, 0)
-            if (soma !== 100) {
-                setFormError('A soma dos percentuais deve ser 100%')
+            // O limite de cada tipo é opcional (RF-09): só não pode passar de 100% do que entra.
+            const selecionadas = categorias.filter(cat => cat.selected)
+            if (selecionadas.length === 0) {
+                setFormError('Escolha pelo menos um tipo de gasto.')
+                return
+            }
+            const soma = selecionadas.reduce((acc, cat) => acc + (Number(cat.percent) || 0), 0)
+            if (soma > 100) {
+                setFormError(`Os limites somam ${soma}%: passam do que entra no mês. Diminua algum (pode deixar em 0, sem limite).`)
                 return
             }
         }
@@ -75,7 +78,8 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                         }))
                     }))
                     : availableCategories
-                        .filter(cat => CATEGORIAS_PADRAO_IDS.includes(cat.id))
+                        // Os tipos prontos da lista da pessoa (os novos do RF-09 ou, em quem já usava, os três de antes).
+                        .filter(cat => cat.isDefault)
                         .map(cat => ({
                             ...cat,
                             percent: cat.defaultPercent || 0,
@@ -128,7 +132,7 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                         <div className="mb-4 mt-8">
                             <div className="flex items-center gap-2 mb-4">
                                 <Switch checked={personalizado} onCheckedChange={setPersonalizado} />
-                                <Label>Escolher os tipos de gasto e as porcentagens</Label>
+                                <Label>Escolher os tipos de gasto e, se quiser, um limite para cada um</Label>
                             </div>
                         </div>
 
@@ -157,7 +161,7 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                                                     value={cat.percent}
                                                     onChange={(e) => {
                                                         const novasCategorias = categorias.map((c, ci) =>
-                                                            ci === i ? { ...c, percent: parseInt(e.target.value) } : c
+                                                            ci === i ? { ...c, percent: Math.max(0, parseInt(e.target.value, 10) || 0) } : c
                                                         )
                                                         setCategorias(novasCategorias)
                                                     }}

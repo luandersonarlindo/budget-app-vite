@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAlerts } from './alerts'
+import { buildAlerts, neutralize } from './alerts'
 
 const today = '2026-11-27'
 
@@ -40,5 +40,19 @@ describe('avisos no celular (RF-30)', () => {
         ])
         expect(alerts[0].title).toMatch(/75,00 a receber/)
         expect(alerts[0].body).toMatch(/^2 vendas fiado/)
+    })
+})
+
+describe('avisos neutros (RF-53)', () => {
+    it('tira o nome e o valor e junta tudo num aviso só', () => {
+        const budgets = [{ categories: [{ expenses: [{ id: 'a', description: 'Aluguel', value: 800, date: '2026-11-28', status: 'pendente' }] }] }]
+        const alerts = neutralize(buildAlerts({ budgets }, '2026-11-27'))
+        expect(alerts).toHaveLength(2)
+        alerts.forEach((alert) => {
+            expect(alert.title).toBe('Budget App')
+            expect(alert.body).toBe('Você tem algo para ver no Budget App.')
+            expect(alert.tag).toBe('budget-app')
+            expect(JSON.stringify(alert)).not.toMatch(/Aluguel|800/)
+        })
     })
 })
