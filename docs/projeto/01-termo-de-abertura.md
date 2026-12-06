@@ -24,7 +24,7 @@ Detalhes do público e dos princípios: [`../../PRODUCT.md`](../../PRODUCT.md).
 
 | Objetivo | Como medir |
 |---|---|
-| Anotar um gasto em segundos | No máximo 2 toques, do abrir o app até o "Gasto anotado" (meta do [OKR O1](03-okrs.md)) |
+| Anotar um gasto em segundos | No máximo 2 toques, do abrir o app até o "Gasto anotado" |
 | Bater o olho e entender quanto sobra | A primeira coisa na tela do mês é "Sobra no mês" |
 | A pessoa continuar anotando no mês seguinte | Retenção de 30 dias, medida depois do lançamento ([teste 2](../validacao/roteiro.md)) |
 | Os dados serem da pessoa | Funciona sem internet; a cópia na conta é trancada no aparelho; tudo pode ser baixado e apagado |
@@ -39,7 +39,7 @@ Detalhe na [EAP](04-escopo-e-eap.md).
 
 ## 5. Premissas
 
-- O responsável tem tempo para trabalhar em sprints de 2 semanas.
+- O responsável tem tempo para continuar o projeto, mesmo sem sprints planejados.
 - Os planos grátis da Vercel e do Neon atendem até o lançamento ([custos](09-recursos-e-custos.md)).
 - As simulações com personas sintéticas são um ponto de partida, **não prova** ([`../requisitos.md`](../requisitos.md), "Como ler").
 
@@ -53,9 +53,9 @@ Detalhe na [EAP](04-escopo-e-eap.md).
 
 ## 7. Critérios de sucesso do projeto
 
-1. Lançamento com a lista "pronto para lançar" 100% cumprida ([OKR O1](03-okrs.md)).
-2. Nenhum incidente de dados e a revisão de fora (D7) assinada antes de ligar o dividir ([OKR O2](03-okrs.md)).
-3. Custo mensal sob controle e o app sem crescer sem decisão ([OKR O3](03-okrs.md)).
+1. Lançamento com a lista "pronto para lançar" 100% cumprida.
+2. Nenhum incidente de dados e a revisão de fora (D7) assinada antes de ligar o dividir.
+3. Custo mensal sob controle e o app sem crescer sem decisão.
 4. Depois do lançamento: pessoas reais conseguem anotar um gasto sozinhas ([`../validacao/roteiro.md`](../validacao/roteiro.md)).
 
 ## 8. Marcos principais

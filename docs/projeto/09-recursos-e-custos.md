@@ -6,9 +6,9 @@
 
 | Recurso | Papel | Disponibilidade |
 |---|---|---|
-| Responsável | Product Owner, desenvolvedor, testador, DPO | A definir por sprint (capacidade em pontos, ver o [processo](agil/processo.md)) |
+| Responsável | Product Owner, desenvolvedor, testador, DPO | Conforme o tempo disponível |
 | IA de apoio (Claude Code) | Propõe, escreve e confere código e documentos; nunca decide | Sob demanda |
-| Revisor de fora (D7) | Revisão de 2ª parte | A encontrar ([backlog](agil/backlog.md), BL-04) |
+| Revisor de fora (D7) | Revisão de 2ª parte | A encontrar (D7 em [`../requisitos.md`](../requisitos.md)) |
 
 ## Ferramentas e serviços
 
@@ -18,23 +18,23 @@
 | Neon | Banco Postgres em São Paulo | Grátis: dorme sem uso, tem limite de armazenamento | R$ 0 |
 | Google Cloud | "Entrar com Google" (OAuth) | Grátis | R$ 0 |
 | Gmail | E-mails da conta por SMTP, com senha de app | Conta pessoal | R$ 0 |
-| GitHub | Código, issues e quadro | Grátis | R$ 0 |
+| GitHub | Código | Grátis | R$ 0 |
 | Domínio | `budget-app-vite-chi.vercel.app` | Endereço grátis da Vercel | R$ 0 |
 | Docker local | App, API, banco de teste, Mailpit e backup diário | No computador do responsável | Energia do computador |
 | IA de apoio | Desenvolvimento | Assinatura do responsável | Fora do custo do app |
 
-**Custo mensal do app hoje: R$ 0** (KR3.1).
+**Custo mensal do app hoje: R$ 0**.
 
 ## O que pode mudar o custo
 
 | Gatilho | Efeito provável | Quando olhar |
 |---|---|---|
 | Uso comercial (cobrar, anúncio, empresa) | Sair do plano Hobby da Vercel para um plano pago | Antes de qualquer cobrança |
-| Muitas pessoas com cópia diária | Banco e funções podem passar do limite grátis | Estimativa para mil usuários (BL-07; item 9 de "O que validar com pessoas reais" em [`../requisitos.md`](../requisitos.md)) |
+| Muitas pessoas com cópia diária | Banco e funções podem passar do limite grátis | Estimativa para mil usuários (item 9 de "O que validar com pessoas reais" em [`../requisitos.md`](../requisitos.md)) |
 | Domínio próprio | Registro anual do domínio | Se o responsável quiser |
 | Revisão de 3ª parte (empresa) | Contratação | Só nos gatilhos da regra do Formandos |
 
-## Como estimar (BL-07)
+## Como estimar
 
 A estimativa para mil usuários deve dizer:
 1. o tamanho médio do cofre por pessoa (o limite é 2 MB) e o total no banco;

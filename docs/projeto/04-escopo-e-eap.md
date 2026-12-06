@@ -12,7 +12,7 @@
 3. Vitrine pública e páginas legais (Privacidade, Termos, Quem responde).
 4. Documentação: requisitos, design, deploy, auditoria de segurança e LGPD, validação e esta gestão.
 
-**Critérios de aceite:** o [critério de pronto](07-qualidade.md) em cada entrega, e a lista "pronto para lançar" (BL-01) para o lançamento.
+**Critérios de aceite:** o [critério de pronto](07-qualidade.md) em cada entrega; para o lançamento, uma lista "pronto para lançar" (ainda não escrita).
 
 ## Fora do escopo
 
@@ -66,7 +66,7 @@ Budget App
 │   └── 7.3 Revisão de 2ª parte (D7) — pendente
 └── 8. Gestão
     ├── 8.1 Requisitos e simulações
-    ├── 8.2 Esta pasta: PMBOK, OKR, Scrum
+    ├── 8.2 Esta pasta: PMBOK, OKR e sprints reconstituídos
     └── 8.3 Validação com pessoas reais (depois do lançamento)
 ```
 
@@ -85,5 +85,5 @@ Budget App
 
 ## Controle do escopo
 
-- **Regra do app enxuto:** pedido novo vira item no [backlog](agil/backlog.md) com a pergunta "serve à essência? quanto ocupa na tela?". Só entra no sprint se o responsável decidir.
+- **Regra do app enxuto:** todo pedido novo passa pela pergunta "serve à essência? quanto ocupa na tela?". Só entra se o responsável decidir.
 - Toda mudança de escopo é registrada no [registro de decisões](08-governanca-e-comunicacao.md#registro-de-decisões).

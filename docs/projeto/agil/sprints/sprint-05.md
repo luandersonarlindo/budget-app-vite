@@ -29,5 +29,5 @@ O app voltou ao tamanho da essência, e as pendências de segurança do dividir 
 ## Retrospectiva
 - **Bem:** decisões tomadas com opções e recomendação, e registradas.
 - **Bem:** testes de ponta a ponta com o banco pegaram um detalhe que os testes de unidade não pegavam.
-- **Mal:** a tela do convite ficou sem ser vista no navegador (virou BL-02).
-- **Mudou:** o item 5 do critério de pronto ("tela vista rodando") e o processo de sprints a partir do Sprint 06.
+- **Mal:** a tela do convite ficou sem ser vista no navegador (segue pendente).
+- **Mudou:** o item 5 do critério de pronto ("tela vista rodando").
