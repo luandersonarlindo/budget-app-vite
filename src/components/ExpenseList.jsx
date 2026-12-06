@@ -11,14 +11,17 @@ import { Badge } from './ui/badge'
 import { getProgressColor } from '../utils/progressColor'
 import { calculateTotalSpent } from '../utils/expenseCalculations'
 import RowActions from './patterns/RowActions'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 
 function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, onUpdateStatus }) {
     const today = todayISO()
     const [justPaid, setJustPaid] = useJustPaid()
     const empty = budget.categories.filter((category) => category.expenses.length === 0 && !(Number(category.percent) > 0))
+    // Um quadro só, uma faixa por tipo. O total de cada tipo já está em "Para onde foi o dinheiro", logo acima:
+    // aqui fica só o nome, o limite (quando há) e os gastos (crítica de 2026-12-05, P1).
+    const shown = budget.categories.filter((category) => category.expenses.length > 0 || Number(category.percent) > 0)
     return (
         <div>
+            {shown.length > 0 && <div className="mb-6 divide-y rounded-lg border bg-card">
             {budget.categories.filter((category) => category.expenses.length > 0 || Number(category.percent) > 0).map((category) => {
                 const limite = budget.value * (Number(category.percent) || 0) / 100
                 const totalGasto = calculateTotalSpent(category.expenses)
@@ -27,29 +30,22 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
 
                 // RF-58 (simulação 3 da série 2): uma linha por tipo, no lugar das três barrinhas.
                 return (
-                    <Card key={category.id} className="mb-6">
-                        <CardHeader>
-                            <CardTitle>{category.name}</CardTitle>
-                            <CardDescription className="mt-2 space-y-2">
+                    <section key={category.id} aria-label={category.name} className="px-4 py-3 sm:px-5">
+                        <h3 className="font-semibold">{category.name}</h3>
+                        {limite > 0 && (
+                            <div className="mt-1 space-y-2 text-sm text-muted-foreground">
                                 <p className="tabular-nums">
-                                    Gastou <strong className="text-foreground">{formatCurrency(totalGasto)}</strong>
-                                    {limite > 0 && (
-                                        <>
-                                            {' '}de {formatCurrency(limite)} ·{' '}
-                                            {disponivel >= 0 ? `sobra ${formatCurrency(disponivel)}` : `passou ${formatCurrency(-disponivel)}`}
-                                        </>
-                                    )}
+                                    Limite {formatCurrency(limite)} ·{' '}
+                                    {disponivel >= 0 ? `sobra ${formatCurrency(disponivel)}` : `passou ${formatCurrency(-disponivel)}`}
                                 </p>
-                                {limite > 0 && (
-                                    <Progress
-                                        value={Math.min(percentualGasto, 100)}
-                                        aria-label={`${category.name}: ${percentualGasto.toFixed(0)}% do limite`}
-                                        className={getProgressColor(percentualGasto)}
-                                    />
-                                )}
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
+                                <Progress
+                                    value={Math.min(percentualGasto, 100)}
+                                    aria-label={`${category.name}: ${percentualGasto.toFixed(0)}% do limite`}
+                                    className={getProgressColor(percentualGasto)}
+                                />
+                            </div>
+                        )}
+                        <div>
                             {category.expenses.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">Nenhum gasto deste tipo ainda.</p>
                             ) : (
@@ -151,10 +147,11 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                 </ul>
                                 </details>
                             )}
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </section>
                 )
             })}
+            </div>}
             {/* Tipos sem gasto e sem limite: uma linha só, para a tela não ficar comprida (RF-58). */}
             {empty.length > 0 && (
                 <p className="mb-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">

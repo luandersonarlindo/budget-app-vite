@@ -1,13 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
-// Lembra a conta que acabou de ser paga por alguns segundos, para a tela confirmar no mesmo lugar
-// e oferecer "Desfazer" (crítica de 2026-12-05: o "Paguei" mudava a linha em silêncio).
-export default function useJustPaid(ms = 8000) {
-    const [justPaid, setJustPaid] = useState(null)
-    useEffect(() => {
-        if (!justPaid) return undefined
-        const timer = setTimeout(() => setJustPaid(null), ms)
-        return () => clearTimeout(timer)
-    }, [justPaid, ms])
-    return [justPaid, setJustPaid]
+// Lembra a conta que acabou de ser paga, para a tela confirmar no mesmo lugar e oferecer "Desfazer"
+// (crítica de 2026-12-05: o "Paguei" mudava a linha em silêncio). Sem prazo: a confirmação fica até o
+// próximo "Paguei" ou até sair da tela. Antes sumia em 8 s, pouco para quem lê devagar (WCAG 2.2.1).
+export default function useJustPaid() {
+    return useState(null)
 }

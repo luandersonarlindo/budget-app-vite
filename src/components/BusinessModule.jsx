@@ -272,6 +272,29 @@ function BusinessModule() {
 
                     <PeriodNota totals={totals} />
 
+                    {/* Mesma ordem da casa (crítica de 2026-12-05): anotar rápido antes dos formulários com detalhes e das abas. */}
+                    <QuickAdd
+                        title="Anotar venda ou gasto"
+                        placeholder="Ex.: vendi 3 marmitas de 18"
+                        options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }, { value: 'retirada', label: 'Retirei para casa' }]}
+                        parse={parseBusinessPhrase}
+                        describe={({ option, fiado, customer }) => [
+                            option === 'retirada' ? 'retirada para casa (não é gasto)' : option === 'gasto' ? 'gasto' : 'venda',
+                            option !== 'gasto' && fiado && 'fiado',
+                            option !== 'gasto' && customer && `cliente ${customer}`
+                        ].filter(Boolean).join(', ')}
+                        onAdd={({ description, value, option, fiado, customer }) => {
+                            const periodId = selectedPeriod.id
+                            const entry = { id: newId(), description, value, date: todayISO() }
+                            if (option === 'retirada' || option === 'gasto') {
+                                addExpense(periodId, option === 'retirada' ? { ...entry, kind: 'retirada' } : entry)
+                                return () => removeExpense(periodId, entry.id)
+                            }
+                            addIncome(periodId, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
+                            return () => removeIncome(periodId, entry.id)
+                        }}
+                    />
+
                     <div className="flex flex-wrap gap-2">
                         <Button variant="outline" onClick={() => { setIncomeToEdit(null); setTela('formularioReceita') }}>Adicionar venda com detalhes</Button>
                         <Button variant="outline" onClick={() => { setExpenseToEdit(null); setTela('formularioDespesa') }}>Adicionar gasto com detalhes</Button>
@@ -283,27 +306,6 @@ function BusinessModule() {
                             <TabsTrigger value="resumo">Detalhes do lucro</TabsTrigger>
                         </TabsList>
                         <TabsContent value="lancamentos" className="space-y-6">
-                        <QuickAdd
-                            title="Anotar venda ou gasto"
-                            placeholder="Ex.: vendi 3 marmitas de 18 pra Joana fiado"
-                            options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }, { value: 'retirada', label: 'Retirei para casa' }]}
-                            parse={parseBusinessPhrase}
-                            describe={({ option, fiado, customer }) => [
-                                option === 'retirada' ? 'retirada para casa (não é gasto)' : option === 'gasto' ? 'gasto' : 'venda',
-                                option !== 'gasto' && fiado && 'fiado',
-                                option !== 'gasto' && customer && `cliente ${customer}`
-                            ].filter(Boolean).join(', ')}
-                            onAdd={({ description, value, option, fiado, customer }) => {
-                                const periodId = selectedPeriod.id
-                                const entry = { id: newId(), description, value, date: todayISO() }
-                                if (option === 'retirada' || option === 'gasto') {
-                                    addExpense(periodId, option === 'retirada' ? { ...entry, kind: 'retirada' } : entry)
-                                    return () => removeExpense(periodId, entry.id)
-                                }
-                                addIncome(periodId, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
-                                return () => removeIncome(periodId, entry.id)
-                            }}
-                        />
 
                         <CloseDayCard
                             periods={periods}

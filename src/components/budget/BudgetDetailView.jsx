@@ -180,8 +180,9 @@ function BudgetDetailView({
                 </div>
                 {bills.quantidadeAPagar > 0 && (
                     <div className="bg-card px-3 py-2.5">
-                        <dt className="text-sm text-muted-foreground">Falta pagar ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})</dt>
-                        <dd className="flex min-h-11 items-center text-lg font-bold text-destructive">{formatCurrency(bills.aPagar)}</dd>
+                        <dt className="text-sm text-muted-foreground">Falta pagar<span className="sr-only"> ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})</span></dt>
+                        {/* Vermelho só quando alguma conta venceu (DESIGN.md); sem vencida, é o amarelo de "Falta pagar". */}
+                        <dd className={`flex min-h-11 items-center text-lg font-bold ${bills.vencidas.length > 0 ? 'text-destructive' : 'text-warning'}`}>{formatCurrency(bills.aPagar)}</dd>
                     </div>
                 )}
             </dl>

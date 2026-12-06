@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PenLine, Plus, Undo2 } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent } from './ui/card'
@@ -19,6 +19,13 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
     const [text, setText] = useState('')
     const [option, setOption] = useState(defaultOption ?? options?.[0]?.value ?? '')
     const [feedback, setFeedback] = useState(null)
+    const statusRef = useRef(null)
+    // No celular, o "✓ Anotado" (ou o erro) ficava abaixo do botão, fora da tela: rola só o necessário até ele.
+    useEffect(() => {
+        if (!feedback?.text) return
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        statusRef.current?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+    }, [feedback])
     const [chosenByHand, setChosenByHand] = useState(false)
     const [undo, setUndo] = useState(null)
 
@@ -97,7 +104,7 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                     </div>
                 </form>
                 {/* Sempre na página, para o leitor de tela anunciar cada lançamento (RF-02). */}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <div ref={statusRef} className="flex scroll-mb-4 flex-wrap items-center gap-x-3 gap-y-1">
                     <p
                         role="status"
                         aria-live="polite"
