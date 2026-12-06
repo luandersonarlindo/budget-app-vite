@@ -21,6 +21,7 @@ describe('oferecer o que protege (RF-54)', () => {
         expect(nextOffer(state, { ...env, vault: 'active', today: '2026-12-06' })).toBe('reminder')
         state = answerOffer(state, 'reminder', 'later', '2026-12-06')
         expect(nextOffer(state, { ...env, vault: 'active', today: '2026-12-30' })).toBeNull()
+        expect(nextOffer(state, { ...env, vault: 'active', today: '2027-01-05' })).toBe('pin')
     })
 
     it('não oferece o que já está ligado, e espera o primeiro lançamento', () => {
@@ -41,6 +42,34 @@ describe('oferecer o que protege (RF-54)', () => {
     it('a escolha fica guardada no aparelho', () => {
         answerOffer(readOffers(), 'pin', 'later', '2026-12-04')
         expect(readOffers().answers.pin).toBe('later')
+    })
+})
+
+describe('"Agora não" volta depois de 30 dias (D9)', () => {
+    const env = { ...base, pinOn: true, hasData: true, vault: 'needs-setup' }
+
+    it('oferece de novo no 30º dia, e de novo 30 dias depois de outro "Agora não"', () => {
+        let state = answerOffer(readOffers(), 'vault', 'later', '2026-12-05')
+        expect(nextOffer(state, { ...env, today: '2027-01-03' })).toBeNull()
+        expect(nextOffer(state, { ...env, today: '2027-01-04' })).toBe('vault')
+        state = answerOffer(state, 'vault', 'later', '2027-01-04')
+        expect(nextOffer(state, { ...env, today: '2027-02-02' })).toBeNull()
+        expect(nextOffer(state, { ...env, today: '2027-02-03' })).toBe('vault')
+    })
+
+    it('"sim" não volta, e cada oferta conta os próprios 30 dias', () => {
+        let state = answerOffer(readOffers(), 'vault', 'yes', '2026-12-05')
+        expect(nextOffer(state, { ...env, today: '2027-06-01' })).toBeNull()
+        state = noteData(answerOffer(readOffers(), 'pin', 'later', '2026-12-01'), true, '2026-12-01')
+        state = answerOffer(state, 'vault', 'later', '2026-12-20')
+        const both = { ...base, hasData: true }
+        expect(nextOffer(state, { ...both, today: '2026-12-31' })).toBe('pin')
+    })
+
+    it('quem disse "Agora não" antes da D9 usa o dia da última resposta', () => {
+        localStorage.setItem('protectionOffers', JSON.stringify({ answers: { vault: 'later' }, answeredDay: '2026-12-04' }))
+        expect(nextOffer(readOffers(), { ...env, today: '2027-01-02' })).toBeNull()
+        expect(nextOffer(readOffers(), { ...env, today: '2027-01-03' })).toBe('vault')
     })
 })
 
