@@ -457,14 +457,24 @@ html[data-font="maior"] .vitrine-ancoras {
   display: none;
 }
 
-/* No celular com a letra Maior, o nome ao lado do ícone não cabe com o botão do tema: fica só para o leitor de tela. */
+/* No celular com a letra Maior, o topo não cabe: sai o ícone (decorativo) e o botão do tema desce para o herói;
+   o nome "Budget App" fica (crítica de 2026-12-05, P3). */
 @media (max-width: 479px) {
-  html[data-font="maior"] .vitrine-marca {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  html[data-font="maior"] .vitrine-marca-icone {
+    display: none;
+  }
+  /* O botão "Tela escura" (com o nome escrito, RNF-06) desce do topo para o herói. */
+  html[data-font="maior"] .vitrine-tema-topo {
+    display: none;
+  }
+  html[data-font="maior"] .vitrine-tema-heroi {
+    display: block;
+  }
+  /* O herói tem a altura da tela; com a letra Maior o texto não cabe nela e invadia "O mês". */
+  html[data-font="maior"] #topo {
+    height: auto;
+  }
+  html[data-font="maior"] #topo .vitrine-arte {
+    min-height: 420px;
   }
 }

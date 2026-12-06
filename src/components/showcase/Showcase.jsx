@@ -62,8 +62,8 @@ function Header({ signedIn }) {
             </a>
             <Wrap className="flex min-h-[72px] items-center justify-between gap-4 whitespace-nowrap">
                 <a href="#topo" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold">
-                    <img src={href('/icons/icon-192.png')} alt="" className="size-8 rounded-md" />
-                    <span className="vitrine-marca">Budget App</span>
+                    <img src={href('/icons/icon-192.png')} alt="" className="vitrine-marca-icone size-8 rounded-md" />
+                    <span>Budget App</span>
                 </a>
                 <nav aria-label="Partes da página" className="vitrine-ancoras hidden items-center gap-7 lg:flex">
                     {links.map(([anchor, label]) => (
@@ -71,7 +71,7 @@ function Header({ signedIn }) {
                     ))}
                 </nav>
                 <div className="flex items-center gap-2">
-                    <ThemeToggle />
+                    <div className="vitrine-tema-topo"><ThemeToggle /></div>
                     {!signedIn && (
                         <a href={href('/entrar')} onClick={go('/entrar')} className="vitrine-link hidden min-h-11 items-center px-2 font-semibold sm:inline-flex">Entrar</a>
                     )}
@@ -86,7 +86,7 @@ function Header({ signedIn }) {
 // o leitor de tela recebe a descrição.
 function MonthWindow({ compact = false, quick = false }) {
     return (
-        <div data-ui className="app-frame overflow-hidden rounded-lg border bg-background shadow-[0_24px_48px_-24px_oklch(0.235_0.032_158/0.35)]">
+        <div data-ui className="app-frame overflow-hidden rounded-lg border bg-background">
             <div className="flex items-center justify-between border-b bg-card px-4 py-2.5 text-sm">
                 <span className="font-bold">Dinheiro de casa</span>
                 <span className="text-muted-foreground">Todos os meses</span>
@@ -178,12 +178,13 @@ function Hero({ signedIn }) {
                             Já tem conta? <a href={href('/entrar')} onClick={go('/entrar')} className="vitrine-link inline-flex min-h-11 items-center font-semibold text-foreground">Entrar</a>
                         </p>
                     )}
+                    {/* Com a letra Maior no celular, o botão do tema não cabe no topo e desce para cá (index.css). */}
+                    <div className="vitrine-tema-heroi mt-4 hidden"><ThemeToggle /></div>
                 </div>
 
-                {/* A arte: fundo verde-claro com uma luz suave; a janela passa da borda direita e de baixo. */}
-                <div className="vitrine-entra relative min-h-[200px] overflow-hidden rounded-xl bg-secondary lg:col-span-6 lg:col-start-7 lg:h-full [animation-delay:120ms]">
+                {/* A arte: fundo verde-claro liso (sem degradê, DESIGN.md); a janela passa da borda direita e de baixo. */}
+                <div className="vitrine-arte vitrine-entra relative min-h-[200px] overflow-hidden rounded-xl bg-secondary lg:col-span-6 lg:col-start-7 lg:h-full [animation-delay:120ms]">
                     <p className="sr-only">Imagem do app: anotando "mercado 52,30", que cai em Mercado e comida, e o mês de dezembro com R$ 413,00 de sobra, mostrados também em notas e moedas.</p>
-                    <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_60%_at_80%_10%,oklch(0.99_0.02_140/0.75),transparent_70%)] dark:opacity-10" />
                     <div aria-hidden className="absolute top-6 left-6 w-[calc(100%-24px+28px)] sm:top-10 sm:left-10 lg:top-16 lg:left-16 lg:w-[calc(100%-64px+28px)]">
                         <div className="max-w-[560px]"><MonthWindow quick /></div>
                     </div>
@@ -265,7 +266,7 @@ function BusinessSection() {
                     </ul>
                 </div>
                 <div aria-hidden className="lg:col-span-6 lg:col-start-7">
-                    <div data-ui className="app-frame overflow-hidden rounded-xl bg-background text-foreground shadow-[0_24px_48px_-24px_oklch(0.1_0.03_160/0.6)]">
+                    <div data-ui className="app-frame overflow-hidden rounded-xl border border-nota-foreground/20 bg-background text-foreground">
                         <div className="border-b bg-card px-5 py-3 font-bold">Meu negócio · Dezembro</div>
                         <div className="space-y-5 p-5">
                             <div className="nota rounded-lg px-4 pt-3 pb-4">
