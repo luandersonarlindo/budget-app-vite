@@ -42,11 +42,11 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - Avisos no celular (conta vencendo, fiado) e lembrete diário na agenda (.ics), com texto neutro por padrão: sem nome nem valor na tela bloqueada.
 - Resumo da semana para mandar no WhatsApp.
 - Cópia de tudo num arquivo, com senha opcional (AES-GCM), e "Restaurar cópia" que junta lançamento por lançamento.
-- PIN opcional para abrir o site, pedido de novo ao voltar de outro app, e botão "Sair rápido", para celular dividido.
+- PIN opcional para abrir o site, pedido de novo ao voltar de outro app, para celular dividido (o botão "Sair rápido" saiu em 2026-12-05).
 - O app oferece, uma vez cada e sem ligar sozinho, o PIN, a cópia automática e um lembrete diário; num aparelho novo, avisa que a conta tem uma cópia.
 - Letra grande (4 tamanhos), "Tela escura" com nome, botões com texto e contraste WCAG AA.
 
-O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisitos.md) (seção "Situação").
+O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisitos.md) (seção "Situação"). A gestão do projeto (PMBOK, OKRs, backlog e sprints) está em [`docs/projeto/`](docs/projeto/README.md).
 
 ## Telas e endereços
 
@@ -309,9 +309,14 @@ src/
     useCategories.js     tipos de gasto disponíveis
   utils/                 funções puras, uma por assunto
 docs/
+  projeto/               gestão do projeto: PMBOK, OKRs, backlog e sprints (comece por projeto/README.md)
   requisitos.md          levantamento de requisitos e situação de cada um
-  simulacoes/            as 10 simulações de usuários que deram origem aos requisitos
+  simulacoes/            as 20 simulações de usuários (séries 1 e 2) que deram origem aos requisitos
+  validacao/             kit para testar com pessoas reais (depois do lançamento)
+  auditoria-direitos/    segurança e LGPD: PSI, SoA, riscos, auditoria interna
   acessibilidade/        teste de contraste
+  analise-essencia.md    o enxugamento de 2026-12-05 e a regra do app enxuto
+  plano-deploy.md        Vercel, Neon, login e backup
   DESIGN.md              sistema de design (tokens, regra dos 4,5, gráficos), no modelo do Formandos
 ```
 
@@ -322,11 +327,10 @@ Alguns arquivos de `src/utils` que valem conhecer:
 | `quickEntry.js` | entende "mercado 52,30" e "vendi 3 marmitas de 18 pra Joana fiado" |
 | `installments.js` | parcelas: passar para o mês seguinte e saldo devedor |
 | `autoMonth.js` | cria o mês novo com contas fixas e parcelas |
-| `split.js` | acerto do mês entre duas pessoas |
 | `alerts.js` | monta os avisos e grava no IndexedDB para o service worker |
 | `closeDay.js`, `products.js`, `receivables.js` | regras do negócio |
 | `backup.js`, `backupCrypto.js`, `importMerge.js` | cópia, senha e junção de cópias |
-| `pin.js` | PIN (só o hash PBKDF2 fica salvo) e "Sair rápido" |
+| `pin.js` | PIN (só o hash PBKDF2 fica salvo) |
 | `pwa.js` | registro do service worker e convite de instalação |
 | `id.js` | IDs que funcionam mesmo sem HTTPS |
 
