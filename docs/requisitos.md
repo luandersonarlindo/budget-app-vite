@@ -4,6 +4,8 @@
 
 **Atualizado em 2026-12-04 com a série 2** (mais 10 simulações na versão de produção): requisitos novos RF-52 a RF-63 e RNF-16, prioridades revistas e uma nova ordem dos próximos passos. A comparação entre as séries está em `docs/simulacoes/levantamento-series-1-e-2.md`. Nas tabelas, "S2-N" é a simulação N da série 2.
 
+**Desde 2026-12-06**, o que fazer e quando está no backlog e nos sprints da gestão do projeto ([`projeto/`](projeto/README.md)). Este documento continua sendo a fonte dos requisitos (RF e RNF) e das decisões D1 a D9.
+
 ## Como ler este documento
 
 - **Tudo aqui é especulação.** As personas são simuladas por modelo de linguagem; elas indicam o que provavelmente importa, não provam. A seção "O que validar com pessoas reais" diz o que precisa ser confirmado antes de investir.

@@ -302,3 +302,5 @@ Se você está começando, o caminho sugerido é:
 2. ler [`BudgetModule.jsx`](src/components/BudgetModule.jsx) para entender o fluxo de telas;
 3. estudar os hooks em [src/hooks](src/hooks) para entender onde os dados vivem;
 4. por fim, explorar os componentes de apresentação em [src/components](src/components).
+
+Para entender como o projeto é planejado e acompanhado (PMBOK, OKRs, backlog e sprints), veja [docs/projeto/](docs/projeto/README.md).
