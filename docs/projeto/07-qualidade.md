@@ -4,7 +4,7 @@
 
 ## Critério de pronto (Definition of Done)
 
-Um item do backlog só está **pronto** quando cumpre tudo o que vale para ele:
+Uma entrega só está **pronto** quando cumpre tudo o que vale para ele:
 
 | # | Critério | Como conferir |
 |---|---|---|
@@ -19,7 +19,7 @@ Um item do backlog só está **pronto** quando cumpre tudo o que vale para ele:
 | 9 | Commit na `docker-local`, com mensagem clara | `git log` |
 | 10 | Antes de qualquer merge na `main`: backup do Neon | `docker compose exec -T backup sh /backup.sh /backups` |
 
-Quando um critério não puder ser cumprido (por exemplo, a tela não foi vista rodando), isso é **dito na revisão do sprint** e o item não é dado como pronto.
+Quando um critério não puder ser cumprido (por exemplo, a tela não foi vista rodando), isso é **dito na entrega** e o item não é dado como pronto.
 
 ## Critério de pronto para começar (Definition of Ready)
 
@@ -42,5 +42,5 @@ Ver o [processo ágil](agil/processo.md#critério-de-pronto-para-começar).
 | Testes passando | 221 de 221 | 100% |
 | Erros de lint no app | 0 | 0 |
 | Pares de cor com contraste AA | 96 de 96 | 100% |
-| Carregamento inicial compactado | 232 KB | ≤ 240 KB (KR3.3) |
-| Erros P0 abertos | 0 | 0 (KR1.3) |
+| Carregamento inicial compactado | 232 KB | ≤ 240 KB |
+| Erros P0 abertos | 0 | 0 |

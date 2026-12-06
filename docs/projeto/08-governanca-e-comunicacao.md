@@ -7,7 +7,7 @@
 | Assunto | Quem decide | Quem propõe |
 |---|---|---|
 | O que entra no app (escopo) | Responsável | IA de apoio, simulações e, depois do lançamento, pessoas reais |
-| Prioridade do backlog e meta do sprint | Responsável (Product Owner) | IA de apoio recomenda |
+| O que fazer primeiro | Responsável | IA de apoio recomenda |
 | Como fazer (técnica) | IA de apoio, dentro das regras escritas | — |
 | Merge na `main` (produção) | Responsável, sempre de forma explícita ("leva tudo para a main") | — |
 | Segurança e LGPD (aceite de risco) | Responsável (direção) | Auditoria interna |
@@ -45,8 +45,8 @@ Decisões de gestão novas entram aqui, com data e motivo:
 
 | Data | Decisão | Motivo |
 |---|---|---|
-| 2026-12-06 | PMBOK híbrido, Scrum solo de 2 semanas, OKR trimestral, pontos de Fibonacci, backlog em Markdown e no GitHub Projects | Escolhas do responsável ao documentar o projeto |
-| 2026-12-06 | OKRs do trimestre: O1 lançar, O2 segurança, O3 custo e tamanho | Escolha do responsável; aprender com pessoas reais fica para depois do lançamento |
+| 2026-12-06 | Documentar a gestão com PMBOK híbrido (7ª + artefatos da 6ª), sprints reconstituídos e OKR | Escolha do responsável ao documentar o projeto |
+| 2026-12-06 | Registrar só o que já aconteceu: sem sprints, OKRs nem backlog para a frente. O planejamento futuro que tinha sido criado (Sprint 06, OKRs do trimestre, backlog, issues, milestones e quadro no GitHub) foi desfeito no mesmo dia | O responsável avalia que, por ora, o projeto não precisa de mais sprints |
 
 ## Fluxo de branches e deploy
 
@@ -63,18 +63,6 @@ Merges na `main` até hoje: 11, de 2026-11-28 a 2026-12-06 (`git log --merges --
 
 | O quê | Quando | Onde |
 |---|---|---|
-| Planejamento do sprint | Primeiro dia do sprint | `agil/sprints/sprint-NN.md` e milestone no GitHub |
-| Andamento | Ao longo do sprint | Quadro no GitHub Projects |
-| Revisão e retrospectiva | Último dia do sprint | `agil/sprints/sprint-NN.md` e [lições aprendidas](10-licoes-aprendidas.md) |
-| Revisão dos OKRs | Meio e fim do trimestre | [OKRs](03-okrs.md) |
+| Decisões e mudanças de escopo | Quando acontecem | [`../requisitos.md`](../requisitos.md) e o registro acima |
+| Lições aprendidas | Quando aparecem | [Lições aprendidas](10-licoes-aprendidas.md) |
 | Para quem usa o app | A cada mudança que afeta a pessoa | Página "Quem responde" (`/quem-responde`), Política e Termos |
-
-## Quadro no GitHub
-
-- Projeto ["Budget App — Sprints"](https://github.com/users/luandersonarlindo/projects/2), ligado ao repositório, com as colunas Backlog → Sprint → Fazendo → Revisão → Feito.
-- Campos: Sprint, Pontos e OKR.
-- Rótulos: `tipo:` (função, correção, documentação, segurança), `prioridade:` (P0, P1, P2), `módulo:` (casa, negócio, conta, dividir, infra, gestão, segurança).
-- Milestones: "Sprint 06" a "Sprint 11", com a data de fim de cada sprint.
-- Um milestone por sprint a partir do Sprint 06. Os sprints 00 a 05 ficam só no Markdown.
-- **O repositório é público:** as issues não levam dados pessoais.
-- Cada issue aponta para o item do [backlog](agil/backlog.md), e o item aponta de volta.

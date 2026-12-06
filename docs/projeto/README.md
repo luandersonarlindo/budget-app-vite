@@ -2,15 +2,17 @@
 
 2026-12-06 · responsável: Luanderson Arlindo de Oliveira
 
-Esta pasta junta a gestão do projeto num lugar só. Ela segue o **PMBOK** de forma híbrida: os princípios e os 8 domínios de desempenho da 7ª edição, mais os artefatos clássicos da 6ª que ajudam um projeto de uma pessoa (termo de abertura, partes interessadas, EAP, riscos, lições aprendidas). O ritmo de trabalho é **Scrum solo** em sprints de 2 semanas, e cada sprint persegue um **OKR**.
+Esta pasta junta a gestão do projeto num lugar só. Ela segue o **PMBOK** de forma híbrida: os princípios e os 8 domínios de desempenho da 7ª edição, mais os artefatos clássicos da 6ª que ajudam um projeto de uma pessoa (termo de abertura, partes interessadas, EAP, riscos, lições aprendidas). A história do projeto está organizada em **sprints reconstituídos** (00 a 05) e num **OKR** do ciclo que já aconteceu.
+
+**Só o que já aconteceu:** por decisão do responsável (2026-12-06), não há sprints, OKRs nem backlog planejados para a frente.
 
 **Regra de ouro:** estes documentos apontam para os que já existem, sem copiar. Os requisitos continuam em [`../requisitos.md`](../requisitos.md), os riscos de segurança em [`../auditoria-direitos/riscos.md`](../auditoria-direitos/riscos.md) e o design em [`../DESIGN.md`](../DESIGN.md).
 
 ## Por onde começar
 
 1. [Termo de abertura](01-termo-de-abertura.md): por que o projeto existe e o que é sucesso.
-2. [OKRs](03-okrs.md): o que estamos perseguindo neste trimestre.
-3. [Backlog](agil/backlog.md) e [sprint atual](agil/sprints/sprint-06.md): o que está sendo feito agora.
+2. [Cronograma e marcos](05-cronograma-e-marcos.md): a linha do tempo, de março a dezembro de 2026.
+3. [Sprints](agil/sprints/) e [OKR](03-okrs.md): o que cada fase entregou e a nota do ciclo.
 
 ## Documentos
 
@@ -18,20 +20,18 @@ Esta pasta junta a gestão do projeto num lugar só. Ela segue o **PMBOK** de fo
 |---|---|---|
 | 01 | [Termo de abertura](01-termo-de-abertura.md) | Propósito, objetivos, escopo em alto nível, premissas, restrições e critérios de sucesso |
 | 02 | [Partes interessadas](02-partes-interessadas.md) | Quem é afetado pelo projeto e como cada um é envolvido |
-| 03 | [OKRs](03-okrs.md) | Objetivos e resultados-chave do trimestre (dez/2026 a fev/2027) e a nota do ciclo anterior |
+| 03 | [OKR](03-okrs.md) | O OKR do ciclo de 17/11 a 06/12/2026, reconstituído, com as notas |
 | 04 | [Escopo e EAP](04-escopo-e-eap.md) | O que está dentro e fora, e a estrutura analítica do projeto |
-| 05 | [Cronograma e marcos](05-cronograma-e-marcos.md) | Linha do tempo real e roteiro até o lançamento |
+| 05 | [Cronograma e marcos](05-cronograma-e-marcos.md) | Linha do tempo real e marcos |
 | 06 | [Riscos do projeto](06-riscos-do-projeto.md) | Riscos de gestão (os de segurança ficam na auditoria) |
 | 07 | [Qualidade](07-qualidade.md) | Critério de pronto e como a qualidade é conferida |
 | 08 | [Governança e comunicação](08-governanca-e-comunicacao.md) | Quem decide o quê, registro de decisões, branches e deploy |
 | 09 | [Recursos e custos](09-recursos-e-custos.md) | Pessoas, ferramentas e quanto custa manter |
 | 10 | [Lições aprendidas](10-licoes-aprendidas.md) | O que funcionou e o que não funcionou, sprint a sprint |
-| — | [Processo ágil](agil/processo.md) | Como o Scrum solo funciona aqui |
-| — | [Backlog](agil/backlog.md) | Tudo o que falta, em ordem de prioridade |
-| — | [Sprints](agil/sprints/) | Sprints 00 a 05 (reconstituídos) e 06 em diante |
-| — | [Modelos](agil/modelos/) | Planejamento, revisão e retrospectiva |
+| — | [Processo ágil](agil/processo.md) | Como os sprints foram reconstituídos |
+| — | [Sprints](agil/sprints/) | Sprints 00 a 05, de março a dezembro de 2026 |
 
-Quadro do dia a dia: [GitHub Projects, "Budget App — Sprints"](https://github.com/users/luandersonarlindo/projects/2), ligado ao backlog. Veja [Governança](08-governanca-e-comunicacao.md#quadro-no-github).
+O que ainda falta fazer continua em [`../requisitos.md`](../requisitos.md), seções "Decisões e tensões" e "Situação".
 
 ## Os 8 domínios de desempenho (PMBOK 7ª) e onde cada um está
 
@@ -41,9 +41,9 @@ Quadro do dia a dia: [GitHub Projects, "Budget App — Sprints"](https://github.
 | Equipe | Quem faz e como trabalha? | [08](08-governanca-e-comunicacao.md), [processo ágil](agil/processo.md) |
 | Abordagem de desenvolvimento e ciclo de vida | Preditivo, ágil ou híbrido? | [processo ágil](agil/processo.md), [05](05-cronograma-e-marcos.md) |
 | Planejamento | O que, quando e com que recursos? | [01](01-termo-de-abertura.md), [04](04-escopo-e-eap.md), [05](05-cronograma-e-marcos.md), [09](09-recursos-e-custos.md) |
-| Trabalho do projeto | Como o trabalho flui no dia a dia? | [backlog](agil/backlog.md), [sprints](agil/sprints/), [08](08-governanca-e-comunicacao.md) |
+| Trabalho do projeto | Como o trabalho fluiu? | [sprints](agil/sprints/), [08](08-governanca-e-comunicacao.md) |
 | Entrega | O que é entregue e com que qualidade? | [07](07-qualidade.md), [`../requisitos.md`](../requisitos.md), [`../plano-deploy.md`](../plano-deploy.md) |
-| Medição | Como sabemos se está dando certo? | [03](03-okrs.md), revisões dos sprints |
+| Medição | Como sabemos se deu certo? | [03](03-okrs.md), revisões dos sprints |
 | Incerteza | O que pode dar errado ou mudar? | [06](06-riscos-do-projeto.md), [`../auditoria-direitos/riscos.md`](../auditoria-direitos/riscos.md), [`../analise-essencia.md`](../analise-essencia.md) |
 
 ## Os 12 princípios (PMBOK 7ª) neste projeto
@@ -56,9 +56,9 @@ Quadro do dia a dia: [GitHub Projects, "Budget App — Sprints"](https://github.
 | Focar no valor | A essência "quanto sobra" e "quanto lucrei" decide o que entra ([`../analise-essencia.md`](../analise-essencia.md)) |
 | Pensar de forma sistêmica | Cada função nova tira outra da tela ou vai para o "Mais" |
 | Liderar | Quem decide é o responsável; a IA propõe e recomenda ([08](08-governanca-e-comunicacao.md)) |
-| Adaptar ao contexto | PMBOK híbrido e Scrum solo, sem daily nem papéis que não fazem sentido para uma pessoa ([processo](agil/processo.md)) |
+| Adaptar ao contexto | PMBOK híbrido e sprints reconstituídos, sem cerimônias que não fazem sentido para uma pessoa ([processo](agil/processo.md)) |
 | Embutir qualidade | Critério de pronto com testes, lint, build e contraste ([07](07-qualidade.md)) |
 | Navegar a complexidade | Decisões D1 a D9 registradas com o porquê ([`../requisitos.md`](../requisitos.md)) |
 | Otimizar as respostas aos riscos | Duas matrizes: segurança e projeto ([06](06-riscos-do-projeto.md)) |
 | Adaptabilidade e resiliência | O enxugamento de 2026-12-05 e os recursos congelados atrás de um interruptor |
-| Habilitar a mudança | Retrospectiva a cada sprint ([lições](10-licoes-aprendidas.md)) |
+| Habilitar a mudança | Retrospectiva de cada sprint reconstituído ([lições](10-licoes-aprendidas.md)) |

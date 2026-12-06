@@ -1,67 +1,31 @@
-# Processo ágil: Scrum solo
+# Processo ágil: sprints reconstituídos
 
-2026-12-06 · decidido pelo responsável: Scrum solo, sprints de 2 semanas, pontos de Fibonacci
+2026-12-06
 
-O Scrum foi adaptado para uma pessoa só (princípio "adaptar ao contexto" do PMBOK 7ª): sem daily, sem Scrum Master separado, com cerimônias curtas e escritas.
+Quando o trabalho foi feito, de março a dezembro de 2026, não havia sprints. Em 2026-12-06, a história do projeto foi organizada em **sprints reconstituídos** (00 a 05), para ler o passado com o olhar do Scrum: meta, entrega, revisão e retrospectiva.
 
-## Papéis
+**Não há sprints planejados.** O responsável decidiu, em 2026-12-06, que por ora o projeto não precisa de novos sprints.
 
-| Papel no Scrum | Quem | O que faz aqui |
-|---|---|---|
-| Product Owner | Responsável | Ordena o backlog, define a meta do sprint, aceita ou recusa o que foi entregue |
-| Time de desenvolvimento | Responsável, com a IA de apoio | Faz os itens; a IA escreve, testa e confere, e o responsável revisa |
-| Scrum Master | Responsável, com este documento | Guarda o processo; a IA lembra as regras (critério de pronto, app enxuto, `main`) |
+## Como os sprints foram cortados
 
-## Ciclo de 2 semanas
+- Pela atividade real do `git log` (205 commits até 2026-12-06), e não por um calendário fixo. Por isso, os sprints não têm todos 2 semanas.
+- A pausa de julho a meados de novembro de 2026 ficou como **lacuna**, e não como sprint.
+- O corte entre os sprints 04 e 05 é o momento do enxugamento: 05/12/2026, às 14h.
+- A meta de cada sprint é **reconstituída**, ou seja, escrita depois, a partir do que foi entregue.
+- Os sprints não têm pontos, porque não havia estimativa na época.
 
-Os sprints começam na segunda-feira e terminam no domingo da semana seguinte.
+## O que cada sprint registra
 
-| Cerimônia | Quando | Duração | Resultado |
-|---|---|---|---|
-| Planejamento | Segunda do início | até 30 min | Meta do sprint ligada a um KR; itens escolhidos dentro da capacidade; milestone no GitHub ([modelo](modelos/planejamento.md)) |
-| Acompanhamento | Quando trabalhar | — | Mover o cartão no quadro (no lugar da daily) |
-| Revisão | Último dia | até 20 min | O que ficou pronto pelo [critério](../07-qualidade.md); demonstração no app; KRs atualizados ([modelo](modelos/revisao.md)) |
-| Retrospectiva | Logo depois da revisão | até 15 min | O que foi bem, o que não foi e o que muda; linhas novas nas [lições aprendidas](../10-licoes-aprendidas.md) ([modelo](modelos/retrospectiva.md)) |
-| Refinamento do backlog | No meio do sprint | até 20 min | Itens do próximo sprint prontos para começar |
+| Parte | Conteúdo |
+|---|---|
+| Período e commits | Datas e número de commits, conferidos no `git log` |
+| Meta | Reconstituída |
+| Entregue | Funções, documentos e decisões, com os códigos de requisito (RF) |
+| Revisão | O que o sprint conseguiu e o que ficou faltando |
+| Retrospectiva | O que foi bem, o que não foi e o que mudou depois |
 
-## Critério de pronto para começar
+As lições que valem para o projeto todo estão em [`../10-licoes-aprendidas.md`](../10-licoes-aprendidas.md).
 
-Um item só entra num sprint se:
+## Se o projeto voltar a ter sprints
 
-1. diz **o que** muda para a pessoa (ou para o projeto) em uma frase;
-2. tem **critério de aceite** que dá para conferir;
-3. diz **qual KR** ele ajuda;
-4. tem **estimativa** em pontos;
-5. se for função nova, responde "serve à essência? quanto ocupa na tela?" e **o responsável decidiu** que entra (regra do app enxuto);
-6. cabe num sprint (8 pontos no máximo; acima disso, dividir).
-
-## Critério de pronto
-
-Ver [Qualidade](../07-qualidade.md#critério-de-pronto-definition-of-done).
-
-## Estimativa
-
-| Pontos | Tamanho | Exemplo neste projeto |
-|---|---|---|
-| 1 | Minutos a 1 hora | Teste de restauração do backup com o script pronto |
-| 2 | Algumas horas | Ver uma tela no navegador e corrigir detalhes |
-| 3 | Meio dia a 1 dia | Estimativa de custo para mil usuários |
-| 5 | 1 a 2 dias | Auditoria interna de um ciclo |
-| 8 | Vários dias | D7 opção C (troca de chave, código falado, junção de três lados) |
-
-- **Velocidade:** a soma dos pontos prontos por sprint. Os sprints 00 a 05 não têm pontos (não havia estimativa).
-- A capacidade do Sprint 06 é um chute de 15 pontos. A partir do Sprint 08, ela passa a ser a média dos dois sprints anteriores.
-
-## Ligação com os OKRs
-
-- A meta de cada sprint cita pelo menos um KR de [`../03-okrs.md`](../03-okrs.md).
-- Na revisão, os KRs tocados ganham o número novo.
-- Na revisão do meio e do fim do trimestre, cada KR recebe a nota de 0,0 a 1,0.
-
-## Quadro
-
-Markdown e GitHub andam juntos:
-
-- [`backlog.md`](backlog.md) é a fonte da ordem e das decisões.
-- O GitHub Projects é o quadro do dia a dia: Backlog → Sprint → Fazendo → Revisão → Feito.
-- Cada item tem o mesmo código nos dois lugares (BL-NN).
+Em 2026-12-06, o responsável escolheu como seria o processo, se um dia houver sprints novos: **Scrum solo**, com sprints de **2 semanas**, estimativa em **pontos de Fibonacci** (1, 2, 3, 5, 8), um OKR por ciclo e o [critério de pronto](../07-qualidade.md). Nada disso está em uso hoje.

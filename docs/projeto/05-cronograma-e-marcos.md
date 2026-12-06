@@ -27,18 +27,8 @@ Os sprints 00 a 05 são **reconstituídos**: na época não havia sprints. Eles 
 | 04/12/2026 | Série 2 de simulações concluída e levantamento final (RF-52 a RF-64) |
 | 05/12/2026 | Enxugamento do app e regra do app enxuto |
 | 06/12/2026 | D7 opção C e D9 em produção (merge `4945824`); gestão do projeto documentada |
-| até 03/01/2027 | Data de lançamento marcada (KR1.4) |
 | a definir | **Lançamento** |
 
-## Roteiro do trimestre (Sprints 06 a 11)
+## Daqui para a frente
 
-| Sprint | Datas | Foco (OKR) |
-|---|---|---|
-| [06](agil/sprints/sprint-06.md) | 07/12 a 20/12/2026 | O que é "pronto para lançar"; preparar a revisão de fora; conferir planos e o app no celular (O1, O2, O3) |
-| 07 | 21/12/2026 a 03/01/2027 | Fechar a lista de lançamento; marcar a data; guarda de tamanho e custo (O1, O3) |
-| 08 | 04/01 a 17/01/2027 | Revisão de fora (D7); auditoria interna ciclo 2. **Revisão de meio do trimestre** (O2) |
-| 09 | 18/01 a 31/01/2027 | Corrigir o que as revisões acharem (O1, O2) |
-| 10 | 01/02 a 14/02/2027 | Preparar o lançamento; teste de restauração (O1, O2) |
-| 11 | 15/02 a 28/02/2027 | Lançamento, se a lista estiver cumprida. **Revisão final dos OKRs** (O1) |
-
-O roteiro é ajustado a cada planejamento de sprint. A data do lançamento é decidida pelo responsável.
+Não há sprints planejados (decisão do responsável em 2026-12-06). A data do lançamento é decidida pelo responsável.

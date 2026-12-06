@@ -46,7 +46,7 @@ Site publicado: <https://luandersonarlindo.github.io/budget-app-vite/> (GitHub P
 - O app oferece, uma vez cada e sem ligar sozinho, o PIN, a cópia automática e um lembrete diário; num aparelho novo, avisa que a conta tem uma cópia.
 - Letra grande (4 tamanhos), "Tela escura" com nome, botões com texto e contraste WCAG AA.
 
-O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisitos.md) (seção "Situação"). A gestão do projeto (PMBOK, OKRs, backlog e sprints) está em [`docs/projeto/`](docs/projeto/README.md).
+O que foi pedido, entregue e adiado está em [`docs/requisitos.md`](docs/requisitos.md) (seção "Situação"). A gestão do projeto (PMBOK, OKR e sprints reconstituídos) está em [`docs/projeto/`](docs/projeto/README.md).
 
 ## Telas e endereços
 
@@ -309,7 +309,7 @@ src/
     useCategories.js     tipos de gasto disponíveis
   utils/                 funções puras, uma por assunto
 docs/
-  projeto/               gestão do projeto: PMBOK, OKRs, backlog e sprints (comece por projeto/README.md)
+  projeto/               gestão do projeto: PMBOK, OKR e sprints reconstituídos (comece por projeto/README.md)
   requisitos.md          levantamento de requisitos e situação de cada um
   simulacoes/            as 20 simulações de usuários (séries 1 e 2) que deram origem aos requisitos
   validacao/             kit para testar com pessoas reais (depois do lançamento)

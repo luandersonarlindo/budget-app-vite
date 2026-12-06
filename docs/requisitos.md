@@ -4,7 +4,7 @@
 
 **Atualizado em 2026-12-04 com a série 2** (mais 10 simulações na versão de produção): requisitos novos RF-52 a RF-63 e RNF-16, prioridades revistas e uma nova ordem dos próximos passos. A comparação entre as séries está em `docs/simulacoes/levantamento-series-1-e-2.md`. Nas tabelas, "S2-N" é a simulação N da série 2.
 
-**Desde 2026-12-06**, o que fazer e quando está no backlog e nos sprints da gestão do projeto ([`projeto/`](projeto/README.md)). Este documento continua sendo a fonte dos requisitos (RF e RNF) e das decisões D1 a D9.
+**Desde 2026-12-06**, a história do projeto (PMBOK, OKR e sprints reconstituídos) está em [`projeto/`](projeto/README.md). Este documento continua sendo a fonte dos requisitos (RF e RNF), das decisões D1 a D9 e do que falta.
 
 ## Como ler este documento
 
