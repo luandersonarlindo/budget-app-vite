@@ -326,7 +326,7 @@ Limites conhecidos do que foi entregue:
 5. **Casais e sócios:** o dividir já existe (passo 8). Entrevistar os dois lados, separadamente, antes de usar; depois medir quantos lançamentos vão para o lado errado e se continuam dividindo depois de uma semana. Fazer depois da decisão sobre a revisão de fora (D7).
 6. **Violência patrimonial:** conversar com assistentes sociais reais sobre o risco do orçamento compartilhado.
 7. ~~**Maquininhas:**~~ descartado (RF-20 saiu do planejamento em 2026-11-28).
-8. **Leitor de tela e contraste:** TalkBack e VoiceOver testados pelo responsável em 2026-11-28; falta medir o contraste (WCAG) nos dois temas e testar com quem usa leitor de tela no dia a dia.
+8. **Leitor de tela e contraste:** TalkBack e VoiceOver testados pelo responsável em 2026-11-28; contraste medido com `npm run contrast` (96 pares de cores, WCAG AA nos dois temas, todos passam em 2026-12-06); falta testar com quem usa leitor de tela no dia a dia (depois do lançamento).
 9. **Custo do servidor:** quanto custa manter o serviço grátis para mil usuários com cópia diária, e quem faria a revisão de segurança.
 10. **Celular dividido (S2-4):** com 3 pessoas que dividem o celular, conferir se o PIN e os avisos neutros (RF-52, RF-53) bastam. Fazer junto do teste 6.
 11. **O que já existe e não é visto (S2-10):** num celular simples e cheio, sem ajuda, abrir o app no modo avião, criar o lembrete na agenda e lançar um gasto pelo microfone.
