@@ -97,8 +97,11 @@ export function TrustContent({ inApp = false }) {
                 </p>
                 <p>
                     <strong>Dividir a casa ou o negócio com outra pessoa, por convite, está em teste e vem desligado</strong> (em
-                    "Recursos em teste"). Essa parte também não foi revisada por ninguém de fora. A revisão por uma pessoa de fora
-                    (um colega ou professor) ainda vai ser feita, e o resultado vai aparecer aqui.
+                    "Recursos em teste"). Antes da revisão, três pontos já foram corrigidos: quando alguém sai, a chave da parte
+                    dividida é trocada, e quem saiu não lê o que vier depois; o código do convite não vai mais no link do
+                    WhatsApp, e quem convida o diz por telefone ou pessoalmente; e o que alguém apagou no negócio não volta quando
+                    as duas pessoas mexem ao mesmo tempo. Essa parte ainda não foi revisada por ninguém de fora. A revisão por uma
+                    pessoa de fora (um colega ou professor) ainda vai ser feita, e o resultado vai aparecer aqui.
                 </p>
             </Section>
 

@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import { query } from './db.js'
 import {
     acceptInviteSchema, addKeySchema, createSpaceSchema, deleteAccountSchema, inboxClearSchema, inboxSchema,
-    inviteSchema, logSchema, memberKeySchema, putSpaceSchema, putVaultSchema
+    inviteSchema, logSchema, memberKeySchema, putSpaceSchema, putVaultSchema, rekeySchema
 } from './schemas.js'
 import * as spaces from './spaces.js'
 import { deleteAccount, exportAccount } from './account.js'
@@ -165,11 +165,11 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
     app.put('/spaces/:id/data', requireUser, requireWriter, async (c) => {
         const parsed = await body(c, putSpaceSchema)
         if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
-        const { version, iv, ciphertext } = parsed.data
-        const result = await spaces.putSpaceData(c.req.param('id'), { expectedVersion: version, iv, ciphertext })
+        const { version, keyEpoch, iv, ciphertext } = parsed.data
+        const result = await spaces.putSpaceData(c.req.param('id'), { expectedVersion: version, keyEpoch, iv, ciphertext })
         if (!result.ok) {
             const current = result.current
-            return c.json({ error: 'A outra pessoa salvou antes.', current: current && { version: current.version, iv: current.iv, ciphertext: current.ciphertext } }, 409)
+            return c.json({ error: 'A outra pessoa salvou antes.', current: current && { version: current.version, keyEpoch: current.keyEpoch, iv: current.iv, ciphertext: current.ciphertext } }, 409)
         }
         return c.json({ version: result.version })
     })
@@ -179,8 +179,20 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
     app.put('/spaces/:id/key', requireUser, requireReader, async (c) => {
         const parsed = await body(c, memberKeySchema)
         if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
-        await spaces.setMemberKey(c.req.param('id'), c.get('userId'), parsed.data.wrappedKey)
-        return c.body(null, 204)
+        const saved = await spaces.setMemberKey(c.req.param('id'), c.get('userId'), parsed.data)
+        return saved ? c.body(null, 204) : c.json({ error: 'A chave do espaço mudou. Sincronize de novo.' }, 409)
+    })
+
+    // Troca de chave depois que alguém saiu (D7, opção C): só o dono, com os dados já trancados com a chave nova.
+    app.get('/spaces/:id/member-keys', requireUser, requireOwner, async (c) => c.json({ members: await spaces.listMemberKeys(c.req.param('id')) }))
+
+    app.post('/spaces/:id/rekey', requireUser, requireOwner, async (c) => {
+        const parsed = await body(c, rekeySchema)
+        if (!parsed.success) return c.json({ error: 'Dados inválidos.' }, 400)
+        const result = await spaces.rekeySpace(c.req.param('id'), c.get('userId'), parsed.data)
+        if (!result.ok) return c.json({ error: 'O espaço mudou enquanto a chave era trocada. Tente de novo.' }, 409)
+        await audit(c.get('userId'), 'chave_trocada', { id: c.req.param('id'), epoch: result.keyEpoch })
+        return c.json({ version: result.version, keyEpoch: result.keyEpoch })
     })
 
     // Sair (a própria pessoa) não avisa ninguém. Tirar outra pessoa: só o dono.
@@ -202,6 +214,8 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
         const kind = (await spaces.listSpaces(c.get('userId'))).find((space) => space.id === c.req.param('id'))?.kind
         if (!ROLES_BY_KIND[kind]?.includes(parsed.data.role)) return c.json({ error: 'Esse papel não existe aqui.' }, 400)
         if (parsed.data.role !== 'caixa' && !(parsed.data.salt && parsed.data.wrappedKey)) return c.json({ error: 'Dados inválidos.' }, 400)
+        // Convite com a chave velha não sai antes da troca de chave.
+        if (parsed.data.role !== 'caixa' && (await spaces.rekeyPending(c.req.param('id')))) return c.json({ error: 'A chave do espaço está sendo trocada. Tente de novo em instantes.' }, 409)
         const result = await spaces.createInvite(c.req.param('id'), c.get('userId'), parsed.data)
         if (!result.ok) return c.json({ error: `Já são ${spaces.MAX_MEMBERS} pessoas.` }, 429)
         await audit(c.get('userId'), 'convite_criado', { id: c.req.param('id'), role: parsed.data.role })

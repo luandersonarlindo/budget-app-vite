@@ -7,7 +7,8 @@ import { legacyRedirect, navigate, resolveScreen, useRoute } from './utils/route
 import { parseInviteHash } from './utils/sharing'
 import { savePendingInvite } from './utils/spaces'
 
-// Convite para dividir (passo 8): o código vem depois do # e fica no aparelho até a pessoa entrar na conta.
+// Convite para dividir (passo 8): o id do convite vem depois do # e fica no aparelho até a pessoa entrar na conta.
+// O código não vem no link (D7, opção C): a pessoa o digita ao aceitar. Links antigos com o código ainda abrem.
 // Sai do endereço na hora, para não ficar no histórico do navegador.
 function takeInvite() {
     const invite = parseInviteHash(window.location.hash)

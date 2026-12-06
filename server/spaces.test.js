@@ -48,8 +48,8 @@ describe.skipIf(!TEST_DB)('espaços divididos', () => {
         expect((await req('esp-beto', 'POST', `/invites/${inv}/accept`, { displayName: 'Beto', wrappedKey: KEY })).status).toBe(200)
         expect((await req('esp-caio', 'POST', `/invites/${inv}/accept`, { displayName: 'Caio', wrappedKey: KEY })).status).toBe(404)
 
-        expect(await (await req('esp-beto', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'YQ==' })).json()).toEqual({ version: 1 })
-        expect((await req('esp-ana', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'Yg==' })).status).toBe(409)
+        expect(await (await req('esp-beto', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'YQ==', keyEpoch: 0 })).json()).toEqual({ version: 1 })
+        expect((await req('esp-ana', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'Yg==', keyEpoch: 0 })).status).toBe(409)
         expect(await (await req('esp-ana', 'GET', `/spaces/${id}/data`)).json()).toMatchObject({ version: 1, ciphertext: 'YQ==' })
         expect((await req('esp-caio', 'GET', `/spaces/${id}/data`)).status).toBe(403)
         expect((await req('esp-caio', 'GET', `/spaces/${id}/members`)).status).toBe(403)
@@ -74,8 +74,8 @@ describe.skipIf(!TEST_DB)('espaços divididos', () => {
         const mine = (await (await req('esp-duda', 'GET', '/spaces')).json()).spaces[0]
         expect(mine).toMatchObject({ role: 'caixa', wrappedKey: null, publicKey: PUB, ownerName: 'esp-ana' })
         for (const path of ['data', 'log', 'inbox', 'members']) expect((await req('esp-duda', 'GET', `/spaces/${id}/${path}`)).status).toBe(403)
-        expect((await req('esp-duda', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'YQ==' })).status).toBe(403)
-        expect((await req('esp-duda', 'PUT', `/spaces/${id}/key`, { wrappedKey: KEY })).status).toBe(403)
+        expect((await req('esp-duda', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'YQ==', keyEpoch: 0 })).status).toBe(403)
+        expect((await req('esp-duda', 'PUT', `/spaces/${id}/key`, { wrappedKey: KEY, keyEpoch: 0 })).status).toBe(403)
         expect((await req('esp-duda', 'POST', `/spaces/${id}/inbox`, { payload: 'z'.repeat(60) })).status).toBe(201)
         const inbox = (await (await req('esp-ana', 'GET', `/spaces/${id}/inbox`)).json()).entries
         expect(inbox).toHaveLength(1)
@@ -86,11 +86,11 @@ describe.skipIf(!TEST_DB)('espaços divididos', () => {
 
     it('contador (RF-50): lê dados, histórico e pessoas; não grava nada', async () => {
         const id = await create('esp-ana', 'negocio')
-        await req('esp-ana', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'YQ==' })
+        await req('esp-ana', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'YQ==', keyEpoch: 0 })
         expect((await req('esp-caio', 'POST', `/invites/${await invite('esp-ana', id, 'contador')}/accept`, { displayName: 'Contador', wrappedKey: KEY })).status).toBe(200)
         expect((await (await req('esp-caio', 'GET', '/spaces')).json()).spaces[0]).toMatchObject({ role: 'contador', wrappedKey: KEY })
         for (const path of ['data', 'log', 'members', 'inbox']) expect((await req('esp-caio', 'GET', `/spaces/${id}/${path}`)).status).toBe(200)
-        expect((await req('esp-caio', 'PUT', `/spaces/${id}/data`, { version: 1, iv, ciphertext: 'Yg==' })).status).toBe(403)
+        expect((await req('esp-caio', 'PUT', `/spaces/${id}/data`, { version: 1, iv, ciphertext: 'Yg==', keyEpoch: 0 })).status).toBe(403)
         expect((await req('esp-caio', 'POST', `/spaces/${id}/log`, { entries: [{ iv, ciphertext: 'YQ==' }] })).status).toBe(403)
         expect((await req('esp-caio', 'POST', `/spaces/${id}/inbox`, { payload: 'z'.repeat(60) })).status).toBe(403)
         expect((await req('esp-caio', 'POST', `/spaces/${id}/inbox/clear`, { ids: [1] })).status).toBe(403)
@@ -120,5 +120,62 @@ describe.skipIf(!TEST_DB)('espaços divididos', () => {
         await query('DELETE FROM "user" WHERE id = $1', ['esp-caio'])
         expect((await query('SELECT count(*)::int AS n FROM space WHERE id = $1', [id])).rows[0].n).toBe(0)
         for (const uid of ['esp-ana', 'esp-caio']) await query(`INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt") VALUES ($1, $1, $2, true, now(), now())`, [uid, `${uid}@teste.local`])
+    })
+
+    it('troca de chave (D7, opção C): quem sai marca o espaço; o dono troca; quem ficou recebe a nova', async () => {
+        const MEMBER = 'y'.repeat(60)
+        const id = await create('esp-ana', 'negocio')
+        await req('esp-ana', 'PUT', `/spaces/${id}/data`, { version: 0, iv, ciphertext: 'YQ==', keyEpoch: 0 })
+        await req('esp-beto', 'POST', `/invites/${await invite('esp-ana', id, 'socio')}/accept`, { displayName: 'Beto', wrappedKey: KEY, publicKey: MEMBER })
+        await req('esp-caio', 'POST', `/invites/${await invite('esp-ana', id, 'contador')}/accept`, { displayName: 'Caio', wrappedKey: KEY })
+        const open = await invite('esp-ana', id, 'socio')
+        expect((await (await req('esp-ana', 'GET', '/spaces')).json()).spaces[0]).toMatchObject({ keyEpoch: 0, rekeyNeeded: false })
+
+        // O caixa sair não pede troca (ele nunca teve a chave).
+        const cx = (await (await req('esp-ana', 'POST', `/spaces/${id}/invites`, { role: 'caixa' })).json()).id
+        await req('esp-duda', 'POST', `/invites/${cx}/accept`, { displayName: 'Duda' })
+        expect((await req('esp-duda', 'DELETE', `/spaces/${id}/members/esp-duda`)).status).toBe(204)
+        expect((await (await req('esp-ana', 'GET', '/spaces')).json()).spaces[0].rekeyNeeded).toBe(false)
+
+        // O contador sai: o espaço fica marcado, o convite aberto (com a chave velha) some e não sai outro até a troca.
+        expect((await req('esp-caio', 'DELETE', `/spaces/${id}/members/esp-caio`)).status).toBe(204)
+        expect((await (await req('esp-ana', 'GET', '/spaces')).json()).spaces[0].rekeyNeeded).toBe(true)
+        expect((await (await req('esp-beto', 'GET', '/spaces')).json()).spaces[0].rekeyNeeded).toBe(false)
+        expect((await req('esp-duda', 'GET', `/invites/${open}`)).status).toBe(404)
+        expect((await req('esp-ana', 'POST', `/spaces/${id}/invites`, { role: 'socio', salt: iv, wrappedKey: 'A'.repeat(60) })).status).toBe(409)
+
+        // Só o dono vê as chaves públicas e troca a chave.
+        expect((await req('esp-beto', 'GET', `/spaces/${id}/member-keys`)).status).toBe(403)
+        expect((await (await req('esp-ana', 'GET', `/spaces/${id}/member-keys`)).json()).members).toEqual([{ userId: 'esp-beto', publicKey: MEMBER }])
+        const rekey = { version: 1, keyEpoch: 0, iv, ciphertext: 'Yw==', wrappedKey: KEY, publicKey: 'p'.repeat(60), memberKeys: [{ userId: 'esp-beto', sealed: 's'.repeat(60) }] }
+        expect((await req('esp-beto', 'POST', `/spaces/${id}/rekey`, rekey)).status).toBe(403)
+        expect((await req('esp-ana', 'POST', `/spaces/${id}/rekey`, { ...rekey, version: 0 })).status).toBe(409)
+        expect(await (await req('esp-ana', 'POST', `/spaces/${id}/rekey`, rekey)).json()).toEqual({ version: 2, keyEpoch: 1 })
+        expect((await req('esp-ana', 'POST', `/spaces/${id}/rekey`, { ...rekey, version: 2 })).status).toBe(409)
+
+        const ana = (await (await req('esp-ana', 'GET', '/spaces')).json()).spaces[0]
+        expect(ana).toMatchObject({ keyEpoch: 1, rekeyNeeded: false, publicKey: 'p'.repeat(60) })
+        const beto = (await (await req('esp-beto', 'GET', '/spaces')).json()).spaces[0]
+        expect(beto).toMatchObject({ keyEpoch: 1, pendingKey: 's'.repeat(60) })
+
+        // Gravar com a chave velha é recusado; com a nova, passa.
+        expect((await req('esp-beto', 'PUT', `/spaces/${id}/data`, { version: 2, iv, ciphertext: 'ZA==', keyEpoch: 0 })).status).toBe(409)
+        expect((await req('esp-beto', 'PUT', `/spaces/${id}/key`, { wrappedKey: KEY, keyEpoch: 0 })).status).toBe(409)
+        expect((await req('esp-beto', 'PUT', `/spaces/${id}/key`, { wrappedKey: KEY, keyEpoch: 1 })).status).toBe(204)
+        expect((await (await req('esp-beto', 'GET', '/spaces')).json()).spaces[0].pendingKey).toBeNull()
+        expect(await (await req('esp-beto', 'PUT', `/spaces/${id}/data`, { version: 2, iv, ciphertext: 'ZA==', keyEpoch: 1 })).json()).toEqual({ version: 3 })
+    })
+
+    it('quem não tem par de chaves perde a chave na troca e precisa de convite novo', async () => {
+        const id = await create('esp-ana', 'casa')
+        await req('esp-beto', 'POST', `/invites/${await invite('esp-ana', id, 'parceiro')}/accept`, { displayName: 'Beto', wrappedKey: KEY })
+        await req('esp-ana', 'DELETE', `/spaces/${id}/members/esp-beto`)
+        const rekey = { version: 0, keyEpoch: 0, iv, ciphertext: 'Yw==', wrappedKey: KEY, memberKeys: [] }
+        expect((await req('esp-ana', 'POST', `/spaces/${id}/rekey`, rekey)).status).toBe(200)
+        const inv = await invite('esp-ana', id, 'parceiro')
+        await req('esp-caio', 'POST', `/invites/${inv}/accept`, { displayName: 'Caio', wrappedKey: KEY })
+        await query("UPDATE space SET rekey_needed = true WHERE id = $1", [id])
+        expect((await req('esp-ana', 'POST', `/spaces/${id}/rekey`, { ...rekey, version: 1, keyEpoch: 1 })).status).toBe(200)
+        expect((await (await req('esp-caio', 'GET', '/spaces')).json()).spaces[0]).toMatchObject({ wrappedKey: null, pendingKey: null, keyEpoch: 2 })
     })
 })

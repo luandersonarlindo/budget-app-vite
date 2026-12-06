@@ -108,21 +108,51 @@ export function businessChanges(before, after) {
     return changes
 }
 
+// Os ids que existiam na última sincronização (a "base" da junção de três lados).
+export function baseIds(periods) {
+    const list = periods || []
+    return {
+        periods: list.map((period) => period.id),
+        items: list.flatMap((period) => [...(period.incomes || []), ...(period.expenses || [])].map((item) => item.id))
+    }
+}
+
 // Junta o negócio deste aparelho com o do servidor mantendo os ids (a junção da cópia, mergeImported,
 // dá ids novos ao que chega, e o histórico veria "apagou" e "criou" o mesmo período).
 // O que existe nos dois lados fica com a versão deste aparelho.
-export function mergePeriods(local, remote) {
+// Com a base (os ids da última sincronização, D7 opção C), o que um lado apagou não volta:
+// - estava na base e falta de um lado: foi apagado, e sai;
+// - não estava na base: é novo, e entra.
+// Um período apagado de um lado continua se o outro lançou algo novo nele, para nada novo se perder.
+// Sem a base (aparelho que sincronizou antes desta regra), vale o jeito antigo: junta tudo.
+export function mergePeriods(local, remote, base = null) {
     const byId = (list) => new Map((list || []).map((item) => [item.id, item]))
+    const knownPeriods = new Set(base?.periods || [])
+    const knownItems = new Set(base?.items || [])
+    const keepOnlyOneSide = (id, known) => !base || !known.has(id)
     const joinList = (mine, theirs) => {
-        const ids = byId(mine)
-        return [...(mine || []), ...(theirs || []).filter((item) => !ids.has(item.id))]
+        const mineIds = byId(mine)
+        const theirIds = byId(theirs)
+        return [
+            ...(mine || []).filter((item) => theirIds.has(item.id) || keepOnlyOneSide(item.id, knownItems)),
+            ...(theirs || []).filter((item) => !mineIds.has(item.id) && keepOnlyOneSide(item.id, knownItems))
+        ]
     }
+    const hasNew = (period) => [...(period.incomes || []), ...(period.expenses || [])].some((item) => !knownItems.has(item.id))
     const mine = byId(local)
-    const out = (local || []).map((period) => {
-        const other = (remote || []).find((item) => item.id === period.id)
-        return other ? { ...other, ...period, incomes: joinList(period.incomes, other.incomes), expenses: joinList(period.expenses, other.expenses) } : period
+    const theirs = byId(remote)
+    const out = []
+    ;(local || []).forEach((period) => {
+        const other = theirs.get(period.id)
+        if (other) {
+            out.push({ ...other, ...period, incomes: joinList(period.incomes, other.incomes), expenses: joinList(period.expenses, other.expenses) })
+        } else if (keepOnlyOneSide(period.id, knownPeriods) || hasNew(period)) {
+            out.push(period)
+        }
     })
-    ;(remote || []).forEach((period) => { if (!mine.has(period.id)) out.push(period) })
+    ;(remote || []).forEach((period) => {
+        if (!mine.has(period.id) && (keepOnlyOneSide(period.id, knownPeriods) || hasNew(period))) out.push(period)
+    })
     return out
 }
 
@@ -150,9 +180,10 @@ export function applySales(periods, sales, newPeriodName = 'Vendas do caixa') {
     return { periods: list, added, periodName: target.name }
 }
 
-// Link do convite: o código fica depois do #, que o navegador não manda para nenhum servidor.
-export function inviteLink(origin, inviteId, code) {
-    return `${origin}/dashboard#convite=${inviteId}${code ? `.${code}` : ''}`
+// Link do convite. O código não vai mais no link (D7, opção C): quem convida diz o código por
+// telefone ou pessoalmente. Links antigos com ".CÓDIGO" depois do id ainda abrem.
+export function inviteLink(origin, inviteId) {
+    return `${origin}/dashboard#convite=${inviteId}`
 }
 
 export function parseInviteHash(hash) {
@@ -161,5 +192,6 @@ export function parseInviteHash(hash) {
 }
 
 export function inviteMessage({ kind, role, ownerName, link }) {
-    return `${ownerName} chamou você para ${inviteWhat(kind, role)} no Budget App. ${ROLE_SEES[role]} Abra este link (vale 7 dias e uma vez só): ${link}`
+    const code = role === 'caixa' ? '' : ` Para entrar, ${ownerName} vai dizer um código para você, por telefone ou pessoalmente.`
+    return `${ownerName} chamou você para ${inviteWhat(kind, role)} no Budget App. ${ROLE_SEES[role]}${code} Abra este link (vale 7 dias e uma vez só): ${link}`
 }
