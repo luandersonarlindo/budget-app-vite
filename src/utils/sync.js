@@ -102,6 +102,12 @@ export async function vaultStatus(userId) {
 // Primeiro aparelho: cria a chave e o código de recuperação, e sobe o que já está aqui (RF-42).
 // Devolve o código, que a tela mostra uma vez só para a pessoa guardar.
 export async function setupVault(userId) {
+    // Se outro aparelho ligou a cópia enquanto esta tela estava aberta, criar outra chave trocaria o
+    // código de recuperação e deixaria a cópia da conta sem abrir aqui.
+    const remote = await fetchVault(null)
+    if (remote.exists) {
+        throw new Error('Esta conta já tem uma cópia, ligada em outro aparelho. Saia desta tela e volte: vai aparecer o campo para digitar o código.')
+    }
     const dataKey = await generateDataKey()
     const recoveryCode = newRecoveryCode()
     const wrap = await wrapDataKey(dataKey, recoveryCode)
@@ -162,25 +168,58 @@ export async function removeTrusted(id) {
 }
 
 // Aparelho novo: destrava com o código de recuperação, o de outro aparelho ou o de uma pessoa de confiança.
+// Antes, qualquer falha depois de o código conferir (guardar a chave, baixar a cópia) virava "Código errado
+// ou vencido", e o código do outro aparelho já tinha sido apagado: a segunda tentativa falhava de verdade.
+// Agora: só "não confere" diz que o código está errado; o código só é gasto depois de a chave abrir a cópia
+// e ficar guardada aqui. Devolve 'ok' ou 'pending' (aparelho ligado, a cópia chega na próxima sincronização).
 export async function unlockVault(userId, code) {
     const response = await api('/keys')
     if (!response.ok) throw new Error('Sem conexão com a conta. Tente de novo.')
     const { keys } = await response.json()
+    if (!keys.length) {
+        throw new Error('Esta conta não tem nenhum código ativo agora. No aparelho que já tem a cópia, toque em "Ligar outro aparelho" para criar um código novo.')
+    }
+
+    let found = null
     for (const wrap of keys) {
         try {
-            const dataKey = await unwrapDataKey(wrap, code)
-            await saveLocalKey(userId, dataKey)
-            localStorage.setItem(OWNER_KEY, userId)
-            writeSyncState({ version: 0, syncedHash: null, lastSyncAt: null })
-            if (wrap.kind === 'device') await api(`/keys/${wrap.id}`, { method: 'DELETE' })
-            else await api(`/keys/${wrap.id}/used`, { method: 'POST' })
-            await syncNow(userId)
-            return
+            found = { wrap, dataKey: await unwrapDataKey(wrap, code) }
+            break
         } catch {
-            // tenta o próximo embrulho
+            // não é este embrulho: tenta o próximo
         }
     }
-    throw new Error('Código errado ou vencido. Confira cada grupo de letras e números.')
+    if (!found) {
+        throw new Error('Esse código não confere com nenhum código ativo desta conta. Confira se os dois aparelhos entraram na mesma conta (o mesmo e-mail) e se o código do outro aparelho tem menos de 15 minutos.')
+    }
+
+    // A chave tem de abrir a cópia que está na conta antes de o código ser gasto.
+    const remote = await fetchVault(null).catch(() => null)
+    if (!remote) throw new Error('Sem conexão com a conta. Tente de novo: o código continua valendo.')
+    if (remote.exists) {
+        try {
+            await decryptVault(found.dataKey, remote)
+        } catch {
+            throw new Error('O código confere, mas a cópia da conta foi trancada por outro aparelho com outra chave. No aparelho em que a cópia está em dia, toque em "Ligar outro aparelho" e use o código novo.')
+        }
+    }
+
+    try {
+        await saveLocalKey(userId, found.dataKey)
+    } catch {
+        throw new Error('Este navegador não deixou guardar a chave (aba anônima ou navegador aberto dentro de outro app?). Abra o app no navegador do aparelho e tente de novo: o código continua valendo.')
+    }
+    localStorage.setItem(OWNER_KEY, userId)
+    writeSyncState({ version: 0, syncedHash: null, lastSyncAt: null })
+    if (found.wrap.kind === 'device') await api(`/keys/${found.wrap.id}`, { method: 'DELETE' }).catch(() => {})
+    else await api(`/keys/${found.wrap.id}/used`, { method: 'POST' }).catch(() => {})
+
+    try {
+        await syncNow(userId)
+        return 'ok'
+    } catch {
+        return 'pending'
+    }
 }
 
 // Aparelho passa a ser de uma conta: a primeira que entrar nele fica dona dos lançamentos daqui.

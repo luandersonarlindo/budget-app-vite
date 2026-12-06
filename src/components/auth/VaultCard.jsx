@@ -112,9 +112,11 @@ function VaultCard({ userId }) {
                     <form className="space-y-3" onSubmit={(event) => {
                         event.preventDefault()
                         run(async () => {
-                            await unlockVault(userId, code)
+                            const result = await unlockVault(userId, code)
                             setCode('')
-                            toast.success('Pronto: a cópia da conta chegou neste aparelho.')
+                            toast.success(result === 'pending'
+                                ? 'Aparelho ligado. A cópia chega quando a conexão voltar; se demorar, toque em "Copiar agora".'
+                                : 'Pronto: a cópia da conta chegou neste aparelho.')
                             refresh()
                         })
                     }}>
