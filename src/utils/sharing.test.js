@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applySales, baseIds, buildHomeDoc, businessChanges, mergePeriods, inviteLink, inviteMessage, monthShared, myEntries, parseInviteHash } from './sharing'
 import {
-    decryptAny, newInboxKeys, newMemberKeys, newSpaceKey, openFromOwner, openInbox, openKey, openKeyBundle, sealForInbox, sealForMember, sealKey
+    decryptAny, newInboxKeys, newMemberKeys, newSpaceKey, openFromOwner, openInbox, openKeyBundle, sealForInbox, sealForMember, sealKey
 } from './spaceCrypto'
 import { decryptVault, encryptVault, generateDataKey, unwrapDataKey, wrapDataKey } from './vaultCrypto'
 
@@ -125,10 +125,10 @@ describe('criptografia do espaço', () => {
         const spaceKey = await newSpaceKey()
         const sealed = await sealKey(dataKey, spaceKey)
         expect(sealed.length).toBeLessThanOrEqual(2000)
-        const reopened = await openKey(dataKey, sealed)
+        const { key: reopened } = await openKeyBundle(dataKey, sealed)
         const box = await encryptVault(spaceKey, { entries: [1] })
         expect(await decryptVault(reopened, box)).toEqual({ entries: [1] })
-        await expect(openKey(await generateDataKey(), sealed)).rejects.toThrow()
+        await expect(openKeyBundle(await generateDataKey(), sealed)).rejects.toThrow()
 
         const invite = await wrapDataKey(spaceKey, 'ABCD1234WXYZ')
         expect(await decryptVault(await unwrapDataKey(invite, 'abcd-1234-wxyz'), box)).toEqual({ entries: [1] })

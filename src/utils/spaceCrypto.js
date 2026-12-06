@@ -35,10 +35,6 @@ export async function openKeyBundle(dataKey, sealed) {
     return { key: await importRawKey(k), memberPrivate: p || null }
 }
 
-export async function openKey(dataKey, sealed) {
-    return (await openKeyBundle(dataKey, sealed)).key
-}
-
 // Par de chaves do participante: mesma curva do caixa.
 export const newMemberKeys = () => newInboxKeys()
 

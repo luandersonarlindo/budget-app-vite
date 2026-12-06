@@ -19,7 +19,7 @@ Arquivo principal da aplicação: [src/App.jsx](src/App.jsx)
 - **React**: cria a interface em componentes.
 - **Vite**: ferramenta de desenvolvimento/build.
 - **Tailwind CSS v4**: estilos utilitários (classes prontas).
-- **shadcn/ui + Radix UI**: componentes visuais reutilizáveis (Button, Card, Select, ButtonGroup, DropdownMenu, Progress, etc).
+- **shadcn/ui + Radix UI**: componentes visuais reutilizáveis (Button, Card, Select, Dialog, DropdownMenu, Progress, etc).
 - **Gráficos sem biblioteca**: barras simples feitas com `div` e Tailwind ([BarList.jsx](src/components/patterns/BarList.jsx)). O Recharts saiu em 2026-12-05.
 - **localStorage**: os lançamentos ficam primeiro no navegador; a cópia automática (opcional) sobe trancada para o servidor.
 - **Hono, PostgreSQL (`pg`), Better Auth, Nodemailer e Zod**: a API, o banco, o login, os e-mails e a validação (ver seção 9.2).
@@ -74,12 +74,13 @@ Ficam em [src/hooks](src/hooks):
 ### Utilitários
 Ficam em [src/utils](src/utils):
 - [`formatters.js`](src/utils/formatters.js) — `formatCurrency`, `maskCurrency`, `parseUserValue`
-- [`exportImport.js`](src/utils/exportImport.js) — `exportJSON`, `exportCSVBudgets`, `exportCSVBusiness`, `importJSON`
+- [`exportImport.js`](src/utils/exportImport.js) — `exportCSVBudgets`, `exportCSVBusiness`, `downloadCSV` (as planilhas)
+- [`backup.js`](src/utils/backup.js) e [`importMerge.js`](src/utils/importMerge.js) — cópia de segurança em JSON: gerar, restaurar e juntar
 - [`progressColor.js`](src/utils/progressColor.js) — `getProgressColor` (cor dinâmica das barras)
 - regras do dia a dia em funções puras com teste ao lado (`*.test.js`): `installments.js`, `das.js`, `mei.js`, `closeDay.js`, `receivables.js`, `habit.js`, `offers.js`, `sync.js` e outras; a lista completa está no [README](README.md#estrutura)
 
 ### UI reutilizável (shadcn)
-Fica em [src/components/ui](src/components/ui): Button, Card, Select, Progress, ButtonGroup, DropdownMenu, AlertDialog, etc.
+Fica em [src/components/ui](src/components/ui): Button, Card, Select, Progress, Dialog, Sheet, DropdownMenu, AlertDialog, etc.
 
 ---
 
@@ -168,13 +169,18 @@ Fica num lugar só, em **Sobre e privacidade** ([BackupActions.jsx](src/componen
 - **Planilhas (CSV)**: abrem no Excel ou no Sheets.
 - Ao juntar, os IDs são refeitos com `newId()` ([src/utils/id.js](src/utils/id.js)) para não colidir com os que já existem.
 
-Funções em [`src/utils/exportImport.js`](src/utils/exportImport.js):
+Onde fica cada parte:
 
 ```js
-exportJSON(data, filename)
+// src/utils/backup.js: a cópia de segurança (JSON)
+saveBackup({ password })   // gera o arquivo, trancado se tiver senha
+parseBackup(text)          // lê o arquivo e confere se é uma cópia do app
+restoreBackup(backup)      // troca tudo pela cópia
+mergeBackup(backup)        // junta a cópia com o que já está no aparelho
+
+// src/utils/exportImport.js: as planilhas (CSV)
 exportCSVBudgets(budgets, filename)
 exportCSVBusiness(periods, filename)
-importJSON(file) // retorna Promise
 ```
 
 ---
@@ -288,7 +294,7 @@ Este projeto reúne em um app real:
 - gráficos simples feitos à mão, acessíveis ao leitor de tela;
 - cópia de segurança (JSON, com senha opcional) e planilhas (CSV);
 - conta, servidor e cópia trancada (seção 9.2);
-- componentes do shadcn/ui (ButtonGroup, DropdownMenu, Dialog, Sheet);
+- componentes do shadcn/ui (DropdownMenu, Dialog, Sheet, Tabs);
 - utilitários compartilhados entre componentes.
 
 Se você está começando, o caminho sugerido é:

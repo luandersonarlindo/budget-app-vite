@@ -25,7 +25,6 @@ export const HOME_KEY = 'sharedHome'
 export const SPACE_SYNC_KEY = 'spaceSync'
 export const CASHIER_KEY = 'caixaSent'
 export const PENDING_INVITE_KEY = 'pendingInvite'
-export const SHARING_KEYS = [SPACES_KEY, HOME_KEY, SPACE_SYNC_KEY, CASHIER_KEY, PENDING_INVITE_KEY]
 const EVENT = 'shared-spaces-changed'
 
 const readJSON = (key, fallback) => {

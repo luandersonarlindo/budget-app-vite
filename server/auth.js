@@ -7,7 +7,6 @@ import { getPool } from './db.js'
 import { emails } from './mail.js'
 
 const isVercel = Boolean(process.env.VERCEL)
-const isProduction = process.env.VERCEL_ENV === 'production'
 
 function originOf(url) {
     try {
@@ -144,4 +143,3 @@ export async function getUserIdFromRequest(request) {
     return session?.user?.id || null
 }
 
-export const authFlags = { isProduction }
