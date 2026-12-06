@@ -86,18 +86,18 @@ function Header({ signedIn }) {
 // o leitor de tela recebe a descrição.
 function MonthWindow({ compact = false, quick = false }) {
     return (
-        <div data-ui className="app-frame overflow-hidden rounded-lg border bg-background">
-            <div className="flex items-center justify-between border-b bg-card px-4 py-2.5 text-sm">
+        <div data-ui className="app-frame @container overflow-hidden rounded-lg border bg-background">
+            <div className="flex items-center justify-between gap-3 border-b bg-card px-4 py-2.5 text-sm">
                 <span className="font-bold">Dinheiro de casa</span>
-                <span className="text-muted-foreground">Todos os meses</span>
+                <span className="text-muted-foreground">Meses</span>
             </div>
             <div className="space-y-3 p-4">
                 <p className="titulo text-2xl">Dezembro 2026</p>
-                {quick && <QuickRow />}
+                {/* Na ordem do app: a sobra primeiro, o anotar logo abaixo. Assim o número aparece mesmo com a janela cortada. */}
                 <div className="nota rounded-lg px-4 pt-3 pb-4">
                     <p className="text-sm font-semibold text-nota-suave">Sobra depois de pagar tudo</p>
-                    <p className="numeral mt-1.5 text-5xl"><span className="mr-1 align-[0.9em] text-[0.4em] font-bold">R$</span>413,00</p>
-                    <p className="mt-1.5 text-sm font-medium">Dá R$ 15,88 por dia até o dia 5.</p>
+                    <p className="numeral mt-1.5 text-[min(3rem,13cqi)] whitespace-nowrap"><span className="mr-1 align-[0.9em] text-[0.4em] font-bold">R$</span>413,00</p>
+                    <p className="mt-1.5 text-sm font-medium">Dá R$&nbsp;15,88 por dia até o dia 5.</p>
                     <ul className="mt-3 flex flex-wrap gap-1.5 text-xs font-bold tabular-nums">
                         <li data-cedula className="rounded-sm bg-cedula px-2 py-1 text-cedula-foreground">2 × R$ 200</li>
                         <li data-cedula className="rounded-sm bg-cedula px-2 py-1 text-cedula-foreground">1 × R$ 10</li>
@@ -105,12 +105,13 @@ function MonthWindow({ compact = false, quick = false }) {
                         <li data-cedula className="rounded-2xl bg-moeda px-2 py-1 text-moeda-foreground">R$ 1,00 em moedas</li>
                     </ul>
                 </div>
+                {quick && <QuickRow />}
                 {!compact && (
-                    <dl className="flex gap-px overflow-hidden rounded-lg border bg-border text-sm tabular-nums">
+                    <dl className="flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border text-sm tabular-nums">
                         {[['Entrou', 'R$ 2.300'], ['Já paguei', 'R$ 1.420'], ['Falta pagar', 'R$ 467']].map(([label, value], index) => (
-                            <div key={label} className="flex-1 bg-card px-3 py-2">
+                            <div key={label} className="min-w-0 flex-1 basis-[6.5rem] bg-card px-3 py-2">
                                 <dt className="text-muted-foreground">{label}</dt>
-                                <dd className={`text-base font-bold ${index === 2 ? 'text-destructive' : ''}`}>{value}</dd>
+                                <dd className={`text-base font-bold whitespace-nowrap ${index === 2 ? 'text-warning' : ''}`}>{value}</dd>
                             </div>
                         ))}
                     </dl>
@@ -118,9 +119,9 @@ function MonthWindow({ compact = false, quick = false }) {
                 {!compact && (
                     <ul className="divide-y rounded-lg border bg-card text-sm">
                         {[['Luz', 'Vencida', 'text-destructive', 'R$ 148,00'], ['Geladeira 4 de 12', 'Falta pagar', 'text-warning', 'R$ 219,00'], ['Água', 'Falta pagar', 'text-warning', 'R$ 100,00'], ['Aluguel', 'Paga', 'text-success', 'R$ 900,00'], ['Internet', 'Paga', 'text-success', 'R$ 99,90']].map(([name, state, tone, value]) => (
-                            <li key={name} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                            <li key={name} className="flex flex-wrap items-center justify-between gap-x-3 px-3 py-2.5">
                                 <span><span className="block font-semibold">{name}</span><span className={`font-semibold ${tone}`}>{state}</span></span>
-                                <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span>
+                                <span className="ml-auto shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span>
                             </li>
                         ))}
                     </ul>
@@ -182,10 +183,10 @@ function Hero({ signedIn }) {
                     <div className="vitrine-tema-heroi mt-4 hidden"><ThemeToggle /></div>
                 </div>
 
-                {/* A arte: fundo verde-claro liso (sem degradê, DESIGN.md); a janela passa da borda direita e de baixo. */}
+                {/* A arte: fundo verde-claro liso (sem degradê, DESIGN.md); a janela fica inteira na largura e passa só da borda de baixo. */}
                 <div className="vitrine-arte vitrine-entra relative min-h-[200px] overflow-hidden rounded-xl bg-secondary lg:col-span-6 lg:col-start-7 lg:h-full [animation-delay:120ms]">
                     <p className="sr-only">Imagem do app: anotando "mercado 52,30", que cai em Mercado e comida, e o mês de dezembro com R$ 413,00 de sobra, mostrados também em notas e moedas.</p>
-                    <div aria-hidden className="absolute top-6 left-6 w-[calc(100%-24px+28px)] sm:top-10 sm:left-10 lg:top-16 lg:left-16 lg:w-[calc(100%-64px+28px)]">
+                    <div aria-hidden className="absolute top-6 left-6 w-[calc(100%-48px)] sm:top-10 sm:left-10 sm:w-[calc(100%-80px)] lg:top-16 lg:left-16 lg:w-[calc(100%-128px)]">
                         <div className="max-w-[560px]"><MonthWindow quick /></div>
                     </div>
                 </div>
@@ -208,7 +209,7 @@ function MonthSection() {
                 </div>
             </div>
             {/* A janela do app grande: a lista de meses ao lado do mês aberto. */}
-            <div aria-hidden data-ui className="app-frame mt-10 grid overflow-hidden rounded-xl border bg-card md:grid-cols-[17rem_1fr]">
+            <div aria-hidden data-ui className="app-frame mt-10 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border bg-card md:grid-cols-[17rem_minmax(0,1fr)]">
                 <div className="hidden border-r bg-background p-5 md:block">
                     <p className="font-bold">Meses</p>
                     <ul className="mt-3 space-y-px overflow-hidden rounded-lg border bg-border">
@@ -220,15 +221,15 @@ function MonthSection() {
                         ))}
                     </ul>
                 </div>
-                <div className="grid items-start gap-6 p-5 lg:grid-cols-2 lg:p-8">
+                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 p-5 lg:grid-cols-2 lg:p-8">
                     <div className="space-y-3">
                         <p className="font-bold">Últimos gastos</p>
                         {/* Gastos do dia a dia, não as contas: as contas já aparecem no herói e na seção seguinte. */}
                         <ul className="divide-y rounded-lg border bg-background">
                             {[['Mercado', 'Ontem · Mercado e comida', 'R$ 86,40'], ['Farmácia', '03/12 · Remédio', 'R$ 42,90'], ['Botijão de gás', '02/12 · Gás', 'R$ 115,00'], ['Padaria', '02/12 · Mercado e comida', 'R$ 12,50']].map(([name, when, value]) => (
-                                <li key={name} className="flex items-center justify-between gap-3 px-4 py-3">
+                                <li key={name} className="flex flex-wrap items-center justify-between gap-x-3 px-4 py-3">
                                     <span><span className="block font-semibold">{name}</span><span className="text-sm text-muted-foreground">{when}</span></span>
-                                    <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span>
+                                    <span className="ml-auto shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span>
                                 </li>
                             ))}
                         </ul>
@@ -238,7 +239,7 @@ function MonthSection() {
                         <ul className="space-y-3">
                             {bars.map(([label, value]) => (
                                 <li key={label}>
-                                    <div className="flex justify-between text-sm"><span>{label}</span><span className="shrink-0 font-semibold whitespace-nowrap tabular-nums">R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
+                                    <div className="flex justify-between gap-3 text-sm"><span className="min-w-0">{label}</span><span className="shrink-0 font-semibold whitespace-nowrap tabular-nums">R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span></div>
                                     <div className="mt-1 h-3 rounded-r-[4px] bg-viz-serie-1" style={{ width: `${(value / 640.3) * 100}%` }} />
                                 </li>
                             ))}
@@ -266,23 +267,30 @@ function BusinessSection() {
                     </ul>
                 </div>
                 <div aria-hidden className="lg:col-span-6 lg:col-start-7">
-                    <div data-ui className="app-frame overflow-hidden rounded-xl border border-nota-foreground/20 bg-background text-foreground">
+                    <div data-ui className="app-frame @container overflow-hidden rounded-xl border border-nota-foreground/20 bg-background text-foreground">
                         <div className="border-b bg-card px-5 py-3 font-bold">Meu negócio · Dezembro</div>
                         <div className="space-y-5 p-5">
                             <div className="nota rounded-lg px-4 pt-3 pb-4">
                                 <p className="text-sm font-semibold text-nota-suave">Lucrei (vendi menos gastei)</p>
-                                <p className="numeral mt-1.5 text-5xl"><span className="mr-1 align-[0.9em] text-[0.4em] font-bold">R$</span>199,00</p>
-                                <p className="mt-1.5 text-sm font-medium">De cada R$ 100 que entraram, sobraram R$ 48,07.</p>
+                                <p className="numeral mt-1.5 text-[min(3rem,13cqi)] whitespace-nowrap"><span className="mr-1 align-[0.9em] text-[0.4em] font-bold">R$</span>199,00</p>
+                                <p className="mt-1.5 text-sm font-medium">De cada R$ 100 que entraram, sobraram R$&nbsp;48,07.</p>
                             </div>
                             {[['Vendi', 'R$ 414,00', 'bg-viz-entrada', 100], ['Gastei', 'R$ 215,00', 'bg-viz-saida', 52]].map(([label, value, fill, width]) => (
                                 <div key={label}>
-                                    <div className="flex justify-between"><span>{label}</span><span className="shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span></div>
+                                    <div className="flex justify-between gap-3"><span className="min-w-0">{label}</span><span className="ml-auto shrink-0 font-bold whitespace-nowrap tabular-nums">{value}</span></div>
                                     <div className={`mt-1 h-3 rounded-r-[4px] ${fill}`} style={{ width: `${width}%` }} />
                                 </div>
                             ))}
-                            <div className="flex items-center justify-between rounded-lg border bg-card px-4 py-3">
-                                <span><span className="block font-semibold">Rita · bolo de pote</span><span className="text-sm text-warning font-semibold">Fiado: R$&nbsp;90,00</span></span>
-                                <span className="rounded-md border border-input px-3 py-2 text-sm font-semibold">Cobrar no WhatsApp</span>
+                            {/* A mesma linha do app: palavra de estado, "Recebi tudo" e "Opções" (onde fica o "Cobrar no WhatsApp"). */}
+                            <div className="rounded-lg border bg-card px-4 py-3">
+                                <div className="flex flex-wrap items-start justify-between gap-x-3">
+                                    <span className="min-w-0"><span className="block font-semibold">Bolo de pote · Rita</span><span className="text-sm font-semibold text-warning">Falta receber</span></span>
+                                    <span className="ml-auto shrink-0 font-bold whitespace-nowrap tabular-nums">R$ 90,00</span>
+                                </div>
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                    <span className="inline-flex min-h-11 flex-[1_0_auto] items-center justify-center gap-1.5 rounded-md border border-success/50 bg-success/10 px-4 font-semibold whitespace-nowrap text-success"><Check className="size-4" />Recebi tudo</span>
+                                    <span className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-input px-4 font-semibold whitespace-nowrap">··· Opções</span>
+                                </div>
                             </div>
                         </div>
                     </div>

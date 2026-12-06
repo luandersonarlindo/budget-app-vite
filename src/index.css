@@ -475,6 +475,6 @@ html[data-font="maior"] .vitrine-ancoras {
     height: auto;
   }
   html[data-font="maior"] #topo .vitrine-arte {
-    min-height: 420px;
+    min-height: 640px; /* a janela mostra até a sobra (R$ 413,00), a prova do herói */
   }
 }
