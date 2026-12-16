@@ -19,6 +19,7 @@ import { SETTINGS_KEY, mergeSettings, normalizeSettings } from './businessSettin
 import { notifyDataReplaced } from './dataEvents'
 import { newId } from './id'
 import { formatCurrency } from './formatters'
+import { readJSON, writeJSON as storeJSON } from './storage'
 
 export const SPACES_KEY = 'sharedSpaces'
 export const HOME_KEY = 'sharedHome'
@@ -27,15 +28,9 @@ export const CASHIER_KEY = 'caixaSent'
 export const PENDING_INVITE_KEY = 'pendingInvite'
 const EVENT = 'shared-spaces-changed'
 
-const readJSON = (key, fallback) => {
-    try {
-        return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback
-    } catch {
-        return fallback
-    }
-}
+// Grava e avisa quem escuta a mudança dos espaços.
 const writeJSON = (key, value) => {
-    localStorage.setItem(key, JSON.stringify(value))
+    storeJSON(key, value)
     window.dispatchEvent(new Event(EVENT))
 }
 
@@ -287,7 +282,7 @@ function forgetSpace(spaceId) {
     ;[...keyCache.keys()].filter((id) => id.startsWith(`${spaceId}:`)).forEach((id) => keyCache.delete(id))
     const state = readJSON(SPACE_SYNC_KEY, {})
     delete state[spaceId]
-    localStorage.setItem(SPACE_SYNC_KEY, JSON.stringify(state))
+    storeJSON(SPACE_SYNC_KEY, state)
     if (readJSON(HOME_KEY, null)?.spaceId === spaceId) localStorage.removeItem(HOME_KEY)
 }
 
@@ -333,7 +328,7 @@ export async function readHistory(userId, space) {
 function setSpaceState(spaceId, patch) {
     const state = readJSON(SPACE_SYNC_KEY, {})
     state[spaceId] = { ...(state[spaceId] || {}), ...patch }
-    localStorage.setItem(SPACE_SYNC_KEY, JSON.stringify(state))
+    storeJSON(SPACE_SYNC_KEY, state)
 }
 
 function businessLocal() {
@@ -341,8 +336,8 @@ function businessLocal() {
 }
 
 function writeBusinessLocal(data) {
-    localStorage.setItem('businessPeriods', JSON.stringify(Array.isArray(data.businessPeriods) ? data.businessPeriods : []))
-    if (data[SETTINGS_KEY]) localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalizeSettings(data[SETTINGS_KEY])))
+    storeJSON('businessPeriods', Array.isArray(data.businessPeriods) ? data.businessPeriods : [])
+    if (data[SETTINGS_KEY]) storeJSON(SETTINGS_KEY, normalizeSettings(data[SETTINGS_KEY]))
     notifyDataReplaced()
 }
 
