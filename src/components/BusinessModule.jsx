@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import PageHeader from './patterns/PageHeader'
-import ScreenDialog from './patterns/ScreenDialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { listReceivables } from '../utils/receivables'
 import ChecklistAmico from './showcase/ChecklistAmico'
@@ -12,9 +11,6 @@ import { parseBusinessPhrase } from '../utils/quickEntry'
 import useBusiness from '../hooks/useBusiness'
 import EmptyState from './EmptyState'
 import ExpenseListBusiness from './ExpenseListBusiness'
-import ExpenseFormBusiness from './forms/ExpenseFormBusiness'
-import IncomeForm from './forms/IncomeForm'
-import PeriodForm from './forms/PeriodForm'
 import IncomeList from './IncomeList'
 import ReceivablesPanel from './ReceivablesPanel'
 import CloseDayCard from './CloseDayCard'
@@ -27,20 +23,18 @@ import TopLists from './TopLists'
 import BarList from './patterns/BarList'
 import { dasRows, dasSummary } from '../utils/das'
 import ProfitByProduct from './ProfitByProduct'
-import { listTags } from '../utils/products'
 import ShareWeekButton from './ShareWeekButton'
 import { businessWeekSummary } from '../utils/weekSummary'
 import { receivePart } from '../utils/receivables'
 import { periodTotals, profitGaps } from '../utils/businessMath'
 import { CardSchedulePanel, StaffPanel, WeeklyPanel } from './BusinessExtras'
-import { staffList, staffReport } from '../utils/businessExtras'
+import { staffReport } from '../utils/businessExtras'
 import { formatCurrency } from '../utils/formatters'
 import PeriodList from './PeriodList'
 import PeriodSummary, { PeriodNota } from './PeriodSummary'
+import BusinessDialogs from './business/BusinessDialogs'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
-import ConfirmDialog from './ui/confirm-dialog'
-import CopyDialog from './ui/copy-dialog'
 import CashierCard from './sharing/CashierCard'
 import AccountantView, { AccountantCard } from './sharing/AccountantView'
 import HistoryPanel from './sharing/HistoryPanel'
@@ -109,19 +103,6 @@ function BusinessModule() {
 
     // Formulários abrem num diálogo por cima da tela de onde vieram (docs/DESIGN.md, etapa 3).
     const base = { formularioPeriodo: 'listaPeriodos', formularioReceita: 'detalhePeriodo', formularioDespesa: 'detalhePeriodo' }[tela] || tela
-    const cancelPeriodForm = () => {
-        setPeriodToEdit(null)
-        setTela('listaPeriodos')
-    }
-    const cancelIncomeForm = () => {
-        setIncomeToEdit(null)
-        setTela('detalhePeriodo')
-    }
-    const cancelExpenseForm = () => {
-        setExpenseToEdit(null)
-        setTela('detalhePeriodo')
-    }
-
     return (
         <div>
             {base === 'listaPeriodos' && (
@@ -241,21 +222,6 @@ function BusinessModule() {
                         </>
                     )}
                 </div>
-            )}
-
-            {tela === 'formularioPeriodo' && (
-                <ScreenDialog open title={periodToEdit ? 'Editar período' : 'Novo período'} onClose={cancelPeriodForm}>
-                <PeriodForm
-                    period={periodToEdit}
-                    onSave={(name) => {
-                        if (periodToEdit) updatePeriod(periodToEdit.id, { name })
-                        else addPeriod(name)
-                        setPeriodToEdit(null)
-                        setTela('listaPeriodos')
-                    }}
-                    onCancel={cancelPeriodForm}
-                />
-                </ScreenDialog>
             )}
 
             {base === 'detalhePeriodo' && selectedPeriod && (
@@ -398,99 +364,32 @@ function BusinessModule() {
                 <AnnualReport periods={periods} settings={settings} onChangeSettings={updateSettings} onBack={() => setTela('listaPeriodos')} />
             )}
 
-            {tela === 'formularioReceita' && selectedPeriod && (
-                <ScreenDialog open title={incomeToEdit ? 'Editar venda' : 'Adicionar venda'} onClose={cancelIncomeForm}>
-                <IncomeForm
-                    income={incomeToEdit}
-                    askKind={settings.activity === 'ambos'}
-                    tags={listTags(periods)}
-                    staffNames={staffList(periods)}
-                    extras={labs}
-                    onSave={(income) => {
-                        if (incomeToEdit) updateIncome(selectedPeriod.id, incomeToEdit.id, income)
-                        else addIncome(selectedPeriod.id, income)
-                        setIncomeToEdit(null)
-                        setTela('detalhePeriodo')
-                    }}
-                    onCancel={cancelIncomeForm}
-                />
-                </ScreenDialog>
-            )}
 
-            {tela === 'formularioDespesa' && selectedPeriod && (
-                <ScreenDialog open title={expenseToEdit ? 'Editar gasto' : 'Adicionar gasto'} onClose={cancelExpenseForm}>
-                <ExpenseFormBusiness
-                    expense={expenseToEdit}
-                    tags={listTags(periods)}
-                    onSave={(expense) => {
-                        if (expenseToEdit) updateExpense(selectedPeriod.id, expenseToEdit.id, expense)
-                        else addExpense(selectedPeriod.id, expense)
-                        setExpenseToEdit(null)
-                        setTela('detalhePeriodo')
-                    }}
-                    onCancel={cancelExpenseForm}
-                />
-                </ScreenDialog>
-            )}
-
-            {periodToRemove && (
-                <ConfirmDialog
-                    open={true}
-                    title="Remover período"
-                    description={`Tem certeza que deseja remover "${periodToRemove.name}"?`}
-                    onCancel={() => setPeriodToRemove(null)}
-                    onConfirm={() => {
-                        removePeriod(periodToRemove.id)
-                        if (selectedPeriodId === periodToRemove.id) {
-                            setSelectedPeriodId(null)
-                            setTela('listaPeriodos')
-                        }
-                        setPeriodToRemove(null)
-                    }}
-                />
-            )}
-
-            {copyTarget && (
-                <CopyDialog
-                    open={true}
-                    initialName={`${copyTarget.name} (cópia)`}
-                    onCancel={() => setCopyTarget(null)}
-                    onConfirm={(name) => {
-                        if (name && name.trim()) {
-                            copyPeriod(copyTarget.id, name.trim())
-                        } else {
-                            copyPeriod(copyTarget.id)
-                        }
-                        setCopyTarget(null)
-                    }}
-                />
-            )}
-
-            {incomeToRemove && (
-                <ConfirmDialog
-                    open={true}
-                    title="Remover receita"
-                    description={`Tem certeza que deseja remover "${incomeToRemove.income.description}"?`}
-                    onCancel={() => setIncomeToRemove(null)}
-                    onConfirm={() => {
-                        removeIncome(incomeToRemove.periodId, incomeToRemove.income.id)
-                        setIncomeToRemove(null)
-                    }}
-                />
-            )}
-
-            {expenseToRemove && (
-                <ConfirmDialog
-                    open={true}
-                    title="Remover despesa"
-                    description={`Tem certeza que deseja remover "${expenseToRemove.expense.description}"?`}
-                    onCancel={() => setExpenseToRemove(null)}
-                    onConfirm={() => {
-                        removeExpense(expenseToRemove.periodId, expenseToRemove.expense.id)
-                        setExpenseToRemove(null)
-                    }}
-                />
-            )}
+            <BusinessDialogs
+                tela={tela}
+                setTela={setTela}
+                periods={periods}
+                selectedPeriod={selectedPeriod}
+                selectedPeriodId={selectedPeriodId}
+                setSelectedPeriodId={setSelectedPeriodId}
+                settings={settings}
+                labs={labs}
+                periodToEdit={periodToEdit}
+                setPeriodToEdit={setPeriodToEdit}
+                incomeToEdit={incomeToEdit}
+                setIncomeToEdit={setIncomeToEdit}
+                expenseToEdit={expenseToEdit}
+                setExpenseToEdit={setExpenseToEdit}
+                periodToRemove={periodToRemove}
+                setPeriodToRemove={setPeriodToRemove}
+                incomeToRemove={incomeToRemove}
+                setIncomeToRemove={setIncomeToRemove}
+                expenseToRemove={expenseToRemove}
+                setExpenseToRemove={setExpenseToRemove}
+                copyTarget={copyTarget}
+                setCopyTarget={setCopyTarget}
+                actions={{ addPeriod, copyPeriod, updatePeriod, removePeriod, addIncome, updateIncome, removeIncome, addExpense, updateExpense, removeExpense }}
+            />
         </div>
     )
 }
