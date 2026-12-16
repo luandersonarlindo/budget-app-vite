@@ -11,14 +11,11 @@ import { Switch } from './ui/switch'
 import { exportCSVBudgets, exportCSVBusiness } from '../utils/exportImport'
 import { setLabs, useLabs } from '../utils/features'
 import AlertsToggle from './AlertsToggle'
+import { readJSON } from '../utils/storage'
 
 const readList = (key) => {
-    try {
-        const value = JSON.parse(localStorage.getItem(key) || '[]')
-        return Array.isArray(value) ? value : []
-    } catch {
-        return []
-    }
+    const value = readJSON(key, [])
+    return Array.isArray(value) ? value : []
 }
 
 // Planilhas da casa e do negócio, no mesmo lugar da cópia (docs/analise-essencia.md).

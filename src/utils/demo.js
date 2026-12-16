@@ -8,6 +8,7 @@ import { DEFAULT_CATEGORIES } from './defaultCategories'
 import { monthKey, monthLabel } from './months'
 import { hasUserData } from './backup'
 import { notifyDataReplaced } from './dataEvents'
+import { writeJSON } from './storage'
 
 const FLAG = 'demoMode'
 const KEYS = ['budgets', 'categories', 'businessPeriods', 'businessSettings', 'goals', 'activeModule', 'autoMonthDone', 'lastBackupAt', 'protectionOffers']
@@ -71,9 +72,9 @@ export function demoData(now = new Date()) {
 export function startDemo(now = new Date()) {
     if (!canStartDemo()) return false
     const data = demoData(now)
-    localStorage.setItem('budgets', JSON.stringify(data.budgets))
-    localStorage.setItem('categories', JSON.stringify(data.categories))
-    localStorage.setItem('businessPeriods', JSON.stringify(data.businessPeriods))
+    writeJSON('budgets', data.budgets)
+    writeJSON('categories', data.categories)
+    writeJSON('businessPeriods', data.businessPeriods)
     localStorage.setItem('activeModule', 'budget')
     localStorage.setItem(FLAG, '1')
     return true

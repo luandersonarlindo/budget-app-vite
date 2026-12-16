@@ -4,6 +4,7 @@
 import { formatCurrency } from './formatters'
 import { dasAlerts } from './das'
 import { readSettings } from './businessSettings'
+import { readJSON } from './storage'
 import { formatDate } from './dates'
 import { listReceivables, sumRemaining } from './receivables'
 
@@ -146,12 +147,8 @@ async function saveAlerts(alerts, today) {
 
 function readData() {
     const read = (key) => {
-        try {
-            const value = JSON.parse(localStorage.getItem(key) || '[]')
-            return Array.isArray(value) ? value : []
-        } catch {
-            return []
-        }
+        const value = readJSON(key, [])
+        return Array.isArray(value) ? value : []
     }
     return { budgets: read('budgets'), businessPeriods: read('businessPeriods'), businessSettings: readSettings() }
 }

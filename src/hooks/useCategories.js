@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react'
 import { DEFAULT_CATEGORIES, renameLegacyCategory } from '../utils/defaultCategories'
 import { onDataReplaced } from '../utils/dataEvents'
+import { readStoredJSON, writeJSON } from '../utils/storage'
 
 function useCategories() {
     // estado inicial do localStorage
     const [categories, setCategories] = useState(() => {
-        const data = localStorage.getItem('categories')
-        return data ? JSON.parse(data).map(renameLegacyCategory) : DEFAULT_CATEGORIES
+        const data = readStoredJSON('categories', undefined)
+        return data === undefined ? DEFAULT_CATEGORIES : data.map(renameLegacyCategory)
     })
 
     useEffect(() => {
-        localStorage.setItem('categories', JSON.stringify(categories))
+        writeJSON('categories', categories)
     }, [categories])
 
     useEffect(() => onDataReplaced(() => {
-        const data = localStorage.getItem('categories')
-        setCategories(data ? JSON.parse(data).map(renameLegacyCategory) : DEFAULT_CATEGORIES)
+        const data = readStoredJSON('categories', undefined)
+        setCategories(data === undefined ? DEFAULT_CATEGORIES : data.map(renameLegacyCategory))
     }), [])
 
     // função addCategory

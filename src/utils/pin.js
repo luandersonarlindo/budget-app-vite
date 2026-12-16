@@ -2,6 +2,7 @@
 // O PIN fica só como hash (PBKDF2 com sal). Ele impede que alguém abra o site no aparelho;
 // não criptografa os dados guardados no navegador.
 import { canEncrypt } from './backupCrypto'
+import { readJSON, writeJSON } from './storage'
 
 const PIN_KEY = 'pinLock'
 const UNLOCK_KEY = 'pinUnlocked'
@@ -34,12 +35,8 @@ export function validPin(pin) {
 }
 
 function readLock() {
-    try {
-        const value = JSON.parse(localStorage.getItem(PIN_KEY) || 'null')
-        return value?.hash && value?.salt ? value : null
-    } catch {
-        return null
-    }
+    const value = readJSON(PIN_KEY, null)
+    return value?.hash && value?.salt ? value : null
 }
 
 export function hasPin() {
@@ -48,7 +45,7 @@ export function hasPin() {
 
 export async function setPin(pin) {
     const salt = crypto.getRandomValues(new Uint8Array(16))
-    localStorage.setItem(PIN_KEY, JSON.stringify({ salt: toHex(salt), hash: await hashPin(pin, salt) }))
+    writeJSON(PIN_KEY, { salt: toHex(salt), hash: await hashPin(pin, salt) })
     markUnlocked()
 }
 
@@ -145,17 +142,13 @@ export function lockNow() {
 
 // Depois de 5 erros, espera 30 segundos a cada novo erro.
 export function readFails() {
-    try {
-        const value = JSON.parse(localStorage.getItem(FAIL_KEY) || 'null')
-        return { count: Number(value?.count) || 0, until: Number(value?.until) || 0 }
-    } catch {
-        return { count: 0, until: 0 }
-    }
+    const value = readJSON(FAIL_KEY, null)
+    return { count: Number(value?.count) || 0, until: Number(value?.until) || 0 }
 }
 
 export function registerFail(now = Date.now()) {
     const { count } = readFails()
     const next = { count: count + 1, until: count + 1 >= 5 ? now + 30000 : 0 }
-    localStorage.setItem(FAIL_KEY, JSON.stringify(next))
+    writeJSON(FAIL_KEY, next)
     return next
 }
