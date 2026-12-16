@@ -3,43 +3,33 @@ import PageHeader from './patterns/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { listReceivables } from '../utils/receivables'
 import ChecklistAmico from './showcase/ChecklistAmico'
-import { ArrowLeft, FileText } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import AnnualReport from './AnnualReport'
-import QuickAdd from './QuickAdd'
 import { todayISO } from '../utils/dates'
-import { parseBusinessPhrase } from '../utils/quickEntry'
 import useBusiness from '../hooks/useBusiness'
 import EmptyState from './EmptyState'
-import ExpenseListBusiness from './ExpenseListBusiness'
-import IncomeList from './IncomeList'
 import ReceivablesPanel from './ReceivablesPanel'
-import CloseDayCard from './CloseDayCard'
 import DasPanel from './DasPanel'
 import MeiLimit from './MeiLimit'
 import { buildAnnualReport } from '../utils/annualReport'
 import { meiAnswer, useBusinessSettings } from '../utils/businessSettings'
 import { useLabs } from '../utils/features'
-import TopLists from './TopLists'
 import BarList from './patterns/BarList'
 import { dasRows, dasSummary } from '../utils/das'
-import ProfitByProduct from './ProfitByProduct'
 import ShareWeekButton from './ShareWeekButton'
 import { businessWeekSummary } from '../utils/weekSummary'
 import { receivePart } from '../utils/receivables'
-import { periodTotals, profitGaps } from '../utils/businessMath'
-import { CardSchedulePanel, StaffPanel, WeeklyPanel } from './BusinessExtras'
-import { staffReport } from '../utils/businessExtras'
-import { formatCurrency } from '../utils/formatters'
+import { periodTotals } from '../utils/businessMath'
+import { CardSchedulePanel } from './BusinessExtras'
 import PeriodList from './PeriodList'
-import PeriodSummary, { PeriodNota } from './PeriodSummary'
 import BusinessDialogs from './business/BusinessDialogs'
+import PeriodDetailScreen from './business/PeriodDetailScreen'
 import { Button } from './ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import { Card, CardContent } from './ui/card'
 import CashierCard from './sharing/CashierCard'
 import AccountantView, { AccountantCard } from './sharing/AccountantView'
 import HistoryPanel from './sharing/HistoryPanel'
 import { accountantSpaces, businessSpace, cashierSpaces, useSpaces } from '../utils/spaces'
-import { newId } from '../utils/id'
 import { dataOwner } from '../utils/sync'
 
 // Lucro de cada período, do mais novo para o mais antigo (a mesma ordem da lista abaixo).
@@ -225,135 +215,24 @@ function BusinessModule() {
             )}
 
             {base === 'detalhePeriodo' && selectedPeriod && (
-                <div className="space-y-6">
-                    <PageHeader
-                        title={selectedPeriod.name}
-                        before={(
-                            <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={() => setTela('listaPeriodos')}>
-                                <ArrowLeft className="h-4 w-4" aria-hidden />
-                                Ver todos os períodos
-                            </Button>
-                        )}
-                    />
-
-                    <PeriodNota totals={totals} />
-
-                    {/* Mesma ordem da casa (crítica de 2026-12-05): anotar rápido antes dos formulários com detalhes e das abas. */}
-                    <QuickAdd
-                        title="Anotar venda ou gasto"
-                        placeholder="Ex.: vendi 3 marmitas de 18"
-                        options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }, { value: 'retirada', label: 'Retirei para casa' }]}
-                        parse={parseBusinessPhrase}
-                        describe={({ option, fiado, customer }) => [
-                            option === 'retirada' ? 'retirada para casa (não é gasto)' : option === 'gasto' ? 'gasto' : 'venda',
-                            option !== 'gasto' && fiado && 'fiado',
-                            option !== 'gasto' && customer && `cliente ${customer}`
-                        ].filter(Boolean).join(', ')}
-                        onAdd={({ description, value, option, fiado, customer }) => {
-                            const periodId = selectedPeriod.id
-                            const entry = { id: newId(), description, value, date: todayISO() }
-                            if (option === 'retirada' || option === 'gasto') {
-                                addExpense(periodId, option === 'retirada' ? { ...entry, kind: 'retirada' } : entry)
-                                return () => removeExpense(periodId, entry.id)
-                            }
-                            addIncome(periodId, { ...entry, status: fiado ? 'a_receber' : 'recebido', customer })
-                            return () => removeIncome(periodId, entry.id)
-                        }}
-                    />
-
-                    <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" onClick={() => { setIncomeToEdit(null); setTela('formularioReceita') }}>Adicionar venda com detalhes</Button>
-                        <Button variant="outline" onClick={() => { setExpenseToEdit(null); setTela('formularioDespesa') }}>Adicionar gasto com detalhes</Button>
-                    </div>
-
-                    <Tabs value={periodTab} onValueChange={setPeriodTab}>
-                        <TabsList aria-label="Partes do período" className="flex-wrap">
-                            <TabsTrigger value="lancamentos">Vendas e gastos</TabsTrigger>
-                            <TabsTrigger value="resumo">Detalhes do lucro</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="lancamentos" className="space-y-6">
-
-                        <CloseDayCard
-                            periods={periods}
-                            cardFee={Number(settings.cardFee) || 0}
-                            onChangeFee={(cardFee) => updateSettings({ cardFee })}
-                            onSave={(incomes, expenses = []) => {
-                                if (incomes.length) addIncomes(selectedPeriod.id, incomes)
-                                expenses.forEach((expense) => addExpense(selectedPeriod.id, expense))
-                            }}
-                        />
-
-                        <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Vendas</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <IncomeList
-                                        incomes={selectedPeriod.incomes}
-                                        onAddNew={() => {
-                                            setIncomeToEdit(null)
-                                            setTela('formularioReceita')
-                                        }}
-                                        onEdit={(income) => {
-                                            setIncomeToEdit(income)
-                                            setTela('formularioReceita')
-                                        }}
-                                        onRemove={(income) => setIncomeToRemove({ periodId: selectedPeriod.id, income })}
-                                        onMarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'recebido' })}
-                                        onUnmarkReceived={(income) => updateIncome(selectedPeriod.id, income.id, { status: 'a_receber' })}
-                                    />
-                                </CardContent>
-                            </Card>
-
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Gastos</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <ExpenseListBusiness
-                                        expenses={selectedPeriod.expenses}
-                                        onAddNew={() => {
-                                            setExpenseToEdit(null)
-                                            setTela('formularioDespesa')
-                                        }}
-                                        onEdit={(expense) => {
-                                            setExpenseToEdit(expense)
-                                            setTela('formularioDespesa')
-                                        }}
-                                        onRemove={(expense) => setExpenseToRemove({ periodId: selectedPeriod.id, expense })}
-                                    />
-                                </CardContent>
-                            </Card>
-                        </div>
-                        </TabsContent>
-                        <TabsContent value="resumo" className="space-y-6">
-                        <PeriodSummary
-                            totals={totals}
-                            gaps={[
-                                ...profitGaps(selectedPeriod, settings),
-                                ...(labs && staffReport(selectedPeriod, settings.commissions).missing > 0
-                                    ? [`A comissão de quem atendeu (${formatCurrency(staffReport(selectedPeriod, settings.commissions).missing)}) ainda não está nos gastos. Anote em "Quem atendeu", logo abaixo.`]
-                                    : [])
-                            ]}
-                        />
-
-                        <TopLists period={selectedPeriod} />
-                        {labs && (
-                            <>
-                                <StaffPanel
-                                    period={selectedPeriod}
-                                    commissions={settings.commissions}
-                                    onChangeCommissions={(commissions) => updateSettings({ commissions })}
-                                    onAddExpense={(expense) => addExpense(selectedPeriod.id, expense)}
-                                />
-                                <WeeklyPanel period={selectedPeriod} />
-                            </>
-                        )}
-                        <ProfitByProduct period={selectedPeriod} />
-                        </TabsContent>
-                    </Tabs>
-                </div>
+                <PeriodDetailScreen
+                    period={selectedPeriod}
+                    periods={periods}
+                    totals={totals}
+                    settings={settings}
+                    updateSettings={updateSettings}
+                    labs={labs}
+                    periodTab={periodTab}
+                    setPeriodTab={setPeriodTab}
+                    onBack={() => setTela('listaPeriodos')}
+                    onNewIncome={() => { setIncomeToEdit(null); setTela('formularioReceita') }}
+                    onEditIncome={(income) => { setIncomeToEdit(income); setTela('formularioReceita') }}
+                    onRemoveIncome={setIncomeToRemove}
+                    onNewExpense={() => { setExpenseToEdit(null); setTela('formularioDespesa') }}
+                    onEditExpense={(expense) => { setExpenseToEdit(expense); setTela('formularioDespesa') }}
+                    onRemoveExpense={setExpenseToRemove}
+                    actions={{ addIncome, addIncomes, updateIncome, removeIncome, addExpense, removeExpense }}
+                />
             )}
 
             {tela === 'contador' && readingSpace && (
