@@ -113,7 +113,7 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
             )}
             <div className="flex flex-wrap gap-2">
                 {invite && !needsVault && (
-                    <Button size="sm" disabled={busy || !name.trim() || (invite.role !== 'caixa' && !code.trim())} onClick={async () => {
+                    <Button size="sm" className="min-h-11" disabled={busy || !name.trim() || (invite.role !== 'caixa' && !code.trim())} onClick={async () => {
                         setBusy(true)
                         setError(null)
                         try {
@@ -129,7 +129,7 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
                         }
                     }}>Entrar</Button>
                 )}
-                <Button size="sm" variant="ghost" onClick={() => { clearPendingInvite(); setGone(true); onDone() }}>Recusar</Button>
+                <Button size="sm" variant="ghost" className="min-h-11" onClick={() => { clearPendingInvite(); setGone(true); onDone() }}>Recusar</Button>
             </div>
         </div>
     )
