@@ -12,9 +12,11 @@
 | `impeccable detect` em `src/components`, `App.jsx`, `index.css` | 0 achados |
 | Rolagem horizontal, 15 telas × 5 combinações | nenhuma |
 | Alvo de toque ≥ 44 px com letra **Maior** (390 e 360) | todos passam |
-| Alvo de toque ≥ 44 px com letra **Normal** | **falha** (abaixo) |
+| Alvo de toque ≥ 44 px com letra **Normal** | **falha** (abaixo; **corrigido na rodada 1**: ver nota) |
 
-**Alvos abaixo de 44 px com letra Normal (390 px):** botão "Menu" 85×40; botão da letra 107×40; "Ver todos os meses/períodos" 40; "Opções" de cada linha 102×40 (9 linhas num mês); abas "Gastos", "Parcelas", "Vendas e gastos", "Detalhes do lucro" 36; "Onde anotar" e a faixa de tipo 36. A regra do `DESIGN.md` é 44 px; só a letra Maior (rem maior) a cumpre por acaso. Os botões do aviso de exemplo (40) só existem no modo exemplo e não contam.
+**Alvos abaixo de 44 px com letra Normal (390 px):** botão "Menu" 85×40; botão da letra 107×40; "Ver todos os meses/períodos" 40; "Opções" de cada linha 102×40 (9 linhas num mês); "Onde anotar" e os seletores de tipo 36. A regra do `DESIGN.md` é 44 px; só a letra Maior (rem maior) a cumpre por acaso. Os botões do aviso de exemplo (40) só existem no modo exemplo e não contam.
+
+> **Correção (2026-12-17, rodada 1):** a medida acima foi feita com ponteiro de mouse. Com toque (`pointer: coarse`, emulando celular) as **abas já têm 44 px** (`pointer-coarse:h-11` em `ui/tabs.tsx`); o achado A1 sobre abas estava errado. Seguem valendo, com toque: Menu 40, botão da letra 40, "Ver todos os meses" 40 (corrigido na rodada 1), "Opções" por linha 40 e seletores 36. A medida certa está em `scripts/medida-toque.js`.
 
 ## Leitura heurística provisória (impeccable, modo Operate)
 

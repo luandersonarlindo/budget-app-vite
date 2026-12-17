@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronDown } from 'lucide-react'
+import { ArrowLeft, Pencil, ChevronDown } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { calculateTotalSpent, getBillsSummary } from '../../utils/expenseCalculations'
 import BarList from '../patterns/BarList'
@@ -140,7 +140,7 @@ function BudgetDetailView({
             <PageHeader
                 title={budget.name}
                 before={(
-                    <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
+                    <Button variant="ghost" size="sm" className="-ml-2 min-h-11 self-start" onClick={onBack}>
                         <ArrowLeft className="h-4 w-4" aria-hidden />
                         Ver todos os meses
                     </Button>
@@ -166,9 +166,10 @@ function BudgetDetailView({
             {/* Filete único: três colunas que quebram com a letra grande; o flex-grow fecha a linha, sem buraco. */}
             <dl className="faixa-tres mt-3 mb-5 flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-0 [&>div]:flex-1 [&>div]:basis-[6.5rem]">
                 <div className="bg-card px-3 py-2.5">
-                    <dt className="text-sm text-muted-foreground">Entrou</dt>
+                    {/* Seis especialistas leram o sublinhado como "link que não leva a nada": o lápis no rótulo diz que dá para mudar. */}
+                    <dt className="flex items-center gap-1 text-sm text-muted-foreground">Entrou<Pencil className="h-3 w-3" aria-hidden /></dt>
                     <dd>
-                        <Button variant="link" className="h-auto min-h-11 justify-start px-0 text-lg font-bold text-foreground" onClick={() => setDialog('entrou')}>
+                        <Button variant="link" className="h-auto min-h-11 justify-start px-0 text-lg font-bold text-foreground no-underline hover:no-underline" onClick={() => setDialog('entrou')}>
                             {formatCurrency(Number(budget.value) || 0)}
                             <span className="sr-only"> (mudar)</span>
                         </Button>
@@ -190,16 +191,6 @@ function BudgetDetailView({
             {/* O que falta pagar vem logo abaixo da faixa, antes do anotar, do gráfico e da lista por tipo: é o gesto do dia (crítica de 2026-12-05). */}
             <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
 
-            {gap && (
-                <GapPrompt
-                    key={gap.end}
-                    gap={gap}
-                    categories={budget.categories || []}
-                    onFill={(categoryId, expense) => onQuickAdd(categoryId, expense)}
-                    onSkip={() => { skipGap(gap); setSkipped((n) => n + 1) }}
-                />
-            )}
-
             <QuickAdd
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
                 parse={parseBudgetEntry}
@@ -212,6 +203,17 @@ function BudgetDetailView({
                 <Button variant="outline" onClick={onAddExpense}>Adicionar gasto com detalhes</Button>
                 {more}
             </div>
+
+            {/* Rodada 1 de UX/UI: o lembrete dos dias sem anotar vem depois do anotar rápido, e não antes. */}
+            {gap && (
+                <GapPrompt
+                    key={gap.end}
+                    gap={gap}
+                    categories={budget.categories || []}
+                    onFill={(categoryId, expense) => onQuickAdd(categoryId, expense)}
+                    onSkip={() => { skipGap(gap); setSkipped((n) => n + 1) }}
+                />
+            )}
 
             {whereRows.length > 1 && (
                 <BarList className="mt-6 border-t pt-5" title="Para onde foi o dinheiro" rows={whereRows} tone="serie" />
