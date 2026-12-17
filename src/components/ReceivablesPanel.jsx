@@ -11,11 +11,11 @@ function ReceivablesPanel({ periods, onMarkReceived, onReceivePart }) {
     if (receivables.length === 0) return null
 
     return (
-        <Card>
-            <CardHeader className="pb-2">
+        <Card className="gap-3">
+            <CardHeader className="pb-0">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <HandCoins className="h-4 w-4" />
-                    Quem me deve: {formatCurrency(sumRemaining(receivables))}
+                    Falta receber: {formatCurrency(sumRemaining(receivables))}
                 </CardTitle>
             </CardHeader>
             <CardContent>

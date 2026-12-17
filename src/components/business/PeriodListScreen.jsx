@@ -70,18 +70,6 @@ function PeriodListScreen({
                     Negócio dividido{sharedBusiness.others ? ` com ${sharedBusiness.others}` : ''}. O que mudar aparece em "Histórico".
                 </p>
             )}
-            {/* Pergunta uma vez: quem não é MEI não vê DAS, teto nem relatório do ano. */}
-            {meiAsked === null && periods.length > 0 && (
-                <Card>
-                    <CardContent className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-                        <p><strong>Você é MEI?</strong> Se for, o app mostra o DAS de cada mês, o teto do ano e o relatório para a declaração.</p>
-                        <div className="flex shrink-0 gap-2">
-                            <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: true })}>Sou MEI</Button>
-                            <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: false })}>Não sou</Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
             {/* RF-25: aviso do teto do MEI a partir de 80% (some enquanto estiver longe). */}
             {mei && <MeiLimit compact revenue={buildAnnualReport(periods, Number(todayISO().slice(0, 4))).totals.vendido} year={Number(todayISO().slice(0, 4))} startMonth={settings.meiOpened} />}
             {periods.length === 0 && (cashier.length > 0 || accountant.length > 0) ? (
@@ -153,6 +141,18 @@ function PeriodListScreen({
                             </TabsContent>
                         )}
                     </Tabs>
+                    {/* Pergunta uma vez, depois da lista: o lucro vem antes (rodada 4). Quem não é MEI não vê DAS, teto nem relatório do ano. */}
+                    {meiAsked === null && periods.length > 0 && (
+                        <Card>
+                            <CardContent className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                                <p><strong>Você é MEI (microempreendedor)?</strong> Se for, mostramos a guia do mês (DAS) e quanto você ainda pode vender no ano.</p>
+                                <div className="flex shrink-0 gap-2">
+                                    <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: true })}>Sou MEI</Button>
+                                    <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: false })}>Não sou</Button>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
                     {meiAsked === false && (
                         <Button variant="link" size="sm" className="px-0" onClick={() => updateSettings({ mei: true })}>Virou MEI? Mostrar o DAS e o relatório do ano</Button>
                     )}

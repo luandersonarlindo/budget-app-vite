@@ -152,7 +152,7 @@ function ExpenseForm({ budget, expenseToEdit, onSave, onCancel, shareWith = null
                     )}
 
                     {/* Rodada 2 de UX/UI: os botões ficam presos no pé da janela; com o erro, a letra Maior ou o teclado, só os campos rolam. */}
-                    <div className="sticky bottom-0 -mx-6 -mb-5 flex justify-end gap-2 border-t bg-background px-6 py-3">
+                    <div className="sticky bottom-0 -mx-6 -mb-5 flex flex-wrap justify-end gap-2 border-t bg-background px-6 py-3">
                         <Button variant="outline" onClick={onCancel}>Cancelar</Button>
                         <Button variant={'default'} onClick={handleSalvar}>Salvar</Button>
                     </div>

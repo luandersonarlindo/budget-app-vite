@@ -44,7 +44,7 @@ function PeriodSummary({ totals, gaps = [] }) {
                         )}
                         {totals.receivable > 0 && (
                             <div className="flex flex-wrap justify-between gap-x-3 text-sm">
-                                <span className="text-muted-foreground">Ainda a receber (fiado)</span>
+                                <span className="text-muted-foreground">Falta receber (fiado)</span>
                                 <span className="font-medium text-warning">
                                     {formatCurrency(totals.receivable)}
                                 </span>
@@ -54,8 +54,8 @@ function PeriodSummary({ totals, gaps = [] }) {
 
                     {/* RF-59: o que costuma deixar o lucro bonito demais (S2-6). */}
                     {totals.income > 0 && (
-                        <div className="border-t pt-3 text-sm" aria-label="O que falta para o lucro ser real">
-                            <p className="mb-1 font-medium">{gaps.length > 0 ? 'O que falta para o lucro ser real' : 'Tudo anotado: o lucro está perto do real.'}</p>
+                        <div className="border-t pt-3 text-sm" aria-label="Antes de contar com esse lucro">
+                            <p className="mb-1 font-medium">{gaps.length > 0 ? 'Antes de contar com esse lucro' : 'Tudo anotado: o lucro está perto do real.'}</p>
                             {gaps.length > 0 && (
                                 <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
                                     {gaps.map((gap) => <li key={gap}>{gap}</li>)}

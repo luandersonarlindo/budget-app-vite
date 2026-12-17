@@ -57,7 +57,7 @@ function PeriodDetailScreen({
             {/* Mesma ordem da casa (crítica de 2026-12-05): anotar rápido antes dos formulários com detalhes e das abas. */}
             <QuickAdd
                 title="Anotar venda ou gasto"
-                placeholder="Ex.: vendi 3 marmitas de 18"
+                placeholder="Ex.: vendi bolo 15"
                 options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }, { value: 'retirada', label: 'Retirei para casa' }]}
                 parse={parseBusinessPhrase}
                 describe={({ option, fiado, customer }) => [
@@ -78,8 +78,8 @@ function PeriodDetailScreen({
             />
 
             <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={onNewIncome}>Adicionar venda com detalhes</Button>
-                <Button variant="outline" onClick={onNewExpense}>Adicionar gasto com detalhes</Button>
+                <Button variant="outline" className="flex-1 sm:flex-none" onClick={onNewIncome}>Venda com detalhes</Button>
+                <Button variant="outline" className="flex-1 sm:flex-none" onClick={onNewExpense}>Gasto com detalhes</Button>
             </div>
 
             <Tabs value={periodTab} onValueChange={setPeriodTab}>

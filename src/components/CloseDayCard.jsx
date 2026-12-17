@@ -53,9 +53,13 @@ function CloseDayCard({ periods, onSave, cardFee = 0, onChangeFee }) {
         setOpen(false)
     }
 
+    // Fechado, é só um lembrete com botão, sem cartão (rodada 4: seis especialistas o viram como o maior bloco da tela).
+    // Aberto, vira o formulário.
+    const Shell = open ? Card : 'div'
+    const Body = open ? CardContent : 'div'
     return (
-        <Card>
-            <CardContent className="space-y-3">
+        <Shell>
+            <Body className="space-y-3">
                 <p className="flex items-center gap-2 font-medium">
                     <CalendarCheck className="h-4 w-4" />
                     Fechar o dia
@@ -135,8 +139,8 @@ function CloseDayCard({ periods, onSave, cardFee = 0, onChangeFee }) {
                 >
                     {message?.text}
                 </p>
-            </CardContent>
-        </Card>
+            </Body>
+        </Shell>
     )
 }
 
