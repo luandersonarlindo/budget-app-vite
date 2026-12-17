@@ -68,13 +68,14 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
     const [name, setName] = useState(userName || '')
     const [code, setCode] = useState(pending?.code || '')
     const [busy, setBusy] = useState(false)
+    const [gone, setGone] = useState(false)
 
     useEffect(() => {
         if (!pending) return
         readInvite(pending.id).then(setInvite).catch((e) => setError(e.message))
     }, [pending])
 
-    if (!pending) return null
+    if (!pending || gone) return null
     const needsVault = invite && invite.role !== 'caixa' && !vaultOn
     const what = invite ? inviteWhat(invite.kind, invite.role) : ''
 
@@ -119,6 +120,7 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
                             await acceptInvite(userId, { id: pending.id, code: code.trim() }, name.trim())
                             toast.success('Pronto, você entrou.')
                             syncSpaces(userId).catch(() => {})
+                            setGone(true)
                             onDone()
                         } catch (e) {
                             setError(e.message)
@@ -127,7 +129,7 @@ function PendingInvite({ userId, userName, vaultOn, onDone }) {
                         }
                     }}>Entrar</Button>
                 )}
-                <Button size="sm" variant="ghost" onClick={() => { clearPendingInvite(); onDone() }}>Recusar</Button>
+                <Button size="sm" variant="ghost" onClick={() => { clearPendingInvite(); setGone(true); onDone() }}>Recusar</Button>
             </div>
         </div>
     )
@@ -201,7 +203,7 @@ function SpaceBox({ userId, space, onChanged }) {
                     <li key={member.userId} className="flex flex-wrap items-center justify-between gap-2">
                         <span>{member.name}: {ROLE_LABELS[member.role].toLowerCase()}</span>
                         {owner && (
-                            <Button size="sm" variant="ghost" onClick={() => setConfirm({ kind: 'remove', member })}>
+                            <Button size="sm" variant="ghost" className="min-h-11" onClick={() => setConfirm({ kind: 'remove', member })}>
                                 <UserMinus className="h-4 w-4" />Tirar
                             </Button>
                         )}
@@ -223,7 +225,7 @@ function SpaceBox({ userId, space, onChanged }) {
                     ))}
                 </div>
             )}
-            <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setConfirm({ kind: owner ? 'delete' : 'leave' })}>
+            <Button size="sm" variant="ghost" className="min-h-11 text-destructive" onClick={() => setConfirm({ kind: owner ? 'delete' : 'leave' })}>
                 {owner ? 'Parar de dividir' : 'Sair'}
             </Button>
             <ConfirmDialog
@@ -256,7 +258,7 @@ function SpaceBox({ userId, space, onChanged }) {
 }
 
 // "Dividir com alguém" (passo 8: RF-44, RF-45, RF-48) em "Minha conta".
-function SharingCard({ userId, userName }) {
+function SharingCard({ userId, userName, refreshKey = 0 }) {
     const { list } = useSpaces()
     const [vaultOn, setVaultOn] = useState(null)
     const [creating, setCreating] = useState(null)
@@ -269,11 +271,11 @@ function SharingCard({ userId, userName }) {
         vaultStatus(userId).then(({ status }) => setVaultOn(status === 'active')).catch(() => setVaultOn(false))
         setTick((n) => n + 1)
     }, [userId])
-    useEffect(() => { refresh() }, [refresh])
+    useEffect(() => { refresh() }, [refresh, refreshKey])
 
     const home = homeSpace(list)
     const business = businessSpace(list)
-    const cashier = list.filter((space) => space.role === 'caixa')
+    const guest = list.filter((space) => space.role === 'caixa' || space.role === 'contador')
     const canStart = (kind) => (kind === 'casa' ? !home : !business)
 
     return (
@@ -287,7 +289,7 @@ function SharingCard({ userId, userName }) {
             <CardContent className="space-y-3">
                 <PendingInvite userId={userId} userName={userName} vaultOn={vaultOn} onDone={refresh} />
                 {[home, business].filter(Boolean).map((space) => <SpaceBox key={space.id} userId={userId} space={space} onChanged={refresh} />)}
-                {cashier.map((space) => <SpaceBox key={space.id} userId={userId} space={space} onChanged={refresh} />)}
+                {guest.map((space) => <SpaceBox key={space.id} userId={userId} space={space} onChanged={refresh} />)}
                 {(home || business) && <PinOffer />}
 
                 {vaultOn === false && (canStart('casa') || canStart('negocio')) && (

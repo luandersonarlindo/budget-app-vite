@@ -19,8 +19,9 @@ function AccountPage({ link, onLinkHandled }) {
     const { data: session, isPending, refetch } = authClient.useSession()
     const { list: spaceList } = useSpaces()
     const labs = useLabs()
+    const [vaultTick, setVaultTick] = useState(0)
     const showSharing = labs || sharingVisible(spaceList)
-    const [message] = useState(() => {
+    const [message, setMessage] = useState(() => {
         if (link?.verified) return { ok: true, text: 'E-mail confirmado. Sua conta está pronta.' }
         if (link?.error) return { ok: false, text: authErrorMessage({ code: link.error }) }
         return null
@@ -29,6 +30,13 @@ function AccountPage({ link, onLinkHandled }) {
     useEffect(() => {
         onLinkHandled?.()
     }, [onLinkHandled])
+
+    // O aviso do link (e-mail confirmado) não fica para sempre na tela.
+    useEffect(() => {
+        if (!message) return undefined
+        const timer = setTimeout(() => setMessage(null), 8000)
+        return () => clearTimeout(timer)
+    }, [message])
 
     const status = message && (
         <p role="status" aria-live="polite" className={`text-sm font-medium ${message.ok ? 'text-success' : 'text-destructive'}`}>
@@ -82,8 +90,8 @@ function AccountPage({ link, onLinkHandled }) {
                     <SignOutButtons />
                 </CardContent>
             </Card>
-            {showSharing && <SharingCard userId={session.user.id} userName={session.user.name} />}
-            <VaultCard userId={session.user.id} />
+            {showSharing && <SharingCard userId={session.user.id} userName={session.user.name} refreshKey={vaultTick} />}
+            <VaultCard userId={session.user.id} onChange={() => setVaultTick((n) => n + 1)} />
             <DevicesCard currentToken={session.session?.token} />
             <AccountDataCard email={session.user.email} />
             <Card>

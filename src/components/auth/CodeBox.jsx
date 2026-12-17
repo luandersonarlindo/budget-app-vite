@@ -14,8 +14,8 @@ function CodeBox({ code, title, children, onDone, doneLabel = 'Guardei o código
             <p className="font-medium">{title}</p>
             <p className="select-all text-center font-mono text-xl font-semibold tracking-wider" aria-label={`Código: ${code.split('').join(' ')}`}>
                 {/* Quebra só entre os grupos, nunca no meio de um. */}
-                {code.split('-').map((part, index) => (
-                    <span key={index} className="inline-block whitespace-nowrap">{index > 0 && '-'}{part}</span>
+                {code.split('-').map((part, index, all) => (
+                    <span key={index} className="inline-block whitespace-nowrap">{part}{index < all.length - 1 && '-'}</span>
                 ))}
             </p>
             {children}

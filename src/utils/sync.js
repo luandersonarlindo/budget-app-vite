@@ -187,7 +187,7 @@ export async function unlockVault(userId, code) {
         }
     }
     if (!found) {
-        throw new Error('Esse código não confere com nenhum código ativo desta conta. Confira se os dois aparelhos entraram na mesma conta (o mesmo e-mail) e se o código do outro aparelho tem menos de 15 minutos.')
+        throw new Error('Esse código não confere. Digite de novo, com os traços. Se ele veio de outro aparelho, confira se é da mesma conta (o mesmo e-mail) e se tem menos de 15 minutos.')
     }
 
     // A chave tem de abrir a cópia que está na conta antes de o código ser gasto.
