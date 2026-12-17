@@ -200,7 +200,7 @@ function BudgetDetailView({
             />
 
             <div className="mb-2 flex flex-wrap gap-2">
-                <Button variant="outline" onClick={onAddExpense}>Adicionar gasto com detalhes</Button>
+                <Button variant="outline" onClick={onAddExpense}>Anotar com mais detalhes</Button>
                 {more}
             </div>
 

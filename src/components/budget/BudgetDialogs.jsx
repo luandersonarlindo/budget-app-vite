@@ -116,7 +116,7 @@ function BudgetDialogs({
             )}
 
             {tela === 'formularioDespesa' && (
-                <ScreenDialog open title={expenseToEdit ? 'Editar gasto' : 'Adicionar gasto'} onClose={cancelExpenseForm}>
+                <ScreenDialog open title={expenseToEdit ? 'Editar gasto' : 'Anotar gasto'} onClose={cancelExpenseForm}>
                 <ExpenseForm
                     expenseToEdit={expenseToEdit}
                     budget={selectedBudget}

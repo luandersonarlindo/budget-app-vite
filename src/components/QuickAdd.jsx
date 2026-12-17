@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PenLine, Plus, Undo2 } from 'lucide-react'
+import { Check, CircleAlert, PenLine, Plus, Undo2 } from 'lucide-react'
 import { Button } from './ui/button'
 import { Card, CardContent } from './ui/card'
 import { Input } from './ui/input'
@@ -38,15 +38,23 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
     function submit(value = text) {
         const entry = parse(value)
         if (!entry.value || !entry.description) {
-            setFeedback({ ok: false, text: `Escreva o que foi e o valor, por exemplo: ${placeholder.replace(/^Ex\.:\s*/, '')}` })
+            // Rodada 2 de UX/UI: diz o que faltou, curto, junto do campo (antes: a frase inteira, embaixo do botão).
+            const example = placeholder.replace(/^Ex\.:\s*/, '')
+            const missing = !entry.value && !entry.description ? `Escreva o que foi e o valor. Ex.: ${example}` : !entry.value ? 'Falta o valor. Ex.: 52,30' : 'Falta dizer o que foi. Ex.: mercado'
+            setFeedback({ ok: false, text: missing })
             return
         }
         const chosen = target(entry)
         const undoAdd = onAdd({ ...entry, option: chosen })
         const detail = describe ? describe({ ...entry, option: chosen }) : ''
         // Diz onde caiu (simulação 3 da série 2); para trocar, é só escolher na lista ao lado e anotar de novo, ou "Mover para".
-        const where = guess && options?.length > 1 ? ` · em ${options.find((item) => item.value === chosen)?.label}` : ''
-        setFeedback({ ok: true, text: `✓ Anotado: ${entry.description} · ${formatCurrency(entry.value)}${detail ? ` · ${detail}` : ''}${where}` })
+        // Duas linhas: o que foi anotado e, embaixo, onde caiu (a 150% a frase de uma linha só quebrava no meio do nome do tipo).
+        const chosenLabel = options?.find((item) => item.value === chosen)?.label
+        setFeedback({
+            ok: true,
+            text: `Anotado: ${entry.description} · ${formatCurrency(entry.value)}`,
+            where: [guess && options?.length > 1 ? `em ${chosenLabel}` : '', detail].filter(Boolean).join(' · ')
+        })
         setUndo(typeof undoAdd === 'function' ? () => () => {
             undoAdd()
             setUndo(null)
@@ -74,11 +82,19 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                         value={text}
                         placeholder={placeholder}
                         aria-label={title}
-                        onChange={(event) => setText(event.target.value)}
+                        aria-invalid={feedback && !feedback.ok ? true : undefined}
+                        aria-describedby={feedback && !feedback.ok ? 'quick-add-error' : undefined}
+                        onChange={(event) => { setText(event.target.value); if (feedback && !feedback.ok) setFeedback(null) }}
                     />
+                    {feedback && !feedback.ok && (
+                        <p id="quick-add-error" role="alert" className="flex items-start gap-1.5 text-sm font-medium text-destructive">
+                            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                            <span>{feedback.text}</span>
+                        </p>
+                    )}
                     {options?.length > 1 && (
                         <Select value={shown} onValueChange={(value) => { setOption(value); setChosenByHand(true) }}>
-                            <SelectTrigger className="sm:w-48" aria-label="Onde anotar">
+                            <SelectTrigger className={`w-full sm:w-48 ${text.trim() && !chosenByHand && shown !== option ? 'border-destaque-borda bg-destaque-suave' : ''}`} aria-label="Onde anotar">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -90,7 +106,8 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                     )}
                     <div className="flex gap-2">
                         <MicButton
-                            label="Falar o que anotar"
+                            label="Falar"
+                            showLabel
                             onText={(spoken) => {
                                 setText(spoken)
                                 setFeedback({ ok: true, text: `Ouvi: "${spoken}". Confira e toque em Anotar.` })
@@ -105,12 +122,14 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                 </form>
                 {/* Sempre na página, para o leitor de tela anunciar cada lançamento (RF-02). */}
                 <div ref={statusRef} className="flex scroll-mb-4 flex-wrap items-center gap-x-3 gap-y-1">
-                    <p
-                        role="status"
-                        aria-live="polite"
-                        className={`min-w-0 text-base font-medium ${feedback?.ok ? 'text-success' : 'text-destructive'}`}
-                    >
-                        {feedback?.text}
+                    <p role="status" aria-live="polite" className="min-w-0 text-base font-medium text-success">
+                        {feedback?.ok && (
+                            <>
+                                <Check className="mr-1.5 inline h-4 w-4 align-[-0.15em]" aria-hidden />
+                                {feedback.text}
+                                {feedback.where && <span className="block pl-[1.375rem] text-sm font-normal text-muted-foreground">{feedback.where}</span>}
+                            </>
+                        )}
                     </p>
                     {undo && feedback?.ok && (
                         <Button type="button" variant="outline" size="sm" onClick={undo}>
