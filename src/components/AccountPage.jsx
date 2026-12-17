@@ -46,7 +46,7 @@ function AccountPage({ link, onLinkHandled }) {
                     <CardHeader>
                         <CardTitle>Entre na sua conta</CardTitle>
                         <CardDescription>
-                            Para usar o app, entre com o Google ou com e-mail e senha. Seus lançamentos ficam neste aparelho.
+                            Para usar o app, entre com e-mail e senha. Seus lançamentos ficam neste aparelho.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
