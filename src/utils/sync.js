@@ -12,6 +12,7 @@ import { buildBackup } from './backup'
 import { mergeBackupData } from './importMerge'
 import { SETTINGS_KEY, normalizeSettings } from './businessSettings'
 import { notifyDataReplaced } from './dataEvents'
+import { readJSON, writeJSON } from './storage'
 import {
     clearLocalKey, decryptVault, encryptVault, fingerprint, generateDataKey, loadLocalKey,
     newDeviceCode, newRecoveryCode, saveLocalKey, unwrapDataKey, wrapDataKey
@@ -33,16 +34,12 @@ export function planSync({ localHash, syncedHash, localVersion = 0, remoteVersio
 
 // ---- estado no aparelho ----
 export function readSyncState() {
-    try {
-        return JSON.parse(localStorage.getItem(STATE_KEY) || 'null') || {}
-    } catch {
-        return {}
-    }
+    return readJSON(STATE_KEY, null) || {}
 }
 
 function writeSyncState(patch) {
     const next = { ...readSyncState(), ...patch }
-    localStorage.setItem(STATE_KEY, JSON.stringify(next))
+    writeJSON(STATE_KEY, next)
     return next
 }
 
@@ -55,9 +52,9 @@ function localData() {
 }
 
 function writeLocalData(data) {
-    DATA_KEYS.forEach((key) => localStorage.setItem(key, JSON.stringify(Array.isArray(data?.[key]) ? data[key] : [])))
+    DATA_KEYS.forEach((key) => writeJSON(key, Array.isArray(data?.[key]) ? data[key] : []))
     // Cópia antiga, sem os ajustes do Negócio: mantém os do aparelho.
-    if (data?.[SETTINGS_KEY]) localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalizeSettings(data[SETTINGS_KEY])))
+    if (data?.[SETTINGS_KEY]) writeJSON(SETTINGS_KEY, normalizeSettings(data[SETTINGS_KEY]))
     notifyDataReplaced()
 }
 
@@ -190,7 +187,7 @@ export async function unlockVault(userId, code) {
         }
     }
     if (!found) {
-        throw new Error('Esse código não confere com nenhum código ativo desta conta. Confira se os dois aparelhos entraram na mesma conta (o mesmo e-mail) e se o código do outro aparelho tem menos de 15 minutos.')
+        throw new Error('Esse código não confere. Digite de novo, com os traços. Se ele veio de outro aparelho, confira se é da mesma conta (o mesmo e-mail) e se tem menos de 15 minutos.')
     }
 
     // A chave tem de abrir a cópia que está na conta antes de o código ser gasto.

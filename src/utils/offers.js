@@ -10,6 +10,8 @@
 // - o que já está ligado não é oferecido.
 // O aviso de celular novo (RF-55) vem antes de tudo; "Agora não" esconde só até o dia seguinte.
 
+import { readJSON, writeJSON } from './storage'
+
 const KEY = 'protectionOffers'
 export const OFFER_ORDER = ['pin', 'vault', 'reminder']
 export const RETRY_DAYS = 30
@@ -31,17 +33,13 @@ function isWaiting(state, kind, today) {
 }
 
 export function readOffers() {
-    try {
-        const value = JSON.parse(localStorage.getItem(KEY) || 'null')
-        return value && typeof value === 'object' ? { answers: {}, ...value } : { answers: {} }
-    } catch {
-        return { answers: {} }
-    }
+    const value = readJSON(KEY, null)
+    return value && typeof value === 'object' ? { answers: {}, ...value } : { answers: {} }
 }
 
 function writeOffers(state) {
     try {
-        localStorage.setItem(KEY, JSON.stringify(state))
+        writeJSON(KEY, state)
     } catch {
         // sem armazenamento: a oferta aparece de novo na próxima vez
     }

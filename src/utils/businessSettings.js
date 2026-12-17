@@ -4,6 +4,7 @@
 // { dasStart: 'AAAA-MM', dasPaid: { 'AAAA-MM': 'AAAA-MM-DD' }, activity: 'comercio' | 'servico' | 'ambos', cardFee: 3.5 }
 import { useEffect, useState } from 'react'
 import { notifyDataReplaced, onDataReplaced } from './dataEvents'
+import { readJSON, writeJSON } from './storage'
 
 export const SETTINGS_KEY = 'businessSettings'
 
@@ -14,15 +15,11 @@ export function normalizeSettings(value) {
 }
 
 export function readSettings() {
-    try {
-        return normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'))
-    } catch {
-        return normalizeSettings(null)
-    }
+    return normalizeSettings(readJSON(SETTINGS_KEY, null))
 }
 
 export function writeSettings(settings) {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalizeSettings(settings)))
+    writeJSON(SETTINGS_KEY, normalizeSettings(settings))
 }
 
 // Junta os ajustes de dois aparelhos: o daqui vence nos valores; os DAS pagos se somam.

@@ -47,7 +47,7 @@ function BackupActions() {
                     <div className="flex items-start gap-2">
                         <Checkbox id="backup-protect" checked={protect} onCheckedChange={(value) => setProtect(value === true)} />
                         <div className="grid gap-1">
-                            <Label htmlFor="backup-protect">Proteger a cópia com senha</Label>
+                            <Label htmlFor="backup-protect" className="-my-2 py-2">Proteger a cópia com senha</Label>
                             <p className="text-xs text-muted-foreground">
                                 Quem pegar o arquivo não consegue ver nada. Se você esquecer a senha, ninguém consegue abrir, nem nós.
                             </p>

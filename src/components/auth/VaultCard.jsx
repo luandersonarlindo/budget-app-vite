@@ -19,7 +19,7 @@ function formatTime(iso) {
     return date.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 }
 
-function VaultCard({ userId }) {
+function VaultCard({ userId, onChange }) {
     const sync = useSyncStatus()
     const [status, setStatus] = useState('loading')
     const [busy, setBusy] = useState(false)
@@ -43,6 +43,7 @@ function VaultCard({ userId }) {
         setMessage(null)
         try {
             await action()
+            onChange?.()
         } catch (error) {
             setMessage({ ok: false, text: error?.message || 'Não deu certo agora. Tente de novo.' })
         } finally {

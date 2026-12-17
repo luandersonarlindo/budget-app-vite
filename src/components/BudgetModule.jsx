@@ -1,22 +1,16 @@
 import { useState } from 'react'
-import ScreenDialog from './patterns/ScreenDialog'
-import BudgetForm from './BudgetForm'
-import ExpenseForm from './ExpenseForm'
-import CategoryForm from './CategoryForm'
-import ConfirmDialog from './ui/confirm-dialog'
-import CopyDialog from './ui/copy-dialog'
 import BudgetListView from './budget/BudgetListView'
 import BudgetDetailView from './budget/BudgetDetailView'
-import StatementImport from './budget/StatementImport'
+import BudgetDialogs from './budget/BudgetDialogs'
 import { todayISO } from '../utils/dates'
 import CategoryManagerView from './budget/CategoryManagerView'
 import FirstMonth from './budget/FirstMonth'
 import MonthPortrait from './budget/MonthPortrait'
 import { markPortraitSeen, portraitToShow } from '../utils/habit'
 import { DEFAULT_CATEGORIES } from '../utils/defaultCategories'
-import { addMonthsKey, budgetMonth, monthLabel, monthName } from '../utils/months'
+import { monthName } from '../utils/months'
 import { Button } from './ui/button'
-import useBudgets, { hasRecurringExpenses } from '../hooks/useBudgets'
+import useBudgets from '../hooks/useBudgets'
 import useCategories from '../hooks/useCategories'
 import { newId } from '../utils/id'
 import { homeSpace, useSpaces } from '../utils/spaces'
@@ -81,23 +75,6 @@ function BudgetModule() {
 
     // Formulários abrem num diálogo por cima da tela de onde vieram (docs/DESIGN.md, etapa 3).
     const base = { formulario: 'lista', formularioDespesa: 'despesas', importarExtrato: 'despesas', formularioCategoria: 'categorias' }[tela] || tela
-
-    const cancelBudgetForm = () => {
-        setBudgetToEdit(null)
-        setEditBudgetId(null)
-        setTela('lista')
-    }
-    const cancelExpenseForm = () => {
-        setExpenseToEdit(null)
-        setEditCategoryId(null)
-        setEditExpenseId(null)
-        setTela('despesas')
-    }
-    const cancelCategoryForm = () => {
-        setCategoryToEdit(null)
-        setCategoryEditId(null)
-        setTela('categorias')
-    }
 
     return (
         <div>
@@ -164,43 +141,6 @@ function BudgetModule() {
                 />
             )}
 
-            {tela === 'formulario' && (
-                <ScreenDialog open title={budgetToEdit ? 'Editar mês' : 'Novo mês'} onClose={cancelBudgetForm} wide>
-                <BudgetForm
-                    availableCategories={categories}
-                    budgetToEdit={budgetToEdit}
-                    onCancel={cancelBudgetForm}
-                    onSave={(newBudget) => {
-                        if (budgetToEdit) {
-                            updateBudget(editBudgetId, newBudget)
-                            if (selectedBudgetId === editBudgetId) {
-                                setSelectedBudget(newBudget)
-                            }
-                            setTela('lista')
-                        } else {
-                            addBudget(newBudget)
-                            openBudget(newBudget)
-                        }
-                        setBudgetToEdit(null)
-                        setEditBudgetId(null)
-                    }}
-                />
-                </ScreenDialog>
-            )}
-
-            {tela === 'importarExtrato' && selectedBudget && (
-                <ScreenDialog open title="Trazer o extrato ou uma planilha" onClose={() => setTela('despesas')} wide>
-                <StatementImport
-                    budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
-                    onCancel={() => setTela('despesas')}
-                    onImport={(categoryId, expenses) => {
-                        addExpenses(selectedBudgetId, categoryId, expenses)
-                        setTela('despesas')
-                    }}
-                />
-                </ScreenDialog>
-            )}
-
             {base === 'despesas' && selectedBudget && (
                 <BudgetDetailView
                     budget={budgets.find((budget) => budget.id === selectedBudgetId) || selectedBudget}
@@ -236,41 +176,6 @@ function BudgetModule() {
                 />
             )}
 
-            {tela === 'formularioDespesa' && (
-                <ScreenDialog open title={expenseToEdit ? 'Editar gasto' : 'Adicionar gasto'} onClose={cancelExpenseForm}>
-                <ExpenseForm
-                    expenseToEdit={expenseToEdit}
-                    budget={selectedBudget}
-                    onCancel={cancelExpenseForm}
-                    shareWith={home ? { spaceId: home.id, names: home.others || 'quem mora com você' } : null}
-                    onSave={({ categoryId, expense }) => {
-                        let updatedBudget
-                        if (expenseToEdit) {
-                            if (categoryId !== editCategoryId) {
-                                updatedBudget = moveAndUpdateExpense(
-                                    selectedBudgetId,
-                                    editCategoryId,
-                                    editExpenseId,
-                                    categoryId,
-                                    expense
-                                )
-                            } else {
-                                updatedBudget = updateExpense(selectedBudgetId, editCategoryId, editExpenseId, expense)
-                            }
-                        } else {
-                            updatedBudget = addExpense(selectedBudgetId, categoryId, expense)
-                        }
-
-                        if (updatedBudget) setSelectedBudget(updatedBudget)
-                        setExpenseToEdit(null)
-                        setEditCategoryId(null)
-                        setEditExpenseId(null)
-                        setTela('despesas')
-                    }}
-                />
-                </ScreenDialog>
-            )}
-
             {base === 'categorias' && (
                 <CategoryManagerView
                     categories={categories}
@@ -301,101 +206,41 @@ function BudgetModule() {
                 />
             )}
 
-            {tela === 'formularioCategoria' && (
-                <ScreenDialog open title={categoryToEdit ? 'Editar tipo de gasto' : 'Novo tipo de gasto'} onClose={cancelCategoryForm} wide>
-                <CategoryForm
-                    categoryToEdit={categoryToEdit}
-                    onCancel={cancelCategoryForm}
-                    onSave={(newCategory) => {
-                        if (categoryEditId !== null) {
-                            updateCategory(categoryEditId, newCategory)
-                        } else {
-                            addCategory(newCategory)
-                        }
-                        setCategoryToEdit(null)
-                        setCategoryEditId(null)
-                        setTela('categorias')
-                    }}
-                />
-                </ScreenDialog>
-            )}
-
-            {budgetToRemove && (
-                <ConfirmDialog
-                    open={true}
-                    title="Apagar mês"
-                    confirmLabel="Apagar"
-                    description={`Apagar "${budgetToRemove.name}" e todos os gastos dele? Isso não pode ser desfeito.`}
-                    onCancel={() => setBudgetToRemove(null)}
-                    onConfirm={() => {
-                        removeBudget(budgetToRemove.id)
-                        if (selectedBudgetId === budgetToRemove.id) {
-                            setSelectedBudget(null)
-                            setSelectedBudgetId(null)
-                            setTela('lista')
-                        }
-                        setBudgetToRemove(null)
-                    }}
-                />
-            )}
-
-            {expenseToRemove && (
-                <ConfirmDialog
-                    open={true}
-                    title="Apagar gasto"
-                    confirmLabel="Apagar"
-                    description={`Apagar "${expenseToRemove.description || 'este gasto'}"?`}
-                    onCancel={() => setExpenseToRemove(null)}
-                    onConfirm={() => {
-                        const updatedBudget = removeExpense(
-                            selectedBudgetId,
-                            expenseToRemove.categoryId,
-                            expenseToRemove.expenseId
-                        )
-                        if (updatedBudget) setSelectedBudget(updatedBudget)
-                        setExpenseToRemove(null)
-                    }}
-                />
-            )}
-
-            {categoryToRemove && (
-                <ConfirmDialog
-                    open={true}
-                    title="Apagar tipo de gasto"
-                    confirmLabel="Apagar"
-                    description={`Apagar o tipo de gasto "${categoryToRemove.name}"?`}
-                    onCancel={() => setCategoryToRemove(null)}
-                    onConfirm={() => {
-                        removeCategory(categoryToRemove.id)
-                        setCategoryToRemove(null)
-                    }}
-                />
-            )}
-
-            {copyTarget && (
-                <CopyDialog
-                    open={true}
-                    title={hasRecurringExpenses(copyTarget) ? 'Criar o mês seguinte' : 'Copiar mês'}
-                    description={hasRecurringExpenses(copyTarget)
-                        ? 'As contas fixas vêm junto, como "Falta pagar" e com a data no mês seguinte. Gastos avulsos ficam de fora.'
-                        : 'Escreva o nome da cópia. Dica: marque os gastos como "Conta fixa" para que só eles sejam levados ao mês seguinte.'}
-                    initialName={budgetMonth(copyTarget) ? monthLabel(addMonthsKey(budgetMonth(copyTarget), 1)) : `${copyTarget.name} (cópia)`}
-                    initialValue={copyTarget.value ?? ''}
-                    showValueField={true}
-                    valueLabel="Quanto entra no mês"
-                    valuePlaceholder="0,00"
-                    onCancel={() => setCopyTarget(null)}
-                    onConfirm={({ name, value }) => {
-                        const parsedValue = Number(value)
-                        copyBudget(
-                            copyTarget.id,
-                            name?.trim() ? name.trim() : `${copyTarget.name} (cópia)`,
-                            Number.isNaN(parsedValue) ? copyTarget.value : parsedValue
-                        )
-                        setCopyTarget(null)
-                    }}
-                />
-            )}
+            <BudgetDialogs
+                tela={tela}
+                setTela={setTela}
+                budgets={budgets}
+                categories={categories}
+                home={home}
+                openBudget={openBudget}
+                selectedBudget={selectedBudget}
+                setSelectedBudget={setSelectedBudget}
+                selectedBudgetId={selectedBudgetId}
+                setSelectedBudgetId={setSelectedBudgetId}
+                budgetToEdit={budgetToEdit}
+                setBudgetToEdit={setBudgetToEdit}
+                editBudgetId={editBudgetId}
+                setEditBudgetId={setEditBudgetId}
+                expenseToEdit={expenseToEdit}
+                setExpenseToEdit={setExpenseToEdit}
+                editCategoryId={editCategoryId}
+                setEditCategoryId={setEditCategoryId}
+                editExpenseId={editExpenseId}
+                setEditExpenseId={setEditExpenseId}
+                categoryToEdit={categoryToEdit}
+                setCategoryToEdit={setCategoryToEdit}
+                categoryEditId={categoryEditId}
+                setCategoryEditId={setCategoryEditId}
+                budgetToRemove={budgetToRemove}
+                setBudgetToRemove={setBudgetToRemove}
+                expenseToRemove={expenseToRemove}
+                setExpenseToRemove={setExpenseToRemove}
+                categoryToRemove={categoryToRemove}
+                setCategoryToRemove={setCategoryToRemove}
+                copyTarget={copyTarget}
+                setCopyTarget={setCopyTarget}
+                actions={{ addBudget, updateBudget, removeBudget, copyBudget, addExpense, addExpenses, updateExpense, removeExpense, moveAndUpdateExpense, addCategory, updateCategory, removeCategory }}
+            />
         </div>
     )
 }

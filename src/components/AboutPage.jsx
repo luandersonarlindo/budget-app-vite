@@ -11,14 +11,11 @@ import { Switch } from './ui/switch'
 import { exportCSVBudgets, exportCSVBusiness } from '../utils/exportImport'
 import { setLabs, useLabs } from '../utils/features'
 import AlertsToggle from './AlertsToggle'
+import { readJSON } from '../utils/storage'
 
 const readList = (key) => {
-    try {
-        const value = JSON.parse(localStorage.getItem(key) || '[]')
-        return Array.isArray(value) ? value : []
-    } catch {
-        return []
-    }
+    const value = readJSON(key, [])
+    return Array.isArray(value) ? value : []
 }
 
 // Planilhas da casa e do negócio, no mesmo lugar da cópia (docs/analise-essencia.md).
@@ -48,7 +45,7 @@ function LabsToggle() {
         <div className="flex items-start gap-3">
             <Switch id="labs" checked={on} onCheckedChange={setLabs} />
             <div className="grid gap-1">
-                <Label htmlFor="labs">Recursos em teste</Label>
+                <Label htmlFor="labs" className="-my-2 py-2">Recursos em teste</Label>
                 <p className="text-xs text-muted-foreground">
                     Dividir com outra pessoa por convite (casa, sócio, caixa e contador), comissão e gorjeta, venda parcelada no
                     cartão e semana a semana. Ainda em teste e sem revisão de segurança de fora.

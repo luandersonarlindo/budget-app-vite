@@ -4,6 +4,7 @@ import { planAutoMonth } from '../utils/autoMonth'
 import { addMonthsKey, budgetMonth } from '../utils/months'
 import { newId } from '../utils/id'
 import { onDataReplaced } from '../utils/dataEvents'
+import { readStoredJSON, writeJSON } from '../utils/storage'
 import { carriesOver, carryExpense, normalizeInstallment } from '../utils/installments'
 
 // Contas fixas ou parcelas que continuam no mês seguinte (RF-15).
@@ -41,25 +42,22 @@ function normalizeBudgets(rawBudgets) {
 function useBudgets() {
     // Carrega e, se for o primeiro acesso de um mês novo, já cria o mês com as contas fixas (RF-11).
     const [initial] = useState(() => {
-        const data = localStorage.getItem('budgets')
-        const loaded = data ? normalizeBudgets(JSON.parse(data)) : []
+        const loaded = normalizeBudgets(readStoredJSON('budgets', []))
         const auto = planAutoMonth(loaded)
         return auto ? { budgets: [...loaded, auto.budget], autoMonth: auto } : { budgets: loaded, autoMonth: null }
     })
     const [budgets, setBudgets] = useState(initial.budgets)
 
     useEffect(() => {
-        const data = localStorage.getItem('budgets')
-        if (!data) return
+        const stored = readStoredJSON('budgets', undefined)
+        if (stored === undefined) return
 
-        const normalized = normalizeBudgets(JSON.parse(data))
-        localStorage.setItem('budgets', JSON.stringify(normalized))
+        writeJSON('budgets', normalizeBudgets(stored))
     }, [])
 
     // A sincronização trocou os dados do aparelho: relê.
     useEffect(() => onDataReplaced(() => {
-        const data = localStorage.getItem('budgets')
-        setBudgets(data ? normalizeBudgets(JSON.parse(data)) : [])
+        setBudgets(normalizeBudgets(readStoredJSON('budgets', [])))
     }), [])
 
     const addBudget = (budget) => {
@@ -353,7 +351,7 @@ function useBudgets() {
     }
 
     useEffect(() => {
-        localStorage.setItem('budgets', JSON.stringify(budgets))
+        writeJSON('budgets', budgets)
     }, [budgets])
 
     return {

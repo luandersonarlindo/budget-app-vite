@@ -19,8 +19,9 @@ function AccountPage({ link, onLinkHandled }) {
     const { data: session, isPending, refetch } = authClient.useSession()
     const { list: spaceList } = useSpaces()
     const labs = useLabs()
+    const [vaultTick, setVaultTick] = useState(0)
     const showSharing = labs || sharingVisible(spaceList)
-    const [message] = useState(() => {
+    const [message, setMessage] = useState(() => {
         if (link?.verified) return { ok: true, text: 'E-mail confirmado. Sua conta está pronta.' }
         if (link?.error) return { ok: false, text: authErrorMessage({ code: link.error }) }
         return null
@@ -29,6 +30,13 @@ function AccountPage({ link, onLinkHandled }) {
     useEffect(() => {
         onLinkHandled?.()
     }, [onLinkHandled])
+
+    // O aviso do link (e-mail confirmado) não fica para sempre na tela.
+    useEffect(() => {
+        if (!message) return undefined
+        const timer = setTimeout(() => setMessage(null), 8000)
+        return () => clearTimeout(timer)
+    }, [message])
 
     const status = message && (
         <p role="status" aria-live="polite" className={`text-sm font-medium ${message.ok ? 'text-success' : 'text-destructive'}`}>
@@ -46,7 +54,7 @@ function AccountPage({ link, onLinkHandled }) {
                     <CardHeader>
                         <CardTitle>Entre na sua conta</CardTitle>
                         <CardDescription>
-                            Para usar o app, entre com o Google ou com e-mail e senha. Seus lançamentos ficam neste aparelho.
+                            Para usar o app, entre com e-mail e senha. Seus lançamentos ficam neste aparelho.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
@@ -82,8 +90,8 @@ function AccountPage({ link, onLinkHandled }) {
                     <SignOutButtons />
                 </CardContent>
             </Card>
-            {showSharing && <SharingCard userId={session.user.id} userName={session.user.name} />}
-            <VaultCard userId={session.user.id} />
+            {showSharing && <SharingCard userId={session.user.id} userName={session.user.name} refreshKey={vaultTick} />}
+            <VaultCard userId={session.user.id} onChange={() => setVaultTick((n) => n + 1)} />
             <DevicesCard currentToken={session.session?.token} />
             <AccountDataCard email={session.user.email} />
             <Card>
@@ -93,10 +101,10 @@ function AccountPage({ link, onLinkHandled }) {
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                     <p>Dúvida, correção ou pedido sobre seus dados: <a className="underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a> (resposta em até 15 dias).</p>
-                    <p className="flex flex-wrap gap-4">
-                        <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
-                        <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
-                        <a className="underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
+                    <p className="flex flex-wrap gap-x-4">
+                        <a className="inline-block py-2 underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
+                        <a className="inline-block py-2 underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
+                        <a className="inline-block py-2 underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
                     </p>
                 </CardContent>
             </Card>

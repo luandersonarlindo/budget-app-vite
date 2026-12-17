@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react'
 import { newId } from '../utils/id'
 import { onDataReplaced } from '../utils/dataEvents'
+import { readStoredJSON, writeJSON } from '../utils/storage'
 
 function useBusiness() {
     const [periods, setPeriods] = useState(() => {
-        const data = localStorage.getItem('businessPeriods')
-        return data ? JSON.parse(data) : []
+        return readStoredJSON('businessPeriods', [])
     })
 
     useEffect(() => {
-        localStorage.setItem('businessPeriods', JSON.stringify(periods))
+        writeJSON('businessPeriods', periods)
     }, [periods])
 
     useEffect(() => onDataReplaced(() => {
-        const data = localStorage.getItem('businessPeriods')
-        setPeriods(data ? JSON.parse(data) : [])
+        setPeriods(readStoredJSON('businessPeriods', []))
     }), [])
 
     function addPeriod(name) {

@@ -29,10 +29,10 @@ function LegalLayout({ title, version, children }) {
                     <p className="mt-1">{CONTROLLER.name} · {CONTROLLER.role} · {CONTROLLER.city}</p>
                     <p className="mt-1"><a className="underline" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
                 </aside>
-                <nav className="mt-6 flex flex-wrap gap-4 text-sm text-muted-foreground" aria-label="Documentos">
-                    <a className="underline" href={href('/privacidade')} onClick={go('/privacidade')}>Política de Privacidade</a>
-                    <a className="underline" href={href('/termos')} onClick={go('/termos')}>Termos de Uso</a>
-                    <a className="underline" href={href('/quem-responde')} onClick={go('/quem-responde')}>Quem responde pelo app</a>
+                <nav className="mt-6 flex flex-wrap gap-x-4 text-sm text-muted-foreground" aria-label="Documentos">
+                    <a className="inline-block py-2 underline" href={href('/privacidade')} onClick={go('/privacidade')}>Política de Privacidade</a>
+                    <a className="inline-block py-2 underline" href={href('/termos')} onClick={go('/termos')}>Termos de Uso</a>
+                    <a className="inline-block py-2 underline" href={href('/quem-responde')} onClick={go('/quem-responde')}>Quem responde pelo app</a>
                 </nav>
             </main>
         </div>
