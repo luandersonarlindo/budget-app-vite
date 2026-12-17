@@ -22,7 +22,7 @@ function DetailChoice() {
                     }}
                 />
                 <div className="grid gap-1">
-                    <Label htmlFor="alerts-detail">Mostrar o nome da conta e o valor nos avisos e na agenda</Label>
+                    <Label htmlFor="alerts-detail" className="-my-2 py-2">Mostrar o nome da conta e o valor nos avisos e na agenda</Label>
                     <p className="text-xs text-muted-foreground">
                         O aviso aparece com o celular bloqueado: quem pegar o celular pode ler. Deixe desmarcado se outra pessoa usa ou mexe no seu celular.
                     </p>

@@ -93,10 +93,10 @@ function AccountPage({ link, onLinkHandled }) {
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                     <p>Dúvida, correção ou pedido sobre seus dados: <a className="underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a> (resposta em até 15 dias).</p>
-                    <p className="flex flex-wrap gap-4">
-                        <a className="underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
-                        <a className="underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
-                        <a className="underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
+                    <p className="flex flex-wrap gap-x-4">
+                        <a className="inline-block py-2 underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
+                        <a className="inline-block py-2 underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
+                        <a className="inline-block py-2 underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
                     </p>
                 </CardContent>
             </Card>
