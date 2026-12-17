@@ -47,7 +47,7 @@ function CategoryManagerView({
 
             <PageHeader
                 title="Tipos de gasto"
-                description="Os grupos em que os gastos de cada mês são divididos, com a porcentagem sugerida."
+                description="Cada gasto entra em um tipo. Aqui você vê os tipos e cria os seus."
                 before={(
                     <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
                         <ArrowLeft className="h-4 w-4" aria-hidden />

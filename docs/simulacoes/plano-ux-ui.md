@@ -90,6 +90,7 @@ A ordem segue o uso real: o mês e o anotar primeiro, porque é onde a pessoa ma
 | 2 | 2026-12-17 | `ux-ui-2/` | Anotar em segundos | não refeita | 12 feitos, 8 rejeitados/adiados, 3 para o usuário | pendentes (`ux-ui-2/arbitragem.md`) | 9bd8e91 |
 | 3 | 2026-12-17 | `ux-ui-3/` | Contas, parcelas e estados | não refeita | 8 feitos, 6 rejeitados, 6 para o usuário | pendentes (`ux-ui-3/arbitragem.md`) | 52d7395 |
 | 4 | 2026-12-17 | `ux-ui-4/` | Negócio: venda, fiado, lucro | não refeita | 9 feitos, 5 rejeitados, 7 para o usuário | pendentes (`ux-ui-4/arbitragem.md`) | aa8d47a |
+| 5 | 2026-12-17 | `ux-ui-5/` | Navegação, lista de meses, "Mais" e "Opções" | não refeita | 8 feitos, 5 rejeitados, 7 para o usuário | pendentes (`ux-ui-5/arbitragem.md`) | (este) |
 
 ## 8. Para o usuário decidir
 

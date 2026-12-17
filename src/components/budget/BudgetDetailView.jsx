@@ -119,10 +119,10 @@ function BudgetDetailView({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato ou uma planilha</DropdownMenuItem>
+                <DropdownMenuItem onClick={onImportStatement}>Trazer extrato ou planilha</DropdownMenuItem>
                 {portrait && portrait.spent > 0 && (
                     <DropdownMenuItem onClick={() => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')}>
-                        Mandar o retrato do mês no WhatsApp
+                        Mandar o mês no WhatsApp
                     </DropdownMenuItem>
                 )}
             </DropdownMenuContent>
