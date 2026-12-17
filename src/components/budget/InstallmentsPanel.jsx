@@ -14,9 +14,9 @@ function InstallmentsPanel({ budget }) {
             <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <CreditCard className="h-4 w-4" />
-                    Parcelas: ainda faltam {formatCurrency(total)}
+                    Ainda falta pagar {formatCurrency(total)} em parcelas
                 </CardTitle>
-                <p className="text-sm text-muted-foreground">Depois das parcelas deste mês.</p>
+                <p className="text-sm text-muted-foreground">Sem contar a parcela deste mês.</p>
             </CardHeader>
             <CardContent>
                 <ul className="divide-y">

@@ -104,7 +104,7 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                             </SelectContent>
                         </Select>
                     )}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <MicButton
                             label="Falar"
                             showLabel
@@ -114,7 +114,7 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                             }}
                             onError={(message) => setFeedback({ ok: false, text: message })}
                         />
-                        <Button type="submit" className="flex-1 sm:flex-none">
+                        <Button type="submit" className="min-w-[7rem] flex-1 sm:flex-none">
                             <Plus className="h-4 w-4" />
                             Anotar
                         </Button>

@@ -13,12 +13,15 @@ const reais = (value) => formatCurrency(value).replace(/\u00a0/g, ' ')
 //   tone: 'falta' pinta a nota de vermelho-escuro (passou do que entrou, prejuízo)
 export default function Nota({ label, value, cash = false, tone, children, className }) {
     const breakdown = cash ? cashBreakdown(value) : null
+    const digits = reais(Math.abs(value)).replace(/^-?R\$\s?/, '')
+    // Valor comprido encolhe até caber: a nota nunca corta o número (rodada 3 da série 3, 5 especialistas).
+    const size = digits.length > 10 ? 'text-[min(2.25rem,8.5vw)]' : digits.length > 8 ? 'text-[min(2.75rem,10.5vw)]' : 'text-[min(3.5rem,14vw)]'
     return (
         <section className={cn('nota rounded-lg px-5 pt-4 pb-5', className)} data-tom={tone} aria-label={label}>
             <p className="font-semibold text-nota-suave">{label}</p>
-            <p className="numeral mt-2 text-[min(3.5rem,14vw)]">
+            <p className={cn('numeral mt-2', size)}>
                 <span className="mr-1.5 align-[0.9em] text-[0.4em] font-bold">R$</span>
-                {reais(Math.abs(value)).replace(/^-?R\$\s?/, '')}
+                {digits}
             </p>
             {children ? <div className="mt-2 space-y-1 font-medium">{children}</div> : null}
             {breakdown && (

@@ -61,14 +61,14 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                                         const unpaid = state === 'falta' || state === 'vencida'
                                         const statusItem = unpaid
                                             ? { label: 'Não vou pagar (cancelar)', icon: Ban, onSelect: () => onUpdateStatus(category.id, expense.id, 'nao_pago') }
-                                            : { label: 'Marcar como falta pagar', icon: Undo2, onSelect: () => onUpdateStatus(category.id, expense.id, 'pendente') }
+                                            : { label: 'Voltar para falta pagar', icon: Undo2, onSelect: () => onUpdateStatus(category.id, expense.id, 'pendente') }
                                         const actions = (
                                             <RowActions
                                                 name={expense.description}
                                                 items={[
                                                     { label: 'Editar', icon: Pencil, onSelect: () => onEditExpense(category.id, expense.id, expense) },
                                                     {
-                                                        label: 'Mover para',
+                                                        label: 'Mover para outro tipo',
                                                         icon: FolderInput,
                                                         options: budget.categories
                                                             .filter((cat) => cat.id !== category.id)
@@ -154,8 +154,8 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
             </div>}
             {/* Tipos sem gasto e sem limite: uma linha só, para a tela não ficar comprida (RF-58). */}
             {empty.length > 0 && (
-                <p className="mb-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                    Nenhum gasto ainda em: {empty.map((category) => category.name).join(', ')}.
+                <p className="mb-6 px-1 text-sm text-muted-foreground">
+                    Nada anotado ainda em {empty.map((category) => category.name).join(', ')}.
                 </p>
             )}
         </div>
@@ -166,14 +166,14 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
 function summaryLabel(expenses, today) {
     const count = { paga: 0, falta: 0, vencida: 0, cancelada: 0 }
     expenses.forEach((expense) => { count[expenseState(expense, today)] += 1 })
+    // Só o que pede atenção vai no resumo: "3 vencidas" e "8 faltam pagar"; o resto está nas linhas (rodada 3).
     const parts = [
-        count.paga && `${count.paga} paga${count.paga !== 1 ? 's' : ''}`,
-        count.falta && `${count.falta} falta${count.falta !== 1 ? 'm' : ''} pagar`,
         count.vencida && `${count.vencida} vencida${count.vencida !== 1 ? 's' : ''}`,
-        count.cancelada && `${count.cancelada} cancelada${count.cancelada !== 1 ? 's' : ''}`
+        count.falta && `${count.falta} ${count.falta !== 1 ? 'faltam' : 'falta'} pagar`
     ].filter(Boolean)
     const total = expenses.length
-    return `Ver ${total === 1 ? 'o gasto' : `os ${total} gastos`}${parts.length ? ` (${parts.join(', ')})` : ''}`
+    const base = total === 1 ? 'Ver o gasto' : `Ver os ${total} gastos`
+    return parts.length ? `${base} · ${parts.join(' · ')}` : base
 }
 
 export default ExpenseList

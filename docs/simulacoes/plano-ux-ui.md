@@ -88,6 +88,7 @@ A ordem segue o uso real: o mês e o anotar primeiro, porque é onde a pessoa ma
 | 0 | 2026-12-17 | `ux-ui-0/` | Linha de base | 29/40 (provisória) | 5 hipóteses (A1 a A5); A1 corrigida na rodada 1 | — | a333172 |
 | 1 | 2026-12-17 | `ux-ui-1/` | O mês da casa | não refeita (leitura provisória 29/40) | 3 feitos, 6 rejeitados, 5 para o usuário | pendentes (`ux-ui-1/arbitragem.md`) | 2839a7c |
 | 2 | 2026-12-17 | `ux-ui-2/` | Anotar em segundos | não refeita | 12 feitos, 8 rejeitados/adiados, 3 para o usuário | pendentes (`ux-ui-2/arbitragem.md`) | 9bd8e91 |
+| 3 | 2026-12-17 | `ux-ui-3/` | Contas, parcelas e estados | não refeita | 8 feitos, 6 rejeitados, 6 para o usuário | pendentes (`ux-ui-3/arbitragem.md`) | (este) |
 
 ## 8. Para o usuário decidir
 
