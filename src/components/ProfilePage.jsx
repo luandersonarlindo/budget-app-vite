@@ -1,5 +1,6 @@
 import { ChevronRight, House, Info, Smartphone, Store, UserRound } from 'lucide-react'
 import { ArrowLeft } from 'lucide-react'
+import useBackSteps from '../hooks/useBackSteps'
 import PageHeader from './patterns/PageHeader'
 import { Button } from './ui/button'
 import { Card } from './ui/card'
@@ -19,6 +20,7 @@ const SECTIONS = [
 function ProfilePage({ section, onSection, noAccount, link, onLinkHandled }) {
     const visible = SECTIONS.filter((item) => !(item.needsAccount && noAccount))
     const current = visible.find((item) => item.id === section)
+    useBackSteps(current ? 1 : 0, () => onSection(null))
 
     if (!current) {
         return (

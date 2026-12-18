@@ -30,6 +30,7 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
     })
     const [feedback, setFeedback] = useState(null)
     const statusRef = useRef(null)
+    const inputRef = useRef(null)
     // No celular, o "✓ Anotado" (ou o erro) ficava abaixo do botão, fora da tela: rola só o necessário até ele.
     useEffect(() => {
         if (!feedback?.text) return
@@ -91,6 +92,8 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
         } : null)
         setText('')
         setChosenByHand(false)
+        // Para o gasto seguinte: o foco volta ao campo.
+        inputRef.current?.focus()
         // O último tipo usado fica escolhido (rodada 2 da série de UX/UI): não volta para o primeiro da lista.
         if (options?.some((item) => item.value === chosen)) {
             setOption(chosen)
@@ -118,6 +121,8 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                     }}
                 >
                     <Input
+                        ref={inputRef}
+                        enterKeyHint="done"
                         value={text}
                         placeholder={placeholder}
                         aria-label={title}

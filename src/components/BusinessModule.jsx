@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import useBackSteps from '../hooks/useBackSteps'
 import AnnualReport from './AnnualReport'
 import useBusiness from '../hooks/useBusiness'
 import { useBusinessSettings } from '../utils/businessSettings'
@@ -62,6 +63,8 @@ function BusinessModule() {
 
     // Formulários abrem num diálogo por cima da tela de onde vieram (docs/DESIGN.md, etapa 3).
     const base = { formularioPeriodo: 'listaPeriodos', formularioReceita: 'detalhePeriodo', formularioDespesa: 'detalhePeriodo' }[tela] || tela
+    // Botão Voltar do celular: formulário → tela de baixo → lista.
+    useBackSteps(tela === 'listaPeriodos' ? 0 : tela !== base && base !== 'listaPeriodos' ? 2 : 1, () => setTela(tela !== base ? base : 'listaPeriodos'))
     return (
         <div>
             {base === 'listaPeriodos' && (

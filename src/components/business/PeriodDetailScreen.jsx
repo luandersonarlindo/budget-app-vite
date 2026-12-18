@@ -45,11 +45,21 @@ function PeriodDetailScreen({
         <div className="space-y-6">
             <PageHeader
                 title={selectedPeriod.name}
+                className="mb-0 gap-1 md:gap-3"
                 before={(
-                    <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
-                        <ArrowLeft className="h-4 w-4" aria-hidden />
-                        Ver todos os meses
-                    </Button>
+                    <div className="flex items-center justify-between gap-2">
+                        <Button variant="ghost" size="sm" className="-ml-2 min-h-11" onClick={onBack}>
+                            <ArrowLeft className="h-4 w-4" aria-hidden />
+                            Ver todos os meses
+                        </Button>
+                        {/* Mesmo lugar do "Mais" da casa (crítica de 2026-12-18). */}
+                        <MoreMenu
+                            items={[
+                                { label: 'Anotar venda com detalhes', icon: HandCoins, onSelect: onNewIncome },
+                                { label: 'Anotar gasto com detalhes', icon: Receipt, onSelect: onNewExpense }
+                            ]}
+                        />
+                    </div>
                 )}
             />
 
@@ -78,16 +88,6 @@ function PeriodDetailScreen({
                     return () => removeIncome(periodId, entry.id)
                 }}
             />
-
-            {/* Crítica de 2026-12-18: o mesmo "Mais" da casa, em vez de dois botões "com detalhes" ao lado do anotar rápido. */}
-            <div className="flex flex-wrap gap-2">
-                <MoreMenu
-                    items={[
-                        { label: 'Anotar venda com detalhes', icon: HandCoins, onSelect: onNewIncome },
-                        { label: 'Anotar gasto com detalhes', icon: Receipt, onSelect: onNewExpense }
-                    ]}
-                />
-            </div>
 
             <Tabs value={periodTab} onValueChange={setPeriodTab}>
                 <TabsList aria-label="Partes do mês" className="flex-wrap">

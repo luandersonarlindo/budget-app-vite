@@ -24,7 +24,8 @@ export function Toaster() {
             mobileOffset={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
             duration={6000}
             closeButton
-            toastOptions={{ classNames: { toast: 'text-base', closeButton: 'size-6', actionButton: '!min-h-11 !min-w-11 !px-4 !text-sm !font-semibold' } }}
+            closeButtonAriaLabel="Fechar o aviso"
+            toastOptions={{ classNames: { toast: 'text-base', closeButton: 'size-6 after:absolute after:-inset-3 after:content-[""]', actionButton: '!min-h-11 !min-w-11 !px-4 !text-sm !font-semibold' } }}
             style={{
                 '--normal-bg': 'var(--popover)',
                 '--normal-text': 'var(--popover-foreground)',

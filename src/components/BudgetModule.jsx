@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import useBackSteps from '../hooks/useBackSteps'
 import BudgetListView from './budget/BudgetListView'
 import BudgetDetailView from './budget/BudgetDetailView'
 import BudgetDialogs from './budget/BudgetDialogs'
@@ -76,6 +77,8 @@ function BudgetModule() {
 
     // Formulários abrem num diálogo por cima da tela de onde vieram (docs/DESIGN.md, etapa 3).
     const base = { formulario: 'lista', formularioDespesa: 'despesas', importarExtrato: 'despesas', formularioCategoria: 'categorias' }[tela] || tela
+    // Botão Voltar do celular: formulário → tela de baixo → lista.
+    useBackSteps(tela === 'lista' ? 0 : tela !== base && base !== 'lista' ? 2 : 1, () => setTela(tela !== base ? base : 'lista'))
 
     return (
         <div>

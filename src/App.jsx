@@ -186,7 +186,7 @@ function App({ demo = false }) {
 
         {/* No site antigo, só o aviso de mudança: não faz sentido instalar este endereço. */}
         <MoveNoticeBanner />
-        {!isOldSite() && (
+        {!isOldSite() && !demo && (
           <>
             <IosInstallBanner />
             <InstallBanner />
