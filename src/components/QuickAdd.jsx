@@ -116,7 +116,7 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                             }}
                             onError={(message) => setFeedback({ ok: false, text: message })}
                         />
-                        <Button type="submit" className="min-w-[7rem] flex-1 sm:flex-none">
+                        <Button type="submit" className="min-h-12 min-w-[7rem] flex-1 text-lg sm:flex-none">
                             <Plus className="h-4 w-4" />
                             Anotar
                         </Button>

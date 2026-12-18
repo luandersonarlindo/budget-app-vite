@@ -62,8 +62,8 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived, onUnm
                         {fiado && (
                             <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                                 <Button
-                                    variant="outline"
-                                    className="min-h-11 flex-[1_0_auto] whitespace-nowrap border-success/50 bg-success/10 text-success hover:bg-success/15 hover:text-success sm:flex-none"
+                                    variant="success"
+                                    className="min-h-11 flex-[1_0_auto] whitespace-nowrap sm:flex-none"
                                     onClick={() => { onMarkReceived(income); setJustReceived(income.id) }}
                                     aria-label={`Recebi tudo: ${income.description}`}
                                 >

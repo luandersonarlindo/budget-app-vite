@@ -41,7 +41,7 @@ function ReceivableActions({ income, onMarkReceived, onReceivePart }) {
     return (
         <div className="flex flex-wrap gap-2">
             {/* O gesto mais comum vem primeiro e com a tinta de "Recebi tudo" da lista de vendas (rodada 4, 5 especialistas). */}
-            <Button size="sm" variant="outline" className="border-success/50 bg-success/10 text-success hover:bg-success/15 hover:text-success" onClick={() => onMarkReceived(income)} aria-label={`Recebi tudo: ${income.description}`}>
+            <Button size="sm" variant="success" onClick={() => onMarkReceived(income)} aria-label={`Recebi tudo: ${income.description}`}>
                 <Check className="h-4 w-4" />
                 Recebi tudo
             </Button>

@@ -28,7 +28,7 @@ Toda cor do app vem de um token em `src/index.css`. **Não use** utilitários fi
 | Notas e moedas | `bg-cedula`, `bg-moeda` | papel / dourado | papel / dourado | selos dentro da nota |
 | Texto e ícone da marca | `text-destaque` | `oklch(0.4 0.09 160)` | `oklch(0.83 0.11 158)` | links, ícones de item pendente |
 | Fundo em destaque | `bg-destaque-suave` + `border-destaque-borda` | verde claro | verde-escuro | avisos neutros, item ativo |
-| Deu certo | `text-success`, `bg-success/10` | verde da nota | verde claro | pago, recebido, "salvo" |
+| Deu certo | `text-success`, `bg-success/10` | verde da nota | verde claro | pago, recebido, "salvo". Os botões de ação "Paguei" e "Recebi tudo" são cheios (`variant="success"`, verde da nota com brilho); "Anotar" é cheio e maior (48 px, letra 18 px) |
 | Atenção | `text-warning`, `bg-warning/10` | âmbar escuro | âmbar claro | pendente, cópia antiga |
 | Erro ou perigo | `text-destructive`, `bg-destructive/10` | vermelho escuro | vermelho claro | vencida, erro, apagar |
 | Texto secundário | `text-muted-foreground` | `oklch(0.43 0.03 158)` | `oklch(0.8 0.022 150)` | descrições, dicas |
