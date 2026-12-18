@@ -3,7 +3,7 @@ import { DEFAULT_CATEGORIES, guessCategory, renameLegacyCategory } from './defau
 
 describe('tipos de gasto da vida real (RF-09)', () => {
     it('vêm sem limite', () => {
-        expect(DEFAULT_CATEGORIES.map((c) => c.name)).toEqual(['Contas da casa', 'Mercado e comida', 'Transporte', 'Dívidas e parcelas', 'Lazer', 'Guardar'])
+        expect(DEFAULT_CATEGORIES.map((c) => c.name)).toEqual(['Casa e moradia', 'Mercado e comida', 'Transporte', 'Dívidas e parcelas', 'Lazer', 'Guardar'])
         expect(DEFAULT_CATEGORIES.every((c) => c.defaultPercent === 0)).toBe(true)
     })
 

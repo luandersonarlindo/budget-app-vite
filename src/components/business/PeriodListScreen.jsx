@@ -1,6 +1,6 @@
 import PageHeader from '../patterns/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { FileText } from 'lucide-react'
+import { AlertTriangle, FileText } from 'lucide-react'
 import ChecklistAmico from '../showcase/ChecklistAmico'
 import EmptyState from '../EmptyState'
 import BarList from '../patterns/BarList'
@@ -24,12 +24,12 @@ import { businessWeekSummary } from '../../utils/weekSummary'
 import { periodTotals } from '../../utils/businessMath'
 import { dataOwner } from '../../utils/sync'
 
-// Lucro de cada período, do mais novo para o mais antigo (a mesma ordem da lista abaixo).
+// Lucro de cada mês, do mais novo para o mais antigo (a mesma ordem da lista abaixo).
 function profitByPeriod(periods) {
     return [...periods].reverse().slice(0, 6).map((period) => ({ key: period.id, label: period.name, value: periodTotals(period).result }))
 }
 
-// A tela inicial do Negócio: lista de períodos, fiado, DAS e histórico.
+// A tela inicial do Negócio: lista de meses, fiado, DAS e histórico.
 // O estado (aba aberta, o que editar ou remover) fica no BusinessModule.
 function PeriodListScreen({
     periods,
@@ -61,7 +61,7 @@ function PeriodListScreen({
                 title="Meu negócio"
                 description="O que vendeu, o que gastou, o fiado e se o mês deu lucro."
                 className="mb-2"
-                action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button variant="outline" onClick={onNewPeriod}>Novo período</Button> : null}
+                action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button size="lg" onClick={onNewPeriod}>Novo mês</Button> : null}
             />
             {cashier.map((space) => <CashierCard key={space.id} space={space} />)}
             {accountant.map((space) => <AccountantCard key={space.id} space={space} onOpen={() => onOpenAccountant(space.id)} />)}
@@ -70,28 +70,16 @@ function PeriodListScreen({
                     Negócio dividido{sharedBusiness.others ? ` com ${sharedBusiness.others}` : ''}. O que mudar aparece em "Histórico".
                 </p>
             )}
-            {/* Pergunta uma vez: quem não é MEI não vê DAS, teto nem relatório do ano. */}
-            {meiAsked === null && periods.length > 0 && (
-                <Card>
-                    <CardContent className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-                        <p><strong>Você é MEI?</strong> Se for, o app mostra o DAS de cada mês, o teto do ano e o relatório para a declaração.</p>
-                        <div className="flex shrink-0 gap-2">
-                            <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: true })}>Sou MEI</Button>
-                            <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: false })}>Não sou</Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
             {/* RF-25: aviso do teto do MEI a partir de 80% (some enquanto estiver longe). */}
             {mei && <MeiLimit compact revenue={buildAnnualReport(periods, Number(todayISO().slice(0, 4))).totals.vendido} year={Number(todayISO().slice(0, 4))} startMonth={settings.meiOpened} />}
             {periods.length === 0 && (cashier.length > 0 || accountant.length > 0) ? (
-                <p className="text-sm text-muted-foreground">Para anotar um negócio seu também, toque em "Novo período".</p>
+                <p className="text-sm text-muted-foreground">Para anotar um negócio seu também, toque em "Novo mês".</p>
             ) : periods.length === 0 ? (
                 <EmptyState
                     illustration={<ChecklistAmico />}
-                    title="Nenhum período ainda"
-                    description="Crie o primeiro período (um mês, por exemplo) para anotar as vendas e os gastos do negócio."
-                    actionLabel="Criar o primeiro período"
+                    title="Nenhum mês ainda"
+                    description="Crie o primeiro mês para anotar as vendas e os gastos do negócio."
+                    actionLabel="Criar o primeiro mês"
                     onAction={onNewPeriod}
                 />
             ) : (
@@ -106,9 +94,16 @@ function PeriodListScreen({
                         </div>
                     )}
 
+                    {mei && dasLate > 0 && listTab !== 'das' && (
+                        <Button variant="outline" className="mb-4 h-auto min-h-11 w-full justify-start whitespace-normal text-left text-destructive" onClick={() => setListTab('das')}>
+                            <AlertTriangle className="h-4 w-4 shrink-0" />
+                            {dasLate} {dasLate === 1 ? 'guia do DAS vencida' : 'guias do DAS vencidas'}. Ver
+                        </Button>
+                    )}
+
                     <Tabs value={listTab} onValueChange={setListTab}>
                         <TabsList aria-label="Partes do negócio" className="flex-wrap">
-                            <TabsTrigger value="periodos">Períodos</TabsTrigger>
+                            <TabsTrigger value="periodos">Meses</TabsTrigger>
                             <TabsTrigger value="fiado">Quem me deve{receivableCount > 0 ? ` (${receivableCount})` : ''}</TabsTrigger>
                             {mei && <TabsTrigger value="das">DAS{dasLate > 0 ? ` (${dasLate})` : ''}</TabsTrigger>}
                             {sharedBusiness && <TabsTrigger value="historico">Histórico</TabsTrigger>}
@@ -117,7 +112,7 @@ function PeriodListScreen({
                         {periods.length > 1 && (
                             <Card>
                                 <CardContent>
-                                    <BarList title="Lucro de cada período" hint="Vendas menos gastos. Barra vermelha: gastou mais do que vendeu." rows={profitByPeriod(periods)} tone="sinal" />
+                                    <BarList title="Lucro de cada mês" hint="Vendas menos gastos. Barra vermelha: gastou mais do que vendeu." rows={profitByPeriod(periods)} tone="sinal" />
                                 </CardContent>
                             </Card>
                         )}
@@ -153,6 +148,18 @@ function PeriodListScreen({
                             </TabsContent>
                         )}
                     </Tabs>
+                    {/* Pergunta uma vez, depois da lista: o lucro vem antes (rodada 4). Quem não é MEI não vê DAS, teto nem relatório do ano. */}
+                    {meiAsked === null && periods.length > 0 && (
+                        <Card>
+                            <CardContent className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                                <p><strong>Você é MEI (microempreendedor)?</strong> Se for, mostramos a guia do mês (DAS) e quanto você ainda pode vender no ano.</p>
+                                <div className="flex shrink-0 gap-2">
+                                    <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: true })}>Sou MEI</Button>
+                                    <Button size="sm" variant="outline" onClick={() => updateSettings({ mei: false })}>Não sou</Button>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
                     {meiAsked === false && (
                         <Button variant="link" size="sm" className="px-0" onClick={() => updateSettings({ mei: true })}>Virou MEI? Mostrar o DAS e o relatório do ano</Button>
                     )}

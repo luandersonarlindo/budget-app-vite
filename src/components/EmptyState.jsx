@@ -3,17 +3,14 @@ import { cn } from '@/lib/utils'
 
 // Lista sem itens (modelo EstadoVazio do Formandos): título, uma frase e no máximo uma ação,
 // que é o próximo passo. A ilustração (Amico, do Storyset) é opcional e vai como elemento,
-// para cada tela carregar só a sua; quando aparece, o crédito vai logo abaixo dela.
+// para cada tela carregar só a sua. O crédito da ilustração fica numa linha só, em Sobre e privacidade (taste-skill: sem legenda sob a imagem).
 function EmptyState({ icon, illustration, title, description, actionLabel, onAction, className }) {
     const Icon = icon
     return (
-        <div className={cn('flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-8 text-center sm:p-10', className)}>
+        <div className={cn('flex flex-col items-center justify-center gap-2 px-2 py-8 text-center sm:py-10', className)}>
             {illustration ? (
                 <div className="mb-2 w-full max-w-56 [&_svg]:h-auto [&_svg]:w-full">
                     {illustration}
-                    <p className="mt-1 text-xs text-muted-foreground">
-                        Ilustração: <a className="underline" href="https://storyset.com/illustration/amico" target="_blank" rel="noreferrer">Storyset</a>
-                    </p>
                 </div>
             ) : Icon ? (
                 <span className="mb-2 flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">

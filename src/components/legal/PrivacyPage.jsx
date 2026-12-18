@@ -48,7 +48,7 @@ function PrivacyPage() {
                 <p>
                     <strong>Se você dividir a casa ou o negócio com alguém</strong> (em "Minha conta", "Dividir com alguém"), a parte
                     dividida também sobe trancada, com uma chave que só os aparelhos de quem participa têm. Na casa, só sobem os
-                    gastos que você marcar como "Dividido". No negócio, sobem os períodos e um histórico do que cada pessoa lançou,
+                    gastos que você marcar como "Dividido". No negócio, sobem os meses e um histórico do que cada pessoa lançou,
                     mudou ou apagou, que fica enquanto o negócio for dividido. O servidor sabe quem participa, com que nome e com
                     que papel, mas não lê os valores. Quem é caixa só manda vendas e não recebe a chave. Sair não avisa ninguém;
                     quando quem criou para de dividir, tudo o que foi dividido some do servidor.

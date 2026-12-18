@@ -21,12 +21,12 @@ function Group({ title, hint, items, empty, tone }) {
     )
 }
 
-// De onde vem e para onde vai mais dinheiro no período, em barras (docs/analise-essencia.md; gráficos de volta em 2026-12-05).
+// De onde vem e para onde vai mais dinheiro no mês, em barras (docs/analise-essencia.md; gráficos de volta em 2026-12-05).
 function TopLists({ period }) {
     return (
         <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
-            <Group title="De onde vem mais dinheiro" hint="As vendas que mais trazem dinheiro." items={period?.incomes} tone="serie" empty="Nenhuma venda neste período." />
-            <Group title="Para onde vai mais dinheiro" hint="Os gastos que mais pesam. Cortar neles faz mais diferença." items={businessExpenses(period?.expenses)} tone="serie" empty="Nenhum gasto neste período." />
+            <Group title="De onde vem mais dinheiro" hint="As vendas que mais trazem dinheiro." items={period?.incomes} tone="serie" empty="Nenhuma venda neste mês." />
+            <Group title="Para onde vai mais dinheiro" hint="Os gastos que mais pesam. Cortar neles faz mais diferença." items={businessExpenses(period?.expenses)} tone="serie" empty="Nenhum gasto neste mês." />
         </div>
     )
 }

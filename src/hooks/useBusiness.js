@@ -71,7 +71,7 @@ function useBusiness() {
         addIncomes(periodId, [income])
     }
 
-    // Várias de uma vez ("Fechar o dia"), numa atualização só: chamar addIncome em sequência perderia as anteriores.
+    // Várias de uma vez ("Anotar as vendas do dia"), numa atualização só: chamar addIncome em sequência perderia as anteriores.
     function addIncomes(periodId, incomes) {
         const created = incomes.map(buildIncome)
         setPeriods((current) => current.map(period =>

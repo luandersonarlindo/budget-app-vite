@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronDown } from 'lucide-react'
+import { ArrowLeft, FileUp, Pencil, PencilLine, Share2 } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { calculateTotalSpent, getBillsSummary } from '../../utils/expenseCalculations'
-import BarList from '../patterns/BarList'
+import { getBillsSummary } from '../../utils/expenseCalculations'
 import Nota from '../patterns/Nota'
 import { formatCurrency } from '../../utils/formatters'
 import { guessCategory } from '../../utils/defaultCategories'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
+import MoreMenu from '../patterns/MoreMenu'
 import { todayISO } from '../../utils/dates'
 import { Button } from '../ui/button'
 import PageHeader from '../patterns/PageHeader'
@@ -79,6 +78,7 @@ function BudgetDetailView({
     onDeleteExpense,
     onMoveExpense,
     onUpdateStatus,
+    onUpdateManyStatus,
     onClearError,
     onImportStatement,
     onQuickAdd,
@@ -99,34 +99,22 @@ function BudgetDetailView({
     const daily = isCurrentMonth(budget, today) && (Number(budget.value) || 0) > 0
         ? dailyAllowance({ available: bills.sobra, todayISO: today, payDay: budget.payDay })
         : null
-    // Para onde foi: um tipo por linha, do maior para o menor; depois do 5º, o resto vira "Outros".
-    const byType = (budget.categories || [])
-        .map((category) => ({ key: category.id, label: category.name, value: calculateTotalSpent(category.expenses) }))
-        .filter((row) => row.value > 0)
-        .sort((a, b) => b.value - a.value)
-    const whereRows = byType.length > 6
-        ? [...byType.slice(0, 5), { key: 'outros', label: `Outros ${byType.length - 5}`, value: byType.slice(5).reduce((sum, row) => sum + row.value, 0) }]
-        : byType
     const untilLabel = daily && (budget.payDay ? `até o dia ${Number(daily.until.slice(8, 10))}` : 'até o fim do mês')
 
-    // RF-58 (simulação 3 da série 2): em cima, anotar e quanto sobra; o resto num "Mais", sempre no mesmo lugar.
+    // RF-58 (simulação 3 da série 2) e crítica de 2026-12-18: um só botão secundário, "Mais", igual ao do negócio, com o que não é
+    // o gesto do dia; o "Anotar" rápido é o único botão cheio de anotar.
     const more = (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                    Mais
-                    <ChevronDown className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={onImportStatement}>Trazer o extrato ou uma planilha</DropdownMenuItem>
-                {portrait && portrait.spent > 0 && (
-                    <DropdownMenuItem onClick={() => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')}>
-                        Mandar o retrato do mês no WhatsApp
-                    </DropdownMenuItem>
-                )}
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <MoreMenu
+            items={[
+                { label: 'Anotar com detalhes', icon: PencilLine, onSelect: onAddExpense },
+                { label: 'Trazer extrato ou planilha', icon: FileUp, onSelect: onImportStatement },
+                portrait && portrait.spent > 0 && {
+                    label: 'Mandar o mês no WhatsApp',
+                    icon: Share2,
+                    onSelect: () => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')
+                }
+            ]}
+        />
     )
 
     // Casa dividida (passo 8): uma aba com os gastos que cada um marcou como "Dividido".
@@ -139,11 +127,15 @@ function BudgetDetailView({
 
             <PageHeader
                 title={budget.name}
+                className="mb-3 gap-1 md:mb-6 md:gap-3"
                 before={(
-                    <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
-                        <ArrowLeft className="h-4 w-4" aria-hidden />
-                        Ver todos os meses
-                    </Button>
+                    <div className="flex items-center justify-between gap-2">
+                        <Button variant="ghost" size="sm" className="-ml-2 min-h-11" onClick={onBack}>
+                            <ArrowLeft className="h-4 w-4" aria-hidden />
+                            Ver todos os meses
+                        </Button>
+                        {more}
+                    </div>
                 )}
             />
 
@@ -154,42 +146,54 @@ function BudgetDetailView({
                 tone={bills.sobra < 0 ? 'falta' : undefined}
                 cash
             >
+                {/* Rodada 1 da série de UX/UI: o número só vale para o que foi anotado; quem esqueceu de anotar não pode gastar achando que sobra. */}
                 {daily && (
                     <p>
                         {daily.over
                             ? 'O que falta pagar já passa do que entrou.'
-                            : `Dá ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
+                            : `Dá ${formatCurrency(daily.perDay)} por dia ${untilLabel}. Conta só o que você anotou.`}
                     </p>
                 )}
             </Nota>
 
             {/* Filete único: três colunas que quebram com a letra grande; o flex-grow fecha a linha, sem buraco. */}
-            <dl className="faixa-tres mt-3 mb-5 flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-0 [&>div]:flex-1 [&>div]:basis-[6.5rem]">
-                <div className="bg-card px-3 py-2.5">
-                    <dt className="text-sm text-muted-foreground">Entrou</dt>
+            <dl className="faixa-tres mt-3 mb-4 md:mb-5 shadow-card flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-fit [&>div]:flex-1 [&>div]:basis-[6.5rem]">
+                <div className="bg-card px-3 py-2 md:py-2.5">
+                    {/* Seis especialistas leram o sublinhado como "link que não leva a nada": o lápis no rótulo diz que dá para mudar. */}
+                    <dt className="flex items-center gap-1 text-sm text-muted-foreground">Entrou<Pencil className="h-3 w-3" aria-hidden /></dt>
                     <dd>
-                        <Button variant="link" className="h-auto min-h-11 justify-start px-0 text-lg font-bold text-foreground" onClick={() => setDialog('entrou')}>
+                        <Button variant="link" className="h-auto min-h-11 justify-start px-0 text-lg font-bold text-foreground no-underline hover:no-underline" onClick={() => setDialog('entrou')}>
                             {formatCurrency(Number(budget.value) || 0)}
                             <span className="sr-only"> (mudar)</span>
                         </Button>
                     </dd>
                 </div>
-                <div className="bg-card px-3 py-2.5">
+                <div className="bg-card px-3 py-2 md:py-2.5">
                     <dt className="text-sm text-muted-foreground">Já paguei</dt>
                     <dd className="flex min-h-11 items-center text-lg font-bold">{formatCurrency(paid)}</dd>
                 </div>
-                {bills.quantidadeAPagar > 0 && (
-                    <div className="bg-card px-3 py-2.5">
-                        <dt className="text-sm text-muted-foreground">Falta pagar<span className="sr-only"> ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})</span></dt>
-                        {/* Vermelho só quando alguma conta venceu (DESIGN.md); sem vencida, é o amarelo de "Falta pagar". */}
-                        <dd className={`flex min-h-11 items-center text-lg font-bold ${bills.vencidas.length > 0 ? 'text-destructive' : 'text-warning'}`}>{formatCurrency(bills.aPagar)}</dd>
-                    </div>
-                )}
             </dl>
 
-            {/* O que falta pagar vem logo abaixo da faixa, antes do anotar, do gráfico e da lista por tipo: é o gesto do dia (crítica de 2026-12-05). */}
-            <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
+            {/* Crítica de 2026-12-18: "Anotar" é o gesto mais frequente e vem logo abaixo da faixa; o que falta pagar vem em seguida. */}
+            <QuickAdd
+                signature={(budget.categories || []).reduce((sum, category) => sum + (category.expenses || []).length, 0)}
+                options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
+                parse={parseBudgetEntry}
+                guess={({ description }) => guessCategory(description, budget.categories)}
+                describe={({ installment }) => (installment ? `parcela ${installment.number} de ${installment.total}` : '')}
+                onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
+            />
 
+            {/* O que falta pagar vem logo depois do anotar e antes do lembrete e da lista por tipo (crítica de 2026-12-18; a de 2026-12-05 o tinha antes do anotar). */}
+            <BillsPanel
+                budget={budget}
+                onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')}
+                onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')}
+                onPayMany={(items) => onUpdateManyStatus(items, 'pago')}
+                onUnpayMany={(items) => onUpdateManyStatus(items, 'pendente')}
+            />
+
+            {/* Rodada 1 de UX/UI: o lembrete dos dias sem anotar vem depois do anotar rápido, e não antes. */}
             {gap && (
                 <GapPrompt
                     key={gap.end}
@@ -198,23 +202,6 @@ function BudgetDetailView({
                     onFill={(categoryId, expense) => onQuickAdd(categoryId, expense)}
                     onSkip={() => { skipGap(gap); setSkipped((n) => n + 1) }}
                 />
-            )}
-
-            <QuickAdd
-                options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
-                parse={parseBudgetEntry}
-                guess={({ description }) => guessCategory(description, budget.categories)}
-                describe={({ installment }) => (installment ? `parcela ${installment.number} de ${installment.total}` : '')}
-                onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
-            />
-
-            <div className="mb-2 flex flex-wrap gap-2">
-                <Button variant="outline" onClick={onAddExpense}>Adicionar gasto com detalhes</Button>
-                {more}
-            </div>
-
-            {whereRows.length > 1 && (
-                <BarList className="mt-6 border-t pt-5" title="Para onde foi o dinheiro" rows={whereRows} tone="serie" />
             )}
 
             <Tabs value={tab} onValueChange={setTab} className="mt-6">

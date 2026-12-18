@@ -46,7 +46,7 @@ export function DevicesCard({ currentToken }) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><MonitorSmartphone className="h-5 w-5" />Aparelhos conectados</CardTitle>
+                <CardTitle className="flex items-start gap-2"><MonitorSmartphone className="mt-0.5 h-5 w-5 shrink-0" />Aparelhos conectados</CardTitle>
                 <CardDescription>Onde a sua conta está aberta. Não reconhece algum? Desconecte.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
@@ -91,7 +91,7 @@ export function AccountDataCard({ email }) {
     const [message, setMessage] = useState(null)
     const [deleting, setDeleting] = useState(false)
     const [confirm, setConfirm] = useState('')
-    const [wipeDevice, setWipeDevice] = useState(true)
+    const [wipeDevice, setWipeDevice] = useState(false)
     const [busy, setBusy] = useState(false)
 
     async function download() {
@@ -155,7 +155,7 @@ export function AccountDataCard({ email }) {
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <Button variant="destructive" disabled={busy || confirm.trim() !== 'APAGAR'} onClick={remove}>Apagar a conta</Button>
-                            <Button variant="ghost" disabled={busy} onClick={() => { setDeleting(false); setConfirm('') }}>Cancelar</Button>
+                            <Button variant="outline" disabled={busy} onClick={() => { setDeleting(false); setConfirm('') }}>Cancelar</Button>
                         </div>
                     </div>
                 )}
@@ -181,7 +181,7 @@ export function SignOutButtons() {
         <div className="space-y-2">
             <div className="flex flex-wrap gap-2">
                 <Button variant="outline" disabled={busy} onClick={() => signOut(false)}><LogOut className="h-4 w-4" />Sair da conta</Button>
-                <Button variant="ghost" disabled={busy} onClick={() => setShared((value) => !value)}>Celular de outra pessoa?</Button>
+                <Button variant="outline" disabled={busy} onClick={() => setShared((value) => !value)}>Celular de outra pessoa?</Button>
             </div>
             {shared && (
                 <div className="space-y-2 rounded-lg border p-3 text-sm">

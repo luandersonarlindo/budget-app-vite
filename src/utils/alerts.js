@@ -52,7 +52,7 @@ function weekStart(iso) {
     return toISO(date)
 }
 
-// Cada aviso tem um período (from..until) em que pode aparecer, e aparece uma vez só (pelo id).
+// Cada aviso tem um mês (from..until) em que pode aparecer, e aparece uma vez só (pelo id).
 export function buildAlerts({ budgets = [], businessPeriods = [], businessSettings = null }, today) {
     const alerts = []
 

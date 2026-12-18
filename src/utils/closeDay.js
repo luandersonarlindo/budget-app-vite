@@ -12,7 +12,7 @@ function daysBetween(fromISO, toISO) {
     return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000)
 }
 
-// Quantos dias desde a última venda anotada em qualquer período; null se nunca anotou.
+// Quantos dias desde a última venda anotada em qualquer mês; null se nunca anotou.
 export function daysSinceLastSale(periods, today) {
     const dates = (periods || []).flatMap((period) => (period.incomes || []).map((income) => income.date)).filter((date) => ISO.test(date || ''))
     if (dates.length === 0) return null

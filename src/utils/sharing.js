@@ -73,9 +73,9 @@ export function businessChanges(before, after) {
     newPeriods.forEach((period, id) => {
         const old = oldPeriods.get(id)
         if (!old) {
-            changes.push(`criou o período "${period.name}"`)
+            changes.push(`criou o mês "${period.name}"`)
         } else if (old.name !== period.name) {
-            changes.push(`mudou o nome do período "${old.name}" para "${period.name}"`)
+            changes.push(`mudou o nome do mês "${old.name}" para "${period.name}"`)
         }
         ;['incomes', 'expenses'].forEach((kind) => {
             const was = new Map((old?.[kind] || []).map((item) => [item.id, item]))
@@ -97,13 +97,13 @@ export function businessChanges(before, after) {
         })
         if (!old) {
             const count = (period.incomes || []).length + (period.expenses || []).length
-            if (count > 0) changes.push(`trouxe ${count} lançamento${count === 1 ? '' : 's'} para o período "${period.name}"`)
+            if (count > 0) changes.push(`trouxe ${count} lançamento${count === 1 ? '' : 's'} para o mês "${period.name}"`)
         }
     })
     oldPeriods.forEach((period, id) => {
         if (newPeriods.has(id)) return
         const count = (period.incomes || []).length + (period.expenses || []).length
-        changes.push(`apagou o período "${period.name}"${count > 0 ? ` com ${count} lançamento${count === 1 ? '' : 's'}` : ''}`)
+        changes.push(`apagou o mês "${period.name}"${count > 0 ? ` com ${count} lançamento${count === 1 ? '' : 's'}` : ''}`)
     })
     return changes
 }
@@ -118,12 +118,12 @@ export function baseIds(periods) {
 }
 
 // Junta o negócio deste aparelho com o do servidor mantendo os ids (a junção da cópia, mergeImported,
-// dá ids novos ao que chega, e o histórico veria "apagou" e "criou" o mesmo período).
+// dá ids novos ao que chega, e o histórico veria "apagou" e "criou" o mesmo mês).
 // O que existe nos dois lados fica com a versão deste aparelho.
 // Com a base (os ids da última sincronização, D7 opção C), o que um lado apagou não volta:
 // - estava na base e falta de um lado: foi apagado, e sai;
 // - não estava na base: é novo, e entra.
-// Um período apagado de um lado continua se o outro lançou algo novo nele, para nada novo se perder.
+// Um mês apagado de um lado continua se o outro lançou algo novo nele, para nada novo se perder.
 // Sem a base (aparelho que sincronizou antes desta regra), vale o jeito antigo: junta tudo.
 export function mergePeriods(local, remote, base = null) {
     const byId = (list) => new Map((list || []).map((item) => [item.id, item]))
@@ -156,7 +156,7 @@ export function mergePeriods(local, remote, base = null) {
     return out
 }
 
-// ---- Caixa (RF-48): as vendas que chegaram entram no período mais recente ----
+// ---- Caixa (RF-48): as vendas que chegaram entram no mês mais recente ----
 export function applySales(periods, sales, newPeriodName = 'Vendas do caixa') {
     const valid = (sales || []).filter((sale) => sale?.id && Number(sale.value) > 0)
     if (valid.length === 0) return { periods: periods || [], added: [] }

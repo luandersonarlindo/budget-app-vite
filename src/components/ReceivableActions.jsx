@@ -7,7 +7,7 @@ import { maskCurrency, parseUserValue } from '../utils/formatters'
 import { whatsappChargeLink } from '../utils/receivables'
 
 // Botões "Cobrar" (abre o WhatsApp com a mensagem pronta), "Recebi uma parte" (RF-61) e "Recebi tudo".
-// Na lista de vendas do período vai sem "Recebi uma parte" (sem onReceivePart): ela fica em "Quem me deve",
+// Na lista de vendas do mês vai sem "Recebi uma parte" (sem onReceivePart): ela fica em "Quem me deve",
 // para a linha da venda não ter quatro botões.
 function ReceivableActions({ income, onMarkReceived, onReceivePart }) {
     const [open, setOpen] = useState(false)
@@ -40,11 +40,10 @@ function ReceivableActions({ income, onMarkReceived, onReceivePart }) {
 
     return (
         <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" asChild>
-                <a href={whatsappChargeLink(income)} target="_blank" rel="noreferrer">
-                    <MessageCircle className="h-4 w-4" />
-                    Cobrar
-                </a>
+            {/* O gesto mais comum vem primeiro e com a tinta de "Recebi tudo" da lista de vendas (rodada 4, 5 especialistas). */}
+            <Button size="sm" variant="success" onClick={() => onMarkReceived(income)} aria-label={`Recebi tudo: ${income.description}`}>
+                <Check className="h-4 w-4" />
+                Recebi tudo
             </Button>
             {onReceivePart && (
                 <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
@@ -52,9 +51,11 @@ function ReceivableActions({ income, onMarkReceived, onReceivePart }) {
                     Recebi uma parte
                 </Button>
             )}
-            <Button size="sm" variant="outline" onClick={() => onMarkReceived(income)}>
-                <Check className="h-4 w-4" />
-                Recebi tudo
+            <Button size="sm" variant="outline" asChild>
+                <a href={whatsappChargeLink(income)} target="_blank" rel="noreferrer">
+                    <MessageCircle className="h-4 w-4" />
+                    Cobrar
+                </a>
             </Button>
         </div>
     )

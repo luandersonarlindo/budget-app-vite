@@ -29,9 +29,8 @@ const CategoryManager = ({ categories, onEdit, onRemove }) => {
                                             </p>
                                         )}
                                     </div>
-                                    <Badge variant={isCustom ? 'secondary' : 'outline'}>
-                                        {isCustom ? 'Meu' : 'Do app'}
-                                    </Badge>
+                                    {/* Só o tipo criado pela pessoa leva selo: "Do app" se repetia em todos (rodada 5). */}
+                                    {isCustom && <Badge variant="secondary">Meu</Badge>}
                                 </div>
                                 {cat.description && (
                                     <CardDescription className="mt-2 line-clamp-2">
@@ -68,7 +67,7 @@ const CategoryManager = ({ categories, onEdit, onRemove }) => {
 
             {!hasCustomCategories && (
                 <p className="text-sm text-muted-foreground">
-                    Os tipos do app não mudam. Para ter um seu, como Saúde ou Pets, toque em "Novo tipo de gasto".
+                    Estes tipos já vêm prontos e não mudam. Para ter um seu, como Saúde ou Pets, toque em "Novo tipo de gasto".
                 </p>
             )}
         </div>

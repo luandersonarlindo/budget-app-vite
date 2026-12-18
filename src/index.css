@@ -24,6 +24,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --shadow-card: var(--sombra-cartao);
+  --shadow-raise: var(--sombra-destaque);
+  --shadow-primary: var(--sombra-botao);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -87,6 +90,13 @@
   /* Mundo "A cédula" (2026-12-05, .impeccable/surfaces/src-app-jsx.md): papel de algodão
      levemente verde, tinta verde-escura e o verde de uma nota como marca. */
   --radius: 0.5rem;
+
+  /* Profundidade (2026-12-17, pedido do responsável): sombra suave com deslocamento, tingida de verde-tinta,
+     nunca preta dura. Cartão repousa; o cartão da tarefa principal e a nota sobem mais; o botão cheio tem brilho verde. */
+  --sombra-cartao: 0 1px 2px oklch(0.235 0.032 158 / 0.06), 0 6px 16px -6px oklch(0.235 0.032 158 / 0.12);
+  --sombra-destaque: 0 2px 4px oklch(0.235 0.032 158 / 0.08), 0 12px 28px -8px oklch(0.235 0.032 158 / 0.22);
+  --sombra-botao: 0 1px 2px oklch(0.3 0.08 160 / 0.3), 0 6px 14px -5px oklch(0.47 0.105 160 / 0.55);
+  --sombra-nota: 0 2px 4px oklch(0.3 0.08 160 / 0.25), 0 16px 32px -10px oklch(0.47 0.105 160 / 0.5);
 
   --background: oklch(0.968 0.012 145);          /* papel */
   --foreground: oklch(0.235 0.032 158);          /* tinta */
@@ -153,6 +163,10 @@
 
 .dark {
   /* À noite, em casa e com pouca luz: papel verde-escuro, nunca preto puro. */
+  --sombra-cartao: 0 1px 2px oklch(0 0 0 / 0.35), 0 6px 16px -6px oklch(0 0 0 / 0.5);
+  --sombra-destaque: 0 2px 4px oklch(0 0 0 / 0.4), 0 12px 28px -8px oklch(0 0 0 / 0.65);
+  --sombra-botao: 0 1px 2px oklch(0 0 0 / 0.4), 0 6px 14px -5px oklch(0.72 0.105 157 / 0.35);
+  --sombra-nota: 0 2px 4px oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.7);
   --background: oklch(0.185 0.02 160);
   --foreground: oklch(0.95 0.014 145);
   --card: oklch(0.215 0.022 160);
@@ -228,6 +242,10 @@
   input, textarea {
     caret-color: var(--primary);
   }
+  /* O ícone do calendário do campo de data vem escuro do navegador e some no tema escuro. */
+  .dark input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.9);
+  }
   a {
     text-underline-offset: 0.2em;
   }
@@ -266,6 +284,7 @@
     overflow: hidden;
     background-color: var(--nota);
     color: var(--nota-foreground);
+    box-shadow: var(--sombra-nota);
   }
   .nota[data-tom="falta"] {
     background-color: var(--nota-falta);

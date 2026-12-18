@@ -65,6 +65,6 @@ export async function decryptText(text, password) {
         const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(box.iv) }, key, fromBase64(box.data))
         return decoder.decode(plain)
     } catch {
-        throw new Error('Senha errada. Confira maiúsculas e minúsculas e tente de novo.')
+        throw new Error('Senha errada. Confira maiúsculas e minúsculas e tente de novo; seus dados de agora não foram mexidos.')
     }
 }

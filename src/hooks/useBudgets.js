@@ -319,6 +319,25 @@ function useBudgets() {
         return updatedBudget
     }
 
+    // Várias contas numa atualização só ("Paguei as vencidas"): chamar updateExpenseStatus em sequência perderia as anteriores.
+    const updateExpensesStatus = (budgetId, items, status) => {
+        const keys = new Set(items.map((item) => `${item.categoryId}:${item.id}`))
+        let updatedBudget = null
+        setBudgets((prev) => prev.map((budget) => {
+            if (budget.id !== budgetId) return budget
+            const nextBudget = {
+                ...budget,
+                categories: (budget.categories || []).map((category) => ({
+                    ...category,
+                    expenses: (category.expenses || []).map((item) => (keys.has(`${category.id}:${item.id}`) ? { ...item, status } : item))
+                }))
+            }
+            updatedBudget = nextBudget
+            return nextBudget
+        }))
+        return updatedBudget
+    }
+
     const updateExpenseStatus = (budgetId, categoryId, expenseId, status) => {
         let updatedBudget = null
         setBudgets((prev) => {
@@ -369,7 +388,8 @@ function useBudgets() {
         removeExpense,
         moveExpense,
         moveAndUpdateExpense,
-        updateExpenseStatus
+        updateExpenseStatus,
+        updateExpensesStatus
     }
 }
 

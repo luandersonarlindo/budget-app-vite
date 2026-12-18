@@ -17,7 +17,7 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived, onUnm
             <EmptyState
                 icon={TrendingUp}
                 title="Nenhuma venda ainda"
-                description="Anote a primeira venda deste período, ou use o “Anotar venda ou gasto” acima."
+                description="Anote a primeira venda deste mês, ou use o “Anotar venda ou gasto” acima."
                 actionLabel="Adicionar venda"
                 onAction={onAddNew}
             />
@@ -25,7 +25,7 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived, onUnm
     }
 
     return (
-        <ul className="divide-y" aria-label="Vendas do período">
+        <ul className="divide-y" aria-label="Vendas do mês">
             {incomes.map((income) => {
                 const fiado = isReceivable(income)
                 const actions = (
@@ -41,29 +41,29 @@ function IncomeList({ incomes, onEdit, onRemove, onAddNew, onMarkReceived, onUnm
                 const showDone = !fiado && justReceived === income.id
                 return (
                     <li key={income.id} className="py-3 first:pt-0 last:pb-0">
-                        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-                            <div className="min-w-[9rem] flex-1">
-                                <p className="font-medium [overflow-wrap:anywhere]">
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1">
+                            <div className="contents">
+                                <p className="col-start-1 row-start-1 font-medium [overflow-wrap:anywhere]">
                                     {income.description}
                                     {income.customer ? <span className="text-muted-foreground"> · {income.customer}</span> : null}
                                 </p>
-                                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
+                                <p className="col-start-1 row-start-2 mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
                                     {income.date && <span>{formatDate(income.date)}</span>}
                                     {income.tag && <span>{income.tag}</span>}
                                     {fiado && paidPart(income) > 0 && <span>já recebeu {formatCurrency(paidPart(income))}, falta {formatCurrency(remainingOf(income))}</span>}
                                     {(fiado || showDone) && <StateWord state={fiado ? 'receber' : 'recebida'} />}
                                 </p>
                             </div>
-                            <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
-                                <p className="font-semibold tabular-nums">{formatCurrency(Number(income.value) || 0)}</p>
-                                {!fiado && !showDone && actions}
+                            <div className="contents">
+                                <p className="col-start-2 row-start-1 text-right font-semibold tabular-nums">{formatCurrency(Number(income.value) || 0)}</p>
+                                {!fiado && !showDone && <div className="col-start-2 row-start-2 justify-self-end">{actions}</div>}
                             </div>
                         </div>
                         {fiado && (
                             <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                                 <Button
-                                    variant="outline"
-                                    className="min-h-11 flex-[1_0_auto] whitespace-nowrap border-success/50 bg-success/10 text-success hover:bg-success/15 hover:text-success sm:flex-none"
+                                    variant="success"
+                                    className="min-h-11 flex-[1_0_auto] whitespace-nowrap sm:flex-none"
                                     onClick={() => { onMarkReceived(income); setJustReceived(income.id) }}
                                     aria-label={`Recebi tudo: ${income.description}`}
                                 >

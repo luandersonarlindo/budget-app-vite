@@ -46,7 +46,7 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
 
                                     <Button className="flex-1 basis-40" onClick={() => onSelect(period.id)}>
 
-                                        Abrir o período
+                                        Abrir o mês
 
                                     </Button>
 
@@ -58,11 +58,11 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
 
                                             { label: 'Editar', icon: Pencil, onSelect: () => onEdit(period) },
 
-                                            { label: 'Copiar', icon: Copy, onSelect: () => onCopy && onCopy(period) }
+                                            { label: 'Copiar para o próximo mês', icon: Copy, onSelect: () => onCopy && onCopy(period) }
 
                                         ]}
 
-                                        destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onRemove(period) }}
+                                        destructive={{ label: 'Apagar o mês', icon: Trash2, onSelect: () => onRemove(period) }}
 
                                     />
 

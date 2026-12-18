@@ -14,7 +14,7 @@ function NameEditor({ name, onSaved }) {
 
     if (!editing) {
         return (
-            <Button variant="ghost" size="sm" onClick={() => { setValue(name); setMessage(null); setEditing(true) }}>
+            <Button variant="outline" size="sm" onClick={() => { setValue(name); setMessage(null); setEditing(true) }}>
                 <Pencil className="h-4 w-4" />Corrigir meu nome
             </Button>
         )

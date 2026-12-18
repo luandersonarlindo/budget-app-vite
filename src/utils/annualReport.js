@@ -16,7 +16,7 @@ export function availableYears(periods) {
     return [...years].sort((a, b) => b - a)
 }
 
-// Soma por mês usando a DATA de cada lançamento (não o nome do período),
+// Soma por mês usando a DATA de cada lançamento (não o nome do mês),
 // para a declaração anual do MEI (DASN-SIMEI).
 // - vendido: todas as receitas do mês (inclui fiado)
 // - recebido: só o que já entrou (sem fiado em aberto)

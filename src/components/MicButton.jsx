@@ -37,7 +37,7 @@ function MicButton({ onText, onError, label = 'Falar', showLabel = false }) {
             onClick={listen}
         >
             <Mic className="h-4 w-4" />
-            {showLabel && (listening ? 'Ouvindo… toque para parar' : label)}
+            {showLabel && (listening ? 'Parar' : label)}
         </Button>
     )
 }

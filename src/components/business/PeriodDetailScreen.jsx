@@ -1,6 +1,7 @@
 import PageHeader from '../patterns/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, HandCoins, Receipt } from 'lucide-react'
+import MoreMenu from '../patterns/MoreMenu'
 import QuickAdd from '../QuickAdd'
 import { todayISO } from '../../utils/dates'
 import { parseBusinessPhrase } from '../../utils/quickEntry'
@@ -18,8 +19,8 @@ import { Button } from '../ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { newId } from '../../utils/id'
 
-// A tela de um período: anotar rápido, vendas e gastos, detalhes do lucro.
-// O estado (qual período, aba, o que editar ou remover) fica no BusinessModule.
+// A tela de um mês: anotar rápido, vendas e gastos, detalhes do lucro.
+// O estado (qual mês, aba, o que editar ou remover) fica no BusinessModule.
 function PeriodDetailScreen({
     period: selectedPeriod,
     periods,
@@ -44,11 +45,21 @@ function PeriodDetailScreen({
         <div className="space-y-6">
             <PageHeader
                 title={selectedPeriod.name}
+                className="mb-0 gap-1 md:gap-3"
                 before={(
-                    <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
-                        <ArrowLeft className="h-4 w-4" aria-hidden />
-                        Ver todos os períodos
-                    </Button>
+                    <div className="flex items-center justify-between gap-2">
+                        <Button variant="ghost" size="sm" className="-ml-2 min-h-11" onClick={onBack}>
+                            <ArrowLeft className="h-4 w-4" aria-hidden />
+                            Ver todos os meses
+                        </Button>
+                        {/* Mesmo lugar do "Mais" da casa (crítica de 2026-12-18). */}
+                        <MoreMenu
+                            items={[
+                                { label: 'Anotar venda com detalhes', icon: HandCoins, onSelect: onNewIncome },
+                                { label: 'Anotar gasto com detalhes', icon: Receipt, onSelect: onNewExpense }
+                            ]}
+                        />
+                    </div>
                 )}
             />
 
@@ -57,7 +68,8 @@ function PeriodDetailScreen({
             {/* Mesma ordem da casa (crítica de 2026-12-05): anotar rápido antes dos formulários com detalhes e das abas. */}
             <QuickAdd
                 title="Anotar venda ou gasto"
-                placeholder="Ex.: vendi 3 marmitas de 18"
+                signature={(selectedPeriod.incomes || []).length + (selectedPeriod.expenses || []).length}
+                placeholder="Ex.: vendi bolo 15"
                 options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }, { value: 'retirada', label: 'Retirei para casa' }]}
                 parse={parseBusinessPhrase}
                 describe={({ option, fiado, customer }) => [
@@ -77,13 +89,8 @@ function PeriodDetailScreen({
                 }}
             />
 
-            <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={onNewIncome}>Adicionar venda com detalhes</Button>
-                <Button variant="outline" onClick={onNewExpense}>Adicionar gasto com detalhes</Button>
-            </div>
-
             <Tabs value={periodTab} onValueChange={setPeriodTab}>
-                <TabsList aria-label="Partes do período" className="flex-wrap">
+                <TabsList aria-label="Partes do mês" className="flex-wrap">
                     <TabsTrigger value="lancamentos">Vendas e gastos</TabsTrigger>
                     <TabsTrigger value="resumo">Detalhes do lucro</TabsTrigger>
                 </TabsList>

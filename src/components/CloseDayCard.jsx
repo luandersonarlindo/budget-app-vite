@@ -49,16 +49,22 @@ function CloseDayCard({ periods, onSave, cardFee = 0, onChangeFee }) {
         onSave(incomes, expenses)
         const total = incomes.reduce((sum, income) => sum + income.value, 0)
         const out = expenses.reduce((sum, expense) => sum + expense.value, 0)
-        toast.success(`${scope === 'semana' ? 'Semana' : 'Dia'} fechado: ${formatCurrency(total)} em vendas${out > 0 ? ` e ${formatCurrency(out)} em gastos` : ''}.`)
+        toast.success(`${scope === 'semana' ? 'Vendas da semana' : 'Vendas do dia'} anotadas: ${formatCurrency(total)}${out > 0 ? ` e ${formatCurrency(out)} em gastos` : ''}.`)
         setOpen(false)
     }
 
+    // Fechado, é só um lembrete com botão, sem cartão (rodada 4: seis especialistas o viram como o maior bloco da tela).
+    // Aberto, vira o formulário.
+    // Rodada 4: se já tem venda anotada hoje, o lembrete não aparece (só quando falta anotar o dia).
+    if (!open && daysSinceLastSale(periods, today) === 0) return null
+    const Shell = open ? Card : 'div'
+    const Body = open ? CardContent : 'div'
     return (
-        <Card>
-            <CardContent className="space-y-3">
+        <Shell>
+            <Body className="space-y-3">
                 <p className="flex items-center gap-2 font-medium">
                     <CalendarCheck className="h-4 w-4" />
-                    Fechar o dia
+                    Anotar as vendas do dia
                 </p>
                 {!open && (
                     <>
@@ -68,9 +74,9 @@ function CloseDayCard({ periods, onSave, cardFee = 0, onChangeFee }) {
                             </p>
                         )}
                         <div className="flex flex-wrap gap-2">
-                            <Button variant="outline" onClick={() => start('dia')}>Fechar o dia de hoje</Button>
+                            <Button variant="outline" onClick={() => start('dia')}>Anotar o dia</Button>
                             {offerWeek && (
-                                <Button variant="outline" onClick={() => start('semana')}>Anotar o total da semana</Button>
+                                <Button variant="outline" onClick={() => start('semana')}>Anotar a semana</Button>
                             )}
                         </div>
                     </>
@@ -135,8 +141,8 @@ function CloseDayCard({ periods, onSave, cardFee = 0, onChangeFee }) {
                 >
                     {message?.text}
                 </p>
-            </CardContent>
-        </Card>
+            </Body>
+        </Shell>
     )
 }
 

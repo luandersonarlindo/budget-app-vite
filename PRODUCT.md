@@ -29,7 +29,7 @@ Um caderno de contas no celular para quem nunca usou planilha nem app de banco p
 ## Operating Context
 
 - Anotar na hora: no mercado, no fim do dia de vendas, ao pagar uma conta.
-- Rever no fim do mês ou do período: sobrou ou faltou, vendi mais do que gastei.
+- Rever no fim do mês ou do mês: sobrou ou faltou, vendi mais do que gastei.
 - Contas da casa com vencimento, compras parceladas, fiado no negócio, o DAS do MEI.
 - Aplicativo instalável (PWA), em português do Brasil.
 

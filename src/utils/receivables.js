@@ -34,7 +34,7 @@ export function sumRemaining(items) {
     return round((items || []).reduce((acc, item) => acc + remainingOf(item), 0))
 }
 
-// Todas as vendas fiado de todos os períodos, da mais antiga para a mais nova.
+// Todas as vendas fiado de todos os meses, da mais antiga para a mais nova.
 export function listReceivables(periods) {
     return (periods || [])
         .flatMap((period) => (period.incomes || [])

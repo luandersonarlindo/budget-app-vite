@@ -108,11 +108,11 @@ export function TrustContent({ inApp = false }) {
             <Section title="6. Como levar tudo embora">
                 <ul className="list-disc space-y-1 pl-5">
                     <li>
-                        <strong>Planilha:</strong> {inApp ? 'no topo desta página' : 'em "Sobre e privacidade"'}, botões "Planilha da casa"
+                        <strong>Planilha:</strong> {inApp ? 'no Perfil, em "Dinheiro de casa" e em "Meu negócio"' : 'no app, em Perfil'}, botões "Planilha da casa"
                         e "Planilha do negócio". Abre no Excel e no Google Planilhas, sem o app.
                     </li>
                     <li>
-                        <strong>Cópia de tudo:</strong> {inApp ? 'no topo desta página' : 'em "Sobre e privacidade"'}, botão "Salvar cópia
+                        <strong>Cópia de tudo:</strong> {inApp ? 'no topo desta página' : 'no Perfil, em "Sobre e privacidade"'}, botão "Salvar cópia
                         de tudo". Ela volta para o app em qualquer aparelho, com "Restaurar cópia".
                     </li>
                     <li>

@@ -21,14 +21,14 @@ function FontSizeToggle() {
 
     return (
         <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
+            className="border border-primary/30 shadow-card"
             aria-label={`Tamanho da letra: ${fontSizeLabel(size)}. Tocar muda para ${fontSizeLabel(next)}.`}
             onClick={() => setSize(next)}
         >
-            <span aria-hidden="true" className="font-semibold">A+</span>
-            {/* Em tela estreita fica "A+ Maior", para o topo caber numa linha só com o Menu. */}
-            <span aria-hidden="true"><span className="max-[420px]:hidden">Letra: </span>{fontSizeLabel(size)}</span>
+            <span aria-hidden="true" className="text-lg font-bold">A+</span>
+            <span aria-hidden="true">Letra: {fontSizeLabel(size)}</span>
         </Button>
     )
 }

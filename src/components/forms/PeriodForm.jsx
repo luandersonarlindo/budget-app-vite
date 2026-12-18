@@ -14,13 +14,13 @@ export default function PeriodForm({ period, onSave, onCancel }) {
         <Card className="max-w-xl">
             <CardHeader>
                 <div className="flex items-center gap-2">
-                    <CardTitle>{period ? 'Editar período' : 'Novo período'}</CardTitle>
+                    <CardTitle>{period ? 'Editar mês' : 'Novo mês'}</CardTitle>
                 </div>
             </CardHeader>
 
             <CardContent className="space-y-4">
                 <div>
-                    <Label className="mb-2" htmlFor="periodName">Nome do período</Label>
+                    <Label className="mb-2" htmlFor="periodName">Nome do mês</Label>
                     <Input
                         id="periodName"
                         type="text"
@@ -40,7 +40,7 @@ export default function PeriodForm({ period, onSave, onCancel }) {
                     <Button
                         onClick={() => {
                             if (!name.trim()) {
-                                setError('Escreva o nome do período. Ex.: Novembro 2026')
+                                setError('Escreva o nome do mês. Ex.: Novembro 2026')
                                 return
                             }
                             onSave(name.trim())

@@ -163,7 +163,7 @@ export function mergeBackupData(current, incoming) {
         },
         summary: [
             (incoming.budgets || []).length > 0 && `Casa: ${importSummary(budgets, 'mês', 'meses')}`,
-            (incoming.businessPeriods || []).length > 0 && `Negócio: ${importSummary(periods, 'período', 'períodos')}`
+            (incoming.businessPeriods || []).length > 0 && `Negócio: ${importSummary(periods, 'mês', 'meses')}`
         ].filter(Boolean)
     }
 }

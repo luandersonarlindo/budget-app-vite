@@ -2,6 +2,7 @@ import ScreenDialog from '../patterns/ScreenDialog'
 import BudgetForm from '../BudgetForm'
 import ExpenseForm from '../ExpenseForm'
 import CategoryForm from '../CategoryForm'
+import { toast } from 'sonner'
 import ConfirmDialog from '../ui/confirm-dialog'
 import CopyDialog from '../ui/copy-dialog'
 import StatementImport from './StatementImport'
@@ -116,7 +117,7 @@ function BudgetDialogs({
             )}
 
             {tela === 'formularioDespesa' && (
-                <ScreenDialog open title={expenseToEdit ? 'Editar gasto' : 'Adicionar gasto'} onClose={cancelExpenseForm}>
+                <ScreenDialog open title={expenseToEdit ? 'Editar gasto' : 'Anotar gasto'} onClose={cancelExpenseForm}>
                 <ExpenseForm
                     expenseToEdit={expenseToEdit}
                     budget={selectedBudget}
@@ -196,12 +197,29 @@ function BudgetDialogs({
                     description={`Apagar "${expenseToRemove.description || 'este gasto'}"?`}
                     onCancel={() => setExpenseToRemove(null)}
                     onConfirm={() => {
+                        // Crítica de 2026-12-18: depois da confirmação, ainda dá para voltar atrás por alguns segundos.
+                        const removed = (selectedBudget?.categories || [])
+                            .find((category) => category.id === expenseToRemove.categoryId)
+                            ?.expenses?.find((item) => item.id === expenseToRemove.expenseId)
                         const updatedBudget = removeExpense(
                             selectedBudgetId,
                             expenseToRemove.categoryId,
                             expenseToRemove.expenseId
                         )
                         if (updatedBudget) setSelectedBudget(updatedBudget)
+                        if (removed) {
+                            const { categoryId } = expenseToRemove
+                            toast.success(`Apagado: ${removed.description || 'o gasto'}.`, {
+                                duration: 10000,
+                                action: {
+                                    label: 'Desfazer',
+                                    onClick: () => {
+                                        const restored = addExpense(selectedBudgetId, categoryId, removed)
+                                        if (restored) setSelectedBudget(restored)
+                                    }
+                                }
+                            })
+                        }
                         setExpenseToRemove(null)
                     }}
                 />

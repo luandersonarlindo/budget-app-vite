@@ -59,7 +59,7 @@ function VaultCard({ userId, onChange }) {
 
     const header = (
         <CardHeader>
-            <CardTitle className="flex items-center gap-2"><CloudUpload className="h-5 w-5" />Cópia automática na conta</CardTitle>
+            <CardTitle className="flex items-start gap-2"><CloudUpload className="mt-0.5 h-5 w-5 shrink-0" />Cópia automática na conta</CardTitle>
             <CardDescription>
                 Seus lançamentos são trancados neste aparelho antes de subir. Nem quem cuida do servidor consegue ler.
             </CardDescription>
@@ -121,12 +121,12 @@ function VaultCard({ userId, onChange }) {
                             refresh()
                         })
                     }}>
-                        <p>Sua conta já tem uma cópia. Para trazer para este aparelho, digite o <strong>código de recuperação</strong>, o código mostrado em outro aparelho já ligado ou o código que você deu para uma pessoa de confiança.</p>
+                        <p>Sua conta já tem uma cópia. Para trazer os lançamentos para este aparelho, digite o <strong>código de recuperação</strong>, o que apareceu quando a cópia foi ligada. Sem ele ninguém abre a cópia, nem nós. Guarde num papel.</p>
                         <div>
                             <Label className="mb-2" htmlFor="vault-code">Código</Label>
                             <Input id="vault-code" autoComplete="off" autoCapitalize="characters" spellCheck={false} className="font-mono uppercase" value={code} onChange={(event) => setCode(event.target.value)} placeholder="XXXX-XXXX-…" />
                         </div>
-                        <Button type="submit" disabled={busy || code.trim().length < 12}><KeyRound className="h-4 w-4" />Destravar</Button>
+                        <Button type="submit" disabled={busy || code.trim().length < 12}><KeyRound className="h-4 w-4" />Trazer meus lançamentos</Button>
                     </form>
                 )}
 

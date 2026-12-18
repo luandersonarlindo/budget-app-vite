@@ -181,7 +181,7 @@ export default function IncomeForm({ income, tags = [], staffNames = [], extras 
                     </div>
                 )}
 
-                <div className="flex gap-2 justify-end">
+                <div className="sticky bottom-0 -mx-6 -mb-5 flex flex-wrap justify-end gap-2 border-t bg-background px-6 py-3">
                     <Button variant="outline" onClick={onCancel}>
                         Cancelar
                     </Button>

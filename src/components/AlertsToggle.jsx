@@ -23,7 +23,7 @@ function DetailChoice() {
                 />
                 <div className="grid gap-1">
                     <Label htmlFor="alerts-detail" className="-my-2 py-2">Mostrar o nome da conta e o valor nos avisos e na agenda</Label>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground text-pretty">
                         O aviso aparece com o celular bloqueado: quem pegar o celular pode ler. Deixe desmarcado se outra pessoa usa ou mexe no seu celular.
                     </p>
                 </div>
@@ -36,7 +36,7 @@ function DetailChoice() {
                     Com detalhes{detailed ? ' (agora)' : ''}: “Conta vencendo: Aluguel. R$ 800,00, vence em 10/12.”
                 </p>
             </div>
-            <p className="text-xs text-muted-foreground">Lembretes que já estão na agenda não mudam; para trocar o texto, apague-os na agenda e coloque de novo.</p>
+            <p className="text-sm text-muted-foreground text-pretty">Lembretes que já estão na agenda não mudam; para trocar o texto, apague-os na agenda e coloque de novo.</p>
         </div>
     )
 }

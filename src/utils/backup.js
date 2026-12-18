@@ -69,18 +69,18 @@ export function parseBackup(text) {
     try {
         backup = JSON.parse(text)
     } catch {
-        throw new Error('Esse arquivo não é uma cópia do Budget App.')
+        throw new Error('Esse arquivo não é uma cópia do Budget App. Escolha o arquivo que você salvou com "Salvar cópia de tudo"; seus dados de agora não foram mexidos.')
     }
     // Cópia antiga de um módulo só ("Salvar cópia dos meses" ou "dos períodos", que saíram em 2026-12-05):
     // só pode ser juntada, nunca trocar tudo, para não apagar o outro módulo.
     if (Array.isArray(backup)) {
         const key = backup.some((item) => Array.isArray(item?.incomes)) ? 'businessPeriods'
             : backup.some((item) => Array.isArray(item?.categories)) ? 'budgets' : null
-        if (!key) throw new Error('Esse arquivo não é uma cópia do Budget App.')
+        if (!key) throw new Error('Esse arquivo não é uma cópia do Budget App. Escolha o arquivo que você salvou com "Salvar cópia de tudo"; seus dados de agora não foram mexidos.')
         return { app: 'budget-app', partial: true, createdAt: null, data: { budgets: [], categories: [], businessPeriods: [], [key]: backup } }
     }
     if (backup?.app !== 'budget-app' || !backup.data || !DATA_KEYS.every((key) => Array.isArray(backup.data[key]))) {
-        throw new Error('Esse arquivo não é uma cópia completa do Budget App. Use o botão "Salvar cópia de tudo" para gerar uma.')
+        throw new Error('Esse arquivo não é uma cópia completa do Budget App. Use o botão "Salvar cópia de tudo" para gerar uma; seus dados de agora não foram mexidos.')
     }
     return backup
 }

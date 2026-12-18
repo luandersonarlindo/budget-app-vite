@@ -48,7 +48,7 @@ function BackupActions() {
                         <Checkbox id="backup-protect" checked={protect} onCheckedChange={(value) => setProtect(value === true)} />
                         <div className="grid gap-1">
                             <Label htmlFor="backup-protect" className="-my-2 py-2">Proteger a cópia com senha</Label>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-sm text-muted-foreground text-pretty">
                                 Quem pegar o arquivo não consegue ver nada. Se você esquecer a senha, ninguém consegue abrir, nem nós.
                             </p>
                         </div>
@@ -57,7 +57,7 @@ function BackupActions() {
                         <div className="max-w-xs">
                             <Label className="mb-2" htmlFor="backup-password">Senha da cópia</Label>
                             <Input id="backup-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-                            <p className="mt-1 text-xs text-muted-foreground">Pelo menos 6 letras ou números.</p>
+                            <p className="mt-1 text-sm text-muted-foreground text-pretty">Pelo menos 6 letras ou números.</p>
                         </div>
                     )}
                 </div>
@@ -143,7 +143,7 @@ function BackupActions() {
                 </form>
             )}
 
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground text-pretty">
                 {lastBackup
                     ? `Última cópia: ${lastBackup.toLocaleDateString('pt-BR')}.`
                     : 'Você ainda não salvou nenhuma cópia.'}

@@ -32,7 +32,7 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
 
     return (
         <div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {pageItems.map((budget) => {
                     const allExpenses = budget.categories?.flatMap(c => c.expenses || []) ?? []
                     const totalSpent = calculateTotalSpent(allExpenses)
@@ -42,10 +42,10 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
 
                     return (
                         <Card key={budget.id} className="flex flex-col justify-between hover:shadow-md transition-shadow duration-200">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-lg">{budget.name}</CardTitle>
+                            <CardHeader className="grid-cols-[minmax(0,1fr)] pb-2">
+                                <CardTitle className="text-lg [overflow-wrap:anywhere]">{budget.name}</CardTitle>
                                 <p className="text-sm text-muted-foreground">{left >= 0 ? 'Sobra depois de pagar tudo' : 'Passou do que entrou'}</p>
-                                <p className={`numeral mt-1 text-[min(2.25rem,10vw)] ${left >= 0 ? 'text-foreground' : 'text-destructive'}`}>
+                                <p className={`numeral mt-1 ${formatCurrency(Math.abs(left)).length > 12 ? 'text-[min(1.75rem,7vw)]' : 'text-[min(2.25rem,10vw)]'} ${left >= 0 ? 'text-success' : 'text-destructive'}`}>
                                     {formatCurrency(Math.abs(left))}
                                 </p>
                                 <div className="space-y-1 mt-1">
@@ -88,11 +88,11 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
 
                                             { label: 'Editar', icon: Pencil, onSelect: () => onEdit(budget.id) },
 
-                                            { label: 'Copiar', icon: Copy, onSelect: () => onCopy(budget.id) }
+                                            { label: 'Copiar para o próximo mês', icon: Copy, onSelect: () => onCopy(budget.id) }
 
                                         ]}
 
-                                        destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onDelete(budget.id) }}
+                                        destructive={{ label: 'Apagar o mês', icon: Trash2, onSelect: () => onDelete(budget.id) }}
 
                                     />
 
