@@ -61,7 +61,7 @@ function PeriodListScreen({
                 title="Meu negócio"
                 description="O que vendeu, o que gastou, o fiado e se o mês deu lucro."
                 className="mb-2"
-                action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button variant="outline" onClick={onNewPeriod}>Novo mês</Button> : null}
+                action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button size="lg" onClick={onNewPeriod}>Novo mês</Button> : null}
             />
             {cashier.map((space) => <CashierCard key={space.id} space={space} />)}
             {accountant.map((space) => <AccountantCard key={space.id} space={space} onOpen={() => onOpenAccountant(space.id)} />)}
