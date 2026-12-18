@@ -1,5 +1,5 @@
 import ThemeToggle from './ThemeToggle'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { CONTROLLER } from '../utils/company'
 import { href } from '../utils/route'
 import PageHeader from './patterns/PageHeader'
@@ -63,11 +63,6 @@ function AboutPage() {
         <div className="mx-auto max-w-2xl space-y-4">
             <PageHeader title="Sobre e privacidade" description="Como não perder seus lançamentos, como proteger o celular e quem responde pelo app." />
 
-            {/* No celular a lista de telas virou a barra de baixo; a escolha de tela clara ou escura mora aqui. */}
-            <div className="md:hidden">
-                <ThemeToggle />
-            </div>
-
             <Card>
                 <CardHeader>
                     <CardTitle>Salvar uma cópia dos meus dados</CardTitle>
@@ -91,28 +86,35 @@ function AboutPage() {
                     <p>
                         <strong>O Budget App nunca liga, nunca manda mensagem no WhatsApp e nunca pede código, senha, PIN ou dados do banco.</strong>
                     </p>
-                    <p>
-                        Não temos atendimento por telefone. Se alguém disser que é do Budget App e pedir qualquer código ou dinheiro,
-                        é golpe: desligue e não passe nada. A senha da cópia e o PIN são só seus; não conte para ninguém.
-                    </p>
+                    <details>
+                        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-destaque underline underline-offset-4">Ler mais</summary>
+                        <p className="mt-1">
+                            Não temos atendimento por telefone. Se alguém disser que é do Budget App e pedir qualquer código ou dinheiro,
+                            é golpe: desligue e não passe nada. A senha da cópia e o PIN são só seus; não conte para ninguém.
+                        </p>
+                    </details>
                 </CardContent>
             </Card>
 
+            {/* Crítica de 2026-12-18: PIN, avisos e (no celular) a tela clara ou escura num cartão só, "Neste celular". */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Proteger o celular com PIN</CardTitle>
+                    <CardTitle>Neste celular</CardTitle>
                 </CardHeader>
-                <CardContent className="text-sm">
-                    <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Avisos deste aparelho</CardTitle>
-                </CardHeader>
-                <CardContent className="text-sm">
-                    <AlertsToggle />
+                <CardContent className="space-y-5 text-sm">
+                    {/* No celular a lista de telas virou a barra de baixo; a escolha de tela clara ou escura mora aqui. */}
+                    <div className="space-y-2 md:hidden">
+                        <h2 className="text-base font-semibold">Tela clara ou escura</h2>
+                        <ThemeToggle />
+                    </div>
+                    <div className="space-y-2 max-md:border-t max-md:pt-5">
+                        <h2 className="text-base font-semibold">Proteger o celular com PIN</h2>
+                        <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
+                    </div>
+                    <div className="space-y-2 border-t pt-5">
+                        <h2 className="text-base font-semibold">Avisos deste aparelho</h2>
+                        <AlertsToggle />
+                    </div>
                 </CardContent>
             </Card>
 
@@ -133,22 +135,17 @@ function AboutPage() {
                             <TrustContent inApp />
                         </div>
                     </details>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Responsável pelos seus dados</CardTitle>
-                    <CardDescription>{CONTROLLER.name} · {CONTROLLER.role}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                    <p>Dúvida, correção ou pedido sobre seus dados (resposta em até 15 dias):</p>
-                    <p><a className="inline-block py-2 underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
-                    <p className="flex flex-wrap gap-x-4">
-                        <a className="inline-block py-2 underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
-                        <a className="inline-block py-2 underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
-                        <a className="inline-block py-2 underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
-                    </p>
+                    <div className="space-y-2 border-t pt-4">
+                        <p className="font-semibold">Responsável pelos seus dados</p>
+                        <p className="text-muted-foreground">{CONTROLLER.name} · {CONTROLLER.role}</p>
+                        <p>Dúvida, correção ou pedido sobre seus dados (resposta em até 15 dias):</p>
+                        <p><a className="inline-block py-2 underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
+                        <p className="flex flex-wrap gap-x-4">
+                            <a className="inline-block py-2 underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
+                            <a className="inline-block py-2 underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
+                            <a className="inline-block py-2 underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
+                        </p>
+                    </div>
                 </CardContent>
             </Card>
 

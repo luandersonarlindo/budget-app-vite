@@ -45,7 +45,7 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
                             <CardHeader className="grid-cols-[minmax(0,1fr)] pb-2">
                                 <CardTitle className="text-lg [overflow-wrap:anywhere]">{budget.name}</CardTitle>
                                 <p className="text-sm text-muted-foreground">{left >= 0 ? 'Sobra depois de pagar tudo' : 'Passou do que entrou'}</p>
-                                <p className={`numeral mt-1 ${formatCurrency(Math.abs(left)).length > 12 ? 'text-[min(1.75rem,7vw)]' : 'text-[min(2.25rem,10vw)]'} ${left >= 0 ? 'text-foreground' : 'text-destructive'}`}>
+                                <p className={`numeral mt-1 ${formatCurrency(Math.abs(left)).length > 12 ? 'text-[min(1.75rem,7vw)]' : 'text-[min(2.25rem,10vw)]'} ${left >= 0 ? 'text-success' : 'text-destructive'}`}>
                                     {formatCurrency(Math.abs(left))}
                                 </p>
                                 <div className="space-y-1 mt-1">

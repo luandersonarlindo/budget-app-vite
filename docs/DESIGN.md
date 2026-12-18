@@ -112,6 +112,10 @@ As abas guardam a escolha só enquanto a tela está aberta. Diferente do Formand
 - **"Tela escura" no celular** mora em "Sobre e privacidade" (a gaveta que a guardava saiu); no desktop continua no rodapé da lista lateral.
 - As mensagens curtas (toasts) sobem acima da barra (`mobileOffset`) e o conteúdo tem folga embaixo (`pb-24`).
 - Origem: `critique` de 2026-12-18 (barra inferior visível de 3 a 5 itens, apoiada pelo NN/g e pelo Wise, que usa 4).
+- **Tela do mês, ordem nova:** a nota, a faixa Entrou/Já paguei, o "Anotar" rápido, um só botão "Mais" (anotar com detalhes, trazer extrato, mandar no WhatsApp), "Falta pagar", o lembrete dos dias sem anotar (recolhido em uma linha até tocar em "Anotar o total") e as abas. Isso inverte a ordem de 2026-12-05, que punha "Falta pagar" antes do "Anotar".
+- **Lista de meses da casa:** o número da sobra fica verde quando é positivo (igual ao lucro do negócio) e vermelho quando passa.
+- **Aviso do modo exemplo:** duas linhas curtas e os dois botões.
+- **Sobre e privacidade:** 5 cartões (cópia, golpes com "Ler mais", "Neste celular" com tela clara/escura no celular, PIN e avisos, "Quem responde" com o responsável pelos dados, e "Recursos em teste").
 
 ## Regras aprendidas nas simulações de UX/UI (rodadas 6 e 7)
 - Título de cartão com ícone: ícone alinhado ao topo (`items-start`, `shrink-0`), nunca centralizado quando o título pode quebrar.
