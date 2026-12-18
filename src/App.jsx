@@ -1,4 +1,4 @@
-import { House, Info, LayoutGrid, Menu, Store, UserRound, Wallet } from 'lucide-react'
+import { House, Info, LayoutGrid, Store, UserRound, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import Home from './components/Home'
 import { hasUserData } from './utils/backup'
@@ -18,11 +18,9 @@ import { clearHidden, isUnlocked, lockNow, markHidden, shouldRelock } from './ut
 import FontSizeToggle from './components/FontSizeToggle'
 import BudgetModule from './components/BudgetModule'
 import BusinessModule from './components/BusinessModule'
-import ThemeToggle from './components/ThemeToggle'
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarHeader,
   SidebarInset,
@@ -30,23 +28,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarRail,
-  SidebarSeparator,
   useSidebar
 } from './components/ui/sidebar'
-import { Button } from './components/ui/button'
 import BottomNav from './components/patterns/BottomNav'
-
-// Botão do menu com a palavra escrita (RF-05): o ícone sozinho não era reconhecido.
-function MenuButton() {
-  const { toggleSidebar } = useSidebar()
-  return (
-    <Button variant="outline" size="sm" className="max-md:hidden" onClick={toggleSidebar}>
-      <Menu className="h-4 w-4" />
-      Menu
-    </Button>
-  )
-}
 
 // Item do menu: no celular, escolher a tela fecha a gaveta (crítica de 2026-12-05: ela ficava aberta).
 function ModuleButton({ onPick, children, ...props }) {
@@ -205,17 +189,10 @@ function App({ demo = false }) {
           </SidebarGroup>
         </SidebarContent>
 
-        <SidebarSeparator />
-        {/* "Tela escura" fica aqui: é uma escolha feita uma vez, e o topo de toda tela ficava com três botões. */}
-        <SidebarFooter className="group-data-[collapsible=icon]:hidden">
-          <ThemeToggle />
-        </SidebarFooter>
-        <SidebarRail />
       </Sidebar>
 
       <SidebarInset>
-        <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-          <MenuButton />
+        <div className="flex items-center justify-between gap-2 border-b px-4 py-3 md:justify-end">
           {/* No celular a navegação fica na barra de baixo; aqui fica só a marca. */}
           <div className="flex items-center gap-2 md:hidden">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">

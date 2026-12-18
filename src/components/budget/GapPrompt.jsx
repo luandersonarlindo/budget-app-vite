@@ -32,7 +32,7 @@ function GapPrompt({ gap, categories, onFill, onSkip }) {
                 <CalendarClock className="mt-1 h-4 w-4 shrink-0 text-destaque" aria-hidden />
                 <div>
                     <p className="font-medium">Quanto gastou de {formatDate(gap.start).slice(0, 5)} a {formatDate(gap.end).slice(0, 5)}?</p>
-                    <p className="text-sm text-muted-foreground">Sem anotação nesses dias. Pode ser um total aproximado.</p>
+                    <p className="text-sm text-muted-foreground text-pretty">Sem anotação nesses dias. Pode ser um total aproximado.</p>
                 </div>
             </div>
             {open ? (

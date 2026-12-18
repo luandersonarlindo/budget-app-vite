@@ -73,7 +73,7 @@ function PinSettings({ onChange, startEditing = false }) {
                                 ))}
                             </SelectContent>
                         </Select>
-                        <p className="mt-1 text-xs text-muted-foreground">Vale quando você vai para outro app (como o WhatsApp) ou bloqueia a tela.</p>
+                        <p className="mt-1 text-sm text-muted-foreground text-pretty">Vale quando você vai para outro app (como o WhatsApp) ou bloqueia a tela.</p>
                     </div>
                     <div className="flex flex-wrap items-end gap-2">
                         {pinInput('pin-current', 'PIN atual', current, setCurrent)}
@@ -101,7 +101,7 @@ function PinSettings({ onChange, startEditing = false }) {
             ) : (
                 <Button variant="outline" onClick={() => { setEditing(true); setMessage(null) }}>Pedir um PIN para abrir o site</Button>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground text-pretty">
                 O PIN impede que outra pessoa abra o site neste celular. Se esquecer o PIN, só dá para voltar limpando os dados do site; por isso, salve uma cópia antes.
             </p>
 

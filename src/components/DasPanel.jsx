@@ -119,6 +119,7 @@ function DasPanel({ settings, onChange }) {
         <Card>
             <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base"><Landmark className="h-4 w-4" />DAS do MEI</CardTitle>
+                <p className="text-sm text-muted-foreground">DAS é a guia que o MEI paga todo mês.</p>
                 <p role="status" className="text-sm">
                     {summary.late > 0 ? (
                         <>

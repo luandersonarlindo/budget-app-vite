@@ -49,7 +49,7 @@ function LabsToggle() {
             <Switch id="labs" checked={on} onCheckedChange={setLabs} />
             <div className="grid gap-1">
                 <Label htmlFor="labs" className="-my-2 py-2">Recursos em teste</Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground text-pretty">
                     Dividir com outra pessoa por convite (casa, sócio, caixa e contador), comissão e gorjeta, venda parcelada no
                     cartão e semana a semana. Ainda em teste e sem revisão de segurança de fora.
                 </p>
@@ -102,12 +102,12 @@ function AboutPage() {
                     <CardTitle>Neste celular</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5 text-sm">
-                    {/* No celular a lista de telas virou a barra de baixo; a escolha de tela clara ou escura mora aqui. */}
-                    <div className="space-y-2 md:hidden">
+                    {/* A escolha de tela clara ou escura mora só aqui, no celular e no computador (crítica de 2026-12-18). */}
+                    <div className="space-y-2">
                         <h2 className="text-base font-semibold">Tela clara ou escura</h2>
                         <ThemeToggle />
                     </div>
-                    <div className="space-y-2 max-md:border-t max-md:pt-5">
+                    <div className="space-y-2 border-t pt-5">
                         <h2 className="text-base font-semibold">Proteger o celular com PIN</h2>
                         <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
                     </div>
@@ -139,11 +139,11 @@ function AboutPage() {
                         <p className="font-semibold">Responsável pelos seus dados</p>
                         <p className="text-muted-foreground">{CONTROLLER.name} · {CONTROLLER.role}</p>
                         <p>Dúvida, correção ou pedido sobre seus dados (resposta em até 15 dias):</p>
-                        <p><a className="inline-block py-2 underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
+                        <p><a className="inline-flex min-h-11 items-center underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
                         <p className="flex flex-wrap gap-x-4">
-                            <a className="inline-block py-2 underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
-                            <a className="inline-block py-2 underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
-                            <a className="inline-block py-2 underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
+                            <a className="inline-flex min-h-11 items-center underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
+                            <a className="inline-flex min-h-11 items-center underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
+                            <a className="inline-flex min-h-11 items-center underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
                         </p>
                     </div>
                 </CardContent>
@@ -156,7 +156,7 @@ function AboutPage() {
             </Card>
 
             <p className="px-1 text-sm text-muted-foreground">
-                Ilustrações: Amico, de <a className="inline-block py-2 underline" href="https://storyset.com/illustration/amico" target="_blank" rel="noreferrer">Storyset</a>.
+                Ilustrações: Amico, de <a className="inline-flex min-h-11 items-center underline" href="https://storyset.com/illustration/amico" target="_blank" rel="noreferrer">Storyset</a>.
             </p>
         </div>
     )

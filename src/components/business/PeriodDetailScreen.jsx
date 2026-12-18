@@ -1,6 +1,7 @@
 import PageHeader from '../patterns/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, HandCoins, Receipt } from 'lucide-react'
+import MoreMenu from '../patterns/MoreMenu'
 import QuickAdd from '../QuickAdd'
 import { todayISO } from '../../utils/dates'
 import { parseBusinessPhrase } from '../../utils/quickEntry'
@@ -77,9 +78,14 @@ function PeriodDetailScreen({
                 }}
             />
 
+            {/* Crítica de 2026-12-18: o mesmo "Mais" da casa, em vez de dois botões "com detalhes" ao lado do anotar rápido. */}
             <div className="flex flex-wrap gap-2">
-                <Button variant="outline" className="flex-1 sm:flex-none" onClick={onNewIncome}>Anotar venda com detalhes</Button>
-                <Button variant="outline" className="flex-1 sm:flex-none" onClick={onNewExpense}>Anotar gasto com detalhes</Button>
+                <MoreMenu
+                    items={[
+                        { label: 'Anotar venda com detalhes', icon: HandCoins, onSelect: onNewIncome },
+                        { label: 'Anotar gasto com detalhes', icon: Receipt, onSelect: onNewExpense }
+                    ]}
+                />
             </div>
 
             <Tabs value={periodTab} onValueChange={setPeriodTab}>

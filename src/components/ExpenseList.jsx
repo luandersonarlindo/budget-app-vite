@@ -37,7 +37,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
                 return (
                     <section key={category.id} aria-label={category.name} className="px-4 py-3 sm:px-5">
                         <div className="flex items-baseline justify-between gap-3">
-                            <h3 className="min-w-0 font-semibold [overflow-wrap:anywhere]">{category.name}</h3>
+                            <h2 className="min-w-0 font-semibold [overflow-wrap:anywhere]">{category.name}</h2>
                             {totalGasto > 0 && <p className="shrink-0 font-semibold tabular-nums">{formatCurrency(totalGasto)}</p>}
                         </div>
                         {totalGasto > 0 && totalGeral > totalGasto && (
@@ -153,7 +153,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
             {/* Tipos sem gasto e sem limite: uma linha só, para a tela não ficar comprida (RF-58). */}
             {empty.length > 0 && (
                 <p className="mb-6 px-1 text-sm text-muted-foreground">
-                    Nada anotado ainda em {empty.map((category) => category.name).join(', ')}.
+                    Sem gastos neste mês em: {empty.map((category) => category.name).join(', ')}.
                 </p>
             )}
         </div>
