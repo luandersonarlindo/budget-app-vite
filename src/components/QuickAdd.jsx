@@ -104,9 +104,9 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
     }
 
     return (
-        <Card className="mb-6 shadow-raise">
+        <Card className="mb-4 py-3 shadow-raise md:mb-6 md:py-6">
             <CardContent className="space-y-2">
-                <p className="flex items-center gap-2 text-sm font-medium">
+                <p className="sr-only items-center gap-2 text-sm font-medium md:not-sr-only md:flex">
                     <PenLine className="h-4 w-4" aria-hidden />
                     {title}
                 </p>

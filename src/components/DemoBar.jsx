@@ -17,7 +17,7 @@ function DemoBar() {
     }
     return (
         <>
-            <div role="region" aria-label="Modo exemplo" className="mx-4 mt-3 flex flex-col gap-1 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <div role="region" aria-label="Modo exemplo" className="mx-4 mt-2 flex flex-col gap-0 rounded-md border border-warning/40 bg-warning/10 px-3 py-1.5 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <p className="flex items-start gap-2 text-pretty">
                     <Eye className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
                     <span><span className="font-medium">Exemplo:</span> números de mentira, só neste aparelho.</span>

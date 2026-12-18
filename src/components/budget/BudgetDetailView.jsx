@@ -127,11 +127,15 @@ function BudgetDetailView({
 
             <PageHeader
                 title={budget.name}
+                className="mb-3 gap-1 md:mb-6 md:gap-3"
                 before={(
-                    <Button variant="ghost" size="sm" className="-ml-2 min-h-11 self-start" onClick={onBack}>
-                        <ArrowLeft className="h-4 w-4" aria-hidden />
-                        Ver todos os meses
-                    </Button>
+                    <div className="flex items-center justify-between gap-2">
+                        <Button variant="ghost" size="sm" className="-ml-2 min-h-11" onClick={onBack}>
+                            <ArrowLeft className="h-4 w-4" aria-hidden />
+                            Ver todos os meses
+                        </Button>
+                        {more}
+                    </div>
                 )}
             />
 
@@ -142,20 +146,19 @@ function BudgetDetailView({
                 tone={bills.sobra < 0 ? 'falta' : undefined}
                 cash
             >
+                {/* Rodada 1 da série de UX/UI: o número só vale para o que foi anotado; quem esqueceu de anotar não pode gastar achando que sobra. */}
                 {daily && (
                     <p>
                         {daily.over
                             ? 'O que falta pagar já passa do que entrou.'
-                            : `Dá ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
+                            : `Dá ${formatCurrency(daily.perDay)} por dia ${untilLabel}. Conta só o que você anotou.`}
                     </p>
                 )}
-                {/* Rodada 1 da série de UX/UI: o número só vale para o que foi anotado; quem esqueceu de anotar não pode gastar achando que sobra. */}
-                {daily && !daily.over && <p>Conta só o que você anotou.</p>}
             </Nota>
 
             {/* Filete único: três colunas que quebram com a letra grande; o flex-grow fecha a linha, sem buraco. */}
-            <dl className="faixa-tres mt-3 mb-5 shadow-card flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-fit [&>div]:flex-1 [&>div]:basis-[6.5rem]">
-                <div className="bg-card px-3 py-2.5">
+            <dl className="faixa-tres mt-3 mb-4 md:mb-5 shadow-card flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border tabular-nums [&>div]:min-w-fit [&>div]:flex-1 [&>div]:basis-[6.5rem]">
+                <div className="bg-card px-3 py-2 md:py-2.5">
                     {/* Seis especialistas leram o sublinhado como "link que não leva a nada": o lápis no rótulo diz que dá para mudar. */}
                     <dt className="flex items-center gap-1 text-sm text-muted-foreground">Entrou<Pencil className="h-3 w-3" aria-hidden /></dt>
                     <dd>
@@ -165,7 +168,7 @@ function BudgetDetailView({
                         </Button>
                     </dd>
                 </div>
-                <div className="bg-card px-3 py-2.5">
+                <div className="bg-card px-3 py-2 md:py-2.5">
                     <dt className="text-sm text-muted-foreground">Já paguei</dt>
                     <dd className="flex min-h-11 items-center text-lg font-bold">{formatCurrency(paid)}</dd>
                 </div>
@@ -180,10 +183,6 @@ function BudgetDetailView({
                 describe={({ installment }) => (installment ? `parcela ${installment.number} de ${installment.total}` : '')}
                 onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
             />
-
-            <div className="mb-5 flex flex-wrap gap-2">
-                {more}
-            </div>
 
             {/* O que falta pagar vem logo depois do anotar e antes do lembrete e da lista por tipo (crítica de 2026-12-18; a de 2026-12-05 o tinha antes do anotar). */}
             <BillsPanel
