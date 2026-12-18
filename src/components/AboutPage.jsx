@@ -1,3 +1,4 @@
+import ThemeToggle from './ThemeToggle'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { CONTROLLER } from '../utils/company'
 import { href } from '../utils/route'
@@ -61,6 +62,11 @@ function AboutPage() {
     return (
         <div className="mx-auto max-w-2xl space-y-4">
             <PageHeader title="Sobre e privacidade" description="Como não perder seus lançamentos, como proteger o celular e quem responde pelo app." />
+
+            {/* No celular a lista de telas virou a barra de baixo; a escolha de tela clara ou escura mora aqui. */}
+            <div className="md:hidden">
+                <ThemeToggle />
+            </div>
 
             <Card>
                 <CardHeader>

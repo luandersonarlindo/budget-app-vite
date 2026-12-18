@@ -21,6 +21,7 @@ export function Toaster() {
         <Sonner
             theme={theme}
             position="bottom-center"
+            mobileOffset={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
             duration={6000}
             closeButton
             toastOptions={{ classNames: { toast: 'text-base', closeButton: 'size-6' } }}

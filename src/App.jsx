@@ -35,12 +35,13 @@ import {
   useSidebar
 } from './components/ui/sidebar'
 import { Button } from './components/ui/button'
+import BottomNav from './components/patterns/BottomNav'
 
 // Botão do menu com a palavra escrita (RF-05): o ícone sozinho não era reconhecido.
 function MenuButton() {
   const { toggleSidebar } = useSidebar()
   return (
-    <Button variant="outline" size="sm" onClick={toggleSidebar}>
+    <Button variant="outline" size="sm" className="max-md:hidden" onClick={toggleSidebar}>
       <Menu className="h-4 w-4" />
       Menu
     </Button>
@@ -64,6 +65,17 @@ function ModuleButton({ onPick, children, ...props }) {
 }
 
 const MODULES = ['home', 'budget', 'business', 'about', 'account']
+
+// Destinos da barra inferior do celular (até 5, com a palavra escrita). "Minha conta" só existe com conta.
+function bottomItems(noAccount) {
+  return [
+    { id: 'home', label: 'Início', icon: LayoutGrid },
+    { id: 'budget', label: 'Casa', icon: House },
+    { id: 'business', label: 'Negócio', icon: Store },
+    ...(noAccount ? [] : [{ id: 'account', label: 'Conta', icon: UserRound }]),
+    { id: 'about', label: 'Sobre', icon: Info }
+  ]
+}
 
 // Primeira visita sem dados: a tela de início com dois cartões (RF-05).
 // Depois, abre no último módulo usado.
@@ -138,6 +150,7 @@ function App({ demo = false }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
+            <nav aria-label="Telas do app">
             <SidebarMenu>
               <SidebarMenuItem>
                 <ModuleButton
@@ -188,6 +201,7 @@ function App({ demo = false }) {
                 </ModuleButton>
               </SidebarMenuItem>
             </SidebarMenu>
+            </nav>
           </SidebarGroup>
         </SidebarContent>
 
@@ -202,6 +216,13 @@ function App({ demo = false }) {
       <SidebarInset>
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <MenuButton />
+          {/* No celular a navegação fica na barra de baixo; aqui fica só a marca. */}
+          <div className="flex items-center gap-2 md:hidden">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
+              <Wallet className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span className="text-sm font-semibold">Budget App</span>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <FontSizeToggle />
           </div>
@@ -220,7 +241,7 @@ function App({ demo = false }) {
           ? <DemoBar />
           : <ProtectionOffers onGo={setActiveModule} module={activeModule} fallback={isOldSite() ? null : <BackupBanner />} />}
 
-        <div className="px-4 pb-6 pt-4">
+        <div className="px-4 pb-24 pt-4 md:pb-6">
           {activeModule === 'home' && <Home onChoose={setActiveModule} />}
           {activeModule === 'budget' && <BudgetModule />}
           {activeModule === 'business' && <BusinessModule />}
@@ -230,6 +251,7 @@ function App({ demo = false }) {
           )}
         </div>
       </SidebarInset>
+      <BottomNav items={bottomItems(noAccount)} active={activeModule} onPick={setActiveModule} />
     </SidebarProvider>
   )
 }

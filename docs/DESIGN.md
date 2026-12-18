@@ -106,6 +106,13 @@ Refeita em 2026-12-05 com a taste-skill, no mesmo mundo do app. Uma seção por 
 
 As abas guardam a escolha só enquanto a tela está aberta. Diferente do Formandos, o app não usa o endereço para as telas (ver `src/utils/route.js`), então recarregar a página volta à primeira aba.
 
+## Navegação (2026-12-18)
+- **Celular (menos de 768 px):** barra inferior fixa (`patterns/BottomNav.jsx`) com as telas à vista: Início, Casa, Negócio, Conta (só com conta) e Sobre. Cada item tem ícone e palavra escrita; a tela de agora fica marcada com `aria-current`, fundo de destaque e letra mais pesada, nunca só a cor. Altura de 56 px por item, `<nav aria-label="Telas do app">` e margem da área segura do iOS. O topo ficou só com a marca e o botão "Letra: Normal".
+- **Desktop:** lista lateral, agora dentro do mesmo `<nav>`; o botão "Menu" só recolhe a lista.
+- **"Tela escura" no celular** mora em "Sobre e privacidade" (a gaveta que a guardava saiu); no desktop continua no rodapé da lista lateral.
+- As mensagens curtas (toasts) sobem acima da barra (`mobileOffset`) e o conteúdo tem folga embaixo (`pb-24`).
+- Origem: `critique` de 2026-12-18 (barra inferior visível de 3 a 5 itens, apoiada pelo NN/g e pelo Wise, que usa 4).
+
 ## Regras aprendidas nas simulações de UX/UI (rodadas 6 e 7)
 - Título de cartão com ícone: ícone alinhado ao topo (`items-start`, `shrink-0`), nunca centralizado quando o título pode quebrar.
 - Texto longo e sem espaço (e-mail, nome do mês) vai numa linha própria e quebra em qualquer ponto (`[overflow-wrap:anywhere]`); grade de cartões usa `minmax(0,1fr)` para o conteúdo não alargar a página.
