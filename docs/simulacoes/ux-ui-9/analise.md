@@ -37,3 +37,33 @@ Personas: idosa com baixa visão (dicas em cinza fino e pequeno); vendedora de b
 5. **"Cobrar" do fiado** fora de "Opções" (função existente, só muda de lugar).
 6. **Identidade** nas telas de baixo (Conta, Sobre, Tipos de gasto): aplicar a nota e o guilhoché ou manter o formulário simples (app enxuto).
 7. **"A+ Normal"** com peso de botão (hoje parece rótulo).
+
+---
+
+# Segunda passada: taste-skill nas telas do app (2026-12-17)
+
+Liberada pelo responsável para as demais telas (vitrine e login seguem fora). A taste-skill é feita para sites de empresa; no app valem as partes de texto e de sistema: `copy.md` e `copy-voice.md` (texto claro, títulos com substantivo, botões com verbo, uma palavra por ação), "um sistema só" e a regra de legenda. Efeitos, fotos, cenas, momentos e o checador de seções (`gate`, `check.mjs`) não se aplicam a um app em modo Operate e não foram usados.
+
+## O que rodei
+`copy-lint.mjs --kind software` sobre o texto renderizado de 10 telas do modo exemplo (início, casa, novo mês, tipos de gasto, mês, anotar com detalhes, negócio, mês do negócio, detalhes do lucro, Sobre): **0 FAIL e 0 WARN em todas** (sem palavra-chave de propaganda, sem resíduo, sem tique de frase). Também li os 60 rótulos de botão e todos os títulos das telas contra as cinco regras de texto.
+
+## Achados da taste-skill
+| # | Regra | Achado | Gravidade |
+|---|---|---|---|
+| T1 | Botão = verbo + o que a pessoa recebe; nunca "Mais" | O botão "Mais" no mês não diz o que abre (tem "Trazer extrato ou planilha" e "Mandar o mês no WhatsApp") | P2 |
+| T2 | Uma ação, uma palavra | A mesma tarefa de anotar tem sete redações: "Anotar", "Anotar com mais detalhes", "Venda com detalhes", "Gasto com detalhes", "Anotar as vendas de hoje", "Anotar o total da semana", "Anotar total" | P2 |
+| T3 | Legenda sob imagem: nenhuma; crédito em uma linha no rodapé | O estado vazio põe "Ilustração: Storyset" logo abaixo do desenho (`EmptyState.jsx`); os Termos já têm a atribuição | P3 |
+| T4 | Título com substantivo | Passa: Dinheiro de casa, Novo mês, Tipos de gasto, Meu negócio, Sobre e privacidade. "Anotar gasto" (título do diálogo) é verbo, aceitável porque é a ação | ok |
+| T5 | Texto claro, sem figura de linguagem | Passa. "Sobra depois de pagar tudo", "Lucrei (vendi menos gastei)", "Conta só o que você anotou." são frases que se dizem em voz alta | ok |
+| T6 | Um sistema (um botão, um cartão, um raio) | Passa em geral: verde cheio, contorno, fantasma e vermelho, cada um com um papel; a Conta agora com contorno | ok |
+| T7 | Uma ação principal com um nome | "Anotar" é a principal e aparece igual no mês; no negócio ela se divide (T2) | P2 |
+
+## Correções que a taste-skill pede (sem função nova)
+- T1: trocar "Mais" por "Outras formas" ou "Extrato e WhatsApp" (verbo+objeto: "Trazer extrato ou enviar").
+- T2: padronizar: "Anotar" (rápido), "Anotar com detalhes" (formulário, o mesmo texto no gasto e na venda, que já se distinguem pelo diálogo), "Anotar o dia" e "Anotar a semana" no negócio.
+- T3: mover o crédito para a tela Sobre (uma linha) e tirar a legenda do estado vazio.
+
+## Decisões para o responsável
+1. T1: renomear "Mais" → "Extrato e WhatsApp" (A) ou manter (B). Recomendo A.
+2. T2: padronizar os sete nomes de anotar. Recomendo A.
+3. T3: crédito da ilustração só no rodapé de Sobre. Recomendo A, mas o crédito ao lado do desenho é o jeito do Formandos; fica a seu critério.
