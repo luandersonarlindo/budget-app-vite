@@ -30,7 +30,8 @@ function BudgetModule() {
         removeExpense,
         moveExpense,
         moveAndUpdateExpense,
-        updateExpenseStatus
+        updateExpenseStatus,
+        updateExpensesStatus
     } = useBudgets()
 
     const {
@@ -170,6 +171,10 @@ function BudgetModule() {
                     }}
                     onUpdateStatus={(categoryId, expenseId, status) => {
                         const updatedBudget = updateExpenseStatus(selectedBudgetId, categoryId, expenseId, status)
+                        if (updatedBudget) setSelectedBudget(updatedBudget)
+                    }}
+                    onUpdateManyStatus={(items, status) => {
+                        const updatedBudget = updateExpensesStatus(selectedBudgetId, items, status)
                         if (updatedBudget) setSelectedBudget(updatedBudget)
                     }}
                     onClearError={() => setExpenseError(null)}

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { ArrowLeft, Pencil, ChevronDown } from 'lucide-react'
+import { ArrowLeft, FileUp, Pencil, PencilLine, Share2 } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { getBillsSummary } from '../../utils/expenseCalculations'
 import Nota from '../patterns/Nota'
 import { formatCurrency } from '../../utils/formatters'
 import { guessCategory } from '../../utils/defaultCategories'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
+import MoreMenu from '../patterns/MoreMenu'
 import { todayISO } from '../../utils/dates'
 import { Button } from '../ui/button'
 import PageHeader from '../patterns/PageHeader'
@@ -78,6 +78,7 @@ function BudgetDetailView({
     onDeleteExpense,
     onMoveExpense,
     onUpdateStatus,
+    onUpdateManyStatus,
     onClearError,
     onImportStatement,
     onQuickAdd,
@@ -100,26 +101,20 @@ function BudgetDetailView({
         : null
     const untilLabel = daily && (budget.payDay ? `até o dia ${Number(daily.until.slice(8, 10))}` : 'até o fim do mês')
 
-    // RF-58 (simulação 3 da série 2) e crítica de 2026-12-18: um só botão secundário, "Mais", com o que não é o gesto do dia
-    // (anotar com detalhes, trazer extrato, mandar o mês no WhatsApp); o "Anotar" rápido é o único botão cheio de anotar.
+    // RF-58 (simulação 3 da série 2) e crítica de 2026-12-18: um só botão secundário, "Mais", igual ao do negócio, com o que não é
+    // o gesto do dia; o "Anotar" rápido é o único botão cheio de anotar.
     const more = (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                    Mais
-                    <ChevronDown className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-                <DropdownMenuItem onClick={onAddExpense}>Anotar com detalhes</DropdownMenuItem>
-                <DropdownMenuItem onClick={onImportStatement}>Trazer extrato ou planilha</DropdownMenuItem>
-                {portrait && portrait.spent > 0 && (
-                    <DropdownMenuItem onClick={() => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')}>
-                        Mandar o mês no WhatsApp
-                    </DropdownMenuItem>
-                )}
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <MoreMenu
+            items={[
+                { label: 'Anotar com detalhes', icon: PencilLine, onSelect: onAddExpense },
+                { label: 'Trazer extrato ou planilha', icon: FileUp, onSelect: onImportStatement },
+                portrait && portrait.spent > 0 && {
+                    label: 'Mandar o mês no WhatsApp',
+                    icon: Share2,
+                    onSelect: () => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')
+                }
+            ]}
+        />
     )
 
     // Casa dividida (passo 8): uma aba com os gastos que cada um marcou como "Dividido".
@@ -190,7 +185,13 @@ function BudgetDetailView({
             </div>
 
             {/* O que falta pagar vem logo depois do anotar e antes do lembrete e da lista por tipo (crítica de 2026-12-18; a de 2026-12-05 o tinha antes do anotar). */}
-            <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
+            <BillsPanel
+                budget={budget}
+                onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')}
+                onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')}
+                onPayMany={(items) => onUpdateManyStatus(items, 'pago')}
+                onUnpayMany={(items) => onUpdateManyStatus(items, 'pendente')}
+            />
 
             {/* Rodada 1 de UX/UI: o lembrete dos dias sem anotar vem depois do anotar rápido, e não antes. */}
             {gap && (

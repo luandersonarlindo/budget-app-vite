@@ -32,7 +32,7 @@ function BillLine({ expense, late, onPay, today }) {
     )
 }
 
-function BillGroup({ title, tone, icon: Icon, list, late, onPay, today, collapsed }) {
+function BillGroup({ title, tone, icon: Icon, list, late, onPay, today, collapsed, onPayAll }) {
     if (list.length === 0) return null
     const lines = list.map((expense) => <BillLine key={expense.id} expense={expense} late={late} onPay={onPay} today={today} />)
     // Muitas contas: o que ainda está longe fica recolhido, como as listas por tipo (rodada 3, 6 especialistas).
@@ -56,16 +56,32 @@ function BillGroup({ title, tone, icon: Icon, list, late, onPay, today, collapse
             <ul className="divide-y">
                 {lines}
             </ul>
+            {onPayAll && (
+                <Button variant="outline" className="mt-2 min-h-11" onClick={onPayAll}>
+                    <Check className="size-4" aria-hidden />
+                    Paguei as {list.length} vencidas
+                </Button>
+            )}
         </div>
     )
 }
 
-function BillsPanel({ budget, onPay, onUnpay }) {
+function BillsPanel({ budget, onPay, onUnpay, onPayMany, onUnpayMany }) {
     const today = todayISO()
     const { vencidas, proximas, depois, quantidadeAPagar, aPagar } = getBillsSummary(budget, today)
     // A conta paga sai da lista; a confirmação fica no topo do cartão, com Desfazer.
     const [justPaid, setJustPaid] = useJustPaid()
     const pay = onPay && ((expense) => { onPay(expense); setJustPaid(expense) })
+    // Crítica de 2026-12-18: com 2 ou mais vencidas, um toque paga todas (e "Desfazer" volta todas); a confirmação diz quantas e quanto.
+    const payOverdue = onPayMany && vencidas.length >= 2 && (() => {
+        onPayMany(vencidas)
+        setJustPaid({ description: `${vencidas.length} contas vencidas`, value: vencidas.reduce((sum, item) => sum + (Number(item.value) || 0), 0), batch: vencidas })
+    })
+    const undoPaid = (paid) => {
+        if (paid.batch) onUnpayMany?.(paid.batch)
+        else onUnpay?.(paid)
+        setJustPaid(null)
+    }
     // Sem nada a pagar, o bloco some; fica só enquanto mostra a confirmação da última conta paga.
     if (quantidadeAPagar === 0 && !justPaid) return null
 
@@ -84,11 +100,11 @@ function BillsPanel({ budget, onPay, onUnpay }) {
                         <div className="flex min-h-[4.5rem] flex-wrap items-center justify-between gap-2 rounded-md bg-success/10 px-3 py-2">
                             <p className="flex min-w-[10rem] flex-1 items-start gap-1.5 font-semibold text-success">
                                 <Check className="mt-1 size-4 shrink-0" aria-hidden />
-                                {justPaid.description}: paga ({formatCurrency(Number(justPaid.value) || 0)}).{' '}
+                                {justPaid.description}: {justPaid.batch ? 'pagas' : 'paga'} ({formatCurrency(Number(justPaid.value) || 0)}).{' '}
                                 {aPagar > 0 ? `Falta pagar agora ${formatCurrency(aPagar)}.` : 'Nada mais a pagar.'}
                             </p>
-                            {onUnpay && (
-                                <Button variant="outline" className="min-h-11" onClick={() => { onUnpay(justPaid); setJustPaid(null) }}>
+                            {(onUnpay || justPaid.batch) && (
+                                <Button variant="outline" className="min-h-11" onClick={() => undoPaid(justPaid)}>
                                     <Undo2 className="size-4" aria-hidden />
                                     Desfazer
                                 </Button>
@@ -97,7 +113,7 @@ function BillsPanel({ budget, onPay, onUnpay }) {
                     )}
                 </div>
 
-                <BillGroup title="Vencidas" tone="text-destructive" icon={AlertTriangle} list={vencidas} late onPay={pay} today={today} />
+                <BillGroup title="Vencidas" tone="text-destructive" icon={AlertTriangle} list={vencidas} late onPay={pay} today={today} onPayAll={payOverdue} />
                 <BillGroup title="Vencem nos próximos 7 dias" list={proximas} onPay={pay} today={today} />
                 <BillGroup title="Depois de 7 dias" list={depois} onPay={pay} today={today} collapsed={vencidas.length + proximas.length > 0 && depois.length > 2} />
 

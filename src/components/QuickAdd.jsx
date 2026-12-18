@@ -17,7 +17,17 @@ import MicButton from './MicButton'
 // onAdd pode devolver uma função de desfazer; aí a confirmação ganha o botão "Desfazer".
 function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, guess }) {
     const [text, setText] = useState('')
-    const [option, setOption] = useState(defaultOption ?? options?.[0]?.value ?? '')
+    // O último tipo usado fica escolhido também na próxima visita (crítica de 2026-12-18), se ele ainda existir na lista.
+    const memoryKey = `quickAddLast:${title}`
+    const [option, setOption] = useState(() => {
+        try {
+            const saved = localStorage.getItem(memoryKey)
+            if (guess && saved && options?.some((item) => item.value === saved)) return saved
+        } catch {
+            // sem armazenamento
+        }
+        return defaultOption ?? options?.[0]?.value ?? ''
+    })
     const [feedback, setFeedback] = useState(null)
     const statusRef = useRef(null)
     // No celular, o "✓ Anotado" (ou o erro) ficava abaixo do botão, fora da tela: rola só o necessário até ele.
@@ -34,6 +44,11 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
         return entry.kind || (!chosenByHand && entry.description && guess?.(entry)) || option
     }
     const shown = text.trim() ? target(parse(text)) : option
+    // Prévia (crítica de 2026-12-18): antes de tocar em "Anotar", a tela diz o que entendeu e onde vai cair.
+    const typed = text.trim() ? parse(text) : null
+    const understood = typed && typed.value && typed.description ? typed : null
+    const previewWhere = understood && options?.length > 1 ? options.find((item) => item.value === shown)?.label : ''
+    const previewDetail = understood && describe ? describe({ ...understood, option: shown }) : ''
 
     function submit(value = text) {
         const entry = parse(value)
@@ -63,7 +78,15 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
         setText('')
         setChosenByHand(false)
         // O último tipo usado fica escolhido (rodada 2 da série de UX/UI): não volta para o primeiro da lista.
-        if (options?.some((item) => item.value === chosen)) setOption(chosen)
+        if (options?.some((item) => item.value === chosen)) {
+            setOption(chosen)
+            try {
+                // Só na casa (onde há tipos de gasto): no negócio o padrão não pode virar "Retirei para casa" sem querer.
+                if (guess) localStorage.setItem(memoryKey, chosen)
+            } catch {
+                // sem armazenamento: vale só nesta visita
+            }
+        }
     }
 
     return (
@@ -122,6 +145,12 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
                         </Button>
                     </div>
                 </form>
+                {understood && (
+                    <p data-testid="quick-add-preview" className="text-sm text-muted-foreground text-pretty">
+                        Vou anotar: <strong className="font-semibold text-foreground">{understood.description} · {formatCurrency(understood.value)}</strong>
+                        {previewWhere ? ` em ${previewWhere}` : ''}{previewDetail ? ` (${previewDetail})` : ''}.
+                    </p>
+                )}
                 {/* Sempre na página, para o leitor de tela anunciar cada lançamento (RF-02). */}
                 <div ref={statusRef} className="flex scroll-mb-4 flex-wrap items-center gap-x-3 gap-y-1">
                     <p role="status" aria-live="polite" className="min-w-0 text-base font-medium text-success">

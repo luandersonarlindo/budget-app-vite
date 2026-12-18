@@ -1,4 +1,5 @@
 import ScreenDialog from '../patterns/ScreenDialog'
+import { toast } from 'sonner'
 import ConfirmDialog from '../ui/confirm-dialog'
 import CopyDialog from '../ui/copy-dialog'
 import PeriodForm from '../forms/PeriodForm'
@@ -140,7 +141,13 @@ function BusinessDialogs({
                     description={`Tem certeza que deseja remover "${incomeToRemove.income.description}"?`}
                     onCancel={() => setIncomeToRemove(null)}
                     onConfirm={() => {
-                        removeIncome(incomeToRemove.periodId, incomeToRemove.income.id)
+                        const { periodId, income } = incomeToRemove
+                        removeIncome(periodId, income.id)
+                        // Crítica de 2026-12-18: depois da confirmação, ainda dá para voltar atrás por alguns segundos.
+                        toast.success(`Apagado: ${income.description || 'a venda'}.`, {
+                            duration: 10000,
+                            action: { label: 'Desfazer', onClick: () => addIncome(periodId, income) }
+                        })
                         setIncomeToRemove(null)
                     }}
                 />
@@ -153,7 +160,12 @@ function BusinessDialogs({
                     description={`Tem certeza que deseja remover "${expenseToRemove.expense.description}"?`}
                     onCancel={() => setExpenseToRemove(null)}
                     onConfirm={() => {
-                        removeExpense(expenseToRemove.periodId, expenseToRemove.expense.id)
+                        const { periodId, expense } = expenseToRemove
+                        removeExpense(periodId, expense.id)
+                        toast.success(`Apagado: ${expense.description || 'o gasto'}.`, {
+                            duration: 10000,
+                            action: { label: 'Desfazer', onClick: () => addExpense(periodId, expense) }
+                        })
                         setExpenseToRemove(null)
                     }}
                 />
