@@ -105,3 +105,9 @@ Refeita em 2026-12-05 com a taste-skill, no mesmo mundo do app. Uma seção por 
    - O Relatório do ano e os Tipos de gasto usam o `PageHeader`, com "Ver todos os…" acima do título.
 
 As abas guardam a escolha só enquanto a tela está aberta. Diferente do Formandos, o app não usa o endereço para as telas (ver `src/utils/route.js`), então recarregar a página volta à primeira aba.
+
+## Regras aprendidas nas simulações de UX/UI (rodadas 6 e 7)
+- Título de cartão com ícone: ícone alinhado ao topo (`items-start`, `shrink-0`), nunca centralizado quando o título pode quebrar.
+- Texto longo e sem espaço (e-mail, nome do mês) vai numa linha própria e quebra em qualquer ponto (`[overflow-wrap:anywhere]`); grade de cartões usa `minmax(0,1fr)` para o conteúdo não alargar a página.
+- Número grande que pode ter 8+ dígitos diminui a letra pelo tamanho do texto (como `Nota`); título de página com nome longo (>28 letras) usa tamanho menor.
+- Tela de bloqueio (PIN) sempre diz o que fazer se a pessoa esquecer.
