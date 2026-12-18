@@ -93,7 +93,7 @@ A ordem segue o uso real: o mês e o anotar primeiro, porque é onde a pessoa ma
 | 5 | 2026-12-17 | `ux-ui-5/` | Navegação, lista de meses, "Mais" e "Opções" | não refeita | 8 feitos, 5 rejeitados, 7 para o usuário | pendentes (`ux-ui-5/arbitragem.md`) | ad688ab |
 | 6 | 2026-12-17 | `ux-ui-6/` | Conta, PIN, cópia e dados | não refeita (4 de 8 especialistas por limite de uso) | 4 feitos, 3 rejeitados, 5 para o usuário | pendentes (`ux-ui-6/arbitragem.md`) | 65e9896 |
 | 7 | 2026-12-17 | `ux-ui-7/` | Estados e resiliência (nomes e valores enormes) | não feita (teste direto) | 2 feitos, 3 para o usuário | pendentes (`ux-ui-7/relatorio.md`) | 48bd7cf |
-| 8 | 2026-12-17 | `ux-ui-8/` | Fecho e opções para decidir | — | — | `ux-ui-8/decisoes.md` | (este) |
+| 8 | 2026-12-17 | `ux-ui-8/` | Fecho e opções para decidir | — | — | `ux-ui-8/decisoes.md` | fe21806 |
 
 ## 8. Para o usuário decidir
 
