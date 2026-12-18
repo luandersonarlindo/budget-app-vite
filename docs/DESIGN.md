@@ -122,3 +122,9 @@ As abas guardam a escolha só enquanto a tela está aberta. Diferente do Formand
 - Texto longo e sem espaço (e-mail, nome do mês) vai numa linha própria e quebra em qualquer ponto (`[overflow-wrap:anywhere]`); grade de cartões usa `minmax(0,1fr)` para o conteúdo não alargar a página.
 - Número grande que pode ter 8+ dígitos diminui a letra pelo tamanho do texto (como `Nota`); título de página com nome longo (>28 letras) usa tamanho menor.
 - Tela de bloqueio (PIN) sempre diz o que fazer se a pessoa esquecer.
+
+## Navegação: Casa, Negócio e Perfil (2026-12-18, decisão do usuário)
+- A tela Início saiu; o app abre na lista de meses da casa (ou no último módulo usado). "Conta" e "Sobre" viraram o **Perfil**.
+- Barra inferior (celular) e lista lateral (desktop): Casa, Negócio, Perfil. O Perfil é uma lista de linhas (ícone, título, frase, seta): Minha conta (só com conta), Dinheiro de casa, Meu negócio (planilha de cada um), Neste celular (tela clara/escura, PIN, avisos), Sobre e privacidade. Cada linha abre a sua parte, com "Voltar ao perfil".
+- Quem pede "conta" ou "sobre" (avisos de proteção, convite, link do e-mail, `?tela=sobre`) cai no Perfil, na parte certa. O módulo salvo `home` vira a casa; `account` e `about` viram Perfil.
+- Quem chega ao endereço novo sem dados vê, recolhido acima da lista de meses, "Já tenho uma cópia ou usava outro endereço" (antes na tela Início).

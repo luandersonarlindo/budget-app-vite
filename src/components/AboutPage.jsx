@@ -21,23 +21,69 @@ const readList = (key) => {
     return Array.isArray(value) ? value : []
 }
 
-// Planilhas da casa e do negócio, no mesmo lugar da cópia (docs/analise-essencia.md).
-function Spreadsheets() {
-    const budgets = readList('budgets')
-    const periods = readList('businessPeriods')
-    if (budgets.length === 0 && periods.length === 0) return null
+// Planilha de cada função, na opção da própria função (Perfil). Abre no Excel e no Google Planilhas, sem o app.
+function SheetOption({ storageKey, empty, label, file, exporter }) {
+    const list = readList(storageKey)
     return (
-        <div className="space-y-2 border-t pt-4">
+        <div className="space-y-3 text-sm">
             <p>A planilha abre no Excel e no Google Planilhas, sem o app.</p>
-            <div className="flex flex-wrap gap-2">
-                {budgets.length > 0 && (
-                    <Button variant="outline" onClick={() => exportCSVBudgets(budgets, 'dinheiro-de-casa.csv')}><FileDown className="h-4 w-4" />Planilha da casa</Button>
-                )}
-                {periods.length > 0 && (
-                    <Button variant="outline" onClick={() => exportCSVBusiness(periods, 'meu-negocio.csv')}><FileDown className="h-4 w-4" />Planilha do negócio</Button>
-                )}
-            </div>
+            {list.length > 0
+                ? <Button variant="outline" className="min-h-11" onClick={() => exporter(list, file)}><FileDown className="h-4 w-4" />{label}</Button>
+                : <p className="text-muted-foreground">{empty}</p>}
         </div>
+    )
+}
+
+export function HomeOptions() {
+    return (
+        <>
+            <PageHeader title="Dinheiro de casa" description="Opções do que você anota da casa." />
+            <Card>
+                <CardHeader><CardTitle>Levar os meses para uma planilha</CardTitle></CardHeader>
+                <CardContent>
+                    <SheetOption storageKey="budgets" label="Planilha da casa" file="dinheiro-de-casa.csv" exporter={exportCSVBudgets} empty="Ainda não há mês anotado para baixar." />
+                </CardContent>
+            </Card>
+        </>
+    )
+}
+
+export function BusinessOptions() {
+    return (
+        <>
+            <PageHeader title="Meu negócio" description="Opções do que você anota do negócio." />
+            <Card>
+                <CardHeader><CardTitle>Levar os meses para uma planilha</CardTitle></CardHeader>
+                <CardContent>
+                    <SheetOption storageKey="businessPeriods" label="Planilha do negócio" file="meu-negocio.csv" exporter={exportCSVBusiness} empty="Ainda não há mês anotado para baixar." />
+                </CardContent>
+            </Card>
+        </>
+    )
+}
+
+// Tela clara ou escura, PIN e avisos: o que vale só para este aparelho.
+export function PhoneOptions() {
+    return (
+        <>
+            <PageHeader title="Neste celular" description="O que vale só para este aparelho." />
+            <Card>
+                <CardContent className="space-y-5 text-sm">
+                    <div className="space-y-2">
+                        <h2 className="text-base font-semibold">Tela clara ou escura</h2>
+                        <ThemeToggle />
+                    </div>
+                    <div className="space-y-2 border-t pt-5">
+                        <h2 className="text-base font-semibold">Proteger o celular com PIN</h2>
+                        <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
+                    </div>
+                    <div className="space-y-2 border-t pt-5">
+                        <h2 className="text-base font-semibold">Avisos deste aparelho</h2>
+                        <AlertsToggle />
+                    </div>
+                </CardContent>
+            </Card>
+        </>
     )
 }
 
@@ -60,8 +106,8 @@ function LabsToggle() {
 
 function AboutPage() {
     return (
-        <div className="mx-auto max-w-2xl space-y-4">
-            <PageHeader title="Sobre e privacidade" description="Como não perder seus lançamentos, como proteger o celular e quem responde pelo app." />
+        <div className="space-y-4">
+            <PageHeader title="Sobre e privacidade" description="Como não perder seus lançamentos e quem responde pelo app." />
 
             <Card>
                 <CardHeader>
@@ -74,7 +120,6 @@ function AboutPage() {
                         Drive). Em outro aparelho, "Restaurar cópia" traz tudo de volta. A cópia automática, na conta, fica em "Minha conta".
                     </p>
                     <BackupActions />
-                    <Spreadsheets />
                 </CardContent>
             </Card>
 
@@ -93,28 +138,6 @@ function AboutPage() {
                             é golpe: desligue e não passe nada. A senha da cópia e o PIN são só seus; não conte para ninguém.
                         </p>
                     </details>
-                </CardContent>
-            </Card>
-
-            {/* Crítica de 2026-12-18: PIN, avisos e (no celular) a tela clara ou escura num cartão só, "Neste celular". */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>Neste celular</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-5 text-sm">
-                    {/* A escolha de tela clara ou escura mora só aqui, no celular e no computador (crítica de 2026-12-18). */}
-                    <div className="space-y-2">
-                        <h2 className="text-base font-semibold">Tela clara ou escura</h2>
-                        <ThemeToggle />
-                    </div>
-                    <div className="space-y-2 border-t pt-5">
-                        <h2 className="text-base font-semibold">Proteger o celular com PIN</h2>
-                        <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
-                    </div>
-                    <div className="space-y-2 border-t pt-5">
-                        <h2 className="text-base font-semibold">Avisos deste aparelho</h2>
-                        <AlertsToggle />
-                    </div>
                 </CardContent>
             </Card>
 
