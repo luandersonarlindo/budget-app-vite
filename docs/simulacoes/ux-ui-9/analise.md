@@ -67,3 +67,6 @@ Liberada pelo responsável para as demais telas (vitrine e login seguem fora). A
 1. T1: renomear "Mais" → "Extrato e WhatsApp" (A) ou manter (B). Recomendo A.
 2. T2: padronizar os sete nomes de anotar. Recomendo A.
 3. T3: crédito da ilustração só no rodapé de Sobre. Recomendo A, mas o crédito ao lado do desenho é o jeito do Formandos; fica a seu critério.
+
+## Aplicado (2026-12-17)
+T1 "Mais" → "Extrato e WhatsApp"; T2 nomes: "Anotar", "Anotar com detalhes", "Anotar venda/gasto com detalhes", "Anotar o dia", "Anotar a semana", "Anotar o total"; T3 o crédito da ilustração saiu do estado vazio e foi para o fim de Sobre e privacidade. Problema 1: "Falta pagar" agora está num lugar só, o título do bloco ("Falta pagar: R$ X", vermelho com conta vencida); a faixa do mês ficou com "Entrou" e "Já paguei". Verificações: eslint limpo; vitest 200 | 21; detector `[]`; contraste 0; vitrine/login sem diff; 360 Maior sem rolagem lateral.

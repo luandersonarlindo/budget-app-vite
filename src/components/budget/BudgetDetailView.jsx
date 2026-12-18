@@ -105,7 +105,7 @@ function BudgetDetailView({
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="outline">
-                    Mais
+                    Extrato e WhatsApp
                     <ChevronDown className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
@@ -172,13 +172,6 @@ function BudgetDetailView({
                     <dt className="text-sm text-muted-foreground">Já paguei</dt>
                     <dd className="flex min-h-11 items-center text-lg font-bold">{formatCurrency(paid)}</dd>
                 </div>
-                {bills.quantidadeAPagar > 0 && (
-                    <div className="bg-card px-3 py-2.5">
-                        <dt className="text-sm text-muted-foreground">Falta pagar<span className="sr-only"> ({bills.quantidadeAPagar} conta{bills.quantidadeAPagar !== 1 ? 's' : ''})</span></dt>
-                        {/* Vermelho só quando alguma conta venceu (DESIGN.md); sem vencida, é o amarelo de "Falta pagar". */}
-                        <dd className={`flex min-h-11 items-center text-lg font-bold ${bills.vencidas.length > 0 ? 'text-destructive' : 'text-warning'}`}>{formatCurrency(bills.aPagar)}</dd>
-                    </div>
-                )}
             </dl>
 
             {/* O que falta pagar vem logo abaixo da faixa, antes do anotar, do gráfico e da lista por tipo: é o gesto do dia (crítica de 2026-12-05). */}
@@ -193,7 +186,7 @@ function BudgetDetailView({
             />
 
             <div className="mb-2 flex flex-wrap gap-2">
-                <Button variant="outline" onClick={onAddExpense}>Anotar com mais detalhes</Button>
+                <Button variant="outline" onClick={onAddExpense}>Anotar com detalhes</Button>
                 {more}
             </div>
 

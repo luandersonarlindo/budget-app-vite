@@ -74,7 +74,8 @@ function BillsPanel({ budget, onPay, onUnpay }) {
             <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <CalendarClock className="h-4 w-4" />
-                    Falta pagar
+                    {/* Rodada 9: o total vem aqui, no único lugar de "Falta pagar" (antes também estava na faixa de cima). Vermelho só com conta vencida. */}
+                    <span>Falta pagar: <span className={`tabular-nums ${vencidas.length > 0 ? 'text-destructive' : 'text-warning'}`}>{formatCurrency(aPagar)}</span></span>
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">

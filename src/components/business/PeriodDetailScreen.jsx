@@ -78,8 +78,8 @@ function PeriodDetailScreen({
             />
 
             <div className="flex flex-wrap gap-2">
-                <Button variant="outline" className="flex-1 sm:flex-none" onClick={onNewIncome}>Venda com detalhes</Button>
-                <Button variant="outline" className="flex-1 sm:flex-none" onClick={onNewExpense}>Gasto com detalhes</Button>
+                <Button variant="outline" className="flex-1 sm:flex-none" onClick={onNewIncome}>Anotar venda com detalhes</Button>
+                <Button variant="outline" className="flex-1 sm:flex-none" onClick={onNewExpense}>Anotar gasto com detalhes</Button>
             </div>
 
             <Tabs value={periodTab} onValueChange={setPeriodTab}>

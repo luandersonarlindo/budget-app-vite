@@ -145,6 +145,10 @@ function AboutPage() {
                     <LabsToggle />
                 </CardContent>
             </Card>
+
+            <p className="px-1 text-sm text-muted-foreground">
+                Ilustrações: Amico, de <a className="inline-block py-2 underline" href="https://storyset.com/illustration/amico" target="_blank" rel="noreferrer">Storyset</a>.
+            </p>
         </div>
     )
 }

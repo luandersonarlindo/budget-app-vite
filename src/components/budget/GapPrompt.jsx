@@ -23,7 +23,7 @@ function GapPrompt({ gap, categories, onFill, onSkip }) {
     }
 
     // Rodada 1 de UX/UI: sem fundo tingido (filete único), frase curta e um só botão "cheio" na tela
-    // (o "Anotar" do anotar rápido). "Agora não" tem a mesma altura de toque de "Anotar total".
+    // (o "Anotar" do anotar rápido). "Agora não" tem a mesma altura de toque de "Anotar o total".
     return (
         <form onSubmit={submit} aria-label="Dias sem anotar" className="mb-6 space-y-3 rounded-lg border p-4">
             <div className="flex items-start gap-2">
@@ -51,7 +51,7 @@ function GapPrompt({ gap, categories, onFill, onSkip }) {
                 )}
             </div>
             <div className="flex flex-wrap gap-2">
-                <Button type="submit" variant="outline" className="font-semibold">Anotar total</Button>
+                <Button type="submit" variant="outline" className="font-semibold">Anotar o total</Button>
                 <Button type="button" variant="ghost" className="text-foreground" onClick={onSkip}>Agora não</Button>
             </div>
             {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
