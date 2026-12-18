@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dasAlerts, dasRows, dasSummary, dueDate, filterRows, startOptions } from './das'
+import { dasAlerts, dasGroups, dasRows, dasSummary, dueDate, filterRows, markPaidAll, startOptions } from './das'
 
 const addDays = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10) }
 const fmt = (iso) => iso.split('-').reverse().join('/')
@@ -45,6 +45,14 @@ describe('DAS do MEI mês a mês (RF-64)', () => {
         expect(alerts.map((a) => a.id)).toEqual(['das-2026-11', 'das-atrasado-2026-11'])
         expect(alerts[0]).toMatchObject({ from: '2026-12-19', until: '2026-12-20' })
         expect(dasAlerts({ dasStart: '2026-11', dasPaid: { '2026-11': '2026-12-10' } }, '2026-12-19', addDays, fmt)).toEqual([])
+    })
+    it('agrupa o que falta pagar (mais antigo primeiro) e marca vários meses como pagos', () => {
+        const rows = dasRows(settings, '2026-12-05')
+        const groups = dasGroups(rows)
+        expect(groups.toPay.map((r) => r.month)).toEqual(['2026-10', '2026-11', '2026-12'])
+        expect(groups.late.map((r) => r.month)).toEqual(['2026-10'])
+        expect(groups.paid.map((r) => r.month)).toEqual(['2026-09'])
+        expect(markPaidAll(settings.dasPaid, groups.late)['2026-10']).toBe('2026-11-20')
     })
 })
 

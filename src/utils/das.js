@@ -49,6 +49,20 @@ export function filterRows(rows, filter) {
     return rows.filter((row) => row.state === filter)
 }
 
+// Para a tela: o que falta pagar (atrasados do mais antigo ao mais novo, depois os que ainda vão vencer) e o que já foi pago.
+export function dasGroups(rows) {
+    const toPay = rows.filter((row) => row.state !== 'pago').sort((a, b) => a.due.localeCompare(b.due))
+    const paid = rows.filter((row) => row.state === 'pago')
+    return { toPay, paid, late: toPay.filter((row) => row.state === 'atrasado') }
+}
+
+// Marca vários meses como pagos de uma vez, cada um na data do próprio vencimento (a pessoa já pagou antes de usar o app).
+export function markPaidAll(dasPaid, rows) {
+    const next = { ...dasPaid }
+    rows.forEach((row) => { next[row.month] = row.due })
+    return next
+}
+
 // Meses que a pessoa pode escolher como início: os últimos 5 anos até o mês de hoje.
 export function startOptions(today) {
     const options = []

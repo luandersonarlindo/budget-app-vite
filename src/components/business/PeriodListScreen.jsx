@@ -1,6 +1,6 @@
 import PageHeader from '../patterns/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { FileText } from 'lucide-react'
+import { AlertTriangle, FileText } from 'lucide-react'
 import ChecklistAmico from '../showcase/ChecklistAmico'
 import EmptyState from '../EmptyState'
 import BarList from '../patterns/BarList'
@@ -92,6 +92,13 @@ function PeriodListScreen({
                                 Relatório do ano
                             </Button>
                         </div>
+                    )}
+
+                    {mei && dasLate > 0 && listTab !== 'das' && (
+                        <Button variant="outline" className="mb-4 h-auto min-h-11 w-full justify-start whitespace-normal text-left text-destructive" onClick={() => setListTab('das')}>
+                            <AlertTriangle className="h-4 w-4 shrink-0" />
+                            {dasLate} {dasLate === 1 ? 'guia do DAS vencida' : 'guias do DAS vencidas'}. Ver
+                        </Button>
                     )}
 
                     <Tabs value={listTab} onValueChange={setListTab}>

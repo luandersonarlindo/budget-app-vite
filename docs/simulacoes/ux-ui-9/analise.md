@@ -73,3 +73,6 @@ T1 "Mais" → "Extrato e WhatsApp"; T2 nomes: "Anotar", "Anotar com detalhes", "
 
 ## Aplicado: Sobre e privacidade em cartões (2026-12-17)
 Ordem nova: "Salvar uma cópia dos meus dados" (cópia em arquivo e planilhas), "Cuidado com golpes" (subiu), "Proteger o celular com PIN", "Avisos deste aparelho", "Quem responde pelo Budget App", "Responsável pelos seus dados" e "Recursos em teste". O texto de abertura da tela passou a "Como não perder seus lançamentos, como proteger o celular e quem responde pelo app." Verificado a 390 escuro e 360 Maior: sem rolagem lateral; eslint, vitest (200 | 21), detector e contraste limpos; vitrine/login sem diff.
+
+## Aplicado: aba DAS (2026-12-17)
+Início padrão no mês atual; "Marcar as N vencidas como pagas" (com Desfazer); lista "para pagar" do mais antigo ao mais novo, só o primeiro com botão cheio; pagas recolhidas; filtros removidos; resumo "Falta pagar: N guias vencidas" com a mais antiga; botão do Portal no topo; "Referente a [mês]"; palavra de estado "Vencida"/"Paga" com ícone (igual ao bloco de contas); "Paguei hoje" + "Outra data"; link de início com 44 px; nota "não calcula valor" no fim; aviso na aba Meses. Verificado a 390 claro/escuro e 360 Maior, sem rolagem lateral.
