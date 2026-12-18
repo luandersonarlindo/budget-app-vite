@@ -30,12 +30,16 @@ function Status({ message }) {
 export function DevicesCard({ currentToken }) {
     const [sessions, setSessions] = useState(null)
     const [message, setMessage] = useState(null)
+    const [stale, setStale] = useState(false)
 
     const load = useCallback(() => authClient.listSessions().then(({ data, error }) => {
         if (error) {
-            setMessage({ ok: false, text: 'Não deu para listar os aparelhos agora.' })
+            // O login só deixa ver e desconectar aparelhos até 1 dia depois de entrar (SESSION_NOT_FRESH, 403).
+            if (error.code === 'SESSION_NOT_FRESH' || error.status === 403) setStale(true)
+            else setMessage({ ok: false, text: 'Não deu para listar os aparelhos agora.' })
             return
         }
+        setStale(false)
         setSessions([...(data || [])].sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt)))
     }), [])
 
@@ -50,7 +54,17 @@ export function DevicesCard({ currentToken }) {
                 <CardDescription>Onde a sua conta está aberta. Não reconhece algum? Desconecte.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                {!sessions && !message && <p className="text-muted-foreground">Carregando…</p>}
+                {!sessions && !message && !stale && <p className="text-muted-foreground">Carregando…</p>}
+                {stale && (
+                    <div className="space-y-2">
+                        <p>Por segurança, esta lista só abre logo depois de entrar. Saia e entre de novo para ver e desconectar os aparelhos.</p>
+                        <Button variant="outline" size="sm" onClick={async () => {
+                            forgetSession()
+                            await authClient.signOut().catch(() => {})
+                            navigate('/', { replace: true })
+                        }}><LogOut className="h-4 w-4" />Sair para entrar de novo</Button>
+                    </div>
+                )}
                 {sessions && (
                     <ul className="divide-y rounded-lg border">
                         {sessions.map((item) => {
