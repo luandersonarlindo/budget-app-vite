@@ -153,7 +153,7 @@ function ExpenseList({ budget, onDeleteExpense, onEditExpense, onMoveExpense, on
             {/* Tipos sem gasto e sem limite: uma linha só, para a tela não ficar comprida (RF-58). */}
             {empty.length > 0 && (
                 <p className="mb-6 px-1 text-sm text-muted-foreground">
-                    Sem gastos neste mês em: {empty.map((category) => category.name).join(', ')}.
+                    Tipos sem gasto neste mês: {empty.map((category) => category.name).join(', ')}.
                 </p>
             )}
         </div>

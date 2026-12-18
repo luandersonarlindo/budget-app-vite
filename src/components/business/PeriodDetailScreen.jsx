@@ -58,6 +58,7 @@ function PeriodDetailScreen({
             {/* Mesma ordem da casa (crítica de 2026-12-05): anotar rápido antes dos formulários com detalhes e das abas. */}
             <QuickAdd
                 title="Anotar venda ou gasto"
+                signature={(selectedPeriod.incomes || []).length + (selectedPeriod.expenses || []).length}
                 placeholder="Ex.: vendi bolo 15"
                 options={[{ value: 'venda', label: 'Venda (entrou)' }, { value: 'gasto', label: 'Gasto (saiu)' }, { value: 'retirada', label: 'Retirei para casa' }]}
                 parse={parseBusinessPhrase}

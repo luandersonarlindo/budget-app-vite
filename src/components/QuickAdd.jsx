@@ -15,7 +15,7 @@ import MicButton from './MicButton'
 // guess: palpite da opção pela palavra ("pão" → Mercado), usado enquanto a pessoa não escolhe na lista (RF-09).
 //   A lista mostra o palpite enquanto a pessoa digita: o que a tela mostra é onde vai cair (crítica de 2026-12-05).
 // onAdd pode devolver uma função de desfazer; aí a confirmação ganha o botão "Desfazer".
-function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, guess }) {
+function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placeholder = 'Ex.: mercado 52,30', onAdd, parse = parseQuickEntry, describe, guess, signature }) {
     const [text, setText] = useState('')
     // O último tipo usado fica escolhido também na próxima visita (crítica de 2026-12-18), se ele ainda existir na lista.
     const memoryKey = `quickAddLast:${title}`
@@ -38,6 +38,18 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
     }, [feedback])
     const [chosenByHand, setChosenByHand] = useState(false)
     const [undo, setUndo] = useState(null)
+    // Crítica de 2026-12-18: se a lista mudou por outro caminho (apagar um gasto, por exemplo), o "Anotado … Desfazer" ficaria
+    // velho na tela. `signature` muda quando a lista muda; mudança causada por este próprio campo não limpa nada.
+    const [ownChange, setOwnChange] = useState(false)
+    const [seenSignature, setSeenSignature] = useState(signature)
+    if (signature !== seenSignature) {
+        setSeenSignature(signature)
+        if (ownChange) setOwnChange(false)
+        else {
+            setFeedback((current) => (current?.ok ? null : current))
+            setUndo(null)
+        }
+    }
 
     // Onde o lançamento vai cair agora: o tipo dito na frase, o palpite pela palavra ou a escolha da lista.
     function target(entry) {
@@ -60,6 +72,7 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
             return
         }
         const chosen = target(entry)
+        setOwnChange(true)
         const undoAdd = onAdd({ ...entry, option: chosen })
         const detail = describe ? describe({ ...entry, option: chosen }) : ''
         // Diz onde caiu (simulação 3 da série 2); para trocar, é só escolher na lista ao lado e anotar de novo, ou "Mover para".
@@ -71,6 +84,7 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
             where: [guess && options?.length > 1 ? `em ${chosenLabel}` : '', detail].filter(Boolean).join(' · ')
         })
         setUndo(typeof undoAdd === 'function' ? () => () => {
+            setOwnChange(true)
             undoAdd()
             setUndo(null)
             setFeedback({ ok: true, text: `Desfeito: ${entry.description} · ${formatCurrency(entry.value)} não ficou anotado.` })

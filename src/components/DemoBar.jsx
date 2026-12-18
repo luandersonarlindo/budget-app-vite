@@ -31,11 +31,12 @@ function DemoBar() {
                 open={confirming}
                 title="Sair do exemplo?"
                 description="Os números de mentira e tudo o que você mexeu aqui somem. Para guardar o que anotar de verdade, crie a conta."
-                confirmLabel="Sair do exemplo"
-                cancelLabel="Continuar vendo"
+                // A opção segura é o botão cheio; "Sair do exemplo" fica contornado (crítica de 2026-12-18).
+                confirmLabel="Continuar vendo"
+                cancelLabel="Sair do exemplo"
                 destructive={false}
-                onConfirm={() => go('/')}
-                onCancel={() => setConfirming(false)}
+                onConfirm={() => setConfirming(false)}
+                onCancel={() => go('/')}
             />
         </>
     )

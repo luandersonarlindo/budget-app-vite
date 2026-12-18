@@ -173,6 +173,7 @@ function BudgetDetailView({
 
             {/* Crítica de 2026-12-18: "Anotar" é o gesto mais frequente e vem logo abaixo da faixa; o que falta pagar vem em seguida. */}
             <QuickAdd
+                signature={(budget.categories || []).reduce((sum, category) => sum + (category.expenses || []).length, 0)}
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
                 parse={parseBudgetEntry}
                 guess={({ description }) => guessCategory(description, budget.categories)}
