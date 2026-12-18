@@ -59,7 +59,7 @@ function VaultCard({ userId, onChange }) {
 
     const header = (
         <CardHeader>
-            <CardTitle className="flex items-center gap-2"><CloudUpload className="h-5 w-5" />Cópia automática na conta</CardTitle>
+            <CardTitle className="flex items-start gap-2"><CloudUpload className="mt-0.5 h-5 w-5 shrink-0" />Cópia automática na conta</CardTitle>
             <CardDescription>
                 Seus lançamentos são trancados neste aparelho antes de subir. Nem quem cuida do servidor consegue ler.
             </CardDescription>

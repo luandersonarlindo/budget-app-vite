@@ -92,7 +92,8 @@ function PinSettings({ onChange, startEditing = false }) {
                         {pinInput('pin-new', 'Novo PIN', first, setFirst)}
                         {pinInput('pin-repeat', 'Repita o PIN', second, setSecond)}
                     </div>
-                    <div className="flex gap-2">
+                    <p className="text-sm text-muted-foreground">O PIN tem de 4 a 6 números.</p>
+                    <div className="flex flex-wrap gap-2">
                         <Button type="submit">Ligar o PIN</Button>
                         <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancelar</Button>
                     </div>

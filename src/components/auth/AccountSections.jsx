@@ -46,7 +46,7 @@ export function DevicesCard({ currentToken }) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><MonitorSmartphone className="h-5 w-5" />Aparelhos conectados</CardTitle>
+                <CardTitle className="flex items-start gap-2"><MonitorSmartphone className="mt-0.5 h-5 w-5 shrink-0" />Aparelhos conectados</CardTitle>
                 <CardDescription>Onde a sua conta está aberta. Não reconhece algum? Desconecte.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">

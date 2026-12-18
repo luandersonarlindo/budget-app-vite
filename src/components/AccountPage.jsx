@@ -74,7 +74,7 @@ function AccountPage({ link, onLinkHandled }) {
             <PageHeader title="Minha conta" description="Login, cópia automática, aparelhos e seus dados." />
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><UserRound className="h-5 w-5" />{session.user.name}</CardTitle>
+                    <CardTitle className="flex items-start gap-2"><UserRound className="mt-0.5 h-5 w-5 shrink-0" />{session.user.name}</CardTitle>
                     <CardDescription>{session.user.email}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
@@ -100,7 +100,8 @@ function AccountPage({ link, onLinkHandled }) {
                     <CardDescription>{CONTROLLER.name} · {CONTROLLER.role}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
-                    <p>Dúvida, correção ou pedido sobre seus dados: <a className="underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a> (resposta em até 15 dias).</p>
+                    <p>Dúvida, correção ou pedido sobre seus dados (resposta em até 15 dias):</p>
+                    <p><a className="inline-block py-2 underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
                     <p className="flex flex-wrap gap-x-4">
                         <a className="inline-block py-2 underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
                         <a className="inline-block py-2 underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>

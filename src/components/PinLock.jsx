@@ -71,6 +71,7 @@ function PinLock({ onUnlock }) {
                             {waiting ? `Espere ${Math.ceil((waitUntil - now) / 1000)} segundos.` : error}
                         </p>
                         <Button type="submit" size="lg" className="w-full" disabled={waiting || pin.length < 4}>Abrir</Button>
+                        <p className="text-sm text-muted-foreground">Esqueceu o PIN? Só limpando os dados do site. Os lançamentos que você não salvou numa cópia se perdem.</p>
                     </form>
                 </CardContent>
             </Card>
