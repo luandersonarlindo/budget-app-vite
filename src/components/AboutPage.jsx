@@ -70,7 +70,7 @@ function AboutPage() {
                     <p>
                         Seus lançamentos ficam neste celular. Se você limpar os dados do navegador, usar aba anônima ou trocar de
                         celular, eles somem. Salve uma cópia de tudo e guarde o arquivo (dá para mandar para o seu WhatsApp ou
-                        Drive). Em outro aparelho, "Restaurar cópia" traz tudo de volta. Esta é a cópia em arquivo, que fica com você; a cópia automática, guardada na conta, fica em "Minha conta".
+                        Drive). Em outro aparelho, "Restaurar cópia" traz tudo de volta. A cópia automática, na conta, fica em "Minha conta".
                     </p>
                     <BackupActions />
                     <Spreadsheets />
