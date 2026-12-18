@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Pencil, ChevronDown } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import { calculateTotalSpent, getBillsSummary } from '../../utils/expenseCalculations'
-import BarList from '../patterns/BarList'
+import { getBillsSummary } from '../../utils/expenseCalculations'
 import Nota from '../patterns/Nota'
 import { formatCurrency } from '../../utils/formatters'
 import { guessCategory } from '../../utils/defaultCategories'
@@ -99,14 +98,6 @@ function BudgetDetailView({
     const daily = isCurrentMonth(budget, today) && (Number(budget.value) || 0) > 0
         ? dailyAllowance({ available: bills.sobra, todayISO: today, payDay: budget.payDay })
         : null
-    // Para onde foi: um tipo por linha, do maior para o menor; depois do 5º, o resto vira "Outros".
-    const byType = (budget.categories || [])
-        .map((category) => ({ key: category.id, label: category.name, value: calculateTotalSpent(category.expenses) }))
-        .filter((row) => row.value > 0)
-        .sort((a, b) => b.value - a.value)
-    const whereRows = byType.length > 6
-        ? [...byType.slice(0, 5), { key: 'outros', label: `Outros ${byType.length - 5}`, value: byType.slice(5).reduce((sum, row) => sum + row.value, 0) }]
-        : byType
     const untilLabel = daily && (budget.payDay ? `até o dia ${Number(daily.until.slice(8, 10))}` : 'até o fim do mês')
 
     // RF-58 (simulação 3 da série 2): em cima, anotar e quanto sobra; o resto num "Mais", sempre no mesmo lugar.
@@ -161,6 +152,8 @@ function BudgetDetailView({
                             : `Dá ${formatCurrency(daily.perDay)} por dia ${untilLabel}.`}
                     </p>
                 )}
+                {/* Rodada 1 da série de UX/UI: o número só vale para o que foi anotado; quem esqueceu de anotar não pode gastar achando que sobra. */}
+                {daily && !daily.over && <p>Conta só o que você anotou.</p>}
             </Nota>
 
             {/* Filete único: três colunas que quebram com a letra grande; o flex-grow fecha a linha, sem buraco. */}
@@ -213,10 +206,6 @@ function BudgetDetailView({
                     onFill={(categoryId, expense) => onQuickAdd(categoryId, expense)}
                     onSkip={() => { skipGap(gap); setSkipped((n) => n + 1) }}
                 />
-            )}
-
-            {whereRows.length > 1 && (
-                <BarList className="mt-6 border-t pt-5" title="Para onde foi o dinheiro" rows={whereRows} tone="serie" />
             )}
 
             <Tabs value={tab} onValueChange={setTab} className="mt-6">

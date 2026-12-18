@@ -18,8 +18,8 @@ import { Button } from '../ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { newId } from '../../utils/id'
 
-// A tela de um período: anotar rápido, vendas e gastos, detalhes do lucro.
-// O estado (qual período, aba, o que editar ou remover) fica no BusinessModule.
+// A tela de um mês: anotar rápido, vendas e gastos, detalhes do lucro.
+// O estado (qual mês, aba, o que editar ou remover) fica no BusinessModule.
 function PeriodDetailScreen({
     period: selectedPeriod,
     periods,
@@ -47,7 +47,7 @@ function PeriodDetailScreen({
                 before={(
                     <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
                         <ArrowLeft className="h-4 w-4" aria-hidden />
-                        Ver todos os períodos
+                        Ver todos os meses
                     </Button>
                 )}
             />
@@ -83,7 +83,7 @@ function PeriodDetailScreen({
             </div>
 
             <Tabs value={periodTab} onValueChange={setPeriodTab}>
-                <TabsList aria-label="Partes do período" className="flex-wrap">
+                <TabsList aria-label="Partes do mês" className="flex-wrap">
                     <TabsTrigger value="lancamentos">Vendas e gastos</TabsTrigger>
                     <TabsTrigger value="resumo">Detalhes do lucro</TabsTrigger>
                 </TabsList>

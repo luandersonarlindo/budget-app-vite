@@ -62,7 +62,7 @@ function BillGroup({ title, tone, icon: Icon, list, late, onPay, today, collapse
 
 function BillsPanel({ budget, onPay, onUnpay }) {
     const today = todayISO()
-    const { vencidas, proximas, depois, quantidadeAPagar } = getBillsSummary(budget, today)
+    const { vencidas, proximas, depois, quantidadeAPagar, aPagar } = getBillsSummary(budget, today)
     // A conta paga sai da lista; a confirmação fica no topo do cartão, com Desfazer.
     const [justPaid, setJustPaid] = useJustPaid()
     const pay = onPay && ((expense) => { onPay(expense); setJustPaid(expense) })
@@ -80,10 +80,11 @@ function BillsPanel({ budget, onPay, onUnpay }) {
             <CardContent className="space-y-4">
                 <div role="status" aria-live="polite" className="empty:hidden">
                     {justPaid && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-success/10 px-3 py-2">
-                            <p className="flex items-center gap-1.5 font-semibold text-success">
-                                <Check className="size-4 shrink-0" aria-hidden />
-                                {justPaid.description}: paga.
+                        <div className="flex min-h-[4.5rem] flex-wrap items-center justify-between gap-2 rounded-md bg-success/10 px-3 py-2">
+                            <p className="flex min-w-[10rem] flex-1 items-start gap-1.5 font-semibold text-success">
+                                <Check className="mt-1 size-4 shrink-0" aria-hidden />
+                                {justPaid.description}: paga ({formatCurrency(Number(justPaid.value) || 0)}).{' '}
+                                {aPagar > 0 ? `Falta pagar agora ${formatCurrency(aPagar)}.` : 'Nada mais a pagar.'}
                             </p>
                             {onUnpay && (
                                 <Button variant="outline" className="min-h-11" onClick={() => { onUnpay(justPaid); setJustPaid(null) }}>
@@ -97,7 +98,7 @@ function BillsPanel({ budget, onPay, onUnpay }) {
 
                 <BillGroup title="Vencidas" tone="text-destructive" icon={AlertTriangle} list={vencidas} late onPay={pay} today={today} />
                 <BillGroup title="Vencem nos próximos 7 dias" list={proximas} onPay={pay} today={today} />
-                <BillGroup title="Mais para frente" list={depois} onPay={pay} today={today} collapsed={vencidas.length + proximas.length > 0 && depois.length > 2} />
+                <BillGroup title="Depois de 7 dias" list={depois} onPay={pay} today={today} collapsed={vencidas.length + proximas.length > 0 && depois.length > 2} />
 
             </CardContent>
         </Card>

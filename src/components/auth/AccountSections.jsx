@@ -91,7 +91,7 @@ export function AccountDataCard({ email }) {
     const [message, setMessage] = useState(null)
     const [deleting, setDeleting] = useState(false)
     const [confirm, setConfirm] = useState('')
-    const [wipeDevice, setWipeDevice] = useState(true)
+    const [wipeDevice, setWipeDevice] = useState(false)
     const [busy, setBusy] = useState(false)
 
     async function download() {

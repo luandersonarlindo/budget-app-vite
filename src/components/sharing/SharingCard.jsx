@@ -307,7 +307,7 @@ function SharingCard({ userId, userName, refreshKey = 0 }) {
                             <DialogDescription>
                                 {creating === 'casa'
                                     ? 'Cada gasto continua "Só meu" até você escolher "Dividido". Depois você manda o convite pelo WhatsApp.'
-                                    : 'Os períodos, vendas e gastos do seu negócio passam a ser vistos por quem você chamar como sócio. O caixa só lança vendas. Tudo o que mudar fica no histórico.'}
+                                    : 'Os meses, vendas e gastos do seu negócio passam a ser vistos por quem você chamar como sócio. O caixa só lança vendas. Tudo o que mudar fica no histórico.'}
                             </DialogDescription>
                         </DialogHeader>
                         <div>

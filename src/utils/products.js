@@ -10,7 +10,7 @@ function label(text) {
     return clean.charAt(0).toUpperCase() + clean.slice(1)
 }
 
-// Etiquetas já usadas em todos os períodos, para sugerir no campo.
+// Etiquetas já usadas em todos os meses, para sugerir no campo.
 export function listTags(periods) {
     const seen = new Map()
     ;(periods || []).forEach((period) => {

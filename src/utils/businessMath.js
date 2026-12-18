@@ -40,7 +40,7 @@ export function profitGaps(period, settings = {}) {
     if (businessExpenses(period?.expenses).length === 0) gaps.push('Nenhum gasto anotado. Ingrediente, gás, embalagem, transporte e a conta de luz da produção também contam.')
     const card = (period?.incomes || []).some((income) => income.payment === 'cartao')
     const feeNoted = (period?.expenses || []).some((expense) => expense.kind === 'taxa')
-    if (card && !feeNoted && !(Number(settings.cardFee) > 0)) gaps.push('Teve venda no cartão: a taxa da maquininha sai do lucro. Coloque a taxa em "Fechar o dia".')
+    if (card && !feeNoted && !(Number(settings.cardFee) > 0)) gaps.push('Teve venda no cartão: a taxa da maquininha sai do lucro. Coloque a taxa em "Anotar as vendas do dia".')
     if (totals.withdrawn === 0) gaps.push('Tirou dinheiro do negócio para a casa? Anote como "Retirei para casa". Não é gasto.')
     return gaps
 }

@@ -48,14 +48,14 @@ export function StaffPanel({ period, commissions = {}, onChangeCommissions, onAd
                         </li>
                     ))}
                 </ul>
-                <p>Comissões do período: <strong>{formatCurrency(report.commission)}</strong>{report.tips > 0 ? ` · gorjetas: ${formatCurrency(report.tips)} (são de quem atendeu)` : ''}</p>
+                <p>Comissões do mês: <strong>{formatCurrency(report.commission)}</strong>{report.tips > 0 ? ` · gorjetas: ${formatCurrency(report.tips)} (são de quem atendeu)` : ''}</p>
                 {report.missing > 0 && (
                     <Button size="sm" onClick={() => {
                         onAddExpense(commissionExpense(report, period.name, todayISO()))
                         toast.success(`Comissão de ${formatCurrency(report.missing)} anotada como gasto.`)
                     }}>Anotar {formatCurrency(report.missing)} de comissão como gasto</Button>
                 )}
-                {report.commission > 0 && report.missing === 0 && <p className="text-muted-foreground">A comissão já está nos gastos do período.</p>}
+                {report.commission > 0 && report.missing === 0 && <p className="text-muted-foreground">A comissão já está nos gastos do mês.</p>}
             </CardContent>
         </Card>
     )

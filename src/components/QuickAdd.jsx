@@ -62,6 +62,8 @@ function QuickAdd({ title = 'Anotar um gasto', options, defaultOption, placehold
         } : null)
         setText('')
         setChosenByHand(false)
+        // O último tipo usado fica escolhido (rodada 2 da série de UX/UI): não volta para o primeiro da lista.
+        if (options?.some((item) => item.value === chosen)) setOption(chosen)
     }
 
     return (

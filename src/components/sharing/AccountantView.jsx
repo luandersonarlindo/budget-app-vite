@@ -46,11 +46,11 @@ function AccountantView({ userId, space, onBack }) {
             {data && (
                 <Card className="print-hide">
                     <CardHeader>
-                        <CardTitle>Períodos</CardTitle>
+                        <CardTitle>Meses</CardTitle>
                         <CardDescription>Vendas menos gastos. A retirada para casa não é gasto.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm">
-                        {periods.length === 0 && <p className="text-muted-foreground">Nenhum período ainda.</p>}
+                        {periods.length === 0 && <p className="text-muted-foreground">Nenhum mês ainda.</p>}
                         {periods.length > 0 && (
                             <ul className="divide-y rounded-md border">
                                 {periods.map((period) => {

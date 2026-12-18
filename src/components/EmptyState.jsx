@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 function EmptyState({ icon, illustration, title, description, actionLabel, onAction, className }) {
     const Icon = icon
     return (
-        <div className={cn('flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-8 text-center sm:p-10', className)}>
+        <div className={cn('flex flex-col items-center justify-center gap-2 px-2 py-8 text-center sm:py-10', className)}>
             {illustration ? (
                 <div className="mb-2 w-full max-w-56 [&_svg]:h-auto [&_svg]:w-full">
                     {illustration}

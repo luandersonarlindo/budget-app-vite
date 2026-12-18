@@ -5,7 +5,7 @@ import { cashBreakdown } from '../../utils/cash'
 const reais = (value) => formatCurrency(value).replace(/\u00a0/g, ' ')
 
 // A nota (mundo "A cédula", docs/DESIGN.md): o número principal de uma tela, como a face de uma nota.
-// Um por tela, no máximo: a sobra do mês, o lucro do período.
+// Um por tela, no máximo: a sobra do mês, o lucro do mês.
 //   label: o que o número responde ("Sobra depois de pagar tudo")
 //   value: o valor; negativo aparece sem sinal, com o label de "passou" que a tela mandar
 //   children: uma ou duas linhas de apoio ("Dá R$ 15,88 por dia")

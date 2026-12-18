@@ -12,7 +12,6 @@ import { useLabs } from '../utils/features'
 import NameEditor from './auth/NameEditor'
 import { AccountDataCard, DevicesCard, SignOutButtons } from './auth/AccountSections'
 import { CONTROLLER } from '../utils/company'
-import { href } from '../utils/route'
 
 // "Minha conta" dentro do app. Entrar e criar conta ficam na tela /entrar (LoginPage).
 function AccountPage({ link, onLinkHandled }) {
@@ -94,21 +93,6 @@ function AccountPage({ link, onLinkHandled }) {
             <VaultCard userId={session.user.id} onChange={() => setVaultTick((n) => n + 1)} />
             <DevicesCard currentToken={session.session?.token} />
             <AccountDataCard email={session.user.email} />
-            <Card>
-                <CardHeader>
-                    <CardTitle>Responsável pelos seus dados</CardTitle>
-                    <CardDescription>{CONTROLLER.name} · {CONTROLLER.role}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                    <p>Dúvida, correção ou pedido sobre seus dados (resposta em até 15 dias):</p>
-                    <p><a className="inline-block py-2 underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
-                    <p className="flex flex-wrap gap-x-4">
-                        <a className="inline-block py-2 underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
-                        <a className="inline-block py-2 underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
-                        <a className="inline-block py-2 underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
-                    </p>
-                </CardContent>
-            </Card>
         </div>
     )
 }

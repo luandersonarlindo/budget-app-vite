@@ -63,7 +63,7 @@ describe('fiado', () => {
         { id: 'p2', name: 'Nov', incomes: [{ id: 'c', value: 10, status: 'a_receber', date: '2026-10-01' }] }
     ]
 
-    it('lista o fiado de todos os períodos, do mais antigo ao mais novo', () => {
+    it('lista o fiado de todos os meses, do mais antigo ao mais novo', () => {
         const list = listReceivables(periods)
         expect(list.map((i) => [i.id, i.periodName])).toEqual([['c', 'Nov'], ['a', 'Out']])
         expect(isReceivable({ status: undefined })).toBe(false)

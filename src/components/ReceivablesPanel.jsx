@@ -5,7 +5,7 @@ import { formatCurrency } from '../utils/formatters'
 import { formatDate } from '../utils/dates'
 import { listReceivables, paidPart, remainingOf, sumRemaining } from '../utils/receivables'
 
-// "Quem me deve": vendas fiado de todos os períodos, com cobrança pelo WhatsApp.
+// "Quem me deve": vendas fiado de todos os meses, com cobrança pelo WhatsApp.
 function ReceivablesPanel({ periods, onMarkReceived, onReceivePart }) {
     const receivables = listReceivables(periods)
     if (receivables.length === 0) return null

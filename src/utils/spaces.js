@@ -1,7 +1,7 @@
 // Uso compartilhado no aparelho (passo 8: RF-44 a RF-48): conversa com /api/spaces e guarda, aqui,
 // a lista de espaços e os gastos divididos da casa para mostrar sem internet.
 // - Casa: cada pessoa sobe só os próprios gastos marcados como "Dividido" (sharing.myEntries).
-// - Negócio (dono e sócio): os períodos e os ajustes sobem inteiros, com a mesma regra da cópia
+// - Negócio (dono e sócio): os meses e os ajustes sobem inteiros, com a mesma regra da cópia
 //   (planSync); cada mudança vira uma linha no histórico, que ninguém apaga (RF-46).
 // - Caixa: só manda vendas trancadas; quem tem o negócio as recebe na próxima sincronização.
 // - Quando alguém sai ou é tirado, o dono troca a chave na próxima sincronização (rotateKey, D7 opção C);
@@ -155,7 +155,7 @@ async function syncBusiness(userId, space, spaceKey) {
     const log = []
     let arrived = []
 
-    // Vendas do caixa que chegaram: entram no período mais recente e saem da fila.
+    // Vendas do caixa que chegaram: entram no mês mais recente e saem da fila.
     if (doc?.inboxKey) {
         const { entries } = await api(`/spaces/${space.id}/inbox`)
         if (entries.length > 0) {
@@ -215,7 +215,7 @@ async function syncBusiness(userId, space, spaceKey) {
 let running = null
 
 // Uma sincronização por vez no aparelho, mesmo com o app aberto em várias abas:
-// duas ao mesmo tempo podiam ler o negócio vazio e subir "apagou o período".
+// duas ao mesmo tempo podiam ler o negócio vazio e subir "apagou o mês".
 export function syncSpaces(userId) {
     if (!running) {
         const run = () => doSyncSpaces(userId)

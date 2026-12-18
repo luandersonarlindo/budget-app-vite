@@ -29,7 +29,7 @@ function AnnualReport({ periods, onBack, settings = {}, onChangeSettings }) {
                 before={(
                     <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
                         <ArrowLeft className="h-4 w-4" aria-hidden />
-                        Ver todos os períodos
+                        Ver todos os meses
                     </Button>
                 )}
                 action={(
@@ -62,7 +62,7 @@ function AnnualReport({ periods, onBack, settings = {}, onChangeSettings }) {
                 <CardHeader className="pb-2">
                     <CardTitle className="tabular-nums">Vendi em {year}: {formatCurrency(report.totals.vendido)}</CardTitle>
                     <CardDescription>
-                        Soma das vendas pela data de cada lançamento, em qualquer período. É o "faturamento" que o MEI informa
+                        Soma das vendas pela data de cada lançamento, em qualquer mês. É o "faturamento" que o MEI informa
                         na declaração anual (a DASN-SIMEI). Confira com seu contador.
                         {' '}<strong>Este site não envia nada à Receita Federal:</strong> a declaração é você quem faz, no Portal do Empreendedor.
                     </CardDescription>

@@ -5,7 +5,7 @@ const month = (key, value, expenses) => ({
     id: key, month: key, value,
     categories: [
         { id: 'mercado', name: 'Mercado e comida', expenses: expenses.filter((e) => e.c === 'm') },
-        { id: 'casa', name: 'Contas da casa', expenses: expenses.filter((e) => e.c === 'c') }
+        { id: 'casa', name: 'Casa e moradia', expenses: expenses.filter((e) => e.c === 'c') }
     ]
 })
 const e = (c, date, value, extra = {}) => ({ c, date, value, status: 'pago', ...extra })
@@ -54,8 +54,8 @@ describe('retrato do mês (RF-57)', () => {
 
     it('entrou, gastou, sobrou, onde mais foi e o mês anterior', () => {
         const p = monthPortrait([nov, dez], '2026-12')
-        expect(p).toMatchObject({ income: 2000, spent: 1200, left: 800, top: { name: 'Contas da casa', value: 700 }, previous: { month: '2026-11', spent: 900 } })
-        expect(portraitLines(p).join(' ').replace(/\s/g, ' ')).toBe('Dezembro fechou: entrou R$ 2.000,00, gastou R$ 1.200,00. Sobrou R$ 800,00. Onde mais foi: Contas da casa (R$ 700,00). Em novembro você gastou R$ 900,00 (R$ 300,00 a mais agora).')
+        expect(p).toMatchObject({ income: 2000, spent: 1200, left: 800, top: { name: 'Casa e moradia', value: 700 }, previous: { month: '2026-11', spent: 900 } })
+        expect(portraitLines(p).join(' ').replace(/\s/g, ' ')).toBe('Dezembro fechou: entrou R$ 2.000,00, gastou R$ 1.200,00. Sobrou R$ 800,00. Onde mais foi: Casa e moradia (R$ 700,00). Em novembro você gastou R$ 900,00 (R$ 300,00 a mais agora).')
         expect(portraitText(p)).toContain('📒 Meu mês de dezembro')
     })
 

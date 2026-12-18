@@ -88,11 +88,11 @@ function BudgetList({ budgets, onSelect, onDelete, onEdit, onCopy, onAddNew }) {
 
                                             { label: 'Editar', icon: Pencil, onSelect: () => onEdit(budget.id) },
 
-                                            { label: 'Copiar', icon: Copy, onSelect: () => onCopy(budget.id) }
+                                            { label: 'Copiar para o próximo mês', icon: Copy, onSelect: () => onCopy(budget.id) }
 
                                         ]}
 
-                                        destructive={{ label: 'Apagar', icon: Trash2, onSelect: () => onDelete(budget.id) }}
+                                        destructive={{ label: 'Apagar o mês', icon: Trash2, onSelect: () => onDelete(budget.id) }}
 
                                     />
 

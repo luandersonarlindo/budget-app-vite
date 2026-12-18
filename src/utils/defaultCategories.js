@@ -2,7 +2,7 @@
 // Sem limite por padrão (defaultPercent 0): quem quiser põe um limite em % ao criar ou editar o mês.
 // Meses já criados continuam com os tipos que tinham.
 export const DEFAULT_CATEGORIES = [
-    { id: 'casa', name: 'Contas da casa', description: 'Aluguel, luz, água, gás, internet, celular', isDefault: true, defaultPercent: 0 },
+    { id: 'casa', name: 'Casa e moradia', description: 'Aluguel, luz, água, gás, internet, celular', isDefault: true, defaultPercent: 0 },
     { id: 'mercado', name: 'Mercado e comida', description: 'Mercado, feira, padaria, açougue, lanche', isDefault: true, defaultPercent: 0 },
     { id: 'transporte', name: 'Transporte', description: 'Ônibus, gasolina, moto, Uber', isDefault: true, defaultPercent: 0 },
     { id: 'dividas', name: 'Dívidas e parcelas', description: 'Cartão, carnê, empréstimo, parcelas', isDefault: true, defaultPercent: 0 },

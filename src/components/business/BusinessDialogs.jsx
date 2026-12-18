@@ -51,7 +51,7 @@ function BusinessDialogs({
     return (
         <>
             {tela === 'formularioPeriodo' && (
-                <ScreenDialog open title={periodToEdit ? 'Editar período' : 'Novo período'} onClose={cancelPeriodForm}>
+                <ScreenDialog open title={periodToEdit ? 'Editar mês' : 'Novo mês'} onClose={cancelPeriodForm}>
                 <PeriodForm
                     period={periodToEdit}
                     onSave={(name) => {
@@ -103,7 +103,7 @@ function BusinessDialogs({
             {periodToRemove && (
                 <ConfirmDialog
                     open={true}
-                    title="Remover período"
+                    title="Remover mês"
                     description={`Tem certeza que deseja remover "${periodToRemove.name}"?`}
                     onCancel={() => setPeriodToRemove(null)}
                     onConfirm={() => {

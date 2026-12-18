@@ -1,4 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
+import { CONTROLLER } from '../utils/company'
+import { href } from '../utils/route'
 import PageHeader from './patterns/PageHeader'
 import BackupActions from './BackupActions'
 import { TrustContent } from './legal/TrustPage'
@@ -68,7 +70,7 @@ function AboutPage() {
                     <p>
                         Seus lançamentos ficam neste celular. Se você limpar os dados do navegador, usar aba anônima ou trocar de
                         celular, eles somem. Salve uma cópia de tudo e guarde o arquivo (dá para mandar para o seu WhatsApp ou
-                        Drive). Em outro aparelho, "Restaurar cópia" traz tudo de volta.
+                        Drive). Em outro aparelho, "Restaurar cópia" traz tudo de volta. Esta é a cópia em arquivo, que fica com você; a cópia automática, guardada na conta, fica em "Minha conta".
                     </p>
                     <BackupActions />
                     <Spreadsheets />
@@ -119,6 +121,22 @@ function AboutPage() {
                             <TrustContent inApp />
                         </div>
                     </details>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Responsável pelos seus dados</CardTitle>
+                    <CardDescription>{CONTROLLER.name} · {CONTROLLER.role}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                    <p>Dúvida, correção ou pedido sobre seus dados (resposta em até 15 dias):</p>
+                    <p><a className="inline-block py-2 underline [overflow-wrap:anywhere]" href={`mailto:${CONTROLLER.email}`}>{CONTROLLER.email}</a></p>
+                    <p className="flex flex-wrap gap-x-4">
+                        <a className="inline-block py-2 underline" href={href('/privacidade')} target="_blank" rel="noreferrer">Política de Privacidade</a>
+                        <a className="inline-block py-2 underline" href={href('/termos')} target="_blank" rel="noreferrer">Termos de Uso</a>
+                        <a className="inline-block py-2 underline" href={href('/quem-responde')} target="_blank" rel="noreferrer">Quem responde pelo app</a>
+                    </p>
                 </CardContent>
             </Card>
 

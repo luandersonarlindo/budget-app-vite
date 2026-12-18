@@ -51,6 +51,8 @@ function ProtectionOffers({ onGo, module, fallback = null }) {
 
     const offer = nextOffer(current, { today, pinSupported: pinSupported(), pinOn: hasPin(), hasData, vault })
     if (!offer && !pinOpen) return fallback
+    // Na própria página "Minha conta" o cartão da cópia já pede o código: o aviso repetido sai (rodada 6).
+    if (offer === 'unlock' && module === 'account' && !pinOpen) return fallback
 
     const answer = (kind, value) => setState(answerOffer(current, kind, value, today))
 

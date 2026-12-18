@@ -121,7 +121,7 @@ function VaultCard({ userId, onChange }) {
                             refresh()
                         })
                     }}>
-                        <p>Sua conta já tem uma cópia. Para trazer para este aparelho, digite o <strong>código de recuperação</strong>, o código mostrado em outro aparelho já ligado ou o código que você deu para uma pessoa de confiança.</p>
+                        <p>Sua conta já tem uma cópia. Para trazer para este aparelho, digite o <strong>código de recuperação</strong> (o que apareceu quando a cópia foi ligada, ou um código novo mostrado em outro aparelho). Sem o código, ninguém abre a cópia, nem nós: guarde o código num papel.</p>
                         <div>
                             <Label className="mb-2" htmlFor="vault-code">Código</Label>
                             <Input id="vault-code" autoComplete="off" autoCapitalize="characters" spellCheck={false} className="font-mono uppercase" value={code} onChange={(event) => setCode(event.target.value)} placeholder="XXXX-XXXX-…" />

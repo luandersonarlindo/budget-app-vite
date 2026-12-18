@@ -50,9 +50,9 @@ describe('histórico do negócio (RF-46)', () => {
         ])
     })
 
-    it('período novo e período apagado', () => {
+    it('mês novo e mês apagado', () => {
         const after = { businessPeriods: [{ id: 'q', name: 'Janeiro', incomes: [], expenses: [] }] }
-        expect(businessChanges(before, after)).toEqual(['criou o período "Janeiro"', 'apagou o período "Dezembro" com 2 lançamentos'])
+        expect(businessChanges(before, after)).toEqual(['criou o mês "Janeiro"', 'apagou o mês "Dezembro" com 2 lançamentos'])
         expect(businessChanges(before, before)).toEqual([])
     })
 })
@@ -80,7 +80,7 @@ describe('junção do negócio dividido', () => {
         expect(mergePeriods(remote, local, base)[0].incomes.map((item) => item.id).sort()).toEqual(['a', 'n1', 'n2'])
     })
 
-    it('período apagado de um lado continua se o outro lançou algo novo nele', () => {
+    it('mês apagado de um lado continua se o outro lançou algo novo nele', () => {
         const local = [synced[0]]
         const remote = [synced[0], { ...synced[1], incomes: [...synced[1].incomes, { id: 'novo', value: 5 }] }]
         expect(mergePeriods(local, remote, base).map((period) => period.id)).toEqual(['p', 'q'])
@@ -94,7 +94,7 @@ describe('junção do negócio dividido', () => {
 })
 
 describe('caixa (RF-48)', () => {
-    it('as vendas entram no período mais recente, uma vez só, com quem lançou', () => {
+    it('as vendas entram no mês mais recente, uma vez só, com quem lançou', () => {
         const periods = [{ id: 'a', name: 'Nov', incomes: [], expenses: [] }, { id: 'b', name: 'Dez', incomes: [], expenses: [] }]
         const sale = { id: 's1', value: '12.5', description: 'Pastel', payment: 'pix', date: '2026-12-05', byName: 'Duda' }
         const first = applySales(periods, [sale])

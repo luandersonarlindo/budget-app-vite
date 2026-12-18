@@ -56,8 +56,8 @@ Para conferir, rode `node scripts/contraste.mjs`. O script lê os tokens do `ind
 | Acumulado (Pareto) | `--viz-acumulado` | orange-700 | orange-400 |
 
 Os gráficos são barras horizontais feitas à mão (`patterns/BarList.jsx`), sem biblioteca. Voltaram em 2026-12-05, dentro das telas e sem aba própria:
-- **Casa:** "Para onde foi o dinheiro", no cartão da sobra do mês. ("Sobra de cada mês", na lista de meses, saiu no mesmo dia, por decisão do responsável.)
-- **Negócio:** vendi contra gastei, no resumo do período; "De onde vem" e "Para onde vai", com barras; e "Lucro de cada período", na lista.
+- **Casa:** O total e a barra de cada tipo ficam no cabeçalho do tipo, do maior para o menor (o gráfico "Para onde foi o dinheiro" foi juntado à lista em 2026-12-17). ("Sobra de cada mês", na lista de meses, saiu no mesmo dia, por decisão do responsável.)
+- **Negócio:** vendi contra gastei, no resumo do mês; "De onde vem" e "Para onde vai", com barras; e "Lucro de cada mês", na lista.
 
 Regras:
 - **Valores escritos:** cada linha tem o nome e o valor escritos. A lista é a tabela, e a barra é o desenho, então nada depende só da cor.
@@ -71,7 +71,7 @@ Regras:
 - **Letra:** Archivo, hospedada no app (`src/assets/fonts`, variável em peso e largura), para funcionar sem internet.
 - **Três tamanhos** no app: o título da tela (`h1`, 28 px, classe `titulo`: peso 800 e um pouco largo), o texto (16 px, `text-base`) e o apoio (14 px, `text-sm`). Os números grandes usam a classe `numeral` (peso 800, largura 112%, `tabular-nums`).
 - A hierarquia vem do peso antes do tamanho: títulos de bloco em 700 a 800, texto em 400.
-- Os números da lista de meses e de períodos têm a mesma escala (`numeral text-[min(2.25rem,10vw)]`), para comparar de olho.
+- Os números da lista de meses e de meses têm a mesma escala (`numeral text-[min(2.25rem,10vw)]`), para comparar de olho.
 - Valores em dinheiro sempre com `tabular-nums`.
 
 ## Formas e profundidade
@@ -92,15 +92,15 @@ Refeita em 2026-12-05 com a taste-skill, no mesmo mundo do app. Uma seção por 
    - `PageHeader`: título pesado (classe `titulo`; a faixa verde lateral saiu em 2026-12-05), uma frase e no máximo uma ação. Está no Início, no Dinheiro de casa, no mês, no Negócio, em "Minha conta" e em "Sobre".
    - `EmptyState`, com ilustração Amico opcional; o crédito ao Storyset vai junto da ilustração.
    - ~~`SummaryCard`~~: saiu em 2026-12-05. O mês mostra um número só ("Sobra depois de pagar tudo"), e cartão dentro de cartão não entra.
-   - `RowActions`: o botão "⋯ Opções", com a palavra escrita, porque o ícone sozinho não era reconhecido (RF-05). Editar, Mover e Copiar ficam dentro do menu, e Apagar vai por último. Está nos gastos, nas vendas e nos cartões de mês e de período.
-   - `FormDialog`: formulário num diálogo, com "Cancelar" e o envio à direita; o Enter envia. O diálogo de copiar o mês ou o período já usa.
+   - `RowActions`: o botão "⋯ Opções", com a palavra escrita, porque o ícone sozinho não era reconhecido (RF-05). Editar, Mover e Copiar ficam dentro do menu, e Apagar vai por último. Está nos gastos, nas vendas e nos cartões de mês e de mês.
+   - `FormDialog`: formulário num diálogo, com "Cancelar" e o envio à direita; o Enter envia. O diálogo de copiar o mês ou o mês já usa.
    - Toast (Sonner, `ui/sonner.jsx`): confirmações curtas (PIN, avisos, fechar o dia, importar, aparelhos, nome). Erros e instruções longas, como a cópia com senha e os e-mails de login, ficam na tela. O "✓ Anotado" do "Anotar um gasto" (antes "Lançamento rápido") também fica na tela, ao lado do campo, como pede o RF-02.
 3. ✅ **Telas:**
-   - Os formulários (gasto, venda, gasto do negócio, mês, período, tipo de gasto e importar extrato) abrem num diálogo (`patterns/ScreenDialog.jsx`) por cima da tela de onde vieram. "Cancelar" fica contornado e à esquerda, "Salvar" à direita, e o Esc cancela.
+   - Os formulários (gasto, venda, gasto do negócio, mês, mês, tipo de gasto e importar extrato) abrem num diálogo (`patterns/ScreenDialog.jsx`) por cima da tela de onde vieram. "Cancelar" fica contornado e à esquerda, "Salvar" à direita, e o Esc cancela.
    - Abas no modelo do Formandos (`ui/tabs.tsx`, pílulas que rolam no celular):
      - no mês: "Gastos" (cada tipo recolhido em "Ver os N gastos") e "Parcelas" (só se houver parcela); as contas que faltam pagar ficam fora das abas, no bloco "Falta pagar" logo abaixo da faixa, com "Paguei" e "Desfazer";
-     - na lista do Negócio: "Períodos", "Quem me deve (n)" e "Gráficos";
-     - no período: "Vendas e gastos", "Detalhes do lucro" (a nota do lucro fica acima das abas).
+     - na lista do Negócio: "Mêss", "Quem me deve (n)" e "Gráficos";
+     - no mês: "Vendas e gastos", "Detalhes do lucro" (a nota do lucro fica acima das abas).
    - Os gastos de cada tipo são linhas num bloco só (`divide-y`), com o status visível e o resto em "Opções". As vendas e os gastos do negócio também.
    - O Relatório do ano e os Tipos de gasto usam o `PageHeader`, com "Ver todos os…" acima do título.
 

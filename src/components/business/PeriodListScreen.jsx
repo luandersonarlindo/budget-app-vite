@@ -24,12 +24,12 @@ import { businessWeekSummary } from '../../utils/weekSummary'
 import { periodTotals } from '../../utils/businessMath'
 import { dataOwner } from '../../utils/sync'
 
-// Lucro de cada período, do mais novo para o mais antigo (a mesma ordem da lista abaixo).
+// Lucro de cada mês, do mais novo para o mais antigo (a mesma ordem da lista abaixo).
 function profitByPeriod(periods) {
     return [...periods].reverse().slice(0, 6).map((period) => ({ key: period.id, label: period.name, value: periodTotals(period).result }))
 }
 
-// A tela inicial do Negócio: lista de períodos, fiado, DAS e histórico.
+// A tela inicial do Negócio: lista de meses, fiado, DAS e histórico.
 // O estado (aba aberta, o que editar ou remover) fica no BusinessModule.
 function PeriodListScreen({
     periods,
@@ -61,7 +61,7 @@ function PeriodListScreen({
                 title="Meu negócio"
                 description="O que vendeu, o que gastou, o fiado e se o mês deu lucro."
                 className="mb-2"
-                action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button variant="outline" onClick={onNewPeriod}>Novo período</Button> : null}
+                action={periods.length > 0 || cashier.length > 0 || accountant.length > 0 ? <Button variant="outline" onClick={onNewPeriod}>Novo mês</Button> : null}
             />
             {cashier.map((space) => <CashierCard key={space.id} space={space} />)}
             {accountant.map((space) => <AccountantCard key={space.id} space={space} onOpen={() => onOpenAccountant(space.id)} />)}
@@ -73,13 +73,13 @@ function PeriodListScreen({
             {/* RF-25: aviso do teto do MEI a partir de 80% (some enquanto estiver longe). */}
             {mei && <MeiLimit compact revenue={buildAnnualReport(periods, Number(todayISO().slice(0, 4))).totals.vendido} year={Number(todayISO().slice(0, 4))} startMonth={settings.meiOpened} />}
             {periods.length === 0 && (cashier.length > 0 || accountant.length > 0) ? (
-                <p className="text-sm text-muted-foreground">Para anotar um negócio seu também, toque em "Novo período".</p>
+                <p className="text-sm text-muted-foreground">Para anotar um negócio seu também, toque em "Novo mês".</p>
             ) : periods.length === 0 ? (
                 <EmptyState
                     illustration={<ChecklistAmico />}
-                    title="Nenhum período ainda"
-                    description="Crie o primeiro período (um mês, por exemplo) para anotar as vendas e os gastos do negócio."
-                    actionLabel="Criar o primeiro período"
+                    title="Nenhum mês ainda"
+                    description="Crie o primeiro mês para anotar as vendas e os gastos do negócio."
+                    actionLabel="Criar o primeiro mês"
                     onAction={onNewPeriod}
                 />
             ) : (
@@ -96,7 +96,7 @@ function PeriodListScreen({
 
                     <Tabs value={listTab} onValueChange={setListTab}>
                         <TabsList aria-label="Partes do negócio" className="flex-wrap">
-                            <TabsTrigger value="periodos">Períodos</TabsTrigger>
+                            <TabsTrigger value="periodos">Meses</TabsTrigger>
                             <TabsTrigger value="fiado">Quem me deve{receivableCount > 0 ? ` (${receivableCount})` : ''}</TabsTrigger>
                             {mei && <TabsTrigger value="das">DAS{dasLate > 0 ? ` (${dasLate})` : ''}</TabsTrigger>}
                             {sharedBusiness && <TabsTrigger value="historico">Histórico</TabsTrigger>}
@@ -105,7 +105,7 @@ function PeriodListScreen({
                         {periods.length > 1 && (
                             <Card>
                                 <CardContent>
-                                    <BarList title="Lucro de cada período" hint="Vendas menos gastos. Barra vermelha: gastou mais do que vendeu." rows={profitByPeriod(periods)} tone="sinal" />
+                                    <BarList title="Lucro de cada mês" hint="Vendas menos gastos. Barra vermelha: gastou mais do que vendeu." rows={profitByPeriod(periods)} tone="sinal" />
                                 </CardContent>
                             </Card>
                         )}

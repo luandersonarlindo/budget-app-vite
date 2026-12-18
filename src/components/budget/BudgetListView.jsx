@@ -17,7 +17,7 @@ function BudgetListView({
         <div>
             <PageHeader title="Dinheiro de casa" description="Um mês por vez: quanto entra, para onde vai e quanto sobra." className="mb-4" />
             <div className="flex flex-wrap gap-2 mb-4">
-                <Button variant="default" onClick={onNewBudget}>
+                <Button variant={budgets.length > 0 ? 'outline' : 'default'} onClick={onNewBudget}>
                     Novo mês
                 </Button>
                 <Button variant="outline" onClick={onManageCategories}>

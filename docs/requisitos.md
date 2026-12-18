@@ -86,7 +86,7 @@ A análise em `docs/analise-essencia.md` mostrou que o app cresceu 4,6 vezes em 
 | RF-06 | "Exportar / Importar" e "Gerenciar categorias" ficam escondidos até haver dados. "Exportar JSON" passa a se chamar "Salvar cópia". | S6 (9), S8 | P1 | não |
 | RF-07 | Modo "testar com exemplo", com dados fictícios e um botão "começar de verdade". | S5 (7), S6 (6), S2-1 (bloqueio para 5), S2-2 (13) | **P0** (era P1) | não |
 | RF-08 | Um vídeo de 1 minuto mostrando o primeiro gasto, com legenda e Libras. | S6 (6), S8 (3) | P2 | não |
-| RF-09 | As categorias padrão são da vida real ("Contas da casa", "Dívidas e parcelas", "Comida", "Transporte"). A regra 50/20/30 vira sugestão opcional. | S1, S3 (9), S2-1 (6), S2-3 (14), S2-10 (10) | P1 | não |
+| RF-09 | As categorias padrão são da vida real ("Casa e moradia", "Dívidas e parcelas", "Comida", "Transporte"). A regra 50/20/30 vira sugestão opcional. | S1, S3 (9), S2-1 (6), S2-3 (14), S2-10 (10) | P1 | não |
 | RF-10 | O valor do mês pode ser a soma do que entra (salário, bico, Bolsa Família), para quem tem renda variável. | S3 (4) | P2 | feito (2026-12-05) |
 
 ### Lançar gastos e vendas

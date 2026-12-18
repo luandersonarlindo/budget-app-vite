@@ -13,6 +13,8 @@ import { newId } from '../utils/id'
 
 function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
     const [nome, setNome] = useState(budgetToEdit?.name || monthLabel(monthKey()))
+    // O nome acompanha o mês escolhido até a pessoa mexer nele (rodada 5: o mesmo mês era pedido duas vezes).
+    const [nomeMexido, setNomeMexido] = useState(Boolean(budgetToEdit))
     const [mes, setMes] = useState(budgetToEdit?.month || (budgetToEdit ? '' : monthKey()))
     const [valor, setValor] = useState(budgetToEdit ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(budgetToEdit.value) : '')
     const [errors, setErrors] = useState({})
@@ -101,19 +103,12 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
                     <CardTitle>{budgetToEdit ? 'Editar mês' : 'Novo mês'}</CardTitle>
                     {!budgetToEdit && (
                         <p className="text-sm text-muted-foreground">
-                            Os gastos são divididos em Essencial (50%), Reserva (20%) e Lazer (30%). É só uma sugestão: você pode mudar abaixo.
+                            Os gastos entram em tipos prontos, como Mercado e comida e Transporte. Se quiser outros, ou um limite para cada um, escolha abaixo.
                         </p>
                     )}
                 </CardHeader>
 
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <Label className="mb-2" htmlFor="nome">Nome do mês</Label>
-                        <Input id="nome" type="text" value={nome} aria-invalid={Boolean(errors.nome)} aria-describedby="nome-help nome-error" onChange={(e) => setNome(e.target.value)} />
-                        <p id="nome-help" className="mt-1 text-sm text-muted-foreground">Ex.: Novembro 2026</p>
-                        <FieldError id="nome-error" message={errors.nome} />
-                    </div>
-
                     <div>
                         <Label className="mb-2" htmlFor="valor">Quanto entra no mês (R$)</Label>
                         <Input id="valor" type="text" inputMode="numeric" placeholder="0,00" value={valor} aria-invalid={Boolean(errors.valor)} aria-describedby="valor-help valor-error" onChange={(e) => setValor(maskCurrency(e.target.value))} />
@@ -123,8 +118,15 @@ function BudgetForm({ availableCategories, onSave, onCancel, budgetToEdit }) {
 
                     <div>
                         <Label className="mb-2" htmlFor="mes">Mês</Label>
-                        <Input id="mes" type="month" value={mes} onChange={(e) => setMes(e.target.value)} />
-                        <p className="mt-1 text-sm text-muted-foreground">Usado para criar o mês seguinte sozinho, com as contas fixas.</p>
+                        <Input id="mes" type="month" value={mes} onChange={(e) => { setMes(e.target.value); if (!nomeMexido && e.target.value) setNome(monthLabel(e.target.value)) }} />
+                        <p className="mt-1 text-sm text-muted-foreground">Usado para criar o mês seguinte sozinho, com as contas que se repetem.</p>
+                    </div>
+
+                    <div>
+                        <Label className="mb-2" htmlFor="nome">Nome na lista</Label>
+                        <Input id="nome" type="text" value={nome} aria-invalid={Boolean(errors.nome)} aria-describedby="nome-help nome-error" onChange={(e) => { setNome(e.target.value); setNomeMexido(true) }} />
+                        <p id="nome-help" className="mt-1 text-sm text-muted-foreground">Ex.: Novembro 2026</p>
+                        <FieldError id="nome-error" message={errors.nome} />
                     </div>
 
                     <div className="col-span-1 md:col-span-2 lg:col-span-3">
