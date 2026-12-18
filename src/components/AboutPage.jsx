@@ -60,11 +60,11 @@ function LabsToggle() {
 function AboutPage() {
     return (
         <div className="mx-auto max-w-2xl space-y-4">
-            <PageHeader title="Sobre e privacidade" description="Primeiro, como não perder seus lançamentos. Depois, quem responde pelo app." />
+            <PageHeader title="Sobre e privacidade" description="Como não perder seus lançamentos, como proteger o celular e quem responde pelo app." />
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Proteger meus dados</CardTitle>
+                    <CardTitle>Salvar uma cópia dos meus dados</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
                     <p>
@@ -74,18 +74,6 @@ function AboutPage() {
                     </p>
                     <BackupActions />
                     <Spreadsheets />
-                    <div className="border-t pt-4">
-                        <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Avisos deste aparelho</CardTitle>
-                </CardHeader>
-                <CardContent className="text-sm">
-                    <AlertsToggle />
                 </CardContent>
             </Card>
 
@@ -101,6 +89,24 @@ function AboutPage() {
                         Não temos atendimento por telefone. Se alguém disser que é do Budget App e pedir qualquer código ou dinheiro,
                         é golpe: desligue e não passe nada. A senha da cópia e o PIN são só seus; não conte para ninguém.
                     </p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Proteger o celular com PIN</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm">
+                    <PinSettings onChange={() => window.dispatchEvent(new Event(PIN_SETTINGS_EVENT))} />
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Avisos deste aparelho</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm">
+                    <AlertsToggle />
                 </CardContent>
             </Card>
 

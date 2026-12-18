@@ -70,3 +70,6 @@ Liberada pelo responsável para as demais telas (vitrine e login seguem fora). A
 
 ## Aplicado (2026-12-17)
 T1 "Mais" → "Extrato e WhatsApp"; T2 nomes: "Anotar", "Anotar com detalhes", "Anotar venda/gasto com detalhes", "Anotar o dia", "Anotar a semana", "Anotar o total"; T3 o crédito da ilustração saiu do estado vazio e foi para o fim de Sobre e privacidade. Problema 1: "Falta pagar" agora está num lugar só, o título do bloco ("Falta pagar: R$ X", vermelho com conta vencida); a faixa do mês ficou com "Entrou" e "Já paguei". Verificações: eslint limpo; vitest 200 | 21; detector `[]`; contraste 0; vitrine/login sem diff; 360 Maior sem rolagem lateral.
+
+## Aplicado: Sobre e privacidade em cartões (2026-12-17)
+Ordem nova: "Salvar uma cópia dos meus dados" (cópia em arquivo e planilhas), "Cuidado com golpes" (subiu), "Proteger o celular com PIN", "Avisos deste aparelho", "Quem responde pelo Budget App", "Responsável pelos seus dados" e "Recursos em teste". O texto de abertura da tela passou a "Como não perder seus lançamentos, como proteger o celular e quem responde pelo app." Verificado a 390 escuro e 360 Maior: sem rolagem lateral; eslint, vitest (200 | 21), detector e contraste limpos; vitrine/login sem diff.
