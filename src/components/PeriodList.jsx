@@ -44,7 +44,7 @@ function PeriodList({ periods, onSelect, onEdit, onRemove, onCopy }) {
                             <CardFooter className="flex flex-col gap-2 pt-4 border-t">
                                 <div className="flex w-full flex-wrap items-center gap-2">
 
-                                    <Button variant="secondary" className="flex-1 basis-40" onClick={() => onSelect(period.id)}>
+                                    <Button className="flex-1 basis-40" onClick={() => onSelect(period.id)}>
 
                                         Abrir o mês
 

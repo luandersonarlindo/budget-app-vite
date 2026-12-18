@@ -77,7 +77,7 @@ Regras:
 ## Formas e profundidade
 
 - Canto de 8 px nos blocos (`rounded-lg`) e 6 px nos controles (`rounded-md`); a moeda é redonda e a nota de papel tem canto pequeno (`rounded-sm`).
-- Profundidade (decisão do responsável, 2026-12-17; antes era tudo plano): sombra suave com deslocamento, tingida de verde-tinta (`--sombra-*` em `index.css`). O cartão repousa com `shadow-card`; o cartão do anotar rápido sobe com `shadow-raise`; a nota tem sombra verde mais funda; o botão cheio (`default`) tem brilho verde e sobe 1 px ao passar o ponteiro. Nada de sombra dura, de halo sem deslocamento nem de sombra dentro de sombra (cartão dentro de cartão continua proibido). Na lista de meses, "Novo mês" é o único botão cheio e grande; "Abrir o mês" é o secundário (verde claro).
+- Profundidade (decisão do responsável, 2026-12-17; antes era tudo plano): sombra suave com deslocamento, tingida de verde-tinta (`--sombra-*` em `index.css`). O cartão repousa com `shadow-card`; o cartão do anotar rápido sobe com `shadow-raise`; a nota tem sombra verde mais funda; o botão cheio (`default`) tem brilho verde e sobe 1 px ao passar o ponteiro. Nada de sombra dura, de halo sem deslocamento nem de sombra dentro de sombra (cartão dentro de cartão continua proibido). Na lista de meses, "Novo mês" (grande) e "Abrir o mês" são botões cheios (decisão do responsável, 2026-12-17).
 - Botões em 16 px e semibold, 44 px de altura; ao apertar, descem 1 px.
 - Campos com 44 px de altura e borda visível (`--input`, 3:1 sobre o bloco).
 
