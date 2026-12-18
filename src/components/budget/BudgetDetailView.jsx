@@ -100,16 +100,18 @@ function BudgetDetailView({
         : null
     const untilLabel = daily && (budget.payDay ? `até o dia ${Number(daily.until.slice(8, 10))}` : 'até o fim do mês')
 
-    // RF-58 (simulação 3 da série 2): em cima, anotar e quanto sobra; o resto num "Mais", sempre no mesmo lugar.
+    // RF-58 (simulação 3 da série 2) e crítica de 2026-12-18: um só botão secundário, "Mais", com o que não é o gesto do dia
+    // (anotar com detalhes, trazer extrato, mandar o mês no WhatsApp); o "Anotar" rápido é o único botão cheio de anotar.
     const more = (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="outline">
-                    Extrato e WhatsApp
+                    Mais
                     <ChevronDown className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="start">
+                <DropdownMenuItem onClick={onAddExpense}>Anotar com detalhes</DropdownMenuItem>
                 <DropdownMenuItem onClick={onImportStatement}>Trazer extrato ou planilha</DropdownMenuItem>
                 {portrait && portrait.spent > 0 && (
                     <DropdownMenuItem onClick={() => window.open(whatsappShareLink(portraitText(portrait)), '_blank', 'noopener')}>
@@ -174,9 +176,7 @@ function BudgetDetailView({
                 </div>
             </dl>
 
-            {/* O que falta pagar vem logo abaixo da faixa, antes do anotar, do gráfico e da lista por tipo: é o gesto do dia (crítica de 2026-12-05). */}
-            <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
-
+            {/* Crítica de 2026-12-18: "Anotar" é o gesto mais frequente e vem logo abaixo da faixa; o que falta pagar vem em seguida. */}
             <QuickAdd
                 options={(budget.categories || []).map((category) => ({ value: category.id, label: category.name }))}
                 parse={parseBudgetEntry}
@@ -185,10 +185,12 @@ function BudgetDetailView({
                 onAdd={({ description, value, option, installment }) => onQuickAdd(option, { description, value, installment })}
             />
 
-            <div className="mb-2 flex flex-wrap gap-2">
-                <Button variant="outline" onClick={onAddExpense}>Anotar com detalhes</Button>
+            <div className="mb-5 flex flex-wrap gap-2">
                 {more}
             </div>
+
+            {/* O que falta pagar vem logo depois do anotar e antes do lembrete e da lista por tipo (crítica de 2026-12-18; a de 2026-12-05 o tinha antes do anotar). */}
+            <BillsPanel budget={budget} onPay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pago')} onUnpay={(expense) => onUpdateStatus(expense.categoryId, expense.id, 'pendente')} />
 
             {/* Rodada 1 de UX/UI: o lembrete dos dias sem anotar vem depois do anotar rápido, e não antes. */}
             {gap && (

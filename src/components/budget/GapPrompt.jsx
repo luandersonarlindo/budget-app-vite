@@ -14,6 +14,8 @@ function GapPrompt({ gap, categories, onFill, onSkip }) {
     const [value, setValue] = useState('')
     const [categoryId, setCategoryId] = useState(() => (categories.find((c) => c.id === 'mercado') || categories[0])?.id || '')
     const [error, setError] = useState(null)
+    // Crítica de 2026-12-18: fechado, é uma linha só; os campos aparecem quando a pessoa toca em "Anotar o total".
+    const [open, setOpen] = useState(false)
 
     const submit = (event) => {
         event.preventDefault()
@@ -33,27 +35,36 @@ function GapPrompt({ gap, categories, onFill, onSkip }) {
                     <p className="text-sm text-muted-foreground">Sem anotação nesses dias. Pode ser um total aproximado.</p>
                 </div>
             </div>
-            <div className="flex flex-wrap items-end gap-2">
-                <div className="w-36">
-                    <Label className="mb-1 text-sm" htmlFor="gap-value">Total (R$)</Label>
-                    <Input id="gap-value" inputMode="decimal" placeholder="0,00" value={value} onChange={(e) => { setValue(e.target.value); setError(null) }} />
-                </div>
-                {categories.length > 1 && (
-                    <div>
-                        <Label className="mb-1 text-sm" htmlFor="gap-category">Tipo</Label>
-                        <Select value={categoryId} onValueChange={setCategoryId}>
-                            <SelectTrigger id="gap-category" className="min-h-11 w-44"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
+            {open ? (
+                <>
+                    <div className="flex flex-wrap items-end gap-2">
+                        <div className="w-36">
+                            <Label className="mb-1 text-sm" htmlFor="gap-value">Total (R$)</Label>
+                            <Input id="gap-value" autoFocus inputMode="decimal" placeholder="0,00" value={value} onChange={(e) => { setValue(e.target.value); setError(null) }} />
+                        </div>
+                        {categories.length > 1 && (
+                            <div>
+                                <Label className="mb-1 text-sm" htmlFor="gap-category">Tipo</Label>
+                                <Select value={categoryId} onValueChange={setCategoryId}>
+                                    <SelectTrigger id="gap-category" className="min-h-11 w-44"><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        )}
                     </div>
-                )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-                <Button type="submit" variant="outline" className="font-semibold">Anotar o total</Button>
-                <Button type="button" variant="ghost" className="text-foreground" onClick={onSkip}>Agora não</Button>
-            </div>
+                    <div className="flex flex-wrap gap-2">
+                        <Button type="submit" variant="outline" className="font-semibold">Anotar o total</Button>
+                        <Button type="button" variant="ghost" className="text-foreground" onClick={onSkip}>Agora não</Button>
+                    </div>
+                </>
+            ) : (
+                <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" className="font-semibold" onClick={() => setOpen(true)}>Anotar o total</Button>
+                    <Button type="button" variant="ghost" className="text-foreground" onClick={onSkip}>Agora não</Button>
+                </div>
+            )}
             {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
         </form>
     )
