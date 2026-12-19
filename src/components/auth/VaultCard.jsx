@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import {
-    createDeviceCode, disconnectDevice, renewRecoveryCode, setupVault, syncNow, unlockVault, vaultStatus
+    createDeviceCode, disconnectDevice, renewRecoveryCode, restartVault, setupVault, syncNow, unlockVault, vaultStatus
 } from '../../utils/sync'
 import { setSyncStatus, useSyncStatus } from '../../utils/syncStatus'
 import TrustedPeople from './TrustedPeople'
@@ -27,6 +27,7 @@ function VaultCard({ userId, onChange }) {
     const [recoveryCode, setRecoveryCode] = useState(null)
     const [deviceCode, setDeviceCode] = useState(null)
     const [code, setCode] = useState('')
+    const [confirmRestart, setConfirmRestart] = useState(false)
 
     const refresh = useCallback(async () => {
         try {
@@ -128,6 +129,32 @@ function VaultCard({ userId, onChange }) {
                         </div>
                         <Button type="submit" disabled={busy || code.trim().length < 12}><KeyRound className="h-4 w-4" />Trazer meus lançamentos</Button>
                     </form>
+                )}
+
+                {status === 'needs-unlock' && (
+                    <div className="space-y-2 border-t pt-4">
+                        {!confirmRestart ? (
+                            <>
+                                <p className="text-muted-foreground">Perdeu o código e nenhum aparelho seu está com a cópia ligada?</p>
+                                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setConfirmRestart(true)}>Recomeçar a cópia</Button>
+                            </>
+                        ) : (
+                            <>
+                                <p>
+                                    <strong>A cópia antiga será apagada da conta e não dá para abrir de novo.</strong> Uma cópia nova sobe com os
+                                    lançamentos que estão <strong>neste aparelho</strong>, com um código novo. Espaços divididos que você criou
+                                    vão precisar de convite novo.
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                    <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={() => run(async () => {
+                                        setRecoveryCode(await restartVault(userId))
+                                        setConfirmRestart(false)
+                                    })}>Apagar a cópia antiga e recomeçar</Button>
+                                    <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setConfirmRestart(false)}>Cancelar</Button>
+                                </div>
+                            </>
+                        )}
+                    </div>
                 )}
 
                 {status === 'active' && (

@@ -30,3 +30,11 @@ export async function putVault(userId, { expectedVersion, iv, ciphertext }) {
     return { ok: false, current: await getVault(userId) }
 }
 
+
+// Recomeçar a cópia (perdeu o código e nenhum aparelho tem a chave): apaga o cofre trancado e todos os
+// embrulhos de chave desta pessoa. Só mexe nas linhas dela. O conteúdo antigo não tinha como ser aberto mesmo.
+export async function resetVault(userId) {
+    await query('DELETE FROM key_wrap WHERE user_id = $1', [userId])
+    const { rowCount } = await query('DELETE FROM vault WHERE user_id = $1', [userId])
+    return rowCount > 0
+}

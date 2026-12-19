@@ -9,7 +9,7 @@ import * as spaces from './spaces.js'
 import { deleteAccount, exportAccount } from './account.js'
 import { audit } from './audit.js'
 import { addKey, deleteKey, listKeys, markKeyUsed } from './keys.js'
-import { getVault, putVault } from './vault.js'
+import { getVault, putVault, resetVault } from './vault.js'
 import { getAuth, getUserIdFromRequest, googleEnabled } from './auth.js'
 import { checkSmtp } from './mail.js'
 
@@ -83,6 +83,13 @@ export function createApp({ getUserId = async () => null, authHandler = null } =
             return c.json({ error: 'Outro aparelho salvou antes.', current: current && { version: current.version, iv: current.iv, ciphertext: current.ciphertext } }, 409)
         }
         return c.json({ version: result.version })
+    })
+
+    // Recomeçar a cópia: apaga o cofre trancado e as chaves desta conta (o aparelho liga uma cópia nova em seguida).
+    app.delete('/vault', requireUser, async (c) => {
+        const existed = await resetVault(c.get('userId'))
+        await audit(c.get('userId'), 'copia_recomecada', { existia: existed })
+        return c.body(null, 204)
     })
 
     // Chaves embrulhadas (código de recuperação e códigos temporários de outro aparelho).

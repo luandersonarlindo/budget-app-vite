@@ -117,6 +117,16 @@ export async function setupVault(userId) {
     return recoveryCode
 }
 
+// Perdeu o código e nenhum aparelho tem a chave: apaga a cópia trancada da conta e liga uma nova com os
+// lançamentos DESTE aparelho. Devolve o código novo (aparece uma vez só).
+export async function restartVault(userId) {
+    const response = await api('/vault', { method: 'DELETE' })
+    if (!response.ok) throw new Error('Não foi possível recomeçar a cópia agora. Nada foi apagado. Tente de novo.')
+    await clearLocalKey()
+    localStorage.removeItem(STATE_KEY)
+    return setupVault(userId)
+}
+
 // Novo código de recuperação (o anterior deixa de valer).
 export async function renewRecoveryCode(userId) {
     const local = await loadLocalKey()
