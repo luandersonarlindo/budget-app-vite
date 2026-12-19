@@ -122,6 +122,21 @@ describe.skipIf(!TEST_DB)('cofre com banco', () => {
         expect((await app.request(`/api/keys/${id}`, as('teste-ana', { method: 'DELETE' }))).status).toBe(204)
     })
 
+    it('recomeçar a cópia apaga o cofre e as chaves só de quem pediu', async () => {
+        await query("DELETE FROM auditoria WHERE user_id = 'teste-ana'")
+        for (const user of ['teste-ana', 'teste-bia']) {
+            await app.request('/api/keys', as(user, post(wrap('recovery'))))
+            await app.request('/api/vault', as(user, json({ version: 0, iv, ciphertext: 'YQ==' })))
+        }
+        expect((await app.request('/api/vault', as('teste-ana', { method: 'DELETE' }))).status).toBe(204)
+        expect((await app.request('/api/vault', as('teste-ana'))).status).toBe(204)
+        expect((await (await app.request('/api/keys', as('teste-ana'))).json()).keys).toEqual([])
+        expect((await app.request('/api/vault', as('teste-bia'))).status).toBe(200)
+        expect((await (await app.request('/api/keys', as('teste-bia'))).json()).keys).toHaveLength(1)
+        expect((await query("SELECT acao FROM auditoria WHERE user_id = 'teste-ana'")).rows.map((r) => r.acao)).toContain('copia_recomecada')
+        expect((await app.request('/api/vault', { method: 'DELETE' })).status).toBe(401)
+    })
+
     it('recusa embrulho fora do formato', async () => {
         expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), kind: 'admin' })))).status).toBe(400)
         expect((await app.request('/api/keys', as('teste-ana', post({ ...wrap('recovery'), wrappedKey: 'curto' })))).status).toBe(400)
