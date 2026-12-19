@@ -4,7 +4,7 @@ import { cachedSession, gateDecision, rememberSession } from '../../utils/sessio
 import { navigate } from '../../utils/route'
 import SyncRunner from './SyncRunner'
 import OtherAccountScreen from './OtherAccountScreen'
-import { claimDevice, dataOwner, wipeLocalData } from '../../utils/sync'
+import { adoptDevice, claimDevice, dataOwner, dataOwnerEmail, sameEmail, wipeLocalData } from '../../utils/sync'
 import { hasUserData } from '../../utils/backup'
 import { leaveDemo } from '../../utils/demo'
 
@@ -23,9 +23,12 @@ function AuthGate({ children }) {
 
     const [, setOwnerChecked] = useState(0)
     const userId = session?.user?.id || cached?.id
+    const email = session?.user?.email || cached?.email
     const owner = dataOwner()
+    // Mesmo e-mail, ID diferente (conta recriada): é a mesma pessoa, o useEffect abaixo passa o dono para o ID novo.
+    const sameperson = sameEmail(dataOwnerEmail(), email)
     // Lançamentos deste aparelho são de outra conta e existem: não mostra (celular compartilhado).
-    const otherAccount = Boolean(userId && owner && owner !== userId && hasUserData())
+    const otherAccount = Boolean(userId && owner && owner !== userId && hasUserData() && !sameperson)
 
     useEffect(() => {
         if (session?.user) rememberSession(session.user)
@@ -37,14 +40,17 @@ function AuthGate({ children }) {
         if (!userId) return
         leaveDemo()
         const current = dataOwner()
-        if (!current) claimDevice(userId)
-        else if (current !== userId && !hasUserData()) {
+        if (!current) claimDevice(userId, email)
+        else if (current !== userId && sameEmail(dataOwnerEmail(), email)) {
+            adoptDevice(userId, email)
+            Promise.resolve().then(() => setOwnerChecked((n) => n + 1))
+        } else if (current !== userId && !hasUserData()) {
             wipeLocalData().then(() => {
-                claimDevice(userId)
+                claimDevice(userId, email)
                 setOwnerChecked((n) => n + 1)
             })
         }
-    }, [userId])
+    }, [userId, email])
 
     useEffect(() => {
         if (decision === 'login') navigate('/entrar', { replace: true })
