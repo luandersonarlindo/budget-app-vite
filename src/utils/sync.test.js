@@ -26,3 +26,12 @@ describe('cópia automática: o que fazer em cada caso', () => {
         expect(planSync({ localHash: 'x', syncedHash: null, localVersion: 0, remoteVersion: 5 })).toBe('merge')
     })
 })
+
+describe('mesma pessoa com outro ID', () => {
+    it('reconhece o mesmo e-mail sem ligar para maiúsculas e espaços', async () => {
+        const { sameEmail } = await import('./sync')
+        expect(sameEmail(' Luan@Gmail.com ', 'luan@gmail.com')).toBe(true)
+        expect(sameEmail('a@b.com', 'c@d.com')).toBe(false)
+        expect(sameEmail(null, 'a@b.com')).toBe(false)
+    })
+})

@@ -20,6 +20,7 @@ import {
 
 const STATE_KEY = 'syncState'
 const OWNER_KEY = 'dataOwner'
+const OWNER_EMAIL_KEY = 'dataOwnerEmail'
 const DATA_KEYS = ['budgets', 'categories', 'businessPeriods']
 
 // ---- decisão (função pura, testada em sync.test.js) ----
@@ -45,6 +46,15 @@ function writeSyncState(patch) {
 
 export function dataOwner() {
     return localStorage.getItem(OWNER_KEY)
+}
+
+// E-mail da conta dona (guardado junto, para reconhecer a mesma pessoa se a conta ganhar outro ID).
+export function dataOwnerEmail() {
+    return localStorage.getItem(OWNER_EMAIL_KEY)
+}
+
+export function sameEmail(a, b) {
+    return Boolean(a && b) && String(a).trim().toLowerCase() === String(b).trim().toLowerCase()
 }
 
 function localData() {
@@ -230,8 +240,17 @@ export async function unlockVault(userId, code) {
 }
 
 // Aparelho passa a ser de uma conta: a primeira que entrar nele fica dona dos lançamentos daqui.
-export function claimDevice(userId) {
-    if (!dataOwner()) localStorage.setItem(OWNER_KEY, userId)
+export function claimDevice(userId, email) {
+    if (dataOwner()) return
+    localStorage.setItem(OWNER_KEY, userId)
+    if (email) localStorage.setItem(OWNER_EMAIL_KEY, email)
+}
+
+// A mesma pessoa voltou com outro ID (conta recriada, outro ambiente): os lançamentos daqui passam para o ID atual.
+export function adoptDevice(userId, email) {
+    localStorage.setItem(OWNER_KEY, userId)
+    if (email) localStorage.setItem(OWNER_EMAIL_KEY, email)
+    else localStorage.removeItem(OWNER_EMAIL_KEY)
 }
 
 // Apaga os lançamentos DESTE aparelho (celular compartilhado, trocar de conta, apagar a conta).
@@ -239,7 +258,7 @@ export function claimDevice(userId) {
 export async function wipeLocalData() {
     await clearLocalKey()
     // Também o que veio da parte dividida (spaces.js): a lista, os gastos da casa e o estado de cada espaço.
-    ;[...DATA_KEYS, SETTINGS_KEY, 'goals', STATE_KEY, OWNER_KEY, 'dasPaid', 'autoMonthDone', 'lastBackupAt',
+    ;[...DATA_KEYS, SETTINGS_KEY, 'goals', STATE_KEY, OWNER_KEY, OWNER_EMAIL_KEY, 'dasPaid', 'autoMonthDone', 'lastBackupAt',
         'sharedSpaces', 'sharedHome', 'spaceSync', 'caixaSent'].forEach((key) => localStorage.removeItem(key))
     notifyDataReplaced()
 }
@@ -249,6 +268,7 @@ export async function disconnectDevice() {
     await clearLocalKey()
     localStorage.removeItem(STATE_KEY)
     localStorage.removeItem(OWNER_KEY)
+    localStorage.removeItem(OWNER_EMAIL_KEY)
 }
 
 // ---- sincronizar ----
